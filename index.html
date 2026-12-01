@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#0d2147" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=20261121hd21" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png?v=20261121hd21" />
-  <link rel="manifest" href="manifest.json?v=20261121hd163" />
+  <link rel="manifest" href="manifest.json?v=20261121hd164" />
   <title>한국 날씨에서 살아남기</title>
   <link rel="preload" as="image" href="assets/studio/yagun_left.png?v=20261121hd59" />
   <link rel="preload" as="image" href="assets/studio/yagun_right.png?v=20261121hd59" />
@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Paperlogy-9Black.ttf" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd163" />
+  <link rel="stylesheet" href="style.css?v=20261121hd164" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -218,6 +218,12 @@
       </div>
 
       <div class="header-currencies">
+        <button id="btn-pp-shop" class="res-pill pp-res-pill" type="button" title="상자에서 PP(파워 포인트) 획득">
+          <img src="assets/icons/ico_pp.svg?v=20261121hd164" alt="PP" class="pp-ico ui-ico ui-ico-md" />
+          <span id="ui-pp">0</span>
+          <span class="res-plus pp">+</span>
+        </button>
+
         <button id="btn-gold-shop" class="res-pill gold-res-pill" type="button" title="골드 상점으로 이동">
           <img src="assets/design/item_coin.png?v=20261121hd41" alt="골드" class="coin-sprite" />
           <span id="ui-gold">0</span>
@@ -1342,6 +1348,10 @@
           </div>
 
           <div class="bs-char-top-right">
+            <span class="bs-char-cur-pill pp">
+              <img src="assets/icons/ico_pp.svg?v=20261121hd164" alt="" class="ui-ico ui-ico-sm" />
+              <strong id="detail-top-pp">0</strong>
+            </span>
             <span class="bs-char-cur-pill">
               <img src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" />
               <strong id="detail-top-gems">0</strong>
@@ -1410,8 +1420,15 @@
             </div>
 
             <div class="bs-char-stats-card">
-              <div class="bs-stats-hdr simple">
-                <span class="bs-stats-title">능력치</span>
+              <div class="bs-stats-hdr">
+                <span id="detail-lv-dot" class="bs-stats-lv-dot">Lv.1</span>
+                <div class="bs-stats-bar-wrap">
+                  <div class="bs-stats-bar-top">
+                    <span class="bs-stats-title">파워 레벨</span>
+                    <span id="detail-lv-sub" class="bs-stats-sub">Lv.1 / 10</span>
+                  </div>
+                  <div id="detail-lv-segs" class="bs-stats-segs lv10" aria-hidden="true"></div>
+                </div>
               </div>
 
               <div class="bs-stats-list">
@@ -1454,6 +1471,11 @@
                   </div>
                 </div>
               </div>
+
+              <button id="btn-detail-upgrade" class="bs-upgrade-cta hidden" type="button">
+                <span class="bs-upg-lbl">업그레이드</span>
+                <span class="bs-upg-costs"></span>
+              </button>
             </div>
           </div>
         </div>
@@ -1779,6 +1801,7 @@
           <div id="chest-reward-rarity" class="chest-rarity-pill">골드 보상</div>
           <div id="chest-reward-visual" class="chest-reward-visual"></div>
           <div id="chest-reward-name" class="chest-reward-name">+750 G</div>
+          <div id="chest-reward-pp" class="chest-reward-pp hidden"></div>
           <div id="chest-reward-sub" class="chest-reward-sub">골드 상자 보상 획득!</div>
           <div class="chest-reward-actions">
             <button id="btn-chest-equip" class="cr-blue-btn hidden" type="button">바로 장착</button>
@@ -2322,22 +2345,22 @@
   <!-- Official Firebase Auth SDK (Google Real OAuth) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="js/data.js?v=20261121hd162"></script>
-  <script src="js/ui-icons.js?v=20261121hd156"></script>
+  <script src="js/data.js?v=20261121hd164"></script>
+  <script src="js/ui-icons.js?v=20261121hd164"></script>
   <script src="js/weather-live.js?v=20261121hd156"></script>
   <script src="js/audio.js?v=20261121hd159"></script>
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/online.js?v=20261121hd156"></script>
   <script src="js/renderer.js?v=20261121hd162"></script>
-  <script src="js/game.js?v=20261121hd163"></script>
+  <script src="js/game.js?v=20261121hd164"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd163') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd163');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd164') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd164');
         } catch {}
         swReloading = true;
         location.reload();

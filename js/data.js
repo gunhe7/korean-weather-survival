@@ -1,7 +1,20 @@
 window.RUN_DATA = (function () {
   const SEASON_DURATION = 15; // 봄 15초, 여름 15초, 가을 15초, 겨울 15초 (동일 비율, 1년 = 60초)
   const YEAR_DURATION = SEASON_DURATION * 4;
-  const MAX_CHAR_LEVEL = 5;
+  const MAX_CHAR_LEVEL = 10;
+
+  // 브롤스타즈 스타일 캐릭터 업그레이드 비용 테이블 (Lv.1 -> Lv.10, PP + 골드 소모)
+  const CHAR_UPGRADE_COSTS = {
+    1: { pp: 20,  gold: 50 },
+    2: { pp: 30,  gold: 100 },
+    3: { pp: 50,  gold: 200 },
+    4: { pp: 80,  gold: 350 },
+    5: { pp: 130, gold: 550 },
+    6: { pp: 210, gold: 800 },
+    7: { pp: 340, gold: 1150 },
+    8: { pp: 550, gold: 1600 },
+    9: { pp: 890, gold: 2200 }
+  };
 
   const SEASONS = [
     {
@@ -436,6 +449,7 @@ window.RUN_DATA = (function () {
       ticketCost: 15,
       goldRange: [100, 250],
       gemRange: [1, 2],
+      ppRange: [10, 25],
       pityTarget: null,
       pityMinRarity: null,
       rates: { gold: 76, rare: 23, epic: 0.5, legendary: 0, mythic: 0, diamond: 0.5 }
@@ -452,6 +466,7 @@ window.RUN_DATA = (function () {
       ticketCost: 10,
       goldRange: [250, 500],
       gemRange: [2, 4],
+      ppRange: [25, 50],
       pityTarget: null,
       pityMinRarity: null,
       rates: { gold: 66.5, rare: 30, epic: 1.5, legendary: 0, mythic: 0, diamond: 2 }
@@ -468,6 +483,7 @@ window.RUN_DATA = (function () {
       ticketCost: 5,
       goldRange: [500, 1000],
       gemRange: [5, 10],
+      ppRange: [55, 100],
       pityTarget: 10,
       pityMinRarity: 'epic',
       rates: { gold: 54.5, rare: 30, epic: 10, legendary: 0.5, mythic: 0, diamond: 5 }
@@ -484,6 +500,7 @@ window.RUN_DATA = (function () {
       ticketCost: 2,
       goldRange: [1000, 2000],
       gemRange: [10, 20],
+      ppRange: [120, 220],
       pityTarget: 15,
       pityMinRarity: 'legendary',
       rates: { gold: 40, rare: 25, epic: 20, legendary: 5, mythic: 0, diamond: 10 }
@@ -658,17 +675,31 @@ window.RUN_DATA = (function () {
     return SKINS.filter((s) => s.charId === charId);
   }
 
-  function getCharLevelPrice(currentLv) {
-    return 140 + Math.max(0, currentLv - 1) * 130;
+  function getCharUpgradeCost(currentLv) {
+    const lv = Math.max(1, Math.floor(Number(currentLv) || 1));
+    if (lv >= MAX_CHAR_LEVEL) return null;
+    const row = CHAR_UPGRADE_COSTS[lv];
+    return row ? { pp: row.pp, gold: row.gold, nextLevel: lv + 1 } : null;
   }
 
-  function getCharEffectiveStats(charDef, _charLv = 1, unlockedCount = 1) {
+  function getCharLevelPrice(currentLv) {
+    const cost = getCharUpgradeCost(currentLv);
+    return cost ? cost.gold : 0;
+  }
+
+  function getCharEffectiveStats(charDef, charLv = 1, unlockedCount = 1) {
+    const lv = Math.max(1, Math.min(MAX_CHAR_LEVEL, Math.floor(Number(charLv) || 1)));
+    const lvSteps = lv - 1;
+    const hpBonus = Math.floor(lvSteps / 3); // Lv.4 (+1), Lv.7 (+2), Lv.10 (+3)
+    const lvGoldBonus = lvSteps * 0.03;      // 레벨당 골드 배율 +3% (Lv.10 총 +27%)
+    const lvScoreBonus = lvSteps * 0.05;     // 레벨당 점수 배율 +5% (Lv.10 총 +45%)
     const dexScoreBonus = Math.max(0, unlockedCount - 1) * 0.03; // 도감 수집 보너스: 추가 해금당 점수 +3%!
     return {
-      level: 1,
-      maxHp: charDef.baseHp || 5,
-      goldMult: Number((charDef.goldMult || 1).toFixed(2)),
-      scoreMult: Number(((charDef.scoreMult || 1) + dexScoreBonus).toFixed(2)),
+      level: lv,
+      maxHp: (charDef.baseHp || 5) + hpBonus,
+      hpBonus,
+      goldMult: Number(((charDef.goldMult || 1) + lvGoldBonus).toFixed(2)),
+      scoreMult: Number(((charDef.scoreMult || 1) + lvScoreBonus + dexScoreBonus).toFixed(2)),
       dexScorePct: Math.round(dexScoreBonus * 100)
     };
   }
@@ -1016,6 +1047,7 @@ window.RUN_DATA = (function () {
     SEASON_DURATION,
     YEAR_DURATION,
     MAX_CHAR_LEVEL,
+    CHAR_UPGRADE_COSTS,
     WEEKLY_TOP1_GEMS,
     WEEKLY_TOP_REWARDS,
     GAME_SEASON_DAYS,
@@ -1063,6 +1095,7 @@ window.RUN_DATA = (function () {
     SEASON_WEATHER_POOL,
     OBSTACLES_BY_SEASON,
     getYearDifficulty,
+    getCharUpgradeCost,
     getCharLevelPrice,
     getCharEffectiveStats,
     getSkinById,

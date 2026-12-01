@@ -4,6 +4,7 @@
 window.UIIcons = (function () {
   const ICON_MAP = {
     coin:     { src: 'assets/design/item_coin.png?v=20261121hd41',    alt: '골드',   fallback: 'G', prebuilt: true },
+    pp:       { src: 'assets/icons/ico_pp.svg?v=20261121hd164',       alt: 'PP',     fallback: 'PP', prebuilt: true },
     ticket:   { src: 'assets/ui/gacha_ticket.png?v=20261121hd56',     alt: '뽑기권', fallback: 'T', prebuilt: true },
     gem:      { src: 'assets/icons/ico_gem.svg?v=20261121hd88',       alt: '보석',   fallback: '보석', prebuilt: true },
     crown:    { src: 'assets/icons/ico_crown.svg?v=20261121hd88',     alt: '왕관',   fallback: '골드', prebuilt: true },

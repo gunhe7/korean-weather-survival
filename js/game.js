@@ -401,6 +401,7 @@
     const def = {
       gold: 80,
       gems: 0,
+      pp: 0,
       unlockedChars: ['umbrella_master'],
       selectedChar: 'umbrella_master',
       charLevels: createDefaultCharLevels(),
@@ -471,7 +472,7 @@
       if (!validIds.has(k)) {
         delete mergedLevels[k];
       } else {
-        mergedLevels[k] = clampSaveInt(mergedLevels[k], 1, DATA.MAX_CHAR_LEVEL || 5, 1);
+        mergedLevels[k] = clampSaveInt(mergedLevels[k], 1, DATA.MAX_CHAR_LEVEL || 10, 1);
       }
     });
 
@@ -492,6 +493,7 @@
       ...raw,
       gold: clampSaveInt(raw.gold, 0, 50000000, def.gold),
       gems: clampSaveInt(raw.gems, 0, 5000000, 0),
+      pp: clampSaveInt(raw.pp, 0, 5000000, 0),
       unlockedChars: rawUnlocked,
       selectedChar: migratedSelected,
       charLevels: mergedLevels,
@@ -822,6 +824,8 @@
     headerBestScore: document.getElementById('header-best-score'),
     hdrTrophyFill: document.getElementById('hdr-trophy-fill'),
     hdrTrophyNext: document.getElementById('hdr-trophy-next'),
+    btnPpShop: document.getElementById('btn-pp-shop'),
+    uiPp: document.getElementById('ui-pp'),
     btnGoldShop: document.getElementById('btn-gold-shop'),
     uiGold: document.getElementById('ui-gold'),
     btnGemShop: document.getElementById('btn-gem-shop'),
@@ -1214,8 +1218,13 @@
     charSkinsTitle: document.getElementById('char-skins-title'),
     charSkinsCountPill: document.getElementById('char-skins-count-pill'),
     charSkinsBody: document.getElementById('char-skins-body'),
+    detailTopPp: document.getElementById('detail-top-pp'),
     detailTopGold: document.getElementById('detail-top-gold'),
     detailTopGems: document.getElementById('detail-top-gems'),
+    detailLvDot: document.getElementById('detail-lv-dot'),
+    detailLvSub: document.getElementById('detail-lv-sub'),
+    detailLvSegs: document.getElementById('detail-lv-segs'),
+    btnDetailUpgrade: document.getElementById('btn-detail-upgrade'),
     detailRibbonIco: document.getElementById('detail-ribbon-ico'),
     detailCharTier: document.getElementById('detail-char-tier'),
     detailCharName: document.getElementById('detail-char-name'),
@@ -1307,6 +1316,7 @@
     chestRewardRarity: document.getElementById('chest-reward-rarity'),
     chestRewardVisual: document.getElementById('chest-reward-visual'),
     chestRewardName: document.getElementById('chest-reward-name'),
+    chestRewardPp: document.getElementById('chest-reward-pp'),
     chestRewardSub: document.getElementById('chest-reward-sub'),
     btnChestEquip: document.getElementById('btn-chest-equip'),
     btnChestClose: document.getElementById('btn-chest-close'),
@@ -2222,8 +2232,15 @@
       }
     }
 
+    // 4. Every chest also grants Brawl Stars style Power Points (PP) for character upgrades!
+    let ppGain = 0;
+    if (chest && Array.isArray(chest.ppRange) && chest.ppRange.length >= 2) {
+      ppGain = randInt(chest.ppRange[0], chest.ppRange[1]);
+      save.pp = (save.pp || 0) + ppGain;
+    }
+
     persistSave();
-    return { tierId, chest, ...result };
+    return { tierId, chest, ppGain, ...result };
   }
 
   // ===================== 8-FRAME ANIMATED CHEST OPENING MODAL =====================
@@ -2386,6 +2403,17 @@
       el.chestRewardSub.textContent = `해당 등급 스킨을 모두 보유해 중복 보상 골드와 마일리지(+${dupMil}M)가 지급되었습니다!`;
     }
 
+    // Show bonus PP earned from every chest (Brawl Stars style)
+    if (el.chestRewardPp) {
+      const ppAmt = Math.max(0, Math.floor(rw.ppGain || 0));
+      if (ppAmt > 0) {
+        el.chestRewardPp.innerHTML = `${uiIcon('pp', 'sm')} <span>+${ppAmt.toLocaleString('ko-KR')} PP 획득!</span>`;
+        el.chestRewardPp.classList.remove('hidden');
+      } else {
+        el.chestRewardPp.classList.add('hidden');
+      }
+    }
+
     // Update live pity badge after roll
     if (rw.tierId === 'gold') {
       const rem = DATA.CHESTS.gold.pityTarget - (save.pity.gold || 0);
@@ -2457,6 +2485,7 @@
             <tr><td style="color:#ffca42">전설 스킨</td><td>-</td><td>-</td><td>${cg.legendary}%</td><td>${cd.legendary}%</td></tr>
             <tr><td style="color:#ff5ea8">신화 스킨</td><td colspan="4">상자 미출현 (스킨 뽑기 · 마일리지 ${rMyth} 교환)</td></tr>
             <tr><td style="color:#7ef6ff">${uiIcon('gem', 'xs')} 다이아</td><td>${cw.diamond}%</td><td>${cs.diamond}%</td><td>${cg.diamond}%</td><td>${cd.diamond}%</td></tr>
+            <tr><td style="color:#ff8cf8">${uiIcon('pp', 'xs')} PP (확정)</td><td>${DATA.CHESTS.wood.ppRange[0]}~${DATA.CHESTS.wood.ppRange[1]}</td><td>${DATA.CHESTS.silver.ppRange[0]}~${DATA.CHESTS.silver.ppRange[1]}</td><td>${DATA.CHESTS.gold.ppRange[0]}~${DATA.CHESTS.gold.ppRange[1]}</td><td>${DATA.CHESTS.diamond.ppRange[0]}~${DATA.CHESTS.diamond.ppRange[1]}</td></tr>
           </tbody>
         </table>
       </div>
@@ -3523,10 +3552,12 @@
     let totalGold = 0;
     let totalDupGold = 0;
     let totalGems = 0;
+    let totalPp = 0;
     const newSkins = [];
     plan.forEach((tId) => {
       const rw = rollChestReward(tId);
       rewards.push(rw);
+      if (rw.ppGain > 0) totalPp += rw.ppGain;
       if (rw.kind === 'gold') totalGold += rw.amount;
       else if (rw.kind === 'dup_gold') totalDupGold += rw.amount;
       else if (rw.kind === 'diamond') totalGems += rw.amount;
@@ -3551,6 +3582,9 @@
     }
     if (el.vaultBatchSummary) {
       const pills = [`<span class="vb-pill cnt">총 ${plan.length}개 개봉</span>`];
+      if (totalPp > 0) {
+        pills.push(`<span class="vb-pill pp">${uiIcon('pp', 'xs')} +${totalPp.toLocaleString('ko-KR')} PP</span>`);
+      }
       if (totalGold + totalDupGold > 0) {
         pills.push(`<span class="vb-pill gold">${uiIcon('coin', 'xs')} +${(totalGold + totalDupGold).toLocaleString('ko-KR')}G</span>`);
       }
@@ -3582,6 +3616,17 @@
       `;
       el.vaultBatchGrid.appendChild(item);
     });
+
+    if (totalPp > 0) {
+      const item = document.createElement('div');
+      item.className = 'vb-card pp';
+      item.innerHTML = `
+        <span class="vb-tag pp">파워 포인트</span>
+        <div class="vb-art-ico">${uiIcon('pp', 'xl')}</div>
+        <div class="vb-name">+${totalPp.toLocaleString('ko-KR')} PP</div>
+      `;
+      el.vaultBatchGrid.appendChild(item);
+    }
 
     if (totalGems > 0) {
       const item = document.createElement('div');
@@ -4182,6 +4227,7 @@
       skins.length > 0 ||
       chars.length > 1 ||
       (Number(raw.gems) || 0) > 0 ||
+      (Number(raw.pp) || 0) > 0 ||
       (Number(raw.gold) || 0) > 80 ||
       (Number(raw.gachaTickets) || 0) > 0 ||
       (Number(raw.mileage) || 0) > 0
@@ -4197,6 +4243,7 @@
       + (s.unlockedSkins ? s.unlockedSkins.length : 0) * 600
       + (s.unlockedChars ? Math.max(0, s.unlockedChars.length - 1) : 0) * 500
       + (s.gold || 0)
+      + (s.pp || 0) * 3
       + (s.gems || 0) * 15
       + (s.gachaTickets || 0) * 1200
       + (s.mileage || 0) * 40
@@ -5023,7 +5070,7 @@
   function getSaveVisualSig(s) {
     if (!s) return '';
     const cb = s.chestBag || {};
-    return `${s.gold}|${s.gems}|${s.gachaTickets || 0}|${s.mileage || 0}|${s.bestScore}|${s.playCount}|${(s.unlockedSkins || []).length}|${(s.unlockedChars || []).length}|${cb.wood || 0},${cb.silver || 0},${cb.gold || 0},${cb.diamond || 0}|${s.selectedChar}|${JSON.stringify(s.equippedSkins || {})}|${JSON.stringify(s.charLevels || {})}`;
+    return `${s.gold}|${s.gems}|${s.pp || 0}|${s.gachaTickets || 0}|${s.mileage || 0}|${s.bestScore}|${s.playCount}|${(s.unlockedSkins || []).length}|${(s.unlockedChars || []).length}|${cb.wood || 0},${cb.silver || 0},${cb.gold || 0},${cb.diamond || 0}|${s.selectedChar}|${JSON.stringify(s.equippedSkins || {})}|${JSON.stringify(s.charLevels || {})}`;
   }
 
   async function syncAccountWithCloud(profile, opts = {}) {
@@ -6380,6 +6427,7 @@
     applyControlLayout();
     ensureTodayMissions();
     ensureWeeklyRankCurrentWeek();
+    if (el.uiPp) el.uiPp.textContent = (save.pp || 0).toLocaleString('ko-KR');
     el.uiGold.textContent = save.gold.toLocaleString('ko-KR');
     el.uiGems.textContent = (save.gems || 0).toLocaleString('ko-KR');
     el.headerBestScore.textContent = save.bestScore.toLocaleString('ko-KR');
@@ -11053,7 +11101,9 @@
         el.homeHeroAura.src = `assets/chars/${skin.customAuraPrefix}_0.png?v=${charSprVer}`;
       }
     }
-    el.homeCharLvBadge.textContent = unlocked ? getCharShortSkill(ch) : '잠금';
+    const homeLv = getCharLevel(ch.id);
+    const homeLvTag = homeLv >= DATA.MAX_CHAR_LEVEL ? 'MAX' : `Lv.${homeLv}`;
+    el.homeCharLvBadge.textContent = unlocked ? `${homeLvTag} · ${getCharShortSkill(ch)}` : '잠금';
     el.homeCharTier.textContent = unlocked
       ? (skin ? `${skin.name}` : ch.tier)
       : `${ch.price.toLocaleString('ko-KR')}G · 보석 ${ch.gemPrice || 300}`;
@@ -11361,12 +11411,69 @@
     return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.6-3 8.1-7 9.5-4-1.4-7-4.9-7-9.5V6l7-3z" fill="#fff5c0" stroke="#2a1400" stroke-width="2.2" stroke-linejoin="round"/></svg>';
   }
 
+  function canUpgradeChar(charId) {
+    if (!isCharUnlocked(charId)) return false;
+    const lv = getCharLevel(charId);
+    const cost = DATA.getCharUpgradeCost ? DATA.getCharUpgradeCost(lv) : null;
+    if (!cost) return false;
+    return (save.pp || 0) >= cost.pp && (save.gold || 0) >= cost.gold;
+  }
+
+  let levelUpPopTimer = null;
+  function upgradeCharacter(ch) {
+    if (!ch || !isCharUnlocked(ch.id)) return;
+    const curLv = getCharLevel(ch.id);
+    const cost = DATA.getCharUpgradeCost ? DATA.getCharUpgradeCost(curLv) : null;
+    if (!cost) {
+      showToast(`[${ch.name}] 이미 최대 레벨(Lv.${DATA.MAX_CHAR_LEVEL})입니다!`);
+      return;
+    }
+    const curPp = save.pp || 0;
+    const curGold = save.gold || 0;
+    if (curPp < cost.pp) {
+      SFX.hit();
+      showToast(`PP가 부족합니다! (보유 ${curPp.toLocaleString('ko-KR')} / 필요 ${cost.pp.toLocaleString('ko-KR')} PP · 상자에서 획득)`);
+      return;
+    }
+    if (curGold < cost.gold) {
+      SFX.hit();
+      showToast(`골드가 부족합니다! (보유 ${curGold.toLocaleString('ko-KR')}G / 필요 ${cost.gold.toLocaleString('ko-KR')}G)`);
+      return;
+    }
+    save.pp = curPp - cost.pp;
+    save.gold = curGold - cost.gold;
+    save.charLevels = save.charLevels || createDefaultCharLevels();
+    save.charLevels[ch.id] = cost.nextLevel;
+    SFX.levelUp();
+    haptic(18);
+    persistSave(true);
+    refreshAllMenus();
+    if (el.charDetailOverlay) {
+      el.charDetailOverlay.classList.remove('levelup-pop');
+      void el.charDetailOverlay.offsetWidth;
+      el.charDetailOverlay.classList.add('levelup-pop');
+      if (levelUpPopTimer) clearTimeout(levelUpPopTimer);
+      levelUpPopTimer = setTimeout(() => {
+        if (el.charDetailOverlay) el.charDetailOverlay.classList.remove('levelup-pop');
+      }, 480);
+    }
+    const maxSuffix = cost.nextLevel >= DATA.MAX_CHAR_LEVEL ? ' (MAX!)' : '';
+    showToast(`[${ch.name}] Lv.${cost.nextLevel}${maxSuffix} 업그레이드 완료!`);
+  }
+
   function renderCharDetailModal() {
     if (detailCharIdx === null) return;
     const ch = DATA.CHARACTERS[detailCharIdx] || DATA.CHARACTERS[0];
     const unlocked = isCharUnlocked(ch.id);
     const selected = save.selectedChar === ch.id;
+    const lv = getCharLevel(ch.id);
+    const maxLv = DATA.MAX_CHAR_LEVEL || 10;
+    const isMaxLv = lv >= maxLv;
     const stats = getCharStats(ch);
+    const nextStats = (!isMaxLv && unlocked)
+      ? DATA.getCharEffectiveStats(ch, lv + 1, save.unlockedChars.length)
+      : null;
+    const upgCost = (!isMaxLv && unlocked && DATA.getCharUpgradeCost) ? DATA.getCharUpgradeCost(lv) : null;
     const equippedSkin = getEquippedSkin(ch.id);
     const anim = getCharAnimSpec(ch, equippedSkin);
     const tierCls = `tier-${ch.auraType || 'basic'}`;
@@ -11377,9 +11484,29 @@
 
     el.detailHeroStage.className = `bs-char-arena ${tierCls} ${skinRarCls}${unlocked ? '' : ' locked'}`;
     if (el.detailSkinCount) el.detailSkinCount.textContent = `스킨 ${ownedCharSkins}/${charSkins.length}`;
+    if (el.detailTopPp) el.detailTopPp.textContent = (save.pp || 0).toLocaleString('ko-KR');
     if (el.detailTopGold) el.detailTopGold.textContent = (save.gold || 0).toLocaleString('ko-KR');
     if (el.detailTopGems) el.detailTopGems.textContent = (save.gems || 0).toLocaleString('ko-KR');
     if (el.detailRibbonIco) el.detailRibbonIco.innerHTML = getCharPassiveSvg(ch.id);
+
+    if (el.detailLvDot) {
+      el.detailLvDot.textContent = unlocked ? (isMaxLv ? 'MAX' : `Lv.${lv}`) : 'Lv.1';
+      el.detailLvDot.classList.toggle('max', unlocked && isMaxLv);
+    }
+    if (el.detailLvSub) {
+      el.detailLvSub.textContent = unlocked
+        ? (isMaxLv ? `MAX (${maxLv}/${maxLv})` : `Lv.${lv} / ${maxLv}`)
+        : `잠금 · Lv.1 / ${maxLv}`;
+    }
+    if (el.detailLvSegs) {
+      el.detailLvSegs.className = `bs-stats-segs lv10${unlocked && isMaxLv ? ' max' : ''}`;
+      let segHtml = '';
+      const filled = unlocked ? lv : 0;
+      for (let i = 1; i <= maxLv; i++) {
+        segHtml += `<span class="${i <= filled ? 'on' : ''}"></span>`;
+      }
+      el.detailLvSegs.innerHTML = segHtml;
+    }
 
     el.detailCharTier.textContent = equippedSkin ? equippedSkin.name : ch.tier;
     el.detailCharName.textContent = ch.name;
@@ -11391,16 +11518,46 @@
     el.detailCharImg.style.filter = getSkinFilter(equippedSkin);
     el.detailCharDesc.textContent = ch.desc;
 
-    el.detailStatHp.textContent = `${stats.maxHp}칸`;
-    el.detailFillHp.style.width = `${Math.min(100, Math.round((stats.maxHp / 5) * 100))}%`;
-    el.detailStatGold.textContent = `${Math.round(stats.goldMult * 100)}%`;
-    el.detailFillGold.style.width = `${Math.min(100, Math.round(((stats.goldMult - 0.7) / 1.0) * 100))}%`;
-    el.detailStatScore.textContent = `${Math.round(stats.scoreMult * 100)}%`;
-    el.detailFillScore.style.width = `${Math.min(100, Math.round(((stats.scoreMult - 0.7) / 1.0) * 100))}%`;
+    const hpGain = nextStats ? (nextStats.maxHp - stats.maxHp) : 0;
+    const goldGainPct = nextStats ? Math.round((nextStats.goldMult - stats.goldMult) * 100) : 0;
+    const scoreGainPct = nextStats ? Math.round((nextStats.scoreMult - stats.scoreMult) * 100) : 0;
+
+    el.detailStatHp.innerHTML = `${stats.maxHp}칸${hpGain > 0 ? `<span class="bs-stat-next-delta">+${hpGain}</span>` : ''}`;
+    el.detailFillHp.style.width = `${Math.min(100, Math.round((stats.maxHp / 8) * 100))}%`;
+    el.detailStatGold.innerHTML = `${Math.round(stats.goldMult * 100)}%${goldGainPct > 0 ? `<span class="bs-stat-next-delta">+${goldGainPct}%</span>` : ''}`;
+    el.detailFillGold.style.width = `${Math.min(100, Math.round(((stats.goldMult - 0.8) / 1.0) * 100))}%`;
+    el.detailStatScore.innerHTML = `${Math.round(stats.scoreMult * 100)}%${scoreGainPct > 0 ? `<span class="bs-stat-next-delta">+${scoreGainPct}%</span>` : ''}`;
+    el.detailFillScore.style.width = `${Math.min(100, Math.round(((stats.scoreMult - 0.8) / 1.15) * 100))}%`;
 
     el.detailPassiveIco.innerHTML = getCharPassiveSvg(ch.id);
     el.detailPassiveName.textContent = ch.passiveName;
     el.detailPassiveDesc.textContent = ch.passiveDesc;
+
+    if (el.btnDetailUpgrade) {
+      if (!unlocked) {
+        el.btnDetailUpgrade.classList.add('hidden');
+        el.btnDetailUpgrade.onclick = null;
+      } else if (isMaxLv || !upgCost) {
+        el.btnDetailUpgrade.className = 'bs-upgrade-cta max';
+        el.btnDetailUpgrade.disabled = true;
+        el.btnDetailUpgrade.innerHTML = `<span class="bs-upg-lbl">MAX LEVEL (Lv.${maxLv})</span>`;
+        el.btnDetailUpgrade.onclick = null;
+      } else {
+        const hasPp = (save.pp || 0) >= upgCost.pp;
+        const hasGold = (save.gold || 0) >= upgCost.gold;
+        const ready = hasPp && hasGold;
+        el.btnDetailUpgrade.className = `bs-upgrade-cta${ready ? '' : ' lacking'}`;
+        el.btnDetailUpgrade.disabled = false;
+        el.btnDetailUpgrade.innerHTML = `
+          <span class="bs-upg-lbl">Lv.${upgCost.nextLevel} 업그레이드</span>
+          <span class="bs-upg-costs">
+            <span class="bs-upg-cost-chip pp${hasPp ? '' : ' short'}">${uiIcon('pp', 'xs')} ${upgCost.pp.toLocaleString('ko-KR')}</span>
+            <span class="bs-upg-cost-chip gold${hasGold ? '' : ' short'}">${uiIcon('coin', 'xs')} ${upgCost.gold.toLocaleString('ko-KR')}</span>
+          </span>
+        `;
+        el.btnDetailUpgrade.onclick = () => upgradeCharacter(ch);
+      }
+    }
 
     if (unlocked) {
       if (el.btnDetailBuyGem) {
@@ -11488,13 +11645,16 @@
     DATA.CHARACTERS.forEach((ch, idx) => {
       const unlocked = isCharUnlocked(ch.id);
       const selected = save.selectedChar === ch.id;
+      const lv = getCharLevel(ch.id);
+      const isMaxLv = lv >= (DATA.MAX_CHAR_LEVEL || 10);
+      const canUpg = canUpgradeChar(ch.id);
       const stats = getCharStats(ch);
       const eqSkin = getEquippedSkin(ch.id);
       const tierCls = `tier-${ch.auraType || 'basic'}`;
       const skinRarCls = eqSkin && eqSkin.rarity ? `skin-rar-${eqSkin.rarity}` : 'skin-rar-default';
       const charSkins = DATA.getSkinsForChar(ch.id);
       const ownedCharSkins = charSkins.filter((sk) => save.unlockedSkins.includes(sk.id)).length;
-      const hpPct = Math.min(100, Math.round((stats.maxHp / 5) * 100));
+      const hpPct = Math.min(100, Math.round((stats.maxHp / 8) * 100));
 
       const anim = getCharAnimSpec(ch, eqSkin);
       const charSprVer = getCharSpriteVer(anim.skin);
@@ -11512,6 +11672,7 @@
         <div class="bs-rcard-main ${tierCls} ${skinRarCls}">
           <span class="bs-rcard-rays" aria-hidden="true"></span>
           ${selected ? '<span class="bs-rcard-eq">장착</span>' : ''}
+          ${canUpg ? '<span class="bs-rcard-up-badge">UP</span>' : ''}
           <span class="bs-rcard-skill">${getCharShortSkill(ch)}</span>
           <span class="bs-rcard-podium" aria-hidden="true"></span>
           <span class="bs-run-dust bs-rcard-dust d1" aria-hidden="true"></span>
@@ -11527,7 +11688,7 @@
           </div>
         </div>
         <div class="bs-rcard-rail">
-          <span class="bs-rcard-lv ${unlocked ? (selected ? 'eq' : 'owned') : 'lock'}">${unlocked ? (selected ? '장착' : '보유') : '잠금'}</span>
+          <span class="bs-rcard-lv ${unlocked ? (isMaxLv ? 'max' : (selected ? 'eq' : 'owned')) : 'lock'}">${unlocked ? (isMaxLv ? 'MAX' : `Lv.${lv}`) : '잠금'}</span>
           <div class="bs-rcard-pips" aria-hidden="true">
             <span class="bs-pip p-green${unlocked ? ' on' : ''}"></span>
             <span class="bs-pip p-gold${unlocked ? ' on' : ''}"></span>
@@ -11907,13 +12068,14 @@
             ? `${uiIcon('gem', 'xs')} 전설 천장 ${save.pity.diamond || 0}/15`
             : `${uiIcon('coin', 'xs')} ${chest.goldRange[0]}~${chest.goldRange[1]}G`);
         const r = chest.rates || {};
+        const ppTxt = chest.ppRange ? ` · ${uiIcon('pp', 'xs')} ${chest.ppRange[0]}~${chest.ppRange[1]}` : '';
         const rateSummary = tierId === 'wood'
-          ? `희귀 ${r.rare}% · 영웅 ${r.epic}% · ${uiIcon('gem', 'xs')} ${r.diamond}%`
+          ? `희귀 ${r.rare}% · 영웅 ${r.epic}%${ppTxt}`
           : (tierId === 'silver'
-            ? `희귀 ${r.rare}% · 영웅 ${r.epic}% · ${uiIcon('gem', 'xs')} ${r.diamond}%`
+            ? `희귀 ${r.rare}% · 영웅 ${r.epic}%${ppTxt}`
             : (tierId === 'gold'
-              ? `희귀 ${r.rare}% · 영웅 ${r.epic}% · 전설 ${r.legendary}%`
-              : `영웅 ${r.epic}% · 전설 ${r.legendary}% · ${uiIcon('gem', 'xs')} ${r.diamond}%`));
+              ? `영웅 ${r.epic}% · 전설 ${r.legendary}%${ppTxt}`
+              : `영웅 ${r.epic}% · 전설 ${r.legendary}%${ppTxt}`));
 
         const card = document.createElement('div');
         card.className = `bs-offer-card tier-${tierId}`;
@@ -15527,6 +15689,13 @@
       });
     });
 
+    if (el.btnPpShop) {
+      el.btnPpShop.addEventListener('click', () => {
+        currentShopSubtab = 'chests';
+        switchTab('shop');
+        showToast('상자를 열어 캐릭터 업그레이드용 PP를 획득하세요!');
+      });
+    }
     el.btnGoldShop.addEventListener('click', () => {
       currentShopSubtab = 'gold';
       switchTab('shop');

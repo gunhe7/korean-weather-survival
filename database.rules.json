@@ -17,6 +17,9 @@
         "gems": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 50000)"
         },
+        "pp": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 100000)"
+        },
         "trophies": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 50000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 500)"
         },
@@ -79,7 +82,7 @@
         },
         "charLevels": {
           "$charId": {
-            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10"
           }
         },
         "chestBag": {
