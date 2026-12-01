@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#0d2147" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=20261121hd21" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png?v=20261121hd21" />
-  <link rel="manifest" href="manifest.json?v=20261121hd167" />
+  <link rel="manifest" href="manifest.json?v=20261121hd168" />
   <title>한국 날씨에서 살아남기</title>
   <link rel="preload" as="image" href="assets/studio/yagun_left.png?v=20261121hd59" />
   <link rel="preload" as="image" href="assets/studio/yagun_right.png?v=20261121hd59" />
@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Paperlogy-9Black.ttf" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd167" />
+  <link rel="stylesheet" href="style.css?v=20261121hd168" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -446,7 +446,7 @@
           </div>
           <div class="rank-stats-grid">
             <div class="rank-stat-pill"><span id="rank-stat-lbl-1">현재 티어</span><strong id="rank-stat-tier">브론즈</strong></div>
-            <div class="rank-stat-pill"><span id="rank-stat-lbl-2">보유 트로피</span><strong id="rank-stat-trophies">0</strong></div>
+            <div class="rank-stat-pill"><span id="rank-stat-lbl-2">보유 트로피</span><strong id="rank-stat-trophies"><img src="assets/icons/ico_trophy.png?v=20261121hd168" alt="" class="ui-ico ui-ico-sm comp-trophy-ico" /> 0</strong></div>
             <div class="rank-stat-pill"><span id="rank-stat-lbl-3">1위 우승</span><strong id="rank-stat-wins">0승</strong></div>
             <div class="rank-stat-pill"><span id="rank-stat-lbl-4">경쟁 최고점</span><strong id="rank-stat-compbest">0점</strong></div>
           </div>
@@ -570,7 +570,7 @@
                 </div>
 
                 <button id="btn-comp-lobby-rank" class="comp-ob-stack-btn silver" type="button">
-                  <img src="assets/icons/ico_crown.svg?v=20261121hd156" alt="" class="ui-ico ui-ico-xs" />
+                  <img src="assets/icons/ico_trophy.png?v=20261121hd168" alt="" class="ui-ico ui-ico-sm comp-trophy-ico" />
                   <span>트로피 랭킹</span>
                 </button>
 
@@ -597,7 +597,7 @@
                 <div class="comp-ow-tier-meta">
                   <div id="comp-lobby-tier-name" class="comp-ow-tier-name">브론즈</div>
                   <div class="comp-ow-trophy-total">
-                    <img src="assets/icons/ico_crown.svg?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" />
+                    <img src="assets/icons/ico_trophy.png?v=20261121hd168" alt="" class="ui-ico ui-ico-md comp-trophy-ico" />
                     <strong id="comp-ow-trophy-big">0</strong>
                     <span>트로피</span>
                   </div>
@@ -1163,7 +1163,7 @@
                 <span id="comp-res-delta" class="comp-res-delta ow-res-delta-big up">+36</span>
               </div>
               <div class="ow-res-trophy-sub">
-                <img src="assets/icons/ico_crown.svg?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" />
+                <img src="assets/icons/ico_trophy.png?v=20261121hd168" alt="" class="ui-ico ui-ico-md comp-trophy-ico" />
                 <strong id="comp-res-trophy-total">36</strong>
                 <span class="comp-trophy-unit">트로피</span>
               </div>
@@ -2128,7 +2128,7 @@
                     <img id="mode-comp-tier-img" src="assets/tiers/tier_bronze.png?v=20261121hd156" alt="내 티어" class="bs-ev-tier-img" />
                     <div class="bs-ev-comp-meta">
                       <span id="mode-comp-tier-name" class="bs-ev-comp-tname">브론즈</span>
-                      <span id="mode-comp-trophy-row" class="bs-ev-simple-best">0 트로피</span>
+                      <span id="mode-comp-trophy-row" class="bs-ev-simple-best"><img src="assets/icons/ico_trophy.png?v=20261121hd168" alt="" class="ui-ico ui-ico-sm comp-trophy-ico" /> 0 트로피</span>
                     </div>
                   </div>
                   <div class="bs-ev-simple-play comp">경쟁전 입장</div>
@@ -2341,22 +2341,22 @@
   <!-- Official Firebase Auth SDK (Google Real OAuth) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="js/data.js?v=20261121hd164"></script>
-  <script src="js/ui-icons.js?v=20261121hd164"></script>
+  <script src="js/data.js?v=20261121hd168"></script>
+  <script src="js/ui-icons.js?v=20261121hd168"></script>
   <script src="js/weather-live.js?v=20261121hd156"></script>
   <script src="js/audio.js?v=20261121hd159"></script>
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/online.js?v=20261121hd165"></script>
   <script src="js/renderer.js?v=20261121hd165"></script>
-  <script src="js/game.js?v=20261121hd165"></script>
+  <script src="js/game.js?v=20261121hd168"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd167') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd167');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd168') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd168');
         } catch {}
         swReloading = true;
         location.reload();

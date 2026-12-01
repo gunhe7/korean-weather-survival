@@ -30382,6 +30382,44 @@ body.is-pc-client .ctrl-key-badge {
   }
 }
 
+/* =========================================================================
+   CUSTOM COMPETITIVE TROPHY ICON ALIGNMENT (v20261121hd168)
+   ========================================================================= */
+.comp-trophy-ico {
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1.5px 2px rgba(4, 10, 26, 0.55));
+}
+
+.comp-trophy-val {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.comp-ow-trophy-total .comp-trophy-ico {
+  width: 21px;
+  height: 21px;
+}
+
+.ow-res-trophy-sub .comp-trophy-ico {
+  width: 23px;
+  height: 23px;
+}
+
+@media (max-height: 500px) {
+  .comp-ow-trophy-total .comp-trophy-ico {
+    width: 15px;
+    height: 15px;
+  }
+
+  .ow-res-trophy-sub .comp-trophy-ico {
+    width: 17px;
+    height: 17px;
+  }
+}
+
 
 
 

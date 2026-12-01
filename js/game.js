@@ -5589,7 +5589,7 @@
       el.modeCompTierName.style.color = myTier.color;
     }
     if (el.modeCompTrophyRow) {
-      el.modeCompTrophyRow.textContent = `${myTrophies.toLocaleString('ko-KR')} 트로피`;
+      el.modeCompTrophyRow.innerHTML = `${uiIcon('trophy', 'sm', 'comp-trophy-ico')} ${myTrophies.toLocaleString('ko-KR')} 트로피`;
     }
     if (el.modeTodayBestRow) {
       el.modeTodayBestRow.textContent = `오늘 최고 ${dayBest.toLocaleString('ko-KR')}점`;
@@ -6084,7 +6084,7 @@
               <span class="bs-fr-tag-chip">#${escapeNickHtml(inviter.friendKey)}</span>
             </div>
             <div class="bs-fr-stats-line">
-              <span class="bs-fr-stat-trophy">${tInfo.name} · ${(inviter.trophies || 0).toLocaleString('ko-KR')} 트로피</span>
+              <span class="bs-fr-stat-trophy">${tInfo.name} · ${uiIcon('trophy', 'xs', 'comp-trophy-ico')} ${(inviter.trophies || 0).toLocaleString('ko-KR')}</span>
               <span>최고 ${(inviter.bestScore || 0).toLocaleString('ko-KR')}점</span>
             </div>
           </div>
@@ -6215,7 +6215,7 @@
               <span class="bs-fr-tag-chip">#${escapeNickHtml(u.friendKey)}</span>
             </div>
             <div class="bs-fr-stats-line">
-              <span class="bs-fr-stat-trophy">${tInfo.name} · ${(u.trophies || 0).toLocaleString('ko-KR')} 트로피</span>
+              <span class="bs-fr-stat-trophy">${tInfo.name} · ${uiIcon('trophy', 'xs', 'comp-trophy-ico')} ${(u.trophies || 0).toLocaleString('ko-KR')}</span>
               <span>최고 ${(u.bestScore || 0).toLocaleString('ko-KR')}점</span>
               <span class="bs-fr-stat-status${isOnline ? ' online' : ''}">${statusTxt}</span>
             </div>
@@ -6544,7 +6544,7 @@
       const nameHtml = renderNameplateHtml(entry.nickname, entry.nameFrame, entry.nameColor, 'md', 'podium-plain-name');
       const eTier = isTrophyMode ? DATA.getCompTier(entry.trophies || 0) : null;
       const chipHtml = isTrophyMode
-        ? `<span class="podium-score-chip trophy"><img src="${getTierImgUrl(eTier)}" alt="${eTier.name}" class="podium-tier-ico" />${(entry.trophies || 0).toLocaleString('ko-KR')}</span>`
+        ? `<span class="podium-score-chip trophy"><img src="${getTierImgUrl(eTier)}" alt="${eTier.name}" class="podium-tier-ico" />${uiIcon('trophy', 'xs', 'comp-trophy-ico')}${(entry.trophies || 0).toLocaleString('ko-KR')}</span>`
         : `<span class="podium-score-chip">${(entry.score || 0).toLocaleString('ko-KR')}점</span>`;
       return `
         <div class="podium-slot pos-${posRank}">
@@ -7164,7 +7164,7 @@
             <span>내 순위 <strong>${myEntry ? `${myEntry.rank}위` : '미참여'}</strong></span>
             <span class="comp-tier-badge" style="color:${myTier.color};border-color:${myTier.color}">${myTier.name}</span>
           </div>
-          <div class="comp-rk-my-sub">${myTrophies.toLocaleString('ko-KR')} 트로피 · ${save.compWins || 0}승 / ${save.compMatches || 0}전</div>
+          <div class="comp-rk-my-sub">${uiIcon('trophy', 'xs', 'comp-trophy-ico')} ${myTrophies.toLocaleString('ko-KR')} 트로피 · ${save.compWins || 0}승 / ${save.compMatches || 0}전</div>
         </div>
       `;
     }
@@ -7209,7 +7209,7 @@
           </div>
           <div class="rank-row-sub">${subLine}</div>
         </div>
-        <div class="rank-row-score comp-trophy-score">${(entry.trophies || 0).toLocaleString('ko-KR')}<span>트로피</span></div>
+        <div class="rank-row-score comp-trophy-score"><div class="comp-trophy-val">${uiIcon('trophy', 'sm', 'comp-trophy-ico')}${(entry.trophies || 0).toLocaleString('ko-KR')}</div><span>트로피</span></div>
       `;
       el.compRkModalList.appendChild(row);
     });
@@ -7703,7 +7703,7 @@
               <span class="bs-fr-tag-chip">#${escapeNickHtml(u.friendKey)}</span>
             </div>
             <div class="bs-fr-stats-line">
-              <span class="bs-fr-stat-trophy">${tInfo.name} · ${(u.trophies || 0).toLocaleString('ko-KR')} 트로피</span>
+              <span class="bs-fr-stat-trophy">${tInfo.name} · ${uiIcon('trophy', 'xs', 'comp-trophy-ico')} ${(u.trophies || 0).toLocaleString('ko-KR')}</span>
             </div>
           </div>
         </div>
@@ -10369,7 +10369,7 @@
         el.rankMyTierPill.style.borderColor = myTier.color;
       }
       if (el.rankMyScoreLine) {
-        el.rankMyScoreLine.textContent = `${myTrophies.toLocaleString('ko-KR')} 트로피 · ${save.compWins || 0}승 / ${save.compMatches || 0}전 · 최고 ${(save.compBestScore || 0).toLocaleString('ko-KR')}점`;
+        el.rankMyScoreLine.innerHTML = `${uiIcon('trophy', 'xs', 'comp-trophy-ico')} ${myTrophies.toLocaleString('ko-KR')} 트로피 · ${save.compWins || 0}승 / ${save.compMatches || 0}전 · 최고 ${(save.compBestScore || 0).toLocaleString('ko-KR')}점`;
       }
       if (el.rankStatLbl1) el.rankStatLbl1.textContent = '현재 티어';
       if (el.rankStatLbl2) el.rankStatLbl2.textContent = '보유 트로피';
@@ -10379,7 +10379,7 @@
         el.rankStatTier.textContent = myTier.name;
         el.rankStatTier.style.color = myTier.color;
       }
-      if (el.rankStatTrophies) el.rankStatTrophies.textContent = myTrophies.toLocaleString('ko-KR');
+      if (el.rankStatTrophies) el.rankStatTrophies.innerHTML = `${uiIcon('trophy', 'sm', 'comp-trophy-ico')} ${myTrophies.toLocaleString('ko-KR')}`;
       if (el.rankStatWins) el.rankStatWins.textContent = `${save.compWins || 0}승`;
       if (el.rankStatCompbest) el.rankStatCompbest.textContent = `${(save.compBestScore || 0).toLocaleString('ko-KR')}점`;
 
@@ -10485,7 +10485,7 @@
             </div>
             <div class="rank-row-sub">${subLine}</div>
           </div>
-          <div class="rank-row-score comp-trophy-score">${(entry.trophies || 0).toLocaleString('ko-KR')}<span>트로피</span></div>
+          <div class="rank-row-score comp-trophy-score"><div class="comp-trophy-val">${uiIcon('trophy', 'sm', 'comp-trophy-ico')}${(entry.trophies || 0).toLocaleString('ko-KR')}</div><span>트로피</span></div>
         `;
         el.rankBoardList.appendChild(row);
       });

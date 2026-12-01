@@ -283,7 +283,7 @@ window.RUN_DATA = (function () {
     { id: 'weekly_dist', metric: 'dist', title: '누적 25,000m 달리기', icon: '', iconKey: 'm_dist', target: 25000, unit: 'm', rewardChest: 'diamond' },
     { id: 'weekly_runs', metric: 'runs', title: '생존 도전 25회 플레이', icon: '', iconKey: 'm_play', target: 25, unit: '회', rewardChest: 'diamond' },
     { id: 'weekly_dodges', metric: 'dodges', title: '장애물 450회 회피', icon: '', iconKey: 'm_dodge', target: 450, unit: '회', rewardChest: 'diamond' },
-    { id: 'weekly_comp_wins', metric: 'compWins', title: '경쟁전 10승 달성', icon: '', iconKey: 'crown', target: 10, unit: '승', rewardChest: 'diamond' },
+    { id: 'weekly_comp_wins', metric: 'compWins', title: '경쟁전 10승 달성', icon: '', iconKey: 'trophy', target: 10, unit: '승', rewardChest: 'diamond' },
     { id: 'weekly_year2', metric: 'year2Runs', title: '2년 차 이상 생존 10회', icon: '', iconKey: 'crown', target: 10, unit: '회', rewardChest: 'diamond' }
   ];
 
@@ -533,8 +533,8 @@ window.RUN_DATA = (function () {
     { id: 'ach_dodges_3000', icon: '', iconKey: 'm_dodge', title: '회피의 화신', desc: '누적 장애물 3,000회 회피', metric: 'totalDodgesEver', target: 3000, rewardChest: 'gold' },
     { id: 'ach_combo_50', icon: '', iconKey: 'm_dodge', title: '무결점 반사신경', desc: '장애물 50연속 회피 성공', metric: 'maxDodgeComboEver', target: 50, rewardChest: 'diamond' },
     { id: 'ach_coins_10k', icon: '', iconKey: 'coin', title: '황금 재벌', desc: '누적 코인 10,000개 수집', metric: 'totalCoinsEver', target: 10000, rewardChest: 'gold' },
-    { id: 'ach_comp_wins_30', icon: '', iconKey: 'crown', title: '경쟁전 승부사', desc: '경쟁전 누적 30승 달성', metric: 'compWins', target: 30, rewardChest: 'gold' },
-    { id: 'ach_comp_wins_150', icon: '', iconKey: 'crown', title: '트로피 정복자', desc: '경쟁전 누적 150승 달성', metric: 'compWins', target: 150, rewardChest: 'diamond' },
+    { id: 'ach_comp_wins_30', icon: '', iconKey: 'trophy', title: '경쟁전 승부사', desc: '경쟁전 누적 30승 달성', metric: 'compWins', target: 30, rewardChest: 'gold' },
+    { id: 'ach_comp_wins_150', icon: '', iconKey: 'trophy', title: '트로피 정복자', desc: '경쟁전 누적 150승 달성', metric: 'compWins', target: 150, rewardChest: 'diamond' },
     { id: 'ach_att_30', icon: '', iconKey: 'check', title: '개근의 전설', desc: '누적 30일 출석 달성', metric: 'totalAttendanceDays', target: 30, rewardChest: 'diamond' },
     { id: 'ach_chars_all', icon: '', iconKey: 'crown', title: 'K-날씨 올컬렉터', desc: '캐릭터 6종 전체 수집 완료', metric: 'unlockedCount', target: 6, rewardChest: 'diamond' },
     { id: 'ach_skins_15', icon: '', iconKey: 'crown', title: 'K-패셔니스타', desc: '스킨 15종 이상 수집', metric: 'unlockedSkinCount', target: 15, rewardChest: 'diamond' }
