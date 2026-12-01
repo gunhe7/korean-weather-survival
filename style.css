@@ -31848,9 +31848,7 @@ body.is-pc-client .ctrl-key-badge {
 .intro-switch-btn::before,
 .login-provider-btn::before,
 .login-nick-save::before,
-.rotate-fs-btn::before,
-#app-header .res-pill.gold-res-pill .bs-res-plus::before,
-#app-header .res-pill.gem-res-pill .bs-res-plus::before {
+.rotate-fs-btn::before {
   display: none !important;
   content: none !important;
 }
@@ -31895,43 +31893,7 @@ body.is-pc-client .ctrl-key-badge {
     inset 0 -1.5px 0 rgba(59, 91, 174, 0.4) !important;
 }
 
-#app-header .res-pill.pp-res-pill,
-#app-header .res-pill.gold-res-pill,
-#app-header .res-pill.gem-res-pill {
-  border-color: var(--mb-ink) !important;
-  background: var(--mb-sheen-card), var(--mb-grad-navy) !important;
-  box-shadow:
-    0 4px 0 var(--mb-ink),
-    0 6px 12px rgba(3, 8, 22, 0.42),
-    inset 0 2.5px 0 rgba(126, 176, 255, 0.44),
-    inset 0 -3px 0 #0a1334,
-    inset 0 0 0 1.5px rgba(59, 91, 174, 0.38) !important;
-}
-
-#app-header .res-pill .res-plus {
-  border-color: var(--mb-ink) !important;
-  background: var(--mb-sheen-btn), var(--mb-grad-green) !important;
-  box-shadow:
-    0 2.5px 0 var(--mb-ink),
-    inset 0 1.5px 0 rgba(206, 255, 216, 0.85),
-    inset 0 -2.5px 0 #08591c !important;
-}
-
-#app-header .res-pill .res-plus.gem {
-  background: var(--mb-sheen-btn), var(--mb-grad-cyan) !important;
-  box-shadow:
-    0 2.5px 0 var(--mb-ink),
-    inset 0 1.5px 0 rgba(186, 252, 255, 0.86),
-    inset 0 -2.5px 0 #0034b0 !important;
-}
-
-#app-header .res-pill .res-plus.pp {
-  background: var(--mb-sheen-btn), var(--mb-grad-purple) !important;
-  box-shadow:
-    0 2.5px 0 var(--mb-ink),
-    inset 0 1.5px 0 rgba(248, 214, 255, 0.82),
-    inset 0 -2.5px 0 #5b1191 !important;
-}
+/* Currency display boxes (#app-header .res-pill & .bs-char-cur-pill) keep original dark-black design */
 
 /* Home Stage Overhead Pills & Season Pass Dock Meta */
 .bs-power-tag,
@@ -31960,7 +31922,6 @@ body.is-pc-client .ctrl-key-badge {
    ------------------------------------------------------------------------- */
 .bs-char-nav-btn,
 .bs-char-hanger-pill,
-.bs-char-cur-pill,
 .comp-lt-ribbon,
 .bs-hdr-pill,
 .bs-prob-btn,
@@ -32000,7 +31961,6 @@ body.is-pc-client .ctrl-key-badge {
   color: #e6f2ff;
 }
 
-.bs-char-cur-pill,
 .comp-lt-ribbon {
   background: var(--mb-sheen-card), var(--mb-grad-navy) !important;
 }
