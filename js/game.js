@@ -6320,11 +6320,31 @@
         : (snap.source === 'kma_live' ? 'LIVE' : '추정');
       el.weatherHeroLiveTag.classList.toggle('offline', snap.source !== 'kma_live');
     }
-    if (el.weatherHeroTemp) el.weatherHeroTemp.textContent = `${snap.tempC.toFixed(1)}°C`;
+    if (el.weatherHeroTemp) el.weatherHeroTemp.textContent = `${Math.round(snap.tempC)}°`;
     if (el.weatherHeroDesc) el.weatherHeroDesc.textContent = `${mods.desc.label} · 대기 ${mods.airGrade.grade}`;
     if (el.weatherHeroMeta) {
-      el.weatherHeroMeta.textContent = `습도 ${snap.humidity}% · 바람 ${snap.windMs.toFixed(1)}m/s`;
+      const feelsNum = Number.isFinite(Number(snap.feelsLikeC)) ? Math.round(Number(snap.feelsLikeC)) : Math.round(snap.tempC);
+      el.weatherHeroMeta.textContent = `체감 ${feelsNum}° · 습도 ${snap.humidity}% · 바람 ${snap.windMs.toFixed(1)}m/s`;
     }
+
+    const awFeels = document.getElementById('aw-val-feels');
+    const awSubFeels = document.getElementById('aw-sub-feels');
+    const awWind = document.getElementById('aw-val-wind');
+    const awSubWind = document.getElementById('aw-sub-wind');
+    const awHumid = document.getElementById('aw-val-humid');
+    const awSubHumid = document.getElementById('aw-sub-humid');
+    const awAir = document.getElementById('aw-val-air');
+    const awSubAir = document.getElementById('aw-sub-air');
+    const feelsVal = Number.isFinite(Number(snap.feelsLikeC)) ? Number(snap.feelsLikeC) : Number(snap.tempC || 0);
+    const gustVal = Number.isFinite(Number(snap.gustMs)) ? Number(snap.gustMs) : Number(snap.windMs || 0);
+    if (awFeels) awFeels.textContent = `${feelsVal.toFixed(1)}°`;
+    if (awSubFeels) awSubFeels.textContent = `${mods.season.name} · 실측 ${snap.tempC.toFixed(1)}°`;
+    if (awWind) awWind.textContent = `${snap.windMs.toFixed(1)} m/s`;
+    if (awSubWind) awSubWind.textContent = `돌풍 ${gustVal.toFixed(1)} m/s`;
+    if (awHumid) awHumid.textContent = `${snap.humidity}%`;
+    if (awSubHumid) awSubHumid.textContent = snap.precipMm > 0 ? `강수 ${snap.precipMm.toFixed(1)}mm` : `구름 ${snap.cloudCover || 0}%`;
+    if (awAir) awAir.textContent = mods.airGrade.grade;
+    if (awSubAir) awSubAir.textContent = `PM10 ${snap.pm10 || 0} · PM2.5 ${snap.pm25 || 0}`;
 
     if (el.weatherBuffGrid) {
       el.weatherBuffGrid.innerHTML = '';
@@ -17401,29 +17421,33 @@
     });
     document.addEventListener('fullscreenchange', renderSettingsUI);
 
-    el.btnPrevChar.addEventListener('click', () => {
-      SFX.click();
-      previewCharIdx = (previewCharIdx - 1 + DATA.CHARACTERS.length) % DATA.CHARACTERS.length;
-      const ch = DATA.CHARACTERS[previewCharIdx];
-      if (isCharUnlocked(ch.id)) {
-        save.selectedChar = ch.id;
-        persistSave();
-        renderProfileUI();
-      }
-      renderHomeCharStage();
-    });
+    if (el.btnPrevChar) {
+      el.btnPrevChar.addEventListener('click', () => {
+        SFX.click();
+        previewCharIdx = (previewCharIdx - 1 + DATA.CHARACTERS.length) % DATA.CHARACTERS.length;
+        const ch = DATA.CHARACTERS[previewCharIdx];
+        if (isCharUnlocked(ch.id)) {
+          save.selectedChar = ch.id;
+          persistSave();
+          renderProfileUI();
+        }
+        renderHomeCharStage();
+      });
+    }
 
-    el.btnNextChar.addEventListener('click', () => {
-      SFX.click();
-      previewCharIdx = (previewCharIdx + 1) % DATA.CHARACTERS.length;
-      const ch = DATA.CHARACTERS[previewCharIdx];
-      if (isCharUnlocked(ch.id)) {
-        save.selectedChar = ch.id;
-        persistSave();
-        renderProfileUI();
-      }
-      renderHomeCharStage();
-    });
+    if (el.btnNextChar) {
+      el.btnNextChar.addEventListener('click', () => {
+        SFX.click();
+        previewCharIdx = (previewCharIdx + 1) % DATA.CHARACTERS.length;
+        const ch = DATA.CHARACTERS[previewCharIdx];
+        if (isCharUnlocked(ch.id)) {
+          save.selectedChar = ch.id;
+          persistSave();
+          renderProfileUI();
+        }
+        renderHomeCharStage();
+      });
+    }
 
     el.btnPlayStart.addEventListener('click', () => {
       try {

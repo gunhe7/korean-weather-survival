@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#0d2147" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=20261121hd21" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png?v=20261121hd21" />
-  <link rel="manifest" href="manifest.json?v=20261121hd173" />
+  <link rel="manifest" href="manifest.json?v=20261121hd174" />
   <title>한국 날씨에서 살아남기</title>
   <link rel="preload" as="image" href="assets/studio/yagun_left.png?v=20261121hd59" />
   <link rel="preload" as="image" href="assets/studio/yagun_right.png?v=20261121hd59" />
@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Paperlogy-9Black.ttf" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd173" />
+  <link rel="stylesheet" href="style.css?v=20261121hd174" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -270,8 +270,8 @@
           <div class="bs-home-right-dock">
             <button id="btn-home-weather" class="bs-right-dock-btn weather-dock-btn dock-spr-btn" type="button" aria-label="실시간 날씨 정보 열기" title="실시간 기상청 날씨">
               <span class="dock-spr-stack">
-                <img src="assets/ui/btn_weather_up.png?v=20261121hd167" alt="날씨" class="dock-spr up" />
-                <img src="assets/ui/btn_weather_down.png?v=20261121hd167" alt="" class="dock-spr down" aria-hidden="true" />
+                <img src="assets/ui/btn_weather_up.png?v=20261121hd174" width="384" height="244" alt="날씨" class="dock-spr up" />
+                <img src="assets/ui/btn_weather_down.png?v=20261121hd174" width="384" height="244" alt="" class="dock-spr down" aria-hidden="true" />
               </span>
               <span id="home-weather-btn-ico" class="bs-rd-hidden-meta" aria-hidden="true"></span>
               <span id="home-weather-btn-temp" class="bs-rd-hidden-meta">--°C</span>
@@ -279,8 +279,8 @@
 
             <button id="btn-home-friends" class="bs-right-dock-btn friends-dock-btn dock-spr-btn" type="button" aria-label="친구 목록 및 추가 열기" title="친구 추가 · 배틀태그">
               <span class="dock-spr-stack">
-                <img src="assets/ui/btn_friends_up.png?v=20261121hd167" alt="친구" class="dock-spr up" />
-                <img src="assets/ui/btn_friends_down.png?v=20261121hd167" alt="" class="dock-spr down" aria-hidden="true" />
+                <img src="assets/ui/btn_friends_up.png?v=20261121hd174" width="384" height="244" alt="친구" class="dock-spr up" />
+                <img src="assets/ui/btn_friends_down.png?v=20261121hd174" width="384" height="244" alt="" class="dock-spr down" aria-hidden="true" />
               </span>
               <span id="home-friends-btn-count" class="bs-rd-hidden-meta">0명</span>
               <span id="home-friends-dot" class="bs-rd-dot hidden" aria-hidden="true">0</span>
@@ -302,10 +302,6 @@
 
             <!-- Standing Hero on Glowing 3D Circular Pedestal -->
             <div class="bs-podium-row">
-              <button id="btn-prev-char" class="bs-side-arrow left" type="button" aria-label="이전 캐릭터">
-                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10.5 2.5L5 8l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
-
               <button id="btn-home-char-info" class="bs-podium-btn" type="button" title="캐릭터 능력 및 스킨 보기">
                 <img id="home-hero-aura" src="" alt="" class="bs-hero-aura hidden" aria-hidden="true" />
                 <img id="home-hero-img" src="assets/chars/yellow_run_0.png?v=20261121hd156" alt="선택 캐릭터" class="bs-hero-img running-hero" />
@@ -314,10 +310,6 @@
                 <div class="bs-podium-ring">
                   <div class="bs-podium-inner"></div>
                 </div>
-              </button>
-
-              <button id="btn-next-char" class="bs-side-arrow right" type="button" aria-label="다음 캐릭터">
-                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5.5 2.5L11 8l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </button>
             </div>
           </div>
@@ -2307,30 +2299,82 @@
             </button>
           </div>
         </div>
-        <div class="modal-body bs-weather-modal-body">
-          <div id="weather-live-hero" class="weather-live-hero">
-            <div class="wlh-city-row">
-              <strong id="weather-hero-city">서울</strong>
+        <div class="modal-body bs-weather-modal-body aw-weather-body">
+          <!-- Apple Weather Style Centered Top Hero -->
+          <div id="weather-live-hero" class="weather-live-hero aw-hero">
+            <div class="wlh-city-row aw-city-row">
+              <strong id="weather-hero-city" class="aw-city">서울</strong>
               <span id="weather-hero-season" class="wlh-season-pill">봄</span>
               <span id="weather-hero-live-tag" class="wlh-live-tag">LIVE</span>
             </div>
 
-            <div class="wlh-main">
-              <div id="weather-hero-icon" class="wlh-icon" aria-hidden="true"></div>
-              <div class="wlh-temp-col">
-                <span id="weather-hero-temp" class="wlh-temp">--°C</span>
-                <span id="weather-hero-desc" class="wlh-desc">날씨 불러오는 중</span>
-              </div>
+            <div class="aw-temp-row">
+              <div id="weather-hero-icon" class="wlh-icon aw-hero-ico" aria-hidden="true"></div>
+              <span id="weather-hero-temp" class="wlh-temp aw-big-temp">--°</span>
             </div>
 
-            <div id="weather-hero-meta" class="wlh-meta">습도 --% · 바람 --m/s</div>
-
-            <button id="btn-weather-play-today" class="cr-gold-btn weather-play-cta" type="button">오늘의 날씨 플레이</button>
+            <div id="weather-hero-desc" class="wlh-desc aw-cond">날씨 불러오는 중</div>
+            <div id="weather-hero-meta" class="wlh-meta aw-submeta">체감 --° · 습도 --% · 바람 --m/s</div>
           </div>
 
-          <div class="bs-weather-effects-col">
-            <div id="weather-mod-summary" class="weather-mod-summary"></div>
-            <div id="weather-buff-grid" class="weather-buff-grid"></div>
+          <!-- Apple Weather Style Full-Width Summary & Play Bar -->
+          <div class="aw-summary-card">
+            <div class="aw-summary-left">
+              <div class="aw-card-kicker">
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M8 1.5l1.9 4.1 4.5.5-3.3 3 0.9 4.4L8 11.3 4 13.5l0.9-4.4-3.3-3 4.5-.5z" fill="#ffe14a"/></svg>
+                <span>오늘의 날씨 적용 보너스</span>
+              </div>
+              <div id="weather-mod-summary" class="weather-mod-summary aw-mod-pills"></div>
+            </div>
+            <button id="btn-weather-play-today" class="cr-gold-btn weather-play-cta aw-play-cta" type="button">오늘의 날씨 플레이</button>
+          </div>
+
+          <!-- Apple Weather Style 4-Tile Bento Metric Grid -->
+          <div class="aw-bento-metrics">
+            <div class="aw-metric-tile">
+              <div class="aw-card-kicker">
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M8 2a2 2 0 0 0-2 2v5.3a3.2 3.2 0 1 0 4 0V4a2 2 0 0 0-2-2z" fill="none" stroke="#8fd8ff" stroke-width="1.6"/><circle cx="8" cy="11.5" r="1.5" fill="#ffe14a"/></svg>
+                <span>체감 온도</span>
+              </div>
+              <strong id="aw-val-feels" class="aw-metric-val">--°</strong>
+              <span id="aw-sub-feels" class="aw-metric-sub">현재 계절</span>
+            </div>
+
+            <div class="aw-metric-tile">
+              <div class="aw-card-kicker">
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M2 6h8.5a2 2 0 1 0-1.6-3.2M2 9.5h11a1.8 1.8 0 1 1-1.4 2.9M2 12.5h5.5" fill="none" stroke="#8fd8ff" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <span>바람</span>
+              </div>
+              <strong id="aw-val-wind" class="aw-metric-val">-- m/s</strong>
+              <span id="aw-sub-wind" class="aw-metric-sub">돌풍 -- m/s</span>
+            </div>
+
+            <div class="aw-metric-tile">
+              <div class="aw-card-kicker">
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M8 2C5.4 5.4 4 7.6 4 9.8a4 4 0 0 0 8 0C12 7.6 10.6 5.4 8 2z" fill="#62d2ff" stroke="#071022" stroke-width="1.1"/></svg>
+                <span>습도</span>
+              </div>
+              <strong id="aw-val-humid" class="aw-metric-val">--%</strong>
+              <span id="aw-sub-humid" class="aw-metric-sub">구름 --%</span>
+            </div>
+
+            <div class="aw-metric-tile">
+              <div class="aw-card-kicker">
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="#7ef5b4" stroke-width="1.6"/><circle cx="8" cy="8" r="2.2" fill="#7ef5b4"/></svg>
+                <span>대기질</span>
+              </div>
+              <strong id="aw-val-air" class="aw-metric-val">보통</strong>
+              <span id="aw-sub-air" class="aw-metric-sub">미세 -- · 초미세 --</span>
+            </div>
+          </div>
+
+          <!-- Apple Weather Style 2x2 Active Game Weather Effects Bento Section -->
+          <div class="aw-effects-panel">
+            <div class="aw-card-kicker">
+              <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M9.5 1.5L4 9h4l-1.5 5.5L12 7H8l1.5-5.5z" fill="#62d2ff"/></svg>
+              <span>실시간 날씨 효과 상세</span>
+            </div>
+            <div id="weather-buff-grid" class="weather-buff-grid aw-buff-grid"></div>
           </div>
         </div>
       </div>
@@ -2474,15 +2518,15 @@
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/online.js?v=20261121hd165"></script>
   <script src="js/renderer.js?v=20261121hd165"></script>
-  <script src="js/game.js?v=20261121hd168"></script>
+  <script src="js/game.js?v=20261121hd174"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd173') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd173');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd174') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd174');
         } catch {}
         swReloading = true;
         location.reload();

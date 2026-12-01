@@ -30236,15 +30236,29 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 /* =========================================================================
-   CUSTOM SPRITE WEATHER & FRIENDS RIGHT-DOCK BUTTONS (v20261121hd167)
+   CUSTOM SPRITE WEATHER & FRIENDS RIGHT-DOCK BUTTONS (v20261121hd174)
+   WebKit/iOS Safari Bulletproof In-Flow Sprite Stack (Zero Height Collapse)
    ========================================================================= */
 .bs-home-right-dock {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  z-index: 16;
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 6px;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto;
 }
 
 .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn {
   position: relative;
-  display: block;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   width: 96px !important;
   min-width: 96px !important;
   max-width: 96px !important;
@@ -30259,8 +30273,8 @@ body.is-pc-client .ctrl-key-badge {
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  filter: drop-shadow(0 3px 6px rgba(4, 10, 28, 0.44));
-  transition: transform 0.08s ease, filter 0.12s ease;
+  filter: none !important;
+  transition: transform 0.08s ease;
 }
 
 .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn::before,
@@ -30272,42 +30286,57 @@ body.is-pc-client .ctrl-key-badge {
 .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn .dock-spr-stack {
   position: relative;
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 96px;
+  height: 61px;
+  flex-shrink: 0;
   pointer-events: none;
 }
 
 .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn .dock-spr {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
   image-rendering: auto;
   pointer-events: none;
-  transition: opacity 0.06s ease;
+  filter: drop-shadow(0 3px 5px rgba(4, 10, 28, 0.45));
+  transition: opacity 0.06s ease, filter 0.12s ease;
 }
 
 .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn .dock-spr.up {
+  position: relative;
+  z-index: 1;
   opacity: 1;
 }
 
 .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn .dock-spr.down {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
   opacity: 0;
 }
 
 @media (hover: hover) {
   .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn:hover {
-    filter: brightness(1.06) drop-shadow(0 4px 8px rgba(4, 10, 28, 0.5));
     transform: translateY(-1px);
+  }
+
+  .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn:hover .dock-spr {
+    filter: brightness(1.06) drop-shadow(0 4px 8px rgba(4, 10, 28, 0.52));
   }
 }
 
 .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn:active {
   transform: translateY(2px) scale(0.97);
-  filter: drop-shadow(0 1.5px 3px rgba(4, 10, 28, 0.42));
   box-shadow: none !important;
+}
+
+.bs-home-right-dock .bs-right-dock-btn.dock-spr-btn:active .dock-spr {
+  filter: drop-shadow(0 1.5px 3px rgba(4, 10, 28, 0.42));
 }
 
 .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn:active .dock-spr.up {
@@ -30318,17 +30347,11 @@ body.is-pc-client .ctrl-key-badge {
   opacity: 1;
 }
 
+#home-weather-btn-ico,
+#home-weather-btn-temp,
+#home-friends-btn-count,
 .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn .bs-rd-hidden-meta {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-  pointer-events: none;
+  display: none !important;
 }
 
 .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn .bs-rd-dot {
@@ -30350,6 +30373,11 @@ body.is-pc-client .ctrl-key-badge {
     padding: 0 !important;
     border-radius: 0 !important;
   }
+
+  .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn .dock-spr-stack {
+    width: 76px;
+    height: 48px;
+  }
 }
 
 @media (orientation: portrait) and (max-width: 739px) {
@@ -30365,10 +30393,17 @@ body.is-pc-client .ctrl-key-badge {
     padding: 0 !important;
     border-radius: 0 !important;
   }
+
+  .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn .dock-spr-stack {
+    width: 82px;
+    height: 52px;
+  }
 }
 
 @media (min-width: 740px) and (min-height: 620px) {
   .bs-home-right-dock {
+    top: 8px;
+    right: 6px;
     gap: 8px;
   }
 
@@ -30379,6 +30414,11 @@ body.is-pc-client .ctrl-key-badge {
     height: 75px !important;
     padding: 0 !important;
     border-radius: 0 !important;
+  }
+
+  .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn .dock-spr-stack {
+    width: 118px;
+    height: 75px;
   }
 }
 
@@ -31433,6 +31473,299 @@ body.is-pc-client .ctrl-key-badge {
   .comp-lobby-play-sheen {
     animation: none !important;
   }
+}
+
+/* =========================================================================
+   APPLE WEATHER APP STYLE LAYOUT FOR LIVE WEATHER MODAL (v20261121hd174)
+   Preserves Original Royal Navy & Brawl Stars Arcade Aesthetic
+   ========================================================================= */
+#weather-overlay .bs-weather-modal {
+  width: min(620px, 94vw) !important;
+  max-height: 92dvh !important;
+}
+
+#weather-overlay .bs-weather-modal-body.aw-weather-body {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  padding: 12px 14px 14px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  background:
+    radial-gradient(ellipse 85% 44% at 50% 0%, rgba(74, 178, 255, 0.34) 0%, rgba(28, 71, 153, 0.16) 46%, rgba(10, 24, 59, 0) 76%),
+    linear-gradient(180deg, #1b4e9e 0%, #112d66 48%, #0a193d 100%) !important;
+}
+
+/* 1. Centered Apple Weather Signature Hero Stack */
+#weather-overlay .weather-live-hero.aw-hero {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 3px !important;
+  padding: 10px 12px 8px !important;
+  border-radius: 15px !important;
+  border: 2.5px solid #071022 !important;
+  background: linear-gradient(180deg, rgba(46, 128, 224, 0.56) 0%, rgba(20, 62, 134, 0.62) 100%) !important;
+  box-shadow: 0 4px 0 #071022, inset 0 1.5px 0 rgba(200, 238, 255, 0.42) !important;
+  flex-shrink: 0;
+}
+
+#weather-overlay .aw-city-row {
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+#weather-overlay .aw-city {
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.2px;
+  color: #ffffff;
+  text-shadow: 0 2px 0 #071022;
+}
+
+#weather-overlay .aw-temp-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 2px 0;
+}
+
+#weather-overlay .aw-hero-ico {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 13px !important;
+  background: rgba(7, 18, 42, 0.42) !important;
+  border: 2px solid rgba(176, 226, 255, 0.36) !important;
+}
+
+#weather-overlay .aw-hero-ico svg {
+  width: 34px;
+  height: 34px;
+}
+
+#weather-overlay .aw-big-temp {
+  font-size: 52px !important;
+  font-weight: 900 !important;
+  line-height: 0.96 !important;
+  letter-spacing: -2px !important;
+  color: #ffffff !important;
+  text-shadow:
+    -2px -2px 0 #071022,
+     2px -2px 0 #071022,
+    -2px  2px 0 #071022,
+     2px  2px 0 #071022,
+     0px  4px 0 #071022 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+#weather-overlay .aw-cond {
+  font-size: 13.5px !important;
+  font-weight: 900 !important;
+  color: #e4f5ff !important;
+  text-shadow: 0 1.5px 0 #071022;
+  margin-top: 1px !important;
+}
+
+#weather-overlay .aw-submeta {
+  margin-top: 2px;
+  padding: 2px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(7, 17, 40, 0.56) !important;
+  border: 1.5px solid rgba(142, 206, 255, 0.32) !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  color: #cfe8ff !important;
+}
+
+/* Shared Apple Weather Widget Header Kicker */
+.aw-card-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  color: #93ccff;
+  text-shadow: 0 1px 0 #071022;
+}
+
+/* 2. Full-Width Summary & Play Action Card */
+.aw-summary-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 14px;
+  border: 2.5px solid #071022;
+  background: linear-gradient(180deg, rgba(24, 56, 118, 0.92) 0%, rgba(14, 34, 76, 0.96) 100%);
+  box-shadow: 0 4px 0 #071022, inset 0 1.5px 0 rgba(176, 224, 255, 0.28);
+  flex-shrink: 0;
+}
+
+.aw-summary-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+#weather-overlay .aw-mod-pills {
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  gap: 5px !important;
+}
+
+#weather-overlay .aw-play-cta {
+  width: auto !important;
+  min-width: 150px;
+  flex-shrink: 0;
+  padding: 9px 14px !important;
+  font-size: 13.5px !important;
+}
+
+/* 3. Apple Weather 4-Tile Bento Metric Widgets */
+.aw-bento-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.aw-metric-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 13px;
+  border: 2.2px solid #071022;
+  background: linear-gradient(180deg, #1b3f82 0%, #102654 100%);
+  box-shadow: 0 3.5px 0 #071022, inset 0 1.5px 0 rgba(178, 226, 255, 0.25);
+  min-width: 0;
+}
+
+.aw-metric-val {
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #ffffff;
+  text-shadow: 0 2px 0 #071022;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.aw-metric-sub {
+  font-size: 10px;
+  font-weight: 800;
+  color: #b4d8ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* 4. Active Weather Effects 2x2 Bento Panel */
+.aw-effects-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  border: 2.5px solid #071022;
+  background: rgba(8, 20, 48, 0.72);
+  box-shadow: 0 4px 0 #071022, inset 0 1.5px 0 rgba(162, 214, 255, 0.2);
+  flex-shrink: 0;
+}
+
+#weather-overlay .aw-buff-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 7px !important;
+  flex: none !important;
+}
+
+#weather-overlay .aw-buff-grid .weather-factor-card {
+  padding: 8px 10px !important;
+  border-radius: 11px !important;
+  gap: 4px !important;
+}
+
+/* Mobile Portrait: Exact iPhone Apple Weather 2x2 Bento Rhythm */
+@media (max-width: 560px) {
+  #weather-overlay .bs-weather-modal {
+    width: min(410px, 95vw) !important;
+  }
+
+  .aw-summary-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  #weather-overlay .aw-play-cta {
+    width: 100% !important;
+  }
+
+  .aw-bento-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #weather-overlay .aw-buff-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Short Mobile Landscape: Compact Apple Weather Sheet with Smooth Scroll */
+@media (max-height: 480px) {
+  #weather-overlay .bs-weather-modal-body.aw-weather-body {
+    gap: 7px !important;
+    padding: 8px 10px 10px !important;
+  }
+
+  #weather-overlay .weather-live-hero.aw-hero {
+    padding: 7px 10px 6px !important;
+    gap: 2px !important;
+  }
+
+  #weather-overlay .aw-city {
+    font-size: 16px !important;
+  }
+
+  #weather-overlay .aw-hero-ico {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  #weather-overlay .aw-big-temp {
+    font-size: 38px !important;
+  }
+
+  #weather-overlay .aw-cond {
+    font-size: 12px !important;
+  }
+
+  .aw-metric-tile {
+    padding: 6px 8px;
+  }
+
+  .aw-metric-val {
+    font-size: 15px;
+  }
+}
+
+/* Center Home Podium Cleanly Without Side Arrows */
+#view-home .bs-podium-row {
+  justify-content: center;
 }
 
 
