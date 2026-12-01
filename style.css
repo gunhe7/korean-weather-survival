@@ -13,6 +13,57 @@
   --cr-gold-bot: #d98200;
   --cr-gold-lip: #9e5400;
   --cr-text-dark: #182740;
+  /* Neon Glass & Gold Glossy Unified UI Skin Tokens (v20261121hd169) */
+  --ng-bg: linear-gradient(180deg, rgba(22, 48, 120, 0.62) 0%, rgba(12, 24, 68, 0.72) 100%);
+  --ng-bg-deep: linear-gradient(180deg, rgba(18, 42, 108, 0.74) 0%, rgba(10, 21, 60, 0.84) 100%);
+  --ng-bg-hover: linear-gradient(180deg, rgba(30, 68, 158, 0.72) 0%, rgba(14, 30, 82, 0.78) 100%);
+  --ng-border: #5cd8ff;
+  --ng-border-bright: #8ef0ff;
+  --ng-blur: blur(8px);
+  --ng-shadow:
+    0 0 0 1px rgba(10, 24, 64, 0.65),
+    0 4px 14px rgba(4, 12, 38, 0.5),
+    0 0 14px rgba(79, 209, 255, 0.36),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -2px 5px rgba(8, 22, 68, 0.45);
+  --ng-shadow-hover:
+    0 0 0 1px rgba(10, 24, 64, 0.65),
+    0 6px 18px rgba(4, 14, 46, 0.56),
+    0 0 22px rgba(108, 226, 255, 0.62),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.58),
+    inset 0 -2px 5px rgba(8, 22, 68, 0.42);
+  --gg-bg: linear-gradient(180deg, #fff275 0%, #ffcf33 50%, #f59e0b 100%);
+  --gg-bg-hover: linear-gradient(180deg, #fff799 0%, #ffd94d 50%, #fbab18 100%);
+  --gg-border: #8c4100;
+  --gg-shadow:
+    0 4px 0 #7a3800,
+    0 8px 20px rgba(245, 158, 11, 0.42),
+    0 0 18px rgba(106, 218, 255, 0.42),
+    inset 0 2px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -3px 0 rgba(168, 76, 0, 0.55);
+  --gg-shadow-hover:
+    0 5px 0 #7a3800,
+    0 10px 26px rgba(255, 207, 51, 0.58),
+    0 0 26px rgba(124, 232, 255, 0.64),
+    inset 0 2.5px 1.5px rgba(255, 255, 255, 0.92),
+    inset 0 -3px 0 rgba(168, 76, 0, 0.52);
+  --ng-text-outline:
+    -1.2px -1.2px 0 #08153b,
+     1.2px -1.2px 0 #08153b,
+    -1.2px  1.2px 0 #08153b,
+     1.2px  1.2px 0 #08153b,
+     0px    2px   0 #08153b;
+  --gg-text-outline:
+    -1.2px -1.2px 0 #5c2800,
+     1.2px -1.2px 0 #5c2800,
+    -1.2px  1.2px 0 #5c2800,
+     1.2px  1.2px 0 #5c2800,
+     0px    2px   0 #4f2000;
+  --ng-badge-bg: radial-gradient(circle at 34% 26%, #ff9ea9 0%, #ff3b4f 44%, #c41028 100%);
+  --ng-badge-shadow:
+    0 2px 6px rgba(196, 16, 40, 0.62),
+    0 0 8px rgba(255, 76, 98, 0.52),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.78);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
@@ -30417,6 +30468,737 @@ body.is-pc-client .ctrl-key-badge {
   .ow-res-trophy-sub .comp-trophy-ico {
     width: 17px;
     height: 17px;
+  }
+}
+
+/* =========================================================================
+   NEON GLASS + GOLD GLOSSY THEME SKIN OVERLAY (v20261121hd169)
+   Pure Visual Reskin Only — Strictly Preserves Existing Layout & Positions
+   ========================================================================= */
+
+/* 1. HERO NAMEPLATE & TAGS (Gold Capability Pill + Neon Glass Spec Pill + Blue Orbit SVG) */
+.bs-power-tag {
+  background: var(--gg-bg) !important;
+  border: 1.8px solid var(--gg-border) !important;
+  color: #3d1900 !important;
+  text-shadow: 0 1px 0 rgba(255, 250, 200, 0.65) !important;
+  box-shadow:
+    0 3px 0 #7a3800,
+    0 0 14px rgba(255, 207, 51, 0.5),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.82),
+    inset 0 -2px 0 rgba(180, 83, 9, 0.45) !important;
+}
+
+.bs-tier-tag {
+  background: var(--ng-bg) !important;
+  backdrop-filter: var(--ng-blur);
+  -webkit-backdrop-filter: var(--ng-blur);
+  border: 1.8px solid var(--ng-border) !important;
+  color: #effaff !important;
+  text-shadow: var(--ng-text-outline) !important;
+  box-shadow: var(--ng-shadow) !important;
+}
+
+.bs-hero-name-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ng-hero-orbit {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 158%;
+  height: 176%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+  opacity: 0.94;
+  animation: ngOrbitPulse 3.6s ease-in-out infinite;
+}
+
+.bs-hero-name-wrap .bs-hero-name {
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(180deg, #ffffff 16%, #d9f4ff 56%, #8ce0ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px #0b2466;
+  paint-order: stroke fill;
+  text-shadow: none !important;
+  filter:
+    drop-shadow(0 0 1.2px #071847)
+    drop-shadow(0 2.5px 0 #081c52)
+    drop-shadow(0 5px 10px rgba(6, 20, 62, 0.65))
+    drop-shadow(0 0 14px rgba(79, 209, 255, 0.68));
+}
+
+.ng-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ngSparkleTwinkle 2.4s ease-in-out infinite;
+}
+
+.ng-sparkle.d2 {
+  animation-delay: 0.8s;
+}
+
+.ng-sparkle.d3 {
+  animation-delay: 1.55s;
+}
+
+/* 2. PRIMARY GOLD GLOSSY CTA BUTTONS (#btn-play-start + Comp Play + Detail Main CTA) */
+.bs-play-btn {
+  background: var(--gg-bg) !important;
+  border: 2px solid var(--gg-border) !important;
+  box-shadow: var(--gg-shadow) !important;
+  overflow: visible !important;
+  filter: none !important;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, filter 0.16s ease !important;
+}
+
+.bs-play-btn::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 2px !important;
+  left: 4px !important;
+  right: 4px !important;
+  height: 46% !important;
+  border-radius: 10px 10px 50% 50% / 9px 9px 16px 16px !important;
+  background:
+    radial-gradient(ellipse 38% 72% at 18% 18%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.24) 68%, rgba(255, 255, 255, 0) 100%) !important;
+  mix-blend-mode: normal !important;
+  z-index: 1 !important;
+  pointer-events: none;
+}
+
+.bs-play-btn .bs-btn-inner {
+  position: relative;
+  z-index: 3;
+}
+
+.bs-play-btn .bs-play-main {
+  color: #ffffff !important;
+  text-shadow:
+    -1.6px -1.6px 0 #5c2800,
+     1.6px -1.6px 0 #5c2800,
+    -1.6px  1.6px 0 #5c2800,
+     1.6px  1.6px 0 #5c2800,
+     0px    3px   0 #4f2000,
+     0px    4px   8px rgba(79, 32, 0, 0.38) !important;
+}
+
+.bs-play-btn .bs-play-sub {
+  color: #fff8d6 !important;
+  text-shadow:
+    -1px -1px 0 #5c2800,
+     1px -1px 0 #5c2800,
+    -1px  1px 0 #5c2800,
+     1px  1px 0 #5c2800,
+     0px  1.5px 0 #4f2000 !important;
+}
+
+.ng-cta-shimmer-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ng-cta-shimmer {
+  position: absolute;
+  top: -12%;
+  left: -45%;
+  width: 36%;
+  height: 124%;
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.56) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: translateX(-120%) skewX(-18deg);
+  opacity: 0;
+  animation: ngCtaShimmer 3.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.ng-cta-fx {
+  position: absolute;
+  inset: -16px -22px;
+  width: calc(100% + 44px);
+  height: calc(100% + 32px);
+  pointer-events: none;
+  z-index: 4;
+  overflow: visible;
+}
+
+@media (hover: hover) {
+  .bs-play-btn:hover:not(:disabled) {
+    background: var(--gg-bg-hover) !important;
+    box-shadow: var(--gg-shadow-hover) !important;
+    transform: skewX(-7deg) translateY(-1px) !important;
+    filter: brightness(1.04) !important;
+  }
+}
+
+.bs-play-btn:active:not(:disabled) {
+  transform: skewX(-7deg) scale(0.95) !important;
+  box-shadow:
+    0 1.5px 0 #7a3800,
+    0 3px 10px rgba(245, 158, 11, 0.35),
+    0 0 12px rgba(106, 218, 255, 0.36),
+    inset 0 2px 1px rgba(255, 255, 255, 0.72),
+    inset 0 -1.5px 0 rgba(168, 76, 0, 0.52) !important;
+}
+
+/* Secondary Gold Glossy Highlight Buttons & Active Capsules */
+.comp-ob-play-btn:not(.is-locked):not(.is-queueing):not(.is-result-ready):not(.is-duo-ready),
+.brawl-main-cta,
+.cr-gold-btn,
+.bs-pass-img-title,
+.bs-prof-score-tag,
+#view-shop .bs-shop-tab.subtab-btn.active,
+#view-shop .bs-shop-tab.active,
+.bs-shop-tab.active,
+.bs-qtab.active,
+.rank-mode-tab.active,
+.prof-tab-btn.active,
+.sp-subtab.active,
+.comp-mode-pill.active,
+.bs-ftab-btn.active,
+.bs-set-toggle.on,
+.bs-fr-act-btn.accept,
+.item-action-btn.claimable,
+.sp-btn-claim-all,
+.sp-btn-gold,
+.score-road-claim-all,
+.weather-play-cta,
+.rotate-fs-btn {
+  background: var(--gg-bg) !important;
+  border-color: var(--gg-border) !important;
+  box-shadow:
+    0 3px 0 #7a3800,
+    0 5px 14px rgba(245, 158, 11, 0.36),
+    0 0 12px rgba(106, 218, 255, 0.28),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.84),
+    inset 0 -2.5px 0 rgba(168, 76, 0, 0.48) !important;
+  color: #3d1900 !important;
+  text-shadow: 0 1px 0 rgba(255, 252, 214, 0.7) !important;
+  transition: transform 0.12s ease, box-shadow 0.14s ease, filter 0.14s ease !important;
+}
+
+#view-shop .bs-shop-tab.active *,
+.bs-shop-tab.active *,
+.bs-qtab.active *,
+.rank-mode-tab.active *,
+.prof-tab-btn.active *,
+.sp-subtab.active *,
+.comp-mode-pill.active *,
+.bs-ftab-btn.active *,
+.bs-set-toggle.on *,
+.bs-fr-act-btn.accept * {
+  color: #3d1900 !important;
+  text-shadow: 0 1px 0 rgba(255, 252, 214, 0.65) !important;
+}
+
+.comp-ob-play-btn:not(.is-locked):not(.is-queueing):not(.is-result-ready):not(.is-duo-ready),
+.brawl-main-cta {
+  color: #ffffff !important;
+  text-shadow: var(--gg-text-outline) !important;
+}
+
+.comp-ob-play-btn:not(.is-locked):not(.is-queueing):not(.is-result-ready):not(.is-duo-ready) *,
+.brawl-main-cta * {
+  color: #ffffff !important;
+  text-shadow: var(--gg-text-outline) !important;
+}
+
+@media (hover: hover) {
+  .comp-ob-play-btn:not(.is-locked):not(.is-queueing):not(.is-result-ready):not(.is-duo-ready):hover:not(:disabled),
+  .brawl-main-cta:hover:not(:disabled),
+  .cr-gold-btn:hover:not(:disabled),
+  #view-shop .bs-shop-tab.active:hover,
+  .bs-shop-tab.active:hover,
+  .bs-qtab.active:hover,
+  .rank-mode-tab.active:hover,
+  .bs-set-toggle.on:hover,
+  .bs-fr-act-btn.accept:hover,
+  .sp-btn-claim-all:hover,
+  .sp-btn-gold:hover,
+  .weather-play-cta:hover {
+    background: var(--gg-bg-hover) !important;
+    box-shadow: var(--gg-shadow-hover) !important;
+    filter: brightness(1.04) !important;
+  }
+}
+
+.comp-ob-play-btn:active:not(:disabled),
+.brawl-main-cta:active:not(:disabled),
+.cr-gold-btn:active:not(:disabled),
+.sp-btn-claim-all:active,
+.sp-btn-gold:active,
+.weather-play-cta:active {
+  transform: scale(0.95) !important;
+}
+
+/* 3. NEON GLASS SKIN — TOP HEADER PROFILE, CURRENCY PILLS & SETTINGS */
+.bs-prof-avatar-box {
+  background: radial-gradient(circle at 50% 28%, rgba(79, 209, 255, 0.45) 0%, rgba(16, 36, 94, 0.86) 72%, rgba(8, 18, 52, 0.94) 100%) !important;
+  border: 2px solid var(--ng-border) !important;
+  box-shadow: var(--ng-shadow) !important;
+  transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.14s ease !important;
+}
+
+.bs-prof-name-strip {
+  background: var(--ng-bg) !important;
+  backdrop-filter: var(--ng-blur);
+  -webkit-backdrop-filter: var(--ng-blur);
+  border: 1.8px solid var(--ng-border) !important;
+  border-left: none !important;
+  box-shadow: var(--ng-shadow) !important;
+  transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.14s ease !important;
+}
+
+.bs-prof-name {
+  text-shadow: var(--ng-text-outline) !important;
+}
+
+.bs-prof-trophy-track {
+  background: linear-gradient(180deg, rgba(8, 18, 52, 0.82) 0%, rgba(16, 36, 92, 0.72) 100%) !important;
+  backdrop-filter: var(--ng-blur);
+  -webkit-backdrop-filter: var(--ng-blur);
+  border: 1.8px solid var(--ng-border) !important;
+  box-shadow:
+    0 0 10px rgba(79, 209, 255, 0.34),
+    inset 0 1px 2px rgba(255, 255, 255, 0.25),
+    inset 0 2px 5px rgba(4, 10, 32, 0.65) !important;
+}
+
+.bs-prof-trophy-fill {
+  background: linear-gradient(90deg, #38bdf8 0%, #7ce8ff 65%, #d6fbff 100%) !important;
+  box-shadow: 0 0 10px rgba(124, 232, 255, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+}
+
+.bs-prof-trophy-val {
+  text-shadow: var(--ng-text-outline) !important;
+}
+
+#app-header .res-pill.pp-res-pill,
+#app-header .res-pill.gold-res-pill,
+#app-header .res-pill.gem-res-pill {
+  background: var(--ng-bg) !important;
+  backdrop-filter: var(--ng-blur);
+  -webkit-backdrop-filter: var(--ng-blur);
+  border: 1.8px solid var(--ng-border) !important;
+  box-shadow: var(--ng-shadow) !important;
+  transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.14s ease !important;
+}
+
+#app-header .res-pill #ui-pp,
+#app-header .res-pill #ui-gold,
+#app-header .res-pill #ui-gems {
+  text-shadow: var(--ng-text-outline) !important;
+}
+
+@media (hover: hover) {
+  .bs-prof-avatar-box:hover,
+  .bs-prof-name-strip:hover,
+  #app-header .res-pill.pp-res-pill:hover,
+  #app-header .res-pill.gold-res-pill:hover,
+  #app-header .res-pill.gem-res-pill:hover {
+    background: var(--ng-bg-hover) !important;
+    border-color: var(--ng-border-bright) !important;
+    box-shadow: var(--ng-shadow-hover) !important;
+  }
+}
+
+.bs-prof-avatar-box:active {
+  transform: scale(0.95) !important;
+}
+
+.bs-prof-name-strip:active {
+  transform: skewX(-8deg) scale(0.95) !important;
+}
+
+#app-header .res-pill.pp-res-pill:active,
+#app-header .res-pill.gold-res-pill:active,
+#app-header .res-pill.gem-res-pill:active {
+  transform: skewX(-7deg) scale(0.95) !important;
+  box-shadow: var(--ng-shadow) !important;
+}
+
+.hdr-gear-btn {
+  filter: drop-shadow(0 2px 6px rgba(6, 16, 48, 0.6)) drop-shadow(0 0 10px rgba(79, 209, 255, 0.48)) !important;
+}
+
+@media (hover: hover) {
+  .hdr-gear-btn:hover {
+    filter: drop-shadow(0 3px 8px rgba(6, 16, 48, 0.65)) drop-shadow(0 0 16px rgba(124, 232, 255, 0.8)) !important;
+  }
+}
+
+/* 4. NEON GLASS SKIN — HOME VAULT, SIDE ARROWS, SEASON PASS META, DOCK GLOW & NAV BAR */
+.bs-brawler-btn,
+.bs-vault-home-btn {
+  background: var(--ng-bg) !important;
+  backdrop-filter: var(--ng-blur);
+  -webkit-backdrop-filter: var(--ng-blur);
+  border: 2px solid var(--ng-border) !important;
+  box-shadow: var(--ng-shadow) !important;
+  filter: none !important;
+  transition: transform 0.12s ease, box-shadow 0.16s ease, background 0.16s ease !important;
+}
+
+.bs-brawler-btn::before,
+.bs-vault-home-btn::before {
+  background: linear-gradient(180deg, rgba(190, 240, 255, 0.34) 0%, rgba(124, 232, 255, 0.06) 72%, rgba(255, 255, 255, 0) 100%) !important;
+  mix-blend-mode: screen !important;
+}
+
+.bs-brawler-lbl {
+  text-shadow: var(--ng-text-outline) !important;
+}
+
+.bs-brawler-cnt {
+  background: rgba(8, 18, 52, 0.72) !important;
+  border: 1px solid rgba(124, 232, 255, 0.45);
+  color: #a6f2ff !important;
+}
+
+@media (hover: hover) {
+  .bs-brawler-btn:hover,
+  .bs-vault-home-btn:hover {
+    background: var(--ng-bg-hover) !important;
+    border-color: var(--ng-border-bright) !important;
+    box-shadow: var(--ng-shadow-hover) !important;
+    transform: skewX(-7deg) translateY(-1px) !important;
+  }
+}
+
+.bs-brawler-btn:active,
+.bs-vault-home-btn:active {
+  transform: skewX(-7deg) scale(0.95) !important;
+  box-shadow: var(--ng-shadow) !important;
+}
+
+.bs-side-arrow {
+  background: var(--ng-bg) !important;
+  backdrop-filter: var(--ng-blur);
+  -webkit-backdrop-filter: var(--ng-blur);
+  border: 1.8px solid var(--ng-border) !important;
+  color: #c8f5ff !important;
+  box-shadow: var(--ng-shadow) !important;
+  filter: none !important;
+  transition: transform 0.12s ease, box-shadow 0.16s ease, color 0.14s ease !important;
+}
+
+.bs-side-arrow::before {
+  background: linear-gradient(180deg, rgba(200, 244, 255, 0.32) 0%, rgba(255, 255, 255, 0) 100%) !important;
+}
+
+@media (hover: hover) {
+  .bs-side-arrow:hover {
+    background: var(--ng-bg-hover) !important;
+    border-color: var(--ng-border-bright) !important;
+    color: #ffffff !important;
+    box-shadow: var(--ng-shadow-hover) !important;
+  }
+}
+
+.bs-side-arrow:active {
+  transform: skewX(-6deg) scale(0.95) !important;
+  box-shadow: var(--ng-shadow) !important;
+}
+
+.bs-pass-meta-bar {
+  background: var(--ng-bg) !important;
+  backdrop-filter: var(--ng-blur);
+  -webkit-backdrop-filter: var(--ng-blur);
+  border: 1.8px solid var(--ng-border) !important;
+  box-shadow: var(--ng-shadow) !important;
+}
+
+.bs-pass-dock-btn:active {
+  transform: scale(0.95) !important;
+}
+
+/* Preserve uploaded octagonal sprites on Weather/Friends while giving matching neon glow */
+.bs-home-right-dock .bs-right-dock-btn.dock-spr-btn {
+  filter: drop-shadow(0 3px 6px rgba(6, 16, 48, 0.5)) drop-shadow(0 0 10px rgba(79, 209, 255, 0.4)) !important;
+}
+
+@media (hover: hover) {
+  .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn:hover {
+    filter: brightness(1.07) drop-shadow(0 4px 10px rgba(6, 16, 48, 0.58)) drop-shadow(0 0 16px rgba(124, 232, 255, 0.72)) !important;
+  }
+}
+
+.bs-home-right-dock .bs-right-dock-btn.dock-spr-btn:active {
+  transform: scale(0.95) !important;
+}
+
+#bottom-nav.pixel-nav-bar {
+  background: var(--ng-bg) !important;
+  backdrop-filter: var(--ng-blur) saturate(1.3) !important;
+  -webkit-backdrop-filter: var(--ng-blur) saturate(1.3) !important;
+  border: 1.8px solid var(--ng-border) !important;
+  box-shadow:
+    0 10px 26px rgba(4, 10, 34, 0.62),
+    0 0 20px rgba(79, 209, 255, 0.4),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -2px 6px rgba(8, 22, 68, 0.45) !important;
+}
+
+/* 5. NEON GLASS SKIN — SUB TABS, UTILITY BUTTONS & MODALS / PANELS */
+#view-shop .bs-shop-tab:not(.active),
+#view-shop #btn-shop-prob.bs-prob-btn,
+.bs-shop-tab:not(.active),
+.bs-qtab:not(.active),
+.rank-mode-tab:not(.active),
+.prof-tab-btn:not(.active),
+.sp-subtab:not(.active),
+.comp-mode-pill:not(.active),
+.bs-ftab-btn:not(.active),
+.bs-prob-btn,
+.bs-hdr-pill,
+.bs-refresh-btn,
+.bs-char-nav-btn,
+.comp-ob-stack-btn,
+.comp-ow-detail-btn,
+.comp-duo-btn,
+.comp-min-btn,
+.comp-pending-pill,
+.bs-buy-btn,
+.item-action-btn:not(.claimable):not(.done),
+.cr-blue-btn,
+.bs-char-skin-btn,
+.bs-char-hanger-pill,
+.bs-set-action-btn,
+.bs-set-toggle:not(.on),
+.settings-ok-btn,
+.ow-res-btn,
+.bs-pause-btn,
+.bs-pause-action,
+.bs-fr-act-btn:not(.accept):not(.decline):not(.remove),
+.bs-friend-add-btn,
+.bs-tag-act-btn,
+.bs-fgb-btn,
+.weather-refresh-btn,
+.vault-open-all-btn,
+.vault-go-gacha-btn,
+.chest-store-btn,
+.gacha-pill-btn,
+.gacha-green-btn,
+.gacha-wish-skip-btn,
+.iap-buy-btn,
+.rank-link-btn,
+.prof-acc-btn,
+.intro-auth-btn,
+.intro-switch-btn,
+.login-provider-btn,
+.login-nick-save,
+.tut-done-btn,
+.tut-skip-btn,
+.modal-x-btn {
+  background: var(--ng-bg) !important;
+  backdrop-filter: var(--ng-blur);
+  -webkit-backdrop-filter: var(--ng-blur);
+  border-color: var(--ng-border) !important;
+  color: #ffffff !important;
+  text-shadow: var(--ng-text-outline) !important;
+  box-shadow: var(--ng-shadow) !important;
+  filter: none !important;
+  transition: transform 0.12s ease, box-shadow 0.16s ease, border-color 0.14s ease, background 0.14s ease !important;
+}
+
+#view-shop .bs-shop-tab:not(.active)::before,
+.bs-shop-tab:not(.active)::before,
+.bs-qtab:not(.active)::before,
+.rank-mode-tab:not(.active)::before,
+.bs-prob-btn::before,
+.bs-refresh-btn::before,
+.bs-char-nav-btn::before,
+.comp-ob-stack-btn::before,
+.bs-buy-btn::before,
+.item-action-btn:not(.claimable):not(.done)::before,
+.cr-blue-btn::before,
+.bs-set-action-btn::before,
+.bs-set-toggle:not(.on)::before,
+.ow-res-btn::before,
+.modal-x-btn::before {
+  background: linear-gradient(180deg, rgba(196, 242, 255, 0.3) 0%, rgba(124, 232, 255, 0.04) 72%, rgba(255, 255, 255, 0) 100%) !important;
+  mix-blend-mode: screen !important;
+}
+
+@media (hover: hover) {
+  #view-shop .bs-shop-tab:not(.active):hover,
+  .bs-shop-tab:not(.active):hover,
+  .bs-qtab:not(.active):hover,
+  .rank-mode-tab:not(.active):hover,
+  .prof-tab-btn:not(.active):hover,
+  .sp-subtab:not(.active):hover,
+  .comp-mode-pill:not(.active):hover,
+  .bs-prob-btn:hover,
+  .bs-hdr-pill:hover,
+  .bs-refresh-btn:hover,
+  .bs-char-nav-btn:hover,
+  .comp-ob-stack-btn:hover,
+  .comp-ow-detail-btn:hover,
+  .bs-buy-btn:hover,
+  .item-action-btn:not(.claimable):not(.done):hover,
+  .cr-blue-btn:hover,
+  .bs-set-action-btn:hover,
+  .bs-set-toggle:not(.on):hover,
+  .ow-res-btn:hover,
+  .bs-fr-act-btn:not(.accept):not(.decline):not(.remove):hover,
+  .modal-x-btn:hover {
+    background: var(--ng-bg-hover) !important;
+    border-color: var(--ng-border-bright) !important;
+    box-shadow: var(--ng-shadow-hover) !important;
+  }
+}
+
+#view-shop .bs-shop-tab:active,
+#view-shop #btn-shop-prob.bs-prob-btn:active {
+  transform: skewX(-8deg) scale(0.95) !important;
+}
+
+.bs-set-toggle:active {
+  transform: skewX(-4deg) scale(0.95) !important;
+}
+
+.bs-qtab:active,
+.rank-mode-tab:active,
+.prof-tab-btn:active,
+.sp-subtab:active,
+.comp-mode-pill:active,
+.bs-prob-btn:active,
+.bs-hdr-pill:active,
+.bs-refresh-btn:active,
+.bs-char-nav-btn:active,
+.comp-ob-stack-btn:active,
+.comp-ow-detail-btn:active,
+.bs-buy-btn:active,
+.item-action-btn:active,
+.cr-blue-btn:active,
+.bs-set-action-btn:active,
+.ow-res-btn:active,
+.bs-fr-act-btn:active,
+.modal-x-btn:active {
+  transform: scale(0.95) !important;
+}
+
+/* Neon Glass Panels, Cards & Modals */
+.cr-modal,
+.comp-ob-panel,
+.rank-my-card,
+.bs-pity-bar,
+.bs-roster-count,
+.bs-event-card,
+.rank-row,
+.bs-char-cur-pill,
+.comp-ob-clock-chip,
+.comp-ob-slot,
+.bs-pause-modal,
+.rotate-card,
+.global-toast {
+  background: var(--ng-bg-deep) !important;
+  backdrop-filter: var(--ng-blur);
+  -webkit-backdrop-filter: var(--ng-blur);
+  border-color: var(--ng-border) !important;
+  box-shadow: var(--ng-shadow) !important;
+}
+
+.cr-modal-bar {
+  background: linear-gradient(180deg, rgba(28, 66, 156, 0.85) 0%, rgba(14, 32, 86, 0.92) 100%) !important;
+  border-bottom: 1.5px solid rgba(124, 232, 255, 0.55) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.42) !important;
+  text-shadow: var(--ng-text-outline) !important;
+}
+
+.cr-modal .setting-group,
+.cr-modal .ach-card,
+.cr-modal .att-day-cell:not(.today),
+.rank-stat-pill,
+.pity-chip {
+  background: var(--ng-bg) !important;
+  border-color: rgba(102, 218, 255, 0.52) !important;
+  box-shadow:
+    0 2px 8px rgba(4, 12, 38, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.32) !important;
+}
+
+.cr-modal .att-day-cell.today {
+  border-color: #ffcf33 !important;
+  box-shadow:
+    0 0 14px rgba(255, 207, 51, 0.48),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
+}
+
+/* 6. UNIFIED GLOSSY RED CIRCULAR NOTIFICATION BADGES */
+.nav-notify-dot,
+.bs-rd-dot,
+.bs-pass-dot,
+.bs-vault-dot,
+.bs-score-road-dot,
+.sub-notify-dot {
+  border-radius: 999px !important;
+  background: var(--ng-badge-bg) !important;
+  border: 1.8px solid #fff3f5 !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(100, 0, 18, 0.85) !important;
+  box-shadow: var(--ng-badge-shadow) !important;
+}
+
+/* 7. GPU-ONLY ANIMATIONS (transform & opacity only for mobile 60fps) */
+@keyframes ngCtaShimmer {
+  0%, 58% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  66% {
+    opacity: 0.95;
+  }
+  84% {
+    transform: translateX(460%) skewX(-18deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(460%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes ngSparkleTwinkle {
+  0%, 100% {
+    transform: scale(0.76);
+    opacity: 0.58;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
+}
+
+@keyframes ngOrbitPulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(0.985);
+    opacity: 0.84;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.025);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ng-cta-shimmer,
+  .ng-sparkle,
+  .ng-hero-orbit {
+    animation: none !important;
   }
 }
 
