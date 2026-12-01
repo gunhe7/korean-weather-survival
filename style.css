@@ -31746,6 +31746,693 @@ body.is-pc-client .ctrl-key-badge {
   justify-content: center;
 }
 
+/* =========================================================================
+   MENU BAR UNIFIED DESIGN & GLOSSY BEVEL BUTTON TEXTURE SYSTEM (v20261121hd177)
+   Exact palette, 3D chamfered bevel, pure black ink outline & diagonal top-left
+   white specular pill sampled directly from assets/nav/nav_*_{off,on}.png
+   and assets/ui/btn_{weather,friends}_up.png
+   ========================================================================= */
+
+:root {
+  --mb-ink: #040812;
+  --mb-gloss-pill: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 24'%3E%3Cellipse cx='16' cy='10.5' rx='12.5' ry='4.3' transform='rotate(-26 16 10.5)' fill='%23ffffff' fill-opacity='0.94'/%3E%3C/svg%3E");
+  --mb-gloss-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 24'%3E%3Cellipse cx='16' cy='10.5' rx='12.5' ry='4.3' transform='rotate(-26 16 10.5)' fill='%23ffffff' fill-opacity='0.52'/%3E%3C/svg%3E");
+  --mb-grad-navy: linear-gradient(180deg, #3b5bae 0%, #2a4388 15%, #1e3168 25%, #1a2a5d 78%, #243d86 90%, #0e1942 100%);
+  --mb-grad-cyan: linear-gradient(180deg, #42ecff 0%, #0bd0fd 15%, #0c67d4 27%, #0457e2 77%, #00dffd 91%, #003cd1 100%);
+  --mb-grad-sky: linear-gradient(180deg, #52dbff 0%, #22b7f2 15%, #1ea3fa 28%, #168bf2 78%, #47d0ff 90%, #0865df 100%);
+  --mb-grad-gold: linear-gradient(180deg, #fff78c 0%, #ffe240 15%, #ffc814 28%, #f29a04 78%, #ffe154 90%, #c45c00 100%);
+  --mb-grad-green: linear-gradient(180deg, #7eff9b 0%, #3ce866 15%, #1ec446 28%, #139b33 78%, #58f57f 90%, #096921 100%);
+  --mb-grad-purple: linear-gradient(180deg, #e28eff 0%, #cf6ffb 15%, #bc54f0 28%, #9b38df 78%, #d276ff 90%, #741bb0 100%);
+  --mb-grad-red: linear-gradient(180deg, #ff8a92 0%, #ff4757 15%, #e82235 28%, #c21224 78%, #ff6370 90%, #820816 100%);
+  --mb-grad-ice: linear-gradient(180deg, #ffffff 0%, #edf7ff 18%, #d7ecff 78%, #ffffff 90%, #9dc7f0 100%);
+  --mb-bevel-navy: 0 4px 0 #040812, 0 7px 14px rgba(3, 8, 22, 0.4), inset 0 2.5px 0 rgba(128, 178, 255, 0.44), inset 0 -3.5px 0 #0a1334, inset 0 0 0 2px rgba(59, 91, 174, 0.42);
+  --mb-bevel-cyan: 0 4px 0 #040812, 0 0 12px rgba(11, 208, 253, 0.36), inset 0 2.5px 0 rgba(186, 252, 255, 0.86), inset 0 -4px 0 #0034b0, inset 0 0 0 2px rgba(11, 208, 253, 0.44);
+  --mb-bevel-gold: 0 4px 0 #040812, 0 7px 14px rgba(4, 8, 18, 0.38), inset 0 2.5px 0 rgba(255, 254, 212, 0.92), inset 0 -4px 0 #b85300, inset 0 0 0 2px rgba(255, 234, 120, 0.48);
+  --mb-bevel-green: 0 4px 0 #040812, 0 7px 12px rgba(4, 8, 18, 0.35), inset 0 2.5px 0 rgba(206, 255, 216, 0.84), inset 0 -3.5px 0 #08591c, inset 0 0 0 2px rgba(96, 245, 132, 0.4);
+  --mb-bevel-purple: 0 4px 0 #040812, 0 7px 12px rgba(4, 8, 18, 0.36), inset 0 2.5px 0 rgba(248, 214, 255, 0.82), inset 0 -3.5px 0 #5b1191, inset 0 0 0 2px rgba(207, 111, 251, 0.42);
+  --mb-bevel-red: 0 4px 0 #040812, 0 7px 12px rgba(4, 8, 18, 0.36), inset 0 2.5px 0 rgba(255, 208, 212, 0.8), inset 0 -3.5px 0 #6e0612, inset 0 0 0 2px rgba(255, 114, 126, 0.38);
+  --mb-bevel-ice: 0 4px 0 #040812, 0 7px 12px rgba(4, 8, 18, 0.32), inset 0 2.5px 0 #ffffff, inset 0 -3.5px 0 #7ba8d6, inset 0 0 0 2px rgba(210, 236, 255, 0.65);
+  --mb-bevel-press: 0 1.5px 0 #040812, inset 0 2px 0 rgba(255, 255, 255, 0.32), inset 0 -2px 0 rgba(4, 8, 18, 0.45);
+}
+
+/* -------------------------------------------------------------------------
+   1. Replace Old Horizontal Top-Wash Gloss (::before) With Crisp Menu-Bar
+      Diagonal Specular Pill Painted Cleanly in Background Layers
+   ------------------------------------------------------------------------- */
+.bs-play-btn::before,
+.bs-vault-home-btn::before,
+.bs-side-arrow::before,
+.hdr-preload-btn::before,
+.comp-ob-play-btn::before,
+.comp-ob-stack-btn::before,
+.comp-ow-detail-btn::before,
+.comp-mode-pill.active::before,
+.comp-duo-btn::before,
+.comp-partner-plus-btn::before,
+.comp-partner-leave-btn::before,
+.comp-spectate-leave-btn::before,
+.comp-min-btn::before,
+.comp-pending-pill::before,
+.bs-char-nav-btn::before,
+.bs-shop-tab::before,
+.bs-prob-btn::before,
+.bs-buy-btn::before,
+.gacha-green-btn::before,
+.gacha-pill-btn::before,
+.gacha-wish-skip-btn::before,
+.chest-store-btn::before,
+.vault-open-all-btn::before,
+.vault-go-gacha-btn::before,
+.iap-buy-btn::before,
+.sp-btn-claim-all::before,
+.sp-btn-gold::before,
+.sp-btn-skip::before,
+.sp-skip-confirm-btn::before,
+.sp-skip-cancel-btn::before,
+.sp-subtab.active::before,
+.bs-qtab.active::before,
+.item-action-btn::before,
+.brawl-main-cta::before,
+.brawl-nav-arrow::before,
+.bs-char-skin-btn::before,
+.bs-char-hanger-pill::before,
+.bs-refresh-btn::before,
+.rank-mode-tab.active::before,
+.rank-link-btn::before,
+.bs-fr-act-btn::before,
+.bs-friend-add-btn::before,
+.bs-tag-act-btn::before,
+.bs-ftab-btn.active::before,
+.bs-fgb-btn::before,
+.weather-play-cta::before,
+.weather-refresh-btn::before,
+.bs-set-action-btn::before,
+.bs-set-toggle::before,
+.settings-ok-btn::before,
+.modal-x-btn::before,
+.cr-gold-btn::before,
+.cr-blue-btn::before,
+.bs-pause-btn::before,
+.bs-pause-action::before,
+.ow-res-btn::before,
+.tut-done-btn::before,
+.tut-skip-btn::before,
+.score-road-claim-all::before,
+.prof-acc-btn::before,
+.prof-tab-btn.active::before,
+.intro-auth-btn::before,
+.intro-switch-btn::before,
+.login-provider-btn::before,
+.login-nick-save::before,
+.rotate-fs-btn::before,
+#app-header .res-pill.gold-res-pill .bs-res-plus::before,
+#app-header .res-pill.gem-res-pill .bs-res-plus::before {
+  display: none !important;
+  content: none !important;
+}
+
+/* -------------------------------------------------------------------------
+   2. Bottom Menu Bar Housing — Exact Royal Navy Ink-Beveled Dock Frame
+   ------------------------------------------------------------------------- */
+#bottom-nav.pixel-nav-bar {
+  background: linear-gradient(180deg, #2b458a 0%, #1a2d62 42%, #111e47 84%, #0b1433 100%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 3px solid var(--mb-ink) !important;
+  box-shadow:
+    0 5px 0 var(--mb-ink),
+    0 12px 24px rgba(3, 8, 22, 0.62),
+    inset 0 2.5px 0 rgba(126, 178, 255, 0.46),
+    inset 0 -3.5px 0 #09112e,
+    inset 0 0 0 2px rgba(59, 91, 174, 0.36) !important;
+}
+
+/* -------------------------------------------------------------------------
+   3. Top HUD Header — Profile Strip, Currency Boxes & '+' Buttons
+   ------------------------------------------------------------------------- */
+.bs-prof-avatar-box {
+  border: 3px solid var(--mb-ink) !important;
+  background: var(--mb-gloss-pill) 4px 3px / 18px 11px no-repeat, var(--mb-grad-cyan) !important;
+  box-shadow: var(--mb-bevel-cyan) !important;
+}
+
+.bs-prof-name-strip {
+  border-color: var(--mb-ink) !important;
+  background: var(--mb-gloss-soft) 14px 2px / 16px 9px no-repeat, var(--mb-grad-navy) !important;
+  box-shadow:
+    0 3px 0 var(--mb-ink),
+    inset 0 2px 0 rgba(126, 176, 255, 0.42),
+    inset 0 -2.5px 0 #0a1334 !important;
+}
+
+.bs-prof-score-tag {
+  border-color: var(--mb-ink) !important;
+  background: var(--mb-gloss-pill) 3px 1.5px / 13px 7.5px no-repeat, var(--mb-grad-gold) !important;
+  box-shadow:
+    0 2.5px 0 var(--mb-ink),
+    inset 0 1.5px 0 rgba(255, 254, 212, 0.9),
+    inset 0 -2.5px 0 #b85300 !important;
+}
+
+.bs-prof-trophy-track {
+  border-color: var(--mb-ink) !important;
+  background: linear-gradient(180deg, #0d183d 0%, #182a5c 100%) !important;
+  box-shadow:
+    0 2.5px 0 var(--mb-ink),
+    inset 0 2px 4px rgba(4, 8, 18, 0.72),
+    inset 0 -1.5px 0 rgba(59, 91, 174, 0.4) !important;
+}
+
+#app-header .res-pill.pp-res-pill,
+#app-header .res-pill.gold-res-pill,
+#app-header .res-pill.gem-res-pill {
+  border-color: var(--mb-ink) !important;
+  background: var(--mb-gloss-soft) 18px 2.5px / 17px 9.5px no-repeat, var(--mb-grad-navy) !important;
+  box-shadow:
+    0 4px 0 var(--mb-ink),
+    0 6px 12px rgba(3, 8, 22, 0.42),
+    inset 0 2.5px 0 rgba(126, 176, 255, 0.44),
+    inset 0 -3px 0 #0a1334,
+    inset 0 0 0 1.5px rgba(59, 91, 174, 0.38) !important;
+}
+
+#app-header .res-pill .res-plus {
+  border-color: var(--mb-ink) !important;
+  background: var(--mb-gloss-pill) 2.5px 2px / 11px 6.5px no-repeat, var(--mb-grad-green) !important;
+  box-shadow:
+    0 2.5px 0 var(--mb-ink),
+    inset 0 1.5px 0 rgba(206, 255, 216, 0.85),
+    inset 0 -2.5px 0 #08591c !important;
+}
+
+#app-header .res-pill .res-plus.gem {
+  background: var(--mb-gloss-pill) 2.5px 2px / 11px 6.5px no-repeat, var(--mb-grad-cyan) !important;
+  box-shadow:
+    0 2.5px 0 var(--mb-ink),
+    inset 0 1.5px 0 rgba(186, 252, 255, 0.86),
+    inset 0 -2.5px 0 #0034b0 !important;
+}
+
+#app-header .res-pill .res-plus.pp {
+  background: var(--mb-gloss-pill) 2.5px 2px / 11px 6.5px no-repeat, var(--mb-grad-purple) !important;
+  box-shadow:
+    0 2.5px 0 var(--mb-ink),
+    inset 0 1.5px 0 rgba(248, 214, 255, 0.82),
+    inset 0 -2.5px 0 #5b1191 !important;
+}
+
+/* Home Stage Overhead Pills & Season Pass Dock Meta */
+.bs-power-tag,
+.bs-pass-img-title {
+  border-color: var(--mb-ink) !important;
+  background: var(--mb-gloss-pill) 4px 2px / 15px 8.5px no-repeat, var(--mb-grad-gold) !important;
+  box-shadow:
+    0 3px 0 var(--mb-ink),
+    inset 0 2px 0 rgba(255, 254, 212, 0.9),
+    inset 0 -2.5px 0 #b85300 !important;
+}
+
+.bs-tier-tag,
+.bs-pass-meta-bar {
+  border-color: var(--mb-ink) !important;
+  background: var(--mb-gloss-soft) 4px 2px / 15px 8.5px no-repeat, var(--mb-grad-navy) !important;
+  box-shadow:
+    0 3px 0 var(--mb-ink),
+    inset 0 2px 0 rgba(126, 176, 255, 0.42),
+    inset 0 -2.5px 0 #0a1334 !important;
+}
+
+/* -------------------------------------------------------------------------
+   4. MENU BAR DARK NAVY TEXTURE (nav_*_off.png)
+      Nav Buttons, Sub-Screen Currency Pills, Inactive Tabs & Dark Controls
+   ------------------------------------------------------------------------- */
+.bs-char-nav-btn,
+.bs-char-hanger-pill,
+.bs-char-cur-pill,
+.comp-lt-ribbon,
+.bs-hdr-pill,
+.bs-prob-btn,
+.gacha-pill-btn,
+.chest-store-btn,
+.bs-shop-tab,
+#view-shop .bs-shop-tab,
+.bs-qtab,
+.rank-mode-tab,
+.bs-ftab-btn,
+.sp-subtab,
+.prof-tab-btn,
+.comp-mode-pill:not(.active),
+#char-detail-overlay .brawl-nav-arrow,
+#char-detail-overlay .skin-chip:not(.active),
+.bs-set-action-btn.navy,
+.bs-set-action-btn.slate,
+.bs-set-toggle:not(.on),
+.bs-upgrade-cta.lacking,
+.bs-buy-btn.done,
+#view-shop .bs-buy-btn.done,
+#skin-exchange-overlay .bs-buy-btn.done,
+#char-skins-overlay .bs-buy-btn.done,
+.sp-skip-cancel-btn,
+.ow-res-btn.slate,
+.ow-res-btn.ghost,
+.bs-pause-action.secondary,
+.bs-pause-action.slate,
+.intro-switch-btn:not(.logout):not(.sync),
+.login-provider-btn.guest,
+.bs-fr-act-btn.neutral,
+.comp-chat-qbtn,
+.tut-skip-btn {
+  border: 2.5px solid var(--mb-ink) !important;
+  background: var(--mb-gloss-pill) 5px 3px / 20px 11.5px no-repeat, var(--mb-grad-navy) !important;
+  box-shadow: var(--mb-bevel-navy) !important;
+  color: #e6f2ff;
+}
+
+/* Subtle soft gloss on compact currency pills & ribbon so numbers remain razor clear */
+.bs-char-cur-pill,
+.comp-lt-ribbon {
+  background: var(--mb-gloss-soft) 5px 2.5px / 17px 9.5px no-repeat, var(--mb-grad-navy) !important;
+}
+
+.bs-char-nav-btn,
+.bs-char-hanger-pill {
+  background: var(--mb-gloss-pill) 4px 3px / 18px 10.5px no-repeat, var(--mb-grad-navy) !important;
+}
+
+/* -------------------------------------------------------------------------
+   5. MENU BAR ELECTRIC CYAN-BLUE TEXTURE (nav_*_on.png)
+      Active Tabs, Primary Blue Actions, Modal Header Bars & Weather CTA
+   ------------------------------------------------------------------------- */
+.bs-shop-tab.active,
+.bs-shop-tab.gems-tab.active,
+#view-shop .bs-shop-tab.active,
+#view-shop .bs-shop-tab.gacha-tab.active,
+#view-shop .bs-shop-tab.gold-tab.active,
+#view-shop .bs-shop-tab.chests-tab.active,
+#view-shop .bs-shop-tab.gems-tab.active,
+#view-shop .bs-shop-tab.items-tab.active,
+.bs-qtab.active,
+.rank-mode-tab.active,
+.rank-mode-tab.today.active,
+.rank-mode-tabs.three-tabs .rank-mode-tab.comp.active,
+.bs-ftab-btn.active,
+.sp-subtab.active,
+.prof-tab-btn.active,
+.comp-mode-pill.active,
+#char-detail-overlay .skin-chip.active,
+.cr-blue-btn,
+.bs-vault-home-btn:not(.has-chests),
+.bs-char-skin-btn,
+.bs-refresh-btn,
+.weather-refresh-btn,
+.bs-set-action-btn.blue,
+.bs-set-action-btn.sky,
+.bs-tag-act-btn.copy,
+.bs-fgb-btn,
+.bs-ev-simple-play.today,
+.comp-ow-detail-btn,
+.comp-duo-btn.chat,
+.comp-partner-plus-btn,
+.comp-min-btn,
+.comp-pending-pill,
+.hdr-preload-btn,
+.bs-pause-btn,
+.bs-pause-action.blue,
+.bs-pause-action.resume,
+.intro-switch-btn.sync,
+.prof-acc-btn,
+.sq-hdr-btn,
+.comp-chat-send-btn {
+  border: 2.5px solid var(--mb-ink) !important;
+  background: var(--mb-gloss-pill) 5px 3.5px / 22px 12.5px no-repeat, var(--mb-grad-cyan) !important;
+  box-shadow: var(--mb-bevel-cyan) !important;
+  color: #ffffff !important;
+  text-shadow:
+    -1.2px -1.2px 0 #040812,
+     1.2px -1.2px 0 #040812,
+    -1.2px  1.2px 0 #040812,
+     1.2px  1.2px 0 #040812,
+     0px    2px   0 #040812 !important;
+}
+
+/* High-contrast sub-badges inside Electric Cyan-Blue active tabs */
+.rank-mode-tab.active .rmt-sub,
+.rank-mode-tab.today.active .rmt-sub,
+.rank-mode-tabs.three-tabs .rank-mode-tab.comp.active .rmt-sub,
+.bs-qtab.active .qtab-sub,
+.bs-qtab.daily.active .qtab-sub,
+.bs-qtab.weekly.active .qtab-sub,
+.bs-ftab-btn.active .bs-ftab-cnt:not(.has-alert) {
+  background: rgba(4, 12, 34, 0.66) !important;
+  color: #c2f6ff !important;
+  text-shadow: none !important;
+}
+
+/* Compact specular pill on tight buttons like Pause / Refresh / Detail */
+.bs-pause-btn,
+.bs-refresh-btn,
+.weather-refresh-btn,
+.comp-ow-detail-btn,
+.comp-partner-plus-btn {
+  background: var(--mb-gloss-pill) 3.5px 2.5px / 15px 9px no-repeat, var(--mb-grad-cyan) !important;
+}
+
+/* Preserve Blazing Fiery 1v1 Pill in Competitive Lobby */
+#view-comp .comp-mode-pill[data-cmode="1v1"].active {
+  background: var(--mb-gloss-pill) 4px 2.5px / 16px 9px no-repeat, linear-gradient(180deg, #ffab2e 0%, #f0481e 58%, #c91828 100%) !important;
+  border: 2.5px solid var(--mb-ink) !important;
+  box-shadow: 0 3.5px 0 #040812, 0 0 16px rgba(255, 104, 24, 0.72), inset 0 2px 0 rgba(255, 244, 184, 0.78), inset 0 -3px 0 #7a0c10 !important;
+}
+
+/* Unified Menu-Bar Electric Cyan-Blue Modal Header Bars */
+.cr-modal-bar,
+.cr-modal-bar.settings-arcade-bar,
+.cr-modal-bar.bs-weather-bar,
+.cr-modal-bar.bs-friends-bar,
+.cr-modal-bar.bs-settings-bar,
+.cr-modal-bar.sp-header-bar,
+.cr-modal-bar.score-road-bar,
+.cr-modal-bar.bs-exchange-bar,
+.cr-modal-bar.comp-modal-bar {
+  background:
+    var(--mb-gloss-pill) 7px 4px / 24px 13px no-repeat,
+    linear-gradient(180deg, #3ee9ff 0%, #0ecaf8 14%, #0d69d8 30%, #0651cc 84%, #00c8f2 95%, #0038ad 100%) !important;
+  border-bottom: 3px solid var(--mb-ink) !important;
+  box-shadow:
+    inset 0 2.5px 0 rgba(190, 252, 255, 0.85),
+    inset 0 -3px 0 rgba(0, 42, 138, 0.62) !important;
+}
+
+/* -------------------------------------------------------------------------
+   6. MENU BAR SUNNY GOLD CTA TEXTURE
+      Home PLAY, Chest Vault (With Chests), Gold CTAs, Mode Normal Play
+   ------------------------------------------------------------------------- */
+.bs-play-btn,
+.bs-vault-home-btn.has-chests,
+.cr-gold-btn,
+.bs-ev-simple-play.normal,
+.bs-set-action-btn.gold,
+.bs-buy-btn.gold,
+#view-shop .bs-buy-btn.gold,
+#skin-exchange-overlay .bs-buy-btn.gold,
+#char-skins-overlay .bs-buy-btn.gold,
+.sp-btn-gold,
+.sp-btn-skip,
+.sp-skip-confirm-btn,
+.comp-ob-stack-btn.gold,
+.ow-res-btn.primary,
+.bs-upgrade-cta.max,
+.rotate-fs-btn,
+.score-road-claim-all,
+.vault-go-gacha-btn,
+.iap-buy-btn,
+.rank-link-btn,
+.weather-play-cta,
+.settings-ok-btn {
+  border: 2.8px solid var(--mb-ink) !important;
+  background: var(--mb-gloss-pill) 6px 4px / 24px 13.5px no-repeat, var(--mb-grad-gold) !important;
+  box-shadow: var(--mb-bevel-gold) !important;
+}
+
+/* Extra-chunky hero bottom lip & wider glossy pill on Main Home PLAY & Chest Vault */
+.bs-play-btn,
+.bs-vault-home-btn.has-chests {
+  border-width: 3px !important;
+  background: var(--mb-gloss-pill) 7px 4.5px / 28px 15.5px no-repeat, var(--mb-grad-gold) !important;
+  box-shadow:
+    0 6px 0 var(--mb-ink),
+    0 10px 20px rgba(3, 8, 22, 0.45),
+    inset 0 3px 0 rgba(255, 254, 212, 0.94),
+    inset 0 -5px 0 #b85300,
+    inset 0 0 0 2px rgba(255, 234, 120, 0.5) !important;
+}
+
+.bs-vault-home-btn:not(.has-chests) {
+  border-width: 3px !important;
+  background: var(--mb-gloss-pill) 7px 4.5px / 26px 14.5px no-repeat, var(--mb-grad-cyan) !important;
+  box-shadow:
+    0 6px 0 var(--mb-ink),
+    0 10px 20px rgba(3, 8, 22, 0.45),
+    inset 0 3px 0 rgba(186, 252, 255, 0.88),
+    inset 0 -5px 0 #0034b0,
+    inset 0 0 0 2px rgba(11, 208, 253, 0.45) !important;
+}
+
+/* Preserve Blazing Competitive PLAY! Fire Gradient + Add Menu Bar Diagonal Gloss Pill */
+#view-comp #btn-comp-lobby-start.comp-ob-play-btn:not(.is-locked):not(.is-queueing):not(.is-result-ready):not(.is-duo-ready) {
+  border: 3px solid var(--mb-ink) !important;
+  background: var(--mb-gloss-pill) 7px 4.5px / 28px 15.5px no-repeat, linear-gradient(180deg, #fff688 0%, #ffc81a 46%, #ff5e00 92%, #cc3400 100%) !important;
+  box-shadow:
+    0 6px 0 var(--mb-ink),
+    0 0 24px rgba(255, 128, 22, 0.86),
+    0 0 42px rgba(255, 56, 18, 0.48),
+    inset 0 3px 0 rgba(255, 255, 220, 0.92),
+    inset 0 -5px 0 #a82e00 !important;
+}
+
+#mode-card-comp.comp-main-feature .bs-ev-simple-play.comp {
+  border: 2.8px solid var(--mb-ink) !important;
+  background: var(--mb-gloss-pill) 6px 3.5px / 22px 12px no-repeat, linear-gradient(180deg, #fff688 0%, #ffc81a 48%, #ff6406 94%, #c93800 100%) !important;
+  box-shadow:
+    0 4px 0 var(--mb-ink),
+    0 0 18px rgba(255, 148, 28, 0.72),
+    inset 0 2.5px 0 rgba(255, 255, 220, 0.9),
+    inset 0 -3.5px 0 #a83200 !important;
+}
+
+/* -------------------------------------------------------------------------
+   7. MENU BAR EMERALD GREEN, ORCHID PURPLE, CRIMSON RED & ICE-WHITE BUTTONS
+   ------------------------------------------------------------------------- */
+.gacha-green-btn,
+.bs-upgrade-cta:not(.lacking):not(.max),
+.bs-quest-claim-btn,
+.sr-claim-btn,
+.sp-claim-btn,
+.sp-btn-claim-all,
+.bs-fr-act-btn.accept,
+.bs-friend-add-btn,
+.login-nick-save,
+.bs-set-toggle.on,
+.bs-buy-btn.gem,
+.bs-buy-btn.cash,
+#view-shop .bs-buy-btn.gem,
+#skin-exchange-overlay .bs-buy-btn.gem,
+#view-shop .bs-buy-btn.cash,
+.item-action-btn.done,
+.comp-ob-play-btn.is-duo-ready {
+  border: 2.5px solid var(--mb-ink) !important;
+  background: var(--mb-gloss-pill) 5px 3.5px / 21px 12px no-repeat, var(--mb-grad-green) !important;
+  box-shadow: var(--mb-bevel-green) !important;
+}
+
+.cr-gem-btn,
+.brawl-gem-cta,
+.bs-tag-act-btn.share,
+.comp-duo-btn.invite,
+.bs-buy-btn.equip,
+.bs-buy-btn.mileage,
+#skin-exchange-overlay .bs-buy-btn.equip,
+#skin-exchange-overlay .bs-buy-btn.mileage,
+#char-skins-overlay .bs-buy-btn.equip,
+#char-skins-overlay .bs-buy-btn.mileage {
+  border: 2.5px solid var(--mb-ink) !important;
+  background: var(--mb-gloss-pill) 5px 3.5px / 21px 12px no-repeat, var(--mb-grad-purple) !important;
+  box-shadow: var(--mb-bevel-purple) !important;
+  color: #ffffff !important;
+}
+
+.modal-x-btn,
+.bs-fr-act-btn.decline,
+.intro-switch-btn.logout,
+.comp-duo-btn.leave,
+.comp-partner-leave-btn,
+.comp-spectate-leave-btn,
+.bs-pause-action.danger,
+.ow-qb-cancel {
+  border: 2.5px solid var(--mb-ink) !important;
+  background: var(--mb-gloss-pill) 4px 2.5px / 15px 9px no-repeat, var(--mb-grad-red) !important;
+  box-shadow: var(--mb-bevel-red) !important;
+  color: #ffffff !important;
+}
+
+.comp-ob-stack-btn.silver,
+.login-provider-btn.google {
+  border: 2.5px solid var(--mb-ink) !important;
+  background: var(--mb-gloss-pill) 6px 3.5px / 22px 12px no-repeat, var(--mb-grad-ice) !important;
+  box-shadow: var(--mb-bevel-ice) !important;
+  color: #0b1a38 !important;
+}
+
+/* -------------------------------------------------------------------------
+   8. UNIFIED MENU BAR SURFACES — MODALS, CARDS, TILES & IN-RUN HUD BADGES
+   ------------------------------------------------------------------------- */
+.cr-modal,
+.login-card,
+.rotate-card,
+.bs-pause-card,
+.bs-fin-card {
+  border: 3px solid var(--mb-ink) !important;
+  background: linear-gradient(180deg, #243b7a 0%, #172759 48%, #0e1a40 100%) !important;
+  box-shadow:
+    0 10px 0 rgba(4, 8, 18, 0.48),
+    0 18px 36px rgba(2, 6, 18, 0.76),
+    inset 0 2.5px 0 rgba(108, 154, 248, 0.48),
+    inset 0 -4px 0 #08102b !important;
+}
+
+/* Inner Cards & Bento Tiles across Settings, Weather, Friends, Quests, Shop, Roster, Ranking */
+.bs-set-tile,
+.bs-set-account-bar,
+.bs-set-ctrl-bar,
+.aw-summary-card,
+.aw-metric-tile,
+.aw-effects-panel,
+.weather-factor-card,
+.bs-my-tag-card,
+.bs-friend-row,
+.bs-quest-card,
+.bs-char-stats-card,
+#char-detail-overlay .brawl-stats-panel,
+#char-detail-overlay .brawl-passive-card,
+.vault-card,
+.rank-my-card,
+.cr-modal .setting-group,
+.cr-modal .ach-card,
+.cr-modal .att-day-cell {
+  border: 2.5px solid var(--mb-ink) !important;
+  background:
+    var(--mb-gloss-soft) 5px 3px / 18px 10px no-repeat,
+    linear-gradient(180deg, #294286 0%, #1c2f66 22%, #152452 84%, #0e193d 100%) !important;
+  box-shadow:
+    0 4px 0 var(--mb-ink),
+    inset 0 2px 0 rgba(124, 174, 255, 0.36),
+    inset 0 -3px 0 #091230 !important;
+}
+
+.bs-event-card.simple.normal,
+.bs-event-card.simple.today {
+  border-width: 3px !important;
+  background: linear-gradient(180deg, #243c7d 0%, #162758 65%, #0e1a40 100%) !important;
+  box-shadow:
+    0 5px 0 var(--mb-ink),
+    inset 0 2px 0 rgba(124, 174, 255, 0.34),
+    inset 0 -3.5px 0 #08102b !important;
+}
+
+.bs-ev-simple-head.normal {
+  background: var(--mb-gloss-pill) 7px 4px / 24px 13px no-repeat, var(--mb-grad-gold) !important;
+  border-bottom: 2.8px solid var(--mb-ink) !important;
+}
+
+.bs-ev-simple-head.today {
+  background: var(--mb-gloss-pill) 7px 4px / 24px 13px no-repeat, var(--mb-grad-cyan) !important;
+  border-bottom: 2.8px solid var(--mb-ink) !important;
+}
+
+.bs-offer-card {
+  border: 2.8px solid var(--mb-ink) !important;
+  box-shadow:
+    0 5px 0 var(--mb-ink),
+    inset 0 2.5px 0 rgba(186, 224, 255, 0.34),
+    inset 0 -3.5px 0 rgba(4, 8, 18, 0.45) !important;
+}
+
+.bs-rcard-foot {
+  border-top: 2.5px solid var(--mb-ink) !important;
+  background: linear-gradient(180deg, #1d3169 0%, #121f48 100%) !important;
+}
+
+/* Light Ranking Rows — Keep Dark Ink Legibility With Matching Crisp Cartoon Outline */
+.rank-row {
+  border: 2.5px solid var(--mb-ink) !important;
+  box-shadow:
+    0 3.5px 0 var(--mb-ink),
+    inset 0 2px 0 rgba(255, 255, 255, 0.78),
+    inset 0 -2.5px 0 rgba(16, 36, 82, 0.16) !important;
+}
+
+/* In-Run HUD Pills & Badges Matching Menu Bar Material */
+.score-num.bs-score-badge,
+.season-pill,
+.gear-mini-pill,
+.tut-run-step-pill,
+.ow-queue-bar {
+  border: 2.5px solid var(--mb-ink) !important;
+  background: var(--mb-gloss-soft) 5px 2.5px / 16px 9px no-repeat, var(--mb-grad-navy) !important;
+  box-shadow:
+    0 3.5px 0 var(--mb-ink),
+    inset 0 2px 0 rgba(126, 176, 255, 0.42),
+    inset 0 -2.5px 0 #0a1334 !important;
+}
+
+/* -------------------------------------------------------------------------
+   9. UNIFIED HOVER & TACTILE PRESS FEEDBACK (Matches Menu Bar Up/Down Feel)
+   ------------------------------------------------------------------------- */
+@media (hover: hover) {
+  .bs-play-btn:hover,
+  .bs-vault-home-btn:hover,
+  .bs-char-nav-btn:hover,
+  .bs-char-hanger-pill:hover,
+  .bs-shop-tab:hover,
+  .bs-qtab:hover,
+  .rank-mode-tab:hover,
+  .bs-ftab-btn:hover,
+  .sp-subtab:hover,
+  .prof-tab-btn:hover,
+  .cr-gold-btn:hover,
+  .cr-blue-btn:hover,
+  .cr-gem-btn:hover,
+  .bs-buy-btn:hover:not(:disabled),
+  .gacha-green-btn:hover,
+  .bs-upgrade-cta:hover:not(:disabled),
+  .bs-quest-claim-btn:hover,
+  .sr-claim-btn:hover,
+  .sp-claim-btn:hover,
+  .bs-fr-act-btn:hover,
+  .bs-friend-add-btn:hover,
+  .bs-tag-act-btn:hover,
+  .bs-set-action-btn:hover,
+  .bs-refresh-btn:hover,
+  .modal-x-btn:hover,
+  .comp-ob-stack-btn:hover,
+  .ow-res-btn:hover {
+    filter: brightness(1.09) saturate(1.08);
+  }
+}
+
+.bs-play-btn:active,
+.bs-vault-home-btn:active,
+.bs-char-nav-btn:active,
+.bs-char-hanger-pill:active,
+.bs-shop-tab:active,
+.bs-qtab:active,
+.rank-mode-tab:active,
+.bs-ftab-btn:active,
+.sp-subtab:active,
+.prof-tab-btn:active,
+.cr-gold-btn:active:not(:disabled),
+.cr-blue-btn:active:not(:disabled),
+.cr-gem-btn:active:not(:disabled),
+.bs-buy-btn:active:not(:disabled),
+.gacha-green-btn:active:not(:disabled),
+.bs-upgrade-cta:active:not(:disabled),
+.bs-quest-claim-btn:active,
+.sr-claim-btn:active,
+.sp-claim-btn:active,
+.bs-fr-act-btn:active,
+.bs-friend-add-btn:active,
+.bs-tag-act-btn:active,
+.bs-set-action-btn:active,
+.bs-refresh-btn:active,
+.modal-x-btn:active,
+.comp-ob-stack-btn:active,
+.ow-res-btn:active,
+.bs-pause-btn:active {
+  filter: brightness(0.95);
+  box-shadow: var(--mb-bevel-press) !important;
+}
+
+
 
 
 
