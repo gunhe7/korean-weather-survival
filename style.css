@@ -28134,7 +28134,6 @@ body.is-pc-client .ctrl-key-badge {
 .bs-play-btn,
 .bs-vault-home-btn,
 .bs-side-arrow,
-.bs-right-dock-btn,
 .hdr-preload-btn,
 .comp-ob-play-btn,
 .comp-ob-stack-btn,
@@ -28224,7 +28223,6 @@ body.is-pc-client .ctrl-key-badge {
 .bs-play-btn::before,
 .bs-vault-home-btn::before,
 .bs-side-arrow::before,
-.bs-right-dock-btn::before,
 .hdr-preload-btn::before,
 .comp-ob-play-btn::before,
 .comp-ob-stack-btn::before,
@@ -28361,7 +28359,6 @@ body.is-pc-client .ctrl-key-badge {
 @media (hover: hover) {
   .bs-play-btn:hover,
   .bs-vault-home-btn:hover,
-  .bs-right-dock-btn:hover,
   .comp-ob-play-btn:hover,
   .comp-ob-stack-btn:hover,
   .comp-partner-plus-btn:hover,
@@ -28377,7 +28374,6 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 .bs-vault-home-btn:active,
-.bs-right-dock-btn:active,
 .comp-ob-stack-btn:active,
 .comp-ow-detail-btn:active,
 .comp-duo-btn:active,
@@ -30236,6 +30232,153 @@ body.is-pc-client .ctrl-key-badge {
   .rcd-num-box {
     min-width: 96px;
     min-height: 82px;
+  }
+}
+
+/* =========================================================================
+   CUSTOM SPRITE WEATHER & FRIENDS RIGHT-DOCK BUTTONS (v20261121hd167)
+   ========================================================================= */
+.bs-home-right-dock {
+  gap: 6px;
+}
+
+.bs-home-right-dock .bs-right-dock-btn.dock-spr-btn {
+  position: relative;
+  display: block;
+  width: 96px !important;
+  min-width: 96px !important;
+  max-width: 96px !important;
+  height: 61px !important;
+  padding: 0 !important;
+  margin: 0;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 3px 6px rgba(4, 10, 28, 0.44));
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.bs-home-right-dock .bs-right-dock-btn.dock-spr-btn::before,
+.bs-home-right-dock .bs-right-dock-btn.dock-spr-btn::after {
+  display: none !important;
+  content: none !important;
+}
+
+.bs-home-right-dock .bs-right-dock-btn.dock-spr-btn .dock-spr-stack {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.bs-home-right-dock .bs-right-dock-btn.dock-spr-btn .dock-spr {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  image-rendering: auto;
+  pointer-events: none;
+  transition: opacity 0.06s ease;
+}
+
+.bs-home-right-dock .bs-right-dock-btn.dock-spr-btn .dock-spr.up {
+  opacity: 1;
+}
+
+.bs-home-right-dock .bs-right-dock-btn.dock-spr-btn .dock-spr.down {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn:hover {
+    filter: brightness(1.06) drop-shadow(0 4px 8px rgba(4, 10, 28, 0.5));
+    transform: translateY(-1px);
+  }
+}
+
+.bs-home-right-dock .bs-right-dock-btn.dock-spr-btn:active {
+  transform: translateY(2px) scale(0.97);
+  filter: drop-shadow(0 1.5px 3px rgba(4, 10, 28, 0.42));
+  box-shadow: none !important;
+}
+
+.bs-home-right-dock .bs-right-dock-btn.dock-spr-btn:active .dock-spr.up {
+  opacity: 0;
+}
+
+.bs-home-right-dock .bs-right-dock-btn.dock-spr-btn:active .dock-spr.down {
+  opacity: 1;
+}
+
+.bs-home-right-dock .bs-right-dock-btn.dock-spr-btn .bs-rd-hidden-meta {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  pointer-events: none;
+}
+
+.bs-home-right-dock .bs-right-dock-btn.dock-spr-btn .bs-rd-dot {
+  top: -2px;
+  right: -2px;
+  z-index: 4;
+}
+
+@media (max-height: 500px) {
+  .bs-home-right-dock {
+    gap: 4px;
+  }
+
+  .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn {
+    width: 76px !important;
+    min-width: 76px !important;
+    max-width: 76px !important;
+    height: 48px !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 739px) {
+  .bs-home-right-dock {
+    gap: 5px;
+  }
+
+  .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn {
+    width: 82px !important;
+    min-width: 82px !important;
+    max-width: 82px !important;
+    height: 52px !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+  }
+}
+
+@media (min-width: 740px) and (min-height: 620px) {
+  .bs-home-right-dock {
+    gap: 8px;
+  }
+
+  .bs-home-right-dock .bs-right-dock-btn.dock-spr-btn {
+    width: 118px !important;
+    min-width: 118px !important;
+    max-width: 118px !important;
+    height: 75px !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
   }
 }
 

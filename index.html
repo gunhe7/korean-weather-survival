@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#0d2147" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=20261121hd21" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png?v=20261121hd21" />
-  <link rel="manifest" href="manifest.json?v=20261121hd166" />
+  <link rel="manifest" href="manifest.json?v=20261121hd167" />
   <title>한국 날씨에서 살아남기</title>
   <link rel="preload" as="image" href="assets/studio/yagun_left.png?v=20261121hd59" />
   <link rel="preload" as="image" href="assets/studio/yagun_right.png?v=20261121hd59" />
@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Paperlogy-9Black.ttf" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd166" />
+  <link rel="stylesheet" href="style.css?v=20261121hd167" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -268,25 +268,21 @@
 
           <!-- Brawl Stars Right-Side Floating Dock (Weather + Friends directly below Settings!) -->
           <div class="bs-home-right-dock">
-            <button id="btn-home-weather" class="bs-right-dock-btn weather-dock-btn" type="button" aria-label="실시간 날씨 정보 열기" title="실시간 기상청 날씨">
-              <span id="home-weather-btn-ico" class="bs-rd-ico" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="15" cy="9" r="3.8" fill="#ffe14a" stroke="#071022" stroke-width="1.5"/><path d="M6.2 18h10.4a3.3 3.3 0 0 0 .4-6.56A4.8 4.8 0 0 0 7.5 10.1a3.9 3.9 0 0 0-1.3 7.9z" fill="#ffffff" stroke="#071022" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <button id="btn-home-weather" class="bs-right-dock-btn weather-dock-btn dock-spr-btn" type="button" aria-label="실시간 날씨 정보 열기" title="실시간 기상청 날씨">
+              <span class="dock-spr-stack">
+                <img src="assets/ui/btn_weather_up.png?v=20261121hd167" alt="날씨" class="dock-spr up" />
+                <img src="assets/ui/btn_weather_down.png?v=20261121hd167" alt="" class="dock-spr down" aria-hidden="true" />
               </span>
-              <span class="bs-rd-lbl">날씨</span>
-              <span id="home-weather-btn-temp" class="bs-rd-temp">--°C</span>
+              <span id="home-weather-btn-ico" class="bs-rd-hidden-meta" aria-hidden="true"></span>
+              <span id="home-weather-btn-temp" class="bs-rd-hidden-meta">--°C</span>
             </button>
 
-            <button id="btn-home-friends" class="bs-right-dock-btn friends-dock-btn" type="button" aria-label="친구 목록 및 추가 열기" title="친구 추가 · 배틀태그">
-              <span class="bs-rd-ico" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22">
-                  <circle cx="9.2" cy="8.2" r="3.6" fill="#ffffff" stroke="#071022" stroke-width="1.6"/>
-                  <path d="M2.8 19.2c.4-3.4 3-5.4 6.4-5.4s6 2 6.4 5.4z" fill="#ffffff" stroke="#071022" stroke-width="1.6" stroke-linejoin="round"/>
-                  <circle cx="17.8" cy="9.2" r="2.7" fill="#ffe65c" stroke="#071022" stroke-width="1.5"/>
-                  <path d="M18 13.8v4.6M15.7 16.1h4.6" fill="none" stroke="#ffe65c" stroke-width="2.5" stroke-linecap="round"/>
-                </svg>
+            <button id="btn-home-friends" class="bs-right-dock-btn friends-dock-btn dock-spr-btn" type="button" aria-label="친구 목록 및 추가 열기" title="친구 추가 · 배틀태그">
+              <span class="dock-spr-stack">
+                <img src="assets/ui/btn_friends_up.png?v=20261121hd167" alt="친구" class="dock-spr up" />
+                <img src="assets/ui/btn_friends_down.png?v=20261121hd167" alt="" class="dock-spr down" aria-hidden="true" />
               </span>
-              <span class="bs-rd-lbl">친구</span>
-              <span id="home-friends-btn-count" class="bs-rd-temp friends-cnt">0명</span>
+              <span id="home-friends-btn-count" class="bs-rd-hidden-meta">0명</span>
               <span id="home-friends-dot" class="bs-rd-dot hidden" aria-hidden="true">0</span>
             </button>
           </div>
@@ -2359,8 +2355,8 @@
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd166') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd166');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd167') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd167');
         } catch {}
         swReloading = true;
         location.reload();
