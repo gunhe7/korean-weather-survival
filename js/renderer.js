@@ -3959,8 +3959,10 @@ window.RunRenderer = (function () {
   function renderHomePreview(ctx, charDef, t, forcedSeasonIdx = null) {
     const pw = 380, ph = 180, gy = 148;
     ctx.imageSmoothingEnabled = true;
-    const seasonIdx = forcedSeasonIdx !== null ? (forcedSeasonIdx % 4) : (Math.floor(t / 6) % 4);
-    const seasonId = window.RUN_DATA.SEASONS[seasonIdx].id;
+    const rawIdx = forcedSeasonIdx !== null ? forcedSeasonIdx : Math.floor(Math.max(0, Number(t) || 0) / 6);
+    const seasons = (window.RUN_DATA && window.RUN_DATA.SEASONS) || [];
+    const seasonIdx = seasons.length ? (((Math.floor(rawIdx) % seasons.length) + seasons.length) % seasons.length) : 0;
+    const seasonId = (seasons[seasonIdx] && seasons[seasonIdx].id) || 'spring';
     drawBackground(ctx, pw, ph, gy, seasonId, t * 48, t, null, 1, 'clear');
     drawCharacter(ctx, charDef, pw / 2 + 12, gy + 2, {
       sliding: false,

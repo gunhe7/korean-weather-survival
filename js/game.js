@@ -8389,6 +8389,22 @@
     return teamMap;
   }
 
+  const playedCompRoomIds = new Set();
+  let leaderQueueCleanupTimer = null;
+  let lastLaunchedQueueInfo = null;
+
+  function flushPendingCompQueueCleanup(skipLeaveCall = false, keepalive = false) {
+    if (leaderQueueCleanupTimer) {
+      clearTimeout(leaderQueueCleanupTimer);
+      leaderQueueCleanupTimer = null;
+    }
+    const prev = lastLaunchedQueueInfo;
+    lastLaunchedQueueInfo = null;
+    if (!skipLeaveCall && prev && ONLINE && ONLINE.leaveCompQueue) {
+      try { ONLINE.leaveCompQueue(prev, { keepalive: Boolean(keepalive) }); } catch {}
+    }
+  }
+
   async function startCompetitiveMatchmaking(opts = {}) {
     if (compIntroActive || compFinishActive) return;
     if (run && run.active) {
@@ -8460,6 +8476,7 @@
       renderCompModeAndDuoUI();
     }
 
+    flushPendingCompQueueCleanup(true);
     cancelCompetitiveMatchmaking(true);
     if (el.compResultOverlay) el.compResultOverlay.classList.add('hidden');
     if (el.compWaitOverlay) el.compWaitOverlay.classList.add('hidden');
@@ -8616,13 +8633,34 @@
       };
     };
 
-    const launchSyncedMatch = async (roomId, humanRoster, teamMapArg = null) => {
+    const launchSyncedMatch = async (roomId, humanRoster, teamMapArg = null, wroteLaunching = false) => {
       if (q.launching || q.cancelled || compQueueState !== q) return;
       q.launching = true;
       q.roomId = roomId || `local_${Date.now()}`;
+      playedCompRoomIds.add(String(q.roomId));
       clearCompQueueTimers(q);
       if (el.btnCompMatchCancel) el.btnCompMatchCancel.disabled = true;
       if (el.btnCompMatchMinimize) el.btnCompMatchMinimize.classList.add('hidden');
+
+      // Immediately clear queue node for non-leaders (and after 4.5s handoff window for leader) so exited players NEVER get pulled into a ghost rematch!
+      if (q.online && ONLINE && ONLINE.leaveCompQueue && q.myQueueInfo) {
+        const leaveSnapshot = { ...q.myQueueInfo };
+        if (wroteLaunching) {
+          flushPendingCompQueueCleanup(true);
+          lastLaunchedQueueInfo = leaveSnapshot;
+          leaderQueueCleanupTimer = setTimeout(() => {
+            leaderQueueCleanupTimer = null;
+            if (lastLaunchedQueueInfo === leaveSnapshot) {
+              lastLaunchedQueueInfo = null;
+              if (!compQueueState || compQueueState.cancelled) {
+                try { ONLINE.leaveCompQueue(leaveSnapshot); } catch {}
+              }
+            }
+          }, 4500);
+        } else {
+          try { ONLINE.leaveCompQueue(leaveSnapshot); } catch {}
+        }
+      }
 
       const teamMap = (teamMapArg && Object.keys(teamMapArg).length)
         ? teamMapArg
@@ -8747,10 +8785,18 @@
       if (q.cancelled || q.launching || compQueueState !== q) return;
       const list = Array.isArray(entries) ? entries : [];
 
-      // 1. Check if ANY group leader already launched a match that includes me!
-      const launcher = list.find(
-        (p) => p && p.state === 'launching' && p.matchRoomId && Array.isArray(p.rosterUids) && p.rosterUids.includes(myUid)
-      );
+      // 1. Check if ANY group leader already launched a FRESH match that includes me (never re-enter an already-played or stale match!)
+      const myQueuedAt = Number(q.myQueueInfo && q.myQueueInfo.queuedAt) || 0;
+      const launcher = list.find((p) => {
+        if (!p || p.state !== 'launching' || !p.matchRoomId || !Array.isArray(p.rosterUids)) return false;
+        if (!p.rosterUids.includes(myUid)) return false;
+        if (playedCompRoomIds.has(String(p.matchRoomId))) return false;
+        const pUpdatedAt = Number(p.updatedAt) || 0;
+        const pLaunchAt = Number(p.launchAt) || 0;
+        if (myQueuedAt > 0 && pUpdatedAt > 0 && pUpdatedAt < myQueuedAt - 2000) return false;
+        if (pLaunchAt > 0 && serverNow > pLaunchAt + 5000) return false;
+        return true;
+      });
       if (launcher) {
         const rosterMap = new Map();
         list.forEach((p) => { if (p && p.uid) rosterMap.set(String(p.uid), p); });
@@ -8763,7 +8809,7 @@
             return rosterMap.get(sUid) ? toHumanEntry(rosterMap.get(sUid), tm) : null;
           })
           .filter(Boolean);
-        await launchSyncedMatch(launcher.matchRoomId, matchedHumans, tMap);
+        await launchSyncedMatch(launcher.matchRoomId, matchedHumans, tMap, false);
         return;
       }
 
@@ -8771,6 +8817,9 @@
       const widenHighTier = q.waitSec >= 20 && (q.tierBand === 'gp' || q.tierBand === 'dm');
       const compatible = list.filter((p) => {
         if (!p || !p.uid || p.state !== 'searching') return false;
+        if (p.matchRoomId) return false;
+        const pUpdated = Number(p.updatedAt) || 0;
+        if (pUpdated > 0 && (serverNow - pUpdated) > 10500) return false;
         const pMode = p.compMode === '2v2' ? '2v2' : '1v1';
         if (pMode !== compMode) return false;
         if (activePartyId && p.partyId === activePartyId) return true; // Duo partner ALWAYS matches regardless of tier diff!
@@ -8842,7 +8891,7 @@
               launchAt: serverNow + 3500
             });
           }
-          await launchSyncedMatch(deterministicRoomId, nextPlayers, tMap);
+          await launchSyncedMatch(deterministicRoomId, nextPlayers, tMap, true);
         }
       } else {
         q.fullGroupTicks = 0;
@@ -8922,7 +8971,7 @@
               });
             } catch {}
           }
-          await launchSyncedMatch(roomId, q.players, tMap);
+          await launchSyncedMatch(roomId, q.players, tMap, Boolean(q.online));
         }
       }
     }, 1000);
@@ -10081,6 +10130,8 @@
     const cm = run && run.compMatch;
     if (!cm) return;
     cm.finished = true;
+    if (cm.roomId) playedCompRoomIds.add(String(cm.roomId));
+    flushPendingCompQueueCleanup(false);
     const leftEarly = Boolean(opts && opts.leftEarly);
     const fromSpectateLeave = Boolean(opts && opts.fromSpectateLeave);
     const silentPageHide = Boolean(opts && opts.silentPageHide);
@@ -12493,7 +12544,6 @@
       if (runCountdownSeq !== seq || !run || !run.active) return;
       runCountdownActive = false;
       paused = false;
-      lastTs = performance.now();
       SFX.setAmbientPaused(false);
       if (run.compMatch && !run.compMatch.finished && (run.elapsed || 0) < 0.05) {
         const goNow = Date.now();
@@ -13570,29 +13620,32 @@
   // ===================== MAIN RUN UPDATE =====================
   function updateRun(dt) {
     if (!run || !run.active || paused) return;
+    if (!Number.isFinite(dt) || dt <= 0) return;
 
     // 2v2 Live Teammate Spectate Mode: keep world scrolling, seasons & ghosts live without player controls/damage!
     if (run.spectatingAlly) {
       const diff = DATA.getYearDifficulty(run.year, run.elapsed);
-      run.elapsed += dt;
+      run.elapsed = Math.max(0, (run.elapsed || 0) + dt);
       if (run.compMatch) {
         updateCompMatchSimulation(dt);
         if (!run || !run.active) return;
       }
+      const seasonCount = (DATA.SEASONS && DATA.SEASONS.length) || 4;
       const newYear = Math.floor(run.elapsed / DATA.YEAR_DURATION) + 1;
-      const yearTime = run.elapsed % DATA.YEAR_DURATION;
-      const newSeasonIdx = Math.floor(yearTime / DATA.SEASON_DURATION);
+      const yearTime = Math.max(0, run.elapsed % DATA.YEAR_DURATION);
+      const newSeasonIdx = Math.max(0, Math.min(seasonCount - 1, Math.floor(yearTime / DATA.SEASON_DURATION)));
       if (newYear > run.year) {
         run.prevSeasonId = run.seasonId;
         run.seasonTransition = 0;
         run.year = newYear;
         run.seasonIdx = 0;
-        run.seasonId = DATA.SEASONS[0].id;
+        run.seasonId = (DATA.SEASONS[0] && DATA.SEASONS[0].id) || 'spring';
       } else if (newSeasonIdx !== run.seasonIdx) {
         run.prevSeasonId = run.seasonId;
         run.seasonTransition = 0;
         run.seasonIdx = newSeasonIdx;
-        run.seasonId = DATA.SEASONS[run.seasonIdx].id;
+        const specSObj = DATA.SEASONS[run.seasonIdx] || DATA.SEASONS[0];
+        run.seasonId = (specSObj && specSObj.id) || 'spring';
       }
       if (run.seasonTransition < 1) {
         run.seasonTransition = Math.min(1, run.seasonTransition + dt / 3.2);
@@ -13668,7 +13721,7 @@
     const diff = DATA.getYearDifficulty(run.year, run.elapsed);
 
     if (!run.isTutorial) {
-      run.elapsed += dt;
+      run.elapsed = Math.max(0, (run.elapsed || 0) + dt);
       if (run.seasonTime && run.seasonId in run.seasonTime) {
         run.seasonTime[run.seasonId] += dt;
       }
@@ -13689,13 +13742,14 @@
         run.weatherPrepTimer = 0;
       } else {
         // Equal 4-season infinite cycle (15s * 4 = 60s per year)
+        const seasonCount = (DATA.SEASONS && DATA.SEASONS.length) || 4;
         const newYear = Math.floor(run.elapsed / DATA.YEAR_DURATION) + 1;
-        const yearTime = run.elapsed % DATA.YEAR_DURATION;
-        const newSeasonIdx = Math.floor(yearTime / DATA.SEASON_DURATION);
+        const yearTime = Math.max(0, run.elapsed % DATA.YEAR_DURATION);
+        const newSeasonIdx = Math.max(0, Math.min(seasonCount - 1, Math.floor(yearTime / DATA.SEASON_DURATION)));
         const timeIntoSeason = yearTime - newSeasonIdx * DATA.SEASON_DURATION;
         // Quietly preload upcoming season's sprites 4 seconds before transition so zero pop-in or frame hitch!
         if (timeIntoSeason > DATA.SEASON_DURATION - 4.5 && Renderer && Renderer.preloadSeason) {
-          const upcomingSeason = DATA.SEASONS[(newSeasonIdx + 1) % DATA.SEASONS.length];
+          const upcomingSeason = DATA.SEASONS[(newSeasonIdx + 1) % seasonCount];
           if (upcomingSeason) Renderer.preloadSeason(upcomingSeason.id);
         }
 
@@ -13704,7 +13758,7 @@
           run.seasonTransition = 0;
           run.year = newYear;
           run.seasonIdx = 0;
-          run.seasonId = DATA.SEASONS[0].id;
+          run.seasonId = (DATA.SEASONS[0] && DATA.SEASONS[0].id) || 'spring';
           const yearGoldBonus = 12 + run.year * 2;
           run.score += Math.round(600 * run.year * run.scoreMult);
           run.gold += yearGoldBonus;
@@ -13718,8 +13772,8 @@
           run.prevSeasonId = run.seasonId;
           run.seasonTransition = 0;
           run.seasonIdx = newSeasonIdx;
-          const sObj = DATA.SEASONS[run.seasonIdx];
-          run.seasonId = sObj.id;
+          const sObj = DATA.SEASONS[run.seasonIdx] || DATA.SEASONS[0];
+          run.seasonId = (sObj && sObj.id) || 'spring';
           run.score += Math.round(200 * run.year * run.scoreMult);
           run.gold += 3;
           run.heatGauge = 0;
@@ -14943,7 +14997,7 @@
     triggerCameraShake(7, 0.28);
     haptic(35);
 
-    const seasonName = DATA.SEASONS[run.seasonIdx].name;
+    const seasonName = (DATA.SEASONS[run.seasonIdx] && DATA.SEASONS[run.seasonIdx].name) || '봄';
     if (run.weatherEvent === 'ice_road') {
       run.lastHitCause = `${run.year}년 차 겨울 빙판에서 미끄러져 '${ob.name}'에 부딪혔습니다!`;
     } else {
@@ -15002,7 +15056,7 @@
 
     const ch = getCharDef(run.charId);
     const diff = DATA.getYearDifficulty(run.year, run.elapsed);
-    const seasonObj = DATA.SEASONS[run.seasonIdx];
+    const seasonObj = DATA.SEASONS[run.seasonIdx] || DATA.SEASONS[0];
 
     const isTodayWeather = run.gameMode === 'today_weather' && Boolean(run.todayWeather);
     const isCompRun = run.gameMode === 'competitive' && Boolean(run.compMatch);
@@ -15550,48 +15604,56 @@
   }
 
   // ===================== MAIN LOOP =====================
-  let lastTs = performance.now();
+  let lastTs = null;
   function loop(ts) {
-    const dt = Math.min(0.05, (ts - lastTs) / 1000);
-    lastTs = ts;
-    const t = ts / 1000;
+    requestAnimationFrame(loop);
+    const nowTs = Number.isFinite(ts) ? ts : performance.now();
+    const rawDt = lastTs === null ? 0.016 : (nowTs - lastTs) / 1000;
+    const dt = Math.max(0, Math.min(0.05, rawDt));
+    lastTs = nowTs;
+    const t = nowTs / 1000;
 
-    if (run && !el.viewRun.classList.contains('hidden')) {
-      const tutFrozen = Boolean(run.isTutorial && run.tut && run.tut.waitAction);
-      if (run.active && !paused && !tutFrozen) {
-        updateRun(dt);
-      } else if (run.dying && !paused) {
-        // Brief dramatic collapse animation on the ground before Result Modal appears!
-        if (run.shakeTimer > 0) run.shakeTimer = Math.max(0, run.shakeTimer - dt);
-        if (run.hitFlashTimer > 0) run.hitFlashTimer = Math.max(0, run.hitFlashTimer - dt);
-        const floorY = run.currentFloorY || Renderer.GROUND_Y;
-        if (run.playerY < floorY) {
-          run.vy = (run.vy || 0) + 1250 * dt;
-          run.playerY = Math.min(floorY, run.playerY + run.vy * dt);
-        }
-        run.deathAnimTimer -= dt;
-        if (run.deathAnimTimer <= 0) {
-          finishRunGameOver();
-        }
-      }
-      if (run) {
-        const animDt = paused || tutFrozen || (!run.active && !run.dying) ? 0 : dt;
-        try {
-          Renderer.renderRunFrame(runCtx, run, getCharDef(run.charId), animDt, t);
-        } catch (err) {
-          if (!run._renderErrShown) {
-            run._renderErrShown = true;
-            showToast(`렌더 복구: ${(err && err.message) || '스킨 로드 중'}`);
+    try {
+      if (run && !el.viewRun.classList.contains('hidden')) {
+        const tutFrozen = Boolean(run.isTutorial && run.tut && run.tut.waitAction);
+        if (run.active && !paused && !tutFrozen) {
+          updateRun(dt);
+        } else if (run.dying && !paused) {
+          // Brief dramatic collapse animation on the ground before Result Modal appears!
+          if (run.shakeTimer > 0) run.shakeTimer = Math.max(0, run.shakeTimer - dt);
+          if (run.hitFlashTimer > 0) run.hitFlashTimer = Math.max(0, run.hitFlashTimer - dt);
+          const floorY = run.currentFloorY || Renderer.GROUND_Y;
+          if (run.playerY < floorY) {
+            run.vy = (run.vy || 0) + 1250 * dt;
+            run.playerY = Math.min(floorY, run.playerY + run.vy * dt);
+          }
+          run.deathAnimTimer -= dt;
+          if (run.deathAnimTimer <= 0) {
+            finishRunGameOver();
           }
         }
+        if (run) {
+          const animDt = paused || tutFrozen || (!run.active && !run.dying) ? 0 : dt;
+          try {
+            Renderer.renderRunFrame(runCtx, run, getCharDef(run.charId), animDt, t);
+          } catch (err) {
+            if (!run._renderErrShown) {
+              run._renderErrShown = true;
+              showToast(`렌더 복구: ${(err && err.message) || '스킨 로드 중'}`);
+            }
+          }
+        }
+      } else {
+        if (currentTab === 'home' || currentTab === 'comp') updateHomeRunningHero(t);
+        if (currentTab === 'chars') updateRosterRunningChars(t);
+        updateDetailRunningHero(t);
       }
-    } else {
-      if (currentTab === 'home' || currentTab === 'comp') updateHomeRunningHero(t);
-      if (currentTab === 'chars') updateRosterRunningChars(t);
-      updateDetailRunningHero(t);
+    } catch (err) {
+      if (run && !run._updateErrShown) {
+        run._updateErrShown = true;
+        showToast(`오류 복구: ${(err && err.message) || '일시 오류'}`);
+      }
     }
-
-    requestAnimationFrame(loop);
   }
 
   // ===================== EVENT LISTENERS (STUCK-PROOF MULTI-TOUCH CONTROLS) =====================
@@ -16161,8 +16223,9 @@
       if (compDuoState && compDuoState.status !== 'idle') {
         leaveCompDuoParty(true);
       }
+      flushPendingCompQueueCleanup(false, true);
       if (compQueueState && !compQueueState.cancelled && compQueueState.online && ONLINE && ONLINE.leaveCompQueue && compQueueState.myQueueInfo) {
-        ONLINE.leaveCompQueue(compQueueState.myQueueInfo);
+        ONLINE.leaveCompQueue(compQueueState.myQueueInfo, { keepalive: true });
       }
       if (run && run.active && run.gameMode === 'competitive' && run.compMatch && !run.compMatch.finished) {
         if (run.spectatingAlly) {

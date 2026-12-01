@@ -1508,13 +1508,14 @@ window.OnlineService = (function () {
     }
 
     const serverNow = getCompServerNow();
-    // Prune stale entries (>28s without heartbeat) and cancelled entries
+    // Prune stale entries quickly (heartbeat is every 4s) and cancelled entries so finished players never get rematched!
     const entries = Object.values(byUid).filter((p) => {
       if (!p || p.state === 'cancelled') return false;
       const ts = Number(p.updatedAt) || 0;
       if (!ts) return false;
       const age = serverNow - ts;
-      return age <= 28000 && age >= -30000;
+      const maxAge = p.state === 'launching' ? 8500 : 11000;
+      return age <= maxAge && age >= -20000;
     });
 
     return { online, serverNow, entries };
@@ -1614,11 +1615,11 @@ window.OnlineService = (function () {
     }), { keepalive: Boolean(statePatch.keepalive) });
   }
 
-  async function leaveCompQueue(playerInfo) {
+  async function leaveCompQueue(playerInfo, opts = {}) {
     if (!playerInfo || !playerInfo.uid || !isRankedProvider(playerInfo.provider) || isLegacyUnverifiedUid(playerInfo.uid)) {
       return false;
     }
-    const res = await heartbeatCompQueue(playerInfo, { state: 'cancelled', keepalive: true });
+    const res = await heartbeatCompQueue(playerInfo, { state: 'cancelled', keepalive: Boolean(opts && opts.keepalive) });
     return Boolean(res && res.ok);
   }
 
