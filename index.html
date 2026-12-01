@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#0d2147" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=20261121hd21" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png?v=20261121hd21" />
-  <link rel="manifest" href="manifest.json?v=20261121hd171" />
+  <link rel="manifest" href="manifest.json?v=20261121hd172" />
   <title>한국 날씨에서 살아남기</title>
   <link rel="preload" as="image" href="assets/studio/yagun_left.png?v=20261121hd59" />
   <link rel="preload" as="image" href="assets/studio/yagun_right.png?v=20261121hd59" />
@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Paperlogy-9Black.ttf" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd171" />
+  <link rel="stylesheet" href="style.css?v=20261121hd172" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -2116,25 +2116,83 @@
               <button id="btn-mode-open-rank" class="bs-ev-simple-foot" type="button">트로피 랭킹 보기</button>
             </div>
 
-            <!-- Event Card 2: 경쟁전 (1대1 · 2대2 트로피 공유 경기 -> 전용 경쟁전 탭 열기!) -->
-            <div class="bs-event-card simple comp">
-              <button id="btn-select-mode-comp" class="bs-event-hit" type="button">
-                <div class="bs-ev-simple-head comp">
-                  <strong class="bs-ev-simple-title">경쟁전</strong>
-                  <span class="bs-ev-simple-tag">1대1 · 2대2</span>
+            <!-- Event Card 2: 경쟁전 (MAIN CENTERPIECE · 불꽃 스파크 이펙트!) -->
+            <div class="bs-event-card simple comp comp-main-feature">
+              <div class="comp-main-badge" aria-hidden="true">
+                <svg class="comp-main-flame-ico" viewBox="0 0 20 20" width="13" height="13">
+                  <path d="M10.8 1.5C11.4 4.8 8.3 6.2 8.8 9.1c.2 1.2 1.2 1.8 1.9 1.3.7-.5.9-1.5.7-2.5 2.4 1.3 4.2 3.8 4.2 6.4 0 3-2.5 5.2-5.6 5.2-3.2 0-5.6-2.3-5.6-5.5 0-3.1 2-5.4 3.5-7.4 1.1-1.5 2-3.1 2.9-5.1z" fill="#fff37a" stroke="#611500" stroke-width="1.3" stroke-linejoin="round"/>
+                  <path d="M10 10.6c1.5 1.1 2.4 2.4 2.4 3.9 0 1.5-1.1 2.6-2.5 2.6s-2.4-1-2.4-2.5c0-1.5 1.1-2.7 2.5-4z" fill="#ff5a14"/>
+                </svg>
+                <span>MAIN</span>
+              </div>
+
+              <!-- Outer Crackling Fire Sparks Bursting Past Card Frame -->
+              <div class="comp-outer-sparks" aria-hidden="true">
+                <span class="co-spark os1"></span>
+                <span class="co-spark os2"></span>
+                <span class="co-spark os3"></span>
+                <span class="co-spark os4"></span>
+                <span class="co-spark os5"></span>
+                <span class="co-spark os6"></span>
+              </div>
+
+              <div class="comp-card-inner">
+                <!-- Inner Molten Flame Aura & Rising Flying Embers -->
+                <div class="comp-fire-bg" aria-hidden="true">
+                  <svg class="comp-flame-svg back" viewBox="0 0 240 90" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="compFlameBackG" x1="0%" y1="100%" x2="0%" y2="0%">
+                        <stop offset="0%" stop-color="#ff3b14" stop-opacity="0.92"/>
+                        <stop offset="52%" stop-color="#ff7a14" stop-opacity="0.58"/>
+                        <stop offset="100%" stop-color="#ffd233" stop-opacity="0"/>
+                      </linearGradient>
+                    </defs>
+                    <path d="M0 90 L0 56 Q22 18 46 52 Q68 12 96 44 Q122 4 148 42 Q174 14 198 48 Q220 20 240 54 L240 90 Z" fill="url(#compFlameBackG)"/>
+                  </svg>
+                  <svg class="comp-flame-svg front" viewBox="0 0 240 72" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="compFlameFrontG" x1="0%" y1="100%" x2="0%" y2="0%">
+                        <stop offset="0%" stop-color="#ff9914" stop-opacity="0.95"/>
+                        <stop offset="58%" stop-color="#ffe14a" stop-opacity="0.56"/>
+                        <stop offset="100%" stop-color="#fff8b0" stop-opacity="0"/>
+                      </linearGradient>
+                    </defs>
+                    <path d="M0 72 L0 48 Q30 22 58 46 Q92 14 124 40 Q158 10 186 44 Q212 22 240 46 L240 72 Z" fill="url(#compFlameFrontG)"/>
+                  </svg>
+                  <span class="cf-spark s1"></span>
+                  <span class="cf-spark s2"></span>
+                  <span class="cf-spark s3"></span>
+                  <span class="cf-spark s4"></span>
+                  <span class="cf-spark s5"></span>
+                  <span class="cf-spark s6"></span>
+                  <span class="cf-spark s7"></span>
+                  <span class="cf-spark s8"></span>
+                  <span class="cf-spark s9"></span>
+                  <span class="cf-spark s10"></span>
                 </div>
-                <div class="bs-ev-simple-body">
-                  <div class="bs-ev-comp-tier-row">
-                    <img id="mode-comp-tier-img" src="assets/tiers/tier_bronze.png?v=20261121hd156" alt="내 티어" class="bs-ev-tier-img" />
-                    <div class="bs-ev-comp-meta">
-                      <span id="mode-comp-tier-name" class="bs-ev-comp-tname">브론즈</span>
-                      <span id="mode-comp-trophy-row" class="bs-ev-simple-best"><img src="assets/icons/ico_trophy.png?v=20261121hd168" alt="" class="ui-ico ui-ico-sm comp-trophy-ico" /> 0 트로피</span>
+
+                <button id="btn-select-mode-comp" class="bs-event-hit" type="button">
+                  <div class="bs-ev-simple-head comp">
+                    <strong class="bs-ev-simple-title">경쟁전</strong>
+                    <span class="bs-ev-simple-tag">1대1 · 2대2</span>
+                  </div>
+                  <div class="bs-ev-simple-body">
+                    <div class="bs-ev-comp-tier-row">
+                      <span class="comp-tier-fire-ring" aria-hidden="true"></span>
+                      <img id="mode-comp-tier-img" src="assets/tiers/tier_bronze.png?v=20261121hd156" alt="내 티어" class="bs-ev-tier-img" />
+                      <div class="bs-ev-comp-meta">
+                        <span id="mode-comp-tier-name" class="bs-ev-comp-tname">브론즈</span>
+                        <span id="mode-comp-trophy-row" class="bs-ev-simple-best"><img src="assets/icons/ico_trophy.png?v=20261121hd168" alt="" class="ui-ico ui-ico-sm comp-trophy-ico" /> 0 트로피</span>
+                      </div>
+                    </div>
+                    <div class="bs-ev-simple-play comp">
+                      <span class="comp-play-sheen" aria-hidden="true"></span>
+                      <span class="comp-play-txt">경쟁전 입장</span>
                     </div>
                   </div>
-                  <div class="bs-ev-simple-play comp">경쟁전 입장</div>
-                </div>
-              </button>
-              <button id="btn-mode-open-comp-rank" class="bs-ev-simple-foot" type="button">경쟁전 순위 보기</button>
+                </button>
+                <button id="btn-mode-open-comp-rank" class="bs-ev-simple-foot" type="button">경쟁전 순위 보기</button>
+              </div>
             </div>
 
             <!-- Event Card 3: 오늘의 날씨 -->
@@ -2355,8 +2413,8 @@
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd171') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd171');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd172') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd172');
         } catch {}
         swReloading = true;
         location.reload();

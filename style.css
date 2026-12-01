@@ -30451,6 +30451,520 @@ body.is-pc-client .ctrl-key-badge {
   }
 }
 
+/* =========================================================================
+   BLAZING MAIN COMPETITIVE MODE CARD + FLYING FIRE SPARKS (v20261121hd172)
+   ========================================================================= */
+.bs-mode-modal {
+  overflow: visible !important;
+}
+
+.bs-mode-modal .cr-modal-bar {
+  border-radius: 15px 15px 0 0;
+}
+
+.bs-mode-body {
+  padding: 20px 14px 16px !important;
+  overflow: visible !important;
+  border-radius: 0 0 15px 15px;
+  background:
+    radial-gradient(ellipse 56% 80% at 50% 54%, rgba(255, 86, 22, 0.24) 0%, rgba(164, 24, 38, 0.1) 42%, rgba(10, 25, 61, 0) 74%),
+    radial-gradient(circle at 50% 0%, #1d499c 0%, #0e2457 70%, #0a193d 100%) !important;
+}
+
+.bs-mode-grid.three-modes {
+  grid-template-columns: 0.91fr 1.2fr 0.91fr;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.bs-mode-grid.three-modes .bs-event-card.simple.normal,
+.bs-mode-grid.three-modes .bs-event-card.simple.today {
+  opacity: 0.92;
+  transform: scale(0.975);
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+@media (hover: hover) {
+  .bs-mode-grid.three-modes .bs-event-card.simple.normal:hover,
+  .bs-mode-grid.three-modes .bs-event-card.simple.today:hover {
+    opacity: 1;
+    transform: scale(0.995);
+  }
+}
+
+/* Center Blazing Main Card Shell */
+.bs-event-card.simple.comp.comp-main-feature {
+  position: relative;
+  z-index: 4;
+  overflow: visible !important;
+  border: 3px solid #ffae34 !important;
+  border-radius: 16px;
+  background: transparent !important;
+  transform: translateY(-4px) scale(1.03);
+  box-shadow:
+    0 6px 0 #4a1004,
+    0 0 0 2px #071022,
+    0 0 22px rgba(255, 114, 24, 0.78),
+    0 0 46px rgba(255, 48, 20, 0.44),
+    0 12px 26px rgba(0, 0, 0, 0.56) !important;
+  animation: compCardFirePulse 2.2s ease-in-out infinite;
+  transition: transform 0.15s ease;
+}
+
+@media (hover: hover) {
+  .bs-event-card.simple.comp.comp-main-feature:hover {
+    transform: translateY(-6px) scale(1.045);
+  }
+}
+
+.bs-event-card.simple.comp.comp-main-feature:active {
+  transform: translateY(-1px) scale(1.005);
+}
+
+.comp-card-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  border-radius: 13px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 96% 68% at 50% 106%, rgba(255, 106, 20, 0.52) 0%, rgba(196, 26, 36, 0.34) 36%, rgba(34, 14, 52, 0.96) 74%, #160a28 100%);
+  box-shadow:
+    inset 0 0 22px rgba(255, 126, 28, 0.34),
+    inset 0 1.5px 0 rgba(255, 232, 130, 0.55);
+}
+
+/* Floating Top MAIN Flame Ribbon Badge */
+.comp-main-badge {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%) skewX(-8deg);
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2.5px 12px 2.5px 9px;
+  border-radius: 999px;
+  border: 2px solid #071022;
+  background: linear-gradient(180deg, #fff37a 0%, #ff9c14 55%, #e63012 100%);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.9px;
+  line-height: 1.15;
+  text-shadow:
+    -1.2px -1.2px 0 #4a0e00,
+     1.2px -1.2px 0 #4a0e00,
+    -1.2px  1.2px 0 #4a0e00,
+     1.2px  1.2px 0 #4a0e00,
+     0px    1.8px 0 #3a0900;
+  box-shadow:
+    0 3px 0 #071022,
+    0 0 14px rgba(255, 136, 24, 0.9),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.comp-main-flame-ico {
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 4px rgba(255, 230, 90, 0.95));
+  animation: compFlameBob 1.1s ease-in-out infinite;
+}
+
+/* Blazing Crimson-Gold Header */
+.comp-main-feature .bs-ev-simple-head.comp {
+  position: relative;
+  z-index: 3;
+  overflow: hidden;
+  padding: 13px 13px 10px;
+  background: linear-gradient(135deg, #ffb829 0%, #ff5719 46%, #cc1436 100%) !important;
+  border-bottom: 2.5px solid #071022;
+  box-shadow: inset 0 2px 0 rgba(255, 246, 175, 0.65), 0 3px 12px rgba(255, 62, 18, 0.45);
+}
+
+.comp-main-feature .bs-ev-simple-head.comp::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -40%;
+  width: 34%;
+  height: 140%;
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0%, rgba(255, 248, 196, 0.42) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: translateX(-140%) skewX(-20deg);
+  animation: compHeaderSweep 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.comp-main-feature .bs-ev-simple-head.comp .bs-ev-simple-title {
+  font-size: 19px;
+  color: #fffbe6;
+  text-shadow:
+    -1.8px -1.8px 0 #3a0804,
+     1.8px -1.8px 0 #3a0804,
+    -1.8px  1.8px 0 #3a0804,
+     1.8px  1.8px 0 #3a0804,
+     0px    3px   0 #2b0502,
+     0px    0px   10px rgba(255, 224, 92, 0.72);
+}
+
+.comp-main-feature .bs-ev-simple-head.comp .bs-ev-simple-tag {
+  background: rgba(42, 6, 8, 0.84);
+  border-color: rgba(255, 212, 92, 0.72);
+  color: #ffe885;
+  box-shadow: 0 0 8px rgba(255, 148, 32, 0.55);
+}
+
+/* Keep Hit Area & Footer Crisp Above Fire FX */
+.comp-main-feature .bs-event-hit,
+.comp-main-feature .bs-ev-simple-foot {
+  position: relative;
+  z-index: 3;
+  background: transparent;
+}
+
+.comp-main-feature .bs-ev-simple-body {
+  padding: 13px 13px 11px;
+  gap: 9px;
+}
+
+.comp-main-feature .bs-ev-comp-tier-row {
+  position: relative;
+  min-height: 48px;
+}
+
+.comp-tier-fire-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 118px;
+  height: 54px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 168, 38, 0.42) 0%, rgba(255, 64, 24, 0.22) 48%, rgba(255, 48, 20, 0) 76%);
+  pointer-events: none;
+  z-index: 0;
+  animation: compEmblemGlow 1.9s ease-in-out infinite;
+}
+
+.comp-main-feature .bs-ev-tier-img {
+  position: relative;
+  z-index: 1;
+  width: 48px;
+  height: 48px;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 10px rgba(255, 152, 34, 0.65));
+}
+
+.comp-main-feature .bs-ev-comp-meta {
+  position: relative;
+  z-index: 1;
+}
+
+.comp-main-feature .bs-ev-comp-tname {
+  font-size: 14px;
+  text-shadow: 0 2px 0 #071022, 0 0 8px rgba(255, 158, 42, 0.55);
+}
+
+.comp-main-feature #mode-comp-trophy-row {
+  background: rgba(32, 8, 16, 0.84);
+  border-color: rgba(255, 184, 62, 0.68);
+  color: #fff08a;
+  box-shadow: 0 0 10px rgba(255, 120, 24, 0.35);
+}
+
+/* Molten Gold-Flame Enter CTA Button */
+.comp-main-feature .bs-ev-simple-play.comp {
+  position: relative;
+  overflow: hidden;
+  height: 40px;
+  font-size: 15.5px;
+  letter-spacing: 0.3px;
+  background: linear-gradient(180deg, #fff58a 0%, #ffc41e 48%, #ff6a00 100%) !important;
+  border: 2.5px solid #2b0900 !important;
+  color: #ffffff !important;
+  text-shadow:
+    -1.4px -1.4px 0 #4d1300,
+     1.4px -1.4px 0 #4d1300,
+    -1.4px  1.4px 0 #4d1300,
+     1.4px  1.4px 0 #4d1300,
+     0px    2.2px 0 #380c00 !important;
+  box-shadow:
+    0 4px 0 #3d0c00,
+    0 0 18px rgba(255, 132, 24, 0.78),
+    inset 0 2px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -3px 0 rgba(180, 44, 0, 0.55) !important;
+}
+
+.comp-play-txt {
+  position: relative;
+  z-index: 2;
+}
+
+.comp-play-sheen {
+  position: absolute;
+  top: -15%;
+  left: -45%;
+  width: 36%;
+  height: 130%;
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.72) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: translateX(-140%) skewX(-18deg);
+  animation: compHeaderSweep 2.4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.comp-main-feature .bs-ev-simple-foot {
+  background: linear-gradient(180deg, rgba(36, 9, 14, 0.84) 0%, rgba(20, 6, 12, 0.94) 100%);
+  border-top: 2px solid rgba(255, 134, 34, 0.55);
+  color: #ffd57a;
+  text-shadow: 0 1.2px 0 #1a0404;
+}
+
+/* Inner Rising SVG Flames & Crackling Embers */
+.comp-fire-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.comp-flame-svg {
+  position: absolute;
+  left: -6%;
+  bottom: 26px;
+  width: 112%;
+  transform-origin: center bottom;
+  will-change: transform, opacity;
+}
+
+.comp-flame-svg.back {
+  height: 76px;
+  opacity: 0.76;
+  animation: compFlameWaveA 1.65s ease-in-out infinite;
+}
+
+.comp-flame-svg.front {
+  height: 58px;
+  opacity: 0.82;
+  animation: compFlameWaveB 1.25s ease-in-out infinite;
+}
+
+/* Flying Inner Fire Sparks (GPU transform + opacity only) */
+.cf-spark {
+  position: absolute;
+  bottom: 24px;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #fff078 38%, #ff7a14 78%, rgba(255, 56, 12, 0) 100%);
+  box-shadow: 0 0 8px rgba(255, 148, 28, 0.95), 0 0 14px rgba(255, 68, 18, 0.7);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: compSparkFly var(--dur, 1.8s) linear var(--del, 0s) infinite;
+}
+
+.cf-spark.s1  { left: 10%; width: 5px; height: 8px;  --dx: -16px; --dy: -158px; --dur: 1.55s; --del: 0.0s; }
+.cf-spark.s2  { left: 21%; width: 4px; height: 6px;  --dx: 14px;  --dy: -178px; --dur: 1.95s; --del: 0.35s; }
+.cf-spark.s3  { left: 32%; width: 6px; height: 9px;  --dx: -10px; --dy: -166px; --dur: 1.4s;  --del: 0.72s; }
+.cf-spark.s4  { left: 44%; width: 4px; height: 7px;  --dx: 18px;  --dy: -188px; --dur: 1.75s; --del: 0.18s; }
+.cf-spark.s5  { left: 55%; width: 5px; height: 8px;  --dx: -18px; --dy: -172px; --dur: 1.6s;  --del: 0.95s; }
+.cf-spark.s6  { left: 66%; width: 6px; height: 9px;  --dx: 12px;  --dy: -162px; --dur: 1.48s; --del: 0.52s; }
+.cf-spark.s7  { left: 77%; width: 4px; height: 6px;  --dx: -12px; --dy: -182px; --dur: 2.05s; --del: 1.15s; }
+.cf-spark.s8  { left: 88%; width: 5px; height: 8px;  --dx: 16px;  --dy: -154px; --dur: 1.52s; --del: 0.28s; }
+.cf-spark.s9  { left: 26%; width: 3.5px; height: 6px; --dx: 22px; --dy: -194px; --dur: 1.85s; --del: 1.38s; }
+.cf-spark.s10 { left: 72%; width: 3.5px; height: 6px; --dx: -22px; --dy: -190px; --dur: 1.68s; --del: 0.82s; }
+
+/* Outer Sparks Popping Off the Fiery Card Edges */
+.comp-outer-sparks {
+  position: absolute;
+  inset: -14px -16px;
+  pointer-events: none;
+  z-index: 6;
+  overflow: visible;
+}
+
+.co-spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #ffea6e 42%, #ff6214 82%, rgba(255, 50, 10, 0) 100%);
+  box-shadow: 0 0 9px rgba(255, 166, 36, 0.98), 0 0 16px rgba(255, 64, 18, 0.82);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: compOuterPop var(--dur, 1.7s) ease-out var(--del, 0s) infinite;
+}
+
+.co-spark.os1 { left: 10px;  top: 26%;  --ox: -22px; --oy: -36px; --dur: 1.6s; --del: 0.1s; }
+.co-spark.os2 { left: 12px;  bottom: 24%; --ox: -20px; --oy: -44px; --dur: 1.9s; --del: 0.75s; }
+.co-spark.os3 { right: 10px; top: 22%;  --ox: 22px;  --oy: -38px; --dur: 1.55s; --del: 0.42s; }
+.co-spark.os4 { right: 12px; bottom: 26%; --ox: 20px; --oy: -42px; --dur: 1.85s; --del: 1.05s; }
+.co-spark.os5 { left: 26%;   top: 10px; --ox: -14px; --oy: -24px; --dur: 1.5s; --del: 0.62s; }
+.co-spark.os6 { right: 26%;  top: 10px; --ox: 14px;  --oy: -26px; --dur: 1.72s; --del: 1.25s; }
+
+/* GPU-Friendly Keyframes */
+@keyframes compCardFirePulse {
+  0%, 100% {
+    box-shadow:
+      0 6px 0 #4a1004,
+      0 0 0 2px #071022,
+      0 0 20px rgba(255, 110, 22, 0.74),
+      0 0 42px rgba(255, 44, 18, 0.4),
+      0 12px 26px rgba(0, 0, 0, 0.56);
+  }
+  50% {
+    box-shadow:
+      0 6px 0 #4a1004,
+      0 0 0 2px #071022,
+      0 0 30px rgba(255, 156, 36, 0.96),
+      0 0 58px rgba(255, 62, 20, 0.62),
+      0 14px 30px rgba(0, 0, 0, 0.6);
+  }
+}
+
+@keyframes compFlameWaveA {
+  0%, 100% { transform: scaleY(0.92) scaleX(1.0) translateY(3px); opacity: 0.68; }
+  35%      { transform: scaleY(1.14) scaleX(1.03) translateY(-2px); opacity: 0.88; }
+  70%      { transform: scaleY(0.98) scaleX(0.98) translateY(1px); opacity: 0.76; }
+}
+
+@keyframes compFlameWaveB {
+  0%, 100% { transform: scaleY(1.08) scaleX(0.98) translateY(-1px); opacity: 0.86; }
+  45%      { transform: scaleY(0.86) scaleX(1.04) translateY(4px); opacity: 0.66; }
+  78%      { transform: scaleY(1.18) scaleX(1.0) translateY(-3px); opacity: 0.92; }
+}
+
+@keyframes compSparkFly {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.45) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  65% {
+    transform: translate3d(calc(var(--dx) * 0.68), calc(var(--dy) * 0.68), 0) scale(1.05) rotate(18deg);
+    opacity: 0.94;
+  }
+  100% {
+    transform: translate3d(var(--dx), var(--dy), 0) scale(0.25) rotate(36deg);
+    opacity: 0;
+  }
+}
+
+@keyframes compOuterPop {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.35);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(calc(var(--ox) * 0.25), calc(var(--oy) * 0.25), 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(var(--ox), var(--oy), 0) scale(0.15);
+    opacity: 0;
+  }
+}
+
+@keyframes compHeaderSweep {
+  0%, 58% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  68% {
+    opacity: 1;
+  }
+  88%, 100% {
+    transform: translateX(460%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes compFlameBob {
+  0%, 100% { transform: scale(1) rotate(-3deg); }
+  50%      { transform: scale(1.16) rotate(4deg); }
+}
+
+@keyframes compEmblemGlow {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.94); opacity: 0.76; }
+  50%      { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+}
+
+/* Compact Mobile Landscape Adjustments (Zero Clipping!) */
+@media (max-height: 460px) {
+  .bs-mode-body {
+    padding: 15px 10px 10px !important;
+  }
+
+  .bs-event-card.simple.comp.comp-main-feature {
+    transform: translateY(-2px) scale(1.02);
+  }
+
+  .comp-main-badge {
+    top: -11px;
+    font-size: 9.5px;
+    padding: 2px 9px 2px 7px;
+  }
+
+  .comp-main-feature .bs-ev-simple-head.comp {
+    padding: 10px 10px 8px;
+  }
+
+  .comp-main-feature .bs-ev-simple-head.comp .bs-ev-simple-title {
+    font-size: 16.5px;
+  }
+
+  .comp-main-feature .bs-ev-simple-play.comp {
+    height: 34px;
+    font-size: 13.5px;
+  }
+
+  .comp-main-feature .bs-ev-tier-img {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* Portrait Stacked Mobile Mode Modal */
+@media (max-width: 640px) and (orientation: portrait) {
+  .bs-mode-body {
+    overflow-y: auto !important;
+    max-height: 76dvh;
+  }
+
+  .bs-mode-grid.three-modes {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .bs-mode-grid.three-modes .bs-event-card.simple.normal,
+  .bs-mode-grid.three-modes .bs-event-card.simple.today,
+  .bs-event-card.simple.comp.comp-main-feature {
+    transform: none;
+    opacity: 1;
+  }
+
+  .bs-event-card.simple.comp.comp-main-feature {
+    order: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-event-card.simple.comp.comp-main-feature,
+  .comp-flame-svg,
+  .cf-spark,
+  .co-spark,
+  .comp-play-sheen,
+  .comp-main-feature .bs-ev-simple-head.comp::after,
+  .comp-main-flame-ico,
+  .comp-tier-fire-ring {
+    animation: none !important;
+  }
+}
+
 
 
 
