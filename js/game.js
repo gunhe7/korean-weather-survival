@@ -11135,7 +11135,8 @@
     short_sleeve: '쾌청 캔슬',
     iced_americano: '3단·스톰프',
     fashionista: '회피 실드',
-    mask_master: '상시 마스크'
+    mask_master: '상시 마스크',
+    puppy: '우천 5초 질주'
   };
 
   function getCharShortSkill(ch) {
@@ -11144,6 +11145,7 @@
 
   function getCharSpriteVer(animSkin) {
     if (animSkin === 'maskman') return '20261121hd160';
+    if (animSkin === 'puppy') return '20261121hd175';
     return '20261121hd156';
   }
 
@@ -11479,6 +11481,9 @@
     if (charId === 'mask_master') {
       return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6" y="7" width="12" height="10" rx="3" fill="#ffffff" stroke="#2a1400" stroke-width="2.2"/><path d="M6 10c-2 0-3 .8-3 2s1 2 3 2M18 10c2 0 3 .8 3 2s-1 2-3 2M9 11h6M9 14h6" fill="none" stroke="#2a1400" stroke-width="1.9" stroke-linecap="round"/></svg>';
     }
+    if (charId === 'puppy') {
+      return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="7.2" cy="8.5" r="2.1" fill="#fff5c0" stroke="#2a1400" stroke-width="1.8"/><circle cx="12" cy="6.6" r="2.1" fill="#fff5c0" stroke="#2a1400" stroke-width="1.8"/><circle cx="16.8" cy="8.5" r="2.1" fill="#fff5c0" stroke="#2a1400" stroke-width="1.8"/><path d="M7.4 15.2c0-2.4 2-4.2 4.6-4.2s4.6 1.8 4.6 4.2c0 1.9-1.4 3.2-3.2 3.2-.6 0-1-.2-1.4-.2s-.8.2-1.4.2c-1.8 0-3.2-1.3-3.2-3.2z" fill="#fff5c0" stroke="#2a1400" stroke-width="2" stroke-linejoin="round"/></svg>';
+    }
     return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.6-3 8.1-7 9.5-4-1.4-7-4.9-7-9.5V6l7-3z" fill="#fff5c0" stroke="#2a1400" stroke-width="2.2" stroke-linejoin="round"/></svg>';
   }
 
@@ -11589,12 +11594,11 @@
     el.detailCharImg.style.filter = getSkinFilter(equippedSkin);
     el.detailCharDesc.textContent = ch.desc;
 
-    const hpGain = nextStats ? (nextStats.maxHp - stats.maxHp) : 0;
     const goldGainPct = nextStats ? Math.round((nextStats.goldMult - stats.goldMult) * 100) : 0;
     const scoreGainPct = nextStats ? Math.round((nextStats.scoreMult - stats.scoreMult) * 100) : 0;
 
-    el.detailStatHp.innerHTML = `${stats.maxHp}칸${hpGain > 0 ? `<span class="bs-stat-next-delta">+${hpGain}</span>` : ''}`;
-    el.detailFillHp.style.width = `${Math.min(100, Math.round((stats.maxHp / 8) * 100))}%`;
+    el.detailStatHp.innerHTML = `${stats.maxHp}칸 (고정)`;
+    el.detailFillHp.style.width = `${Math.min(100, Math.round((stats.maxHp / 5) * 100))}%`;
     el.detailStatGold.innerHTML = `${Math.round(stats.goldMult * 100)}%${goldGainPct > 0 ? `<span class="bs-stat-next-delta">+${goldGainPct}%</span>` : ''}`;
     el.detailFillGold.style.width = `${Math.min(100, Math.round(((stats.goldMult - 0.8) / 1.0) * 100))}%`;
     el.detailStatScore.innerHTML = `${Math.round(stats.scoreMult * 100)}%${scoreGainPct > 0 ? `<span class="bs-stat-next-delta">+${scoreGainPct}%</span>` : ''}`;
@@ -11725,7 +11729,7 @@
       const skinRarCls = eqSkin && eqSkin.rarity ? `skin-rar-${eqSkin.rarity}` : 'skin-rar-default';
       const charSkins = DATA.getSkinsForChar(ch.id);
       const ownedCharSkins = charSkins.filter((sk) => save.unlockedSkins.includes(sk.id)).length;
-      const hpPct = Math.min(100, Math.round((stats.maxHp / 8) * 100));
+      const hpPct = Math.min(100, Math.round((stats.maxHp / 5) * 100));
 
       const anim = getCharAnimSpec(ch, eqSkin);
       const charSprVer = getCharSpriteVer(anim.skin);
@@ -12407,6 +12411,7 @@
 
   // ===================== RUNNER ENGINE (WEATHER PHYSICS + GEAR + CORONA EVENT) =====================
   const GEAR_DURATION = 10.0;
+  const FEVER_DURATION = 6.5;
   const MASK_PARRY_WINDOW = 3.5;
   const UMBRELLA_PARRY_WINDOW = 3.5;
   const UMBRELLA_BROKEN_CD = 5.0;
@@ -12463,7 +12468,7 @@
 
   function activateFeverMode(ch, showBanner = true) {
     if (!run || run.feverTimer > 0) return;
-    run.feverTimer = 4.5;
+    run.feverTimer = FEVER_DURATION;
     run.winPoseTimer = 0.7;
     SFX.feverStart();
     let canceledWeather = false;
@@ -12608,7 +12613,7 @@
     const ch = getCharDef(save.selectedChar);
     const stats = getCharStats(ch);
     const skinDef = getEquippedSkin(ch.id);
-    const maxHp = stats.maxHp + (twMods ? (twMods.extraHp || 0) : 0);
+    const maxHp = 5;
     const initSeasonIdx = twMods ? twMods.seasonIdx : 0;
     const initSeasonId = twMods ? twMods.seasonId : 'spring';
     const initWeatherEv = twMods ? twMods.primaryWeather : 'clear';
@@ -12617,7 +12622,7 @@
     let startFever = 0;
     if (!isTutorial && gameMode !== 'competitive') {
       if (save.boosters.shield > 0) { save.boosters.shield -= 1; hasShield = true; }
-      if (save.boosters.boost > 0) { save.boosters.boost -= 1; startFever = 4.5; }
+      if (save.boosters.boost > 0) { save.boosters.boost -= 1; startFever = FEVER_DURATION; }
       persistSave();
     }
 
@@ -12738,6 +12743,8 @@
       feverCharge: startFever > 0 ? 100 : 0,
       feverTimer: startFever,
       speedBoostTimer: 0,
+      speedBoostMax: 4.0,
+      lastRainEventKey: '',
       magnetTimer: 0,
       mudBlindTimer: 0,
       heatGauge: 0, // Summer sun heat (0..100)
@@ -13835,6 +13842,7 @@
     if (run.speedBoostTimer > 0) {
       run.speedBoostTimer = Math.max(0, run.speedBoostTimer - dt);
       if (run.speedBoostTimer <= 0) {
+        run.speedBoostMax = 4.0;
         run.invulnTimer = Math.max(run.invulnTimer || 0, 1.8);
         Renderer.spawnFloater('광속 질주 종료 · 잠시 무적!', '#7ceeff', run.playerX + 10, run.playerY - 46);
       }
@@ -13849,7 +13857,7 @@
     if (run.hitFlashTimer > 0) run.hitFlashTimer = Math.max(0, run.hitFlashTimer - dt);
     if (run.feverTimer > 0) {
       run.feverTimer = Math.max(0, run.feverTimer - dt);
-      run.feverCharge = (run.feverTimer / 4.5) * 100;
+      run.feverCharge = (run.feverTimer / FEVER_DURATION) * 100;
       if (run.feverTimer <= 0) {
         run.invulnTimer = Math.max(run.invulnTimer || 0, 1.8);
         Renderer.spawnFloater('무적질주 종료 · 잠시 무적!', '#ffe866', run.playerX + 10, run.playerY - 46);
@@ -13913,7 +13921,7 @@
     let weatherSpeedMult = (run.todayWeather && run.todayWeather.speedMult) ? run.todayWeather.speedMult : 1.0;
     let iceScoreBonus = 1.0;
     if (run.umbrellaOn) weatherSpeedMult *= 0.84; // Umbrella air drag slows runner!
-    if (run.weatherEvent === 'flood' && !run.onPlatform && run.playerY >= Renderer.GROUND_Y - 2) {
+    if (run.weatherEvent === 'flood' && !run.onPlatform && run.playerY >= Renderer.GROUND_Y - 2 && run.feverTimer <= 0 && run.speedBoostTimer <= 0) {
       weatherSpeedMult *= ch.floodResist ? 0.92 : 0.72; // 우비 소년 mitigates flood drag!
     }
     if (run.weatherEvent === 'ice_road' && run.sliding) {
@@ -13929,7 +13937,7 @@
     run.score += run.speed * dt * 0.16 * run.scoreMult * diff.scoreMult * boostScoreMult;
 
     // Gust Headwind Horizontal Push-Back vs Slide Push-Forward!
-    if (run.weatherEvent === 'gust' && run.feverTimer <= 0) {
+    if (run.weatherEvent === 'gust' && run.feverTimer <= 0 && run.speedBoostTimer <= 0) {
       if (run.sliding) {
         run.playerX = Math.min(run.basePlayerX + 10, run.playerX + 72 * dt);
       } else if (run.playerY < run.currentFloorY - 2) {
@@ -14039,6 +14047,25 @@
     const isDustNow = run.weatherEvent === 'dust' || Boolean(twHaz && twHaz.dustActive);
     const isHeatNow = run.weatherEvent === 'heat' || Boolean(twHaz && twHaz.heatActive);
 
+    // Puppy Passive: Trigger 5-second invincible speed dash every time rain/flood begins!
+    const rainEvKey = run.weatherEvent === 'rain'
+      ? 'rain'
+      : (run.weatherEvent === 'flood' ? 'flood' : (twHaz && (twHaz.rainActive || twHaz.floodActive) ? 'tw_rain' : ''));
+    if (rainEvKey && rainEvKey !== run.lastRainEventKey && ch && ch.rainDashSec > 0 && !run.dead && !run.dying) {
+      const dashSec = ch.rainDashSec;
+      run.speedBoostTimer = Math.max(run.speedBoostTimer || 0, dashSec);
+      run.speedBoostMax = Math.max(run.speedBoostMax || 4.0, run.speedBoostTimer);
+      run.invulnTimer = Math.max(run.invulnTimer || 0, 0.35);
+      run.rainExposeTimer = 0;
+      run.floodExposeTimer = 0;
+      run.itemPoseTimer = 0.55;
+      SFX.speedBoost();
+      haptic(18);
+      Renderer.spawnPickupEffect(run.playerX + 16, run.playerY - 26, '#59e8ff', true);
+      Renderer.spawnFloater(`비 오는 날 신난다! (${dashSec}초 무적 질주)`, '#66f2ff', run.playerX + 16, run.playerY - 52);
+    }
+    run.lastRainEventKey = rainEvKey;
+
     if (ch.autoGear && !run.isTutorial) {
       const hailIncoming = Boolean(run.hailAttack && (run.hailAttack.phase === 'warn' || run.hailAttack.phase === 'fall'));
       if (run.pendingWeather === 'gust' || run.weatherEvent === 'gust') {
@@ -14061,7 +14088,7 @@
       }
     }
 
-    if (run.feverTimer <= 0 && !run.isTutorial) {
+    if (run.feverTimer <= 0 && run.speedBoostTimer <= 0 && !run.isTutorial) {
       // 1. Rain without Umbrella for set duration -> -1 Heart!
       if (isRainingNow && !run.umbrellaOn) {
         run.rainExposeTimer += dt;
@@ -14168,6 +14195,7 @@
       run.rainExposeTimer = 0;
       run.dustExposeTimer = 0;
       run.gustExposeTimer = 0;
+      run.floodExposeTimer = 0;
     }
 
     // ---- PASSING CAR SPLASH EVENT (RAIN / FLOOD) ----
@@ -14184,7 +14212,7 @@
         car.x -= (run.speed + 250) * dt;
         if (!car.checked && car.x <= run.playerX + 18 && car.x + 70 >= run.playerX) {
           car.checked = true;
-          if (run.playerY < Renderer.GROUND_Y - 18 || run.feverTimer > 0 || run.invulnTimer > 0) {
+          if (run.playerY < Renderer.GROUND_Y - 18 || run.feverTimer > 0 || run.speedBoostTimer > 0 || run.invulnTimer > 0) {
             if (run.invulnTimer <= 0) {
               run.score += 130;
               SFX.guard();
@@ -14233,15 +14261,16 @@
         atk.y += (targetY - atk.y) * Math.min(1, dt * 7);
         if (!atk.checked && atk.x <= run.playerX + 26) {
           atk.checked = true;
-          if (run.feverTimer > 0) {
+          if (run.feverTimer > 0 || run.speedBoostTimer > 0) {
+            const isFev = run.feverTimer > 0;
             atk.phase = 'deflected';
             atk.deflectTimer = 0.55;
             atk.vx = 280;
             atk.vy = -260;
             run.score += Math.round(250 * run.scoreMult);
             SFX.guard();
-            Renderer.spawnPickupEffect(run.playerX + 14, run.playerY - 30, '#ffe866', true);
-            Renderer.spawnFloater('피버! 코로나 격파 +250', '#ffe866', run.playerX + 14, run.playerY - 50);
+            Renderer.spawnPickupEffect(run.playerX + 14, run.playerY - 30, isFev ? '#ffe866' : '#66f2ff', true);
+            Renderer.spawnFloater(isFev ? '피버! 코로나 격파 +250' : '질주! 코로나 격파 +250', isFev ? '#ffe866' : '#66f2ff', run.playerX + 14, run.playerY - 50);
           } else if (ch && ch.alwaysMask && !run.isTutorial) {
             const bonusPts = 200;
             atk.phase = 'deflected';
@@ -14495,7 +14524,8 @@
           const hasMore = curIdx < totalCnt;
           run.hailEffects = run.hailEffects || [];
 
-          if (run.feverTimer > 0) {
+          if (run.feverTimer > 0 || run.speedBoostTimer > 0) {
+            const isFev = run.feverTimer > 0;
             run.hailEffects.push({
               phase: 'deflected', x: hitX, y: hitY,
               vx: 250, vy: -260, deflectTimer: 0.52,
@@ -14503,8 +14533,8 @@
             });
             run.score += Math.round(200 * run.scoreMult);
             SFX.hailBlock();
-            Renderer.spawnPickupEffect(hitX, hitY, '#ffe866', true);
-            Renderer.spawnFloater(`피버! 우박 격파${seqTag} +200`, '#ffe866', hitX, hitY - 16);
+            Renderer.spawnPickupEffect(hitX, hitY, isFev ? '#ffe866' : '#66f2ff', true);
+            Renderer.spawnFloater(isFev ? `피버! 우박 격파${seqTag} +200` : `질주! 우박 격파${seqTag} +200`, isFev ? '#ffe866' : '#66f2ff', hitX, hitY - 16);
             spawnNextHailInVolley(hAtk, true);
           } else if (run.umbrellaOn && run.umbrellaParryTimer > 0) {
             const isPerfect = run.umbrellaParryTimer >= 1.1;
@@ -14747,7 +14777,8 @@
           Renderer.spawnPickupEffect(it.x, it.y, '#ff6e8a', true);
           Renderer.spawnFloater('자석 발동! (6초)', '#ff7d95', run.playerX + 12, run.playerY - 42);
         } else if (it.kind === 'speed_boost') {
-          run.speedBoostTimer = 4.0;
+          run.speedBoostTimer = Math.max(run.speedBoostTimer || 0, 4.0);
+          run.speedBoostMax = Math.max(run.speedBoostMax || 4.0, run.speedBoostTimer);
           run.itemPoseTimer = 0.45;
           run.score += Math.round(140 * run.scoreMult);
           SFX.speedBoost();
@@ -15154,27 +15185,28 @@
     const activeEv = run.weatherEvent || 'clear';
     const twHazHud = (run.todayWeather && run.todayWeather.hazards && !(run.clearSkyTimer > 0)) ? run.todayWeather.hazards : null;
     const incomingEv = (run.pendingWeather && run.pendingWeather !== 'clear') ? run.pendingWeather : null;
+    const dashInvuln = run.feverTimer > 0 || run.speedBoostTimer > 0;
     const covidUrgent = Boolean(
       run.covidAttack &&
       (run.covidAttack.phase === 'warn' || run.covidAttack.phase === 'charge') &&
       !run.covidAttack.checked &&
-      run.feverTimer <= 0
+      !dashInvuln
     );
     const hailUrgent = Boolean(
       run.hailAttack &&
       (run.hailAttack.phase === 'warn' || run.hailAttack.phase === 'fall') &&
       !run.hailAttack.checked &&
-      run.feverTimer <= 0
+      !dashInvuln
     );
     const hasAlwaysMask = Boolean(ch && ch.alwaysMask && !run.isTutorial);
     const needCovidMask = covidUrgent && !hasAlwaysMask && !(run.maskOn && run.maskParryTimer > 0);
     const needHailUmb = hailUrgent && !(run.umbrellaOn && run.umbrellaParryTimer > 0);
-    const needFoldUmb = activeEv === 'gust' && run.umbrellaOn && run.feverTimer <= 0;
+    const needFoldUmb = activeEv === 'gust' && run.umbrellaOn && !dashInvuln;
     const hudRainNow = activeEv === 'rain' || activeEv === 'flood' || Boolean(twHazHud && (twHazHud.rainActive || twHazHud.floodActive));
     const hudHeatNow = activeEv === 'heat' || Boolean(twHazHud && twHazHud.heatActive);
     const hudDustNow = activeEv === 'dust' || Boolean(twHazHud && twHazHud.dustActive);
-    const needOpenUmb = needHailUmb || ((hudRainNow || hudHeatNow) && !run.umbrellaOn && run.feverTimer <= 0);
-    const needOpenMask = !hasAlwaysMask && hudDustNow && !run.maskOn && run.feverTimer <= 0;
+    const needOpenUmb = needHailUmb || ((hudRainNow || hudHeatNow) && !run.umbrellaOn && !dashInvuln);
+    const needOpenMask = !hasAlwaysMask && hudDustNow && !run.maskOn && !dashInvuln;
 
     // 1. Colored Screen-Edge Vignette (instant peripheral weather cue!)
     if (el.weatherEdgeVignette) {
@@ -15430,15 +15462,15 @@
     hudToggle('orbShd', el.orbUiShield, 'active', shdActive);
     if (anyBuff && doSlow) {
       if (fevActive) {
-        hudWidth('orbBarFev', el.orbBarFever, `${Math.max(0, Math.min(100, (run.feverTimer / 4.5) * 100)).toFixed(1)}%`);
+        hudWidth('orbBarFev', el.orbBarFever, `${Math.max(0, Math.min(100, (run.feverTimer / FEVER_DURATION) * 100)).toFixed(1)}%`);
       }
       if (spdActive) {
-        hudWidth('orbBarSpd', el.orbBarSpeed, `${Math.max(0, Math.min(100, (run.speedBoostTimer / 4.0) * 100)).toFixed(1)}%`);
+        hudWidth('orbBarSpd', el.orbBarSpeed, `${Math.max(0, Math.min(100, (run.speedBoostTimer / (run.speedBoostMax || 4.0)) * 100)).toFixed(1)}%`);
       }
       if (magActive) {
         const magPct = Math.max(
           run.magnetTimer > 0 ? (run.magnetTimer / 6.0) * 100 : 0,
-          fevActive ? (run.feverTimer / 4.5) * 100 : 0
+          fevActive ? (run.feverTimer / FEVER_DURATION) * 100 : 0
         );
         hudWidth('orbBarMag', el.orbBarMagnet, `${Math.max(0, Math.min(100, magPct)).toFixed(1)}%`);
       }

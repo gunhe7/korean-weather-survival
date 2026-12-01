@@ -147,14 +147,14 @@ window.RUN_DATA = (function () {
       auraType: 'padding',
       price: 20000,
       gemPrice: 300,
-      baseHp: 3,
+      baseHp: 5,
       goldMult: 1.08,
       scoreMult: 1.12,
       autoGear: true,
       passiveName: '오토 기어 (자동 장비)',
-      passiveDesc: '비가 오면 우산 자동 펼침, 태풍 경고 시 우산 자동 접힘! 수동 조작 실수를 방지합니다. (대신 체력 3칸)',
+      passiveDesc: '비가 오면 우산 자동 펼침, 태풍 경고 시 우산 자동 접힘! 수동 조작 실수를 방지합니다.',
       desc: '조작이 복잡한 초보자·입문자용 오토 기어 러너! 우산 타이밍을 자동으로 맞춰줍니다.',
-      tag: '우산 자동 펼침·접힘 · 체력 3칸',
+      tag: '우산 자동 펼침·접힘',
       colors: { top: '#f4f8ff', outer: '#cfdcf0', pants: '#1a243b', shoes: '#4d82e0', hat: '#ffffff' }
     },
     {
@@ -248,6 +248,29 @@ window.RUN_DATA = (function () {
       desc: '언제나 마스크를 완벽하게 착용한 수수께끼 러너! 황사와 코로나 바이러스를 별도 조작 없이 자동 방어합니다.',
       tag: '상시 마스크 유지 · 마스크 버튼 제거 · 코로나·황사 자동 차단',
       colors: { top: '#ede8ff', outer: '#7c4dff', pants: '#1f1c2e', shoes: '#5b38c9', hat: null }
+    },
+    {
+      id: 'puppy',
+      name: '강아지',
+      tier: '우천 질주 · 스피드',
+      icon: '',
+      spriteKey: 'puppy_idle_0',
+      animSkin: 'puppy',
+      animFrames: 4,
+      runFrames: 4,
+      avatar: 'assets/chars/port_puppy.png?v=20261121hd175',
+      auraType: 'puppy',
+      price: 20000,
+      gemPrice: 300,
+      baseHp: 5,
+      goldMult: 1.15,
+      scoreMult: 1.24,
+      rainDashSec: 5,
+      passiveName: '우천 5초 질주',
+      passiveDesc: '비가 내릴 때마다 5초 동안 무적 질주합니다! 질주 중에는 장애물을 돌파하고 비 피해를 받지 않습니다.',
+      desc: '빨간 스카프를 두른 활기찬 강아지 러너! 비가 내릴 때마다 5초간 신나게 무적 질주로 구간을 돌파합니다.',
+      tag: '비가 내릴 때마다 5초 무적 질주',
+      colors: { top: '#fff6eb', outer: '#c97b42', pants: '#e53935', shoes: '#b06430', hat: null }
     }
   ];
 
@@ -265,7 +288,7 @@ window.RUN_DATA = (function () {
       name: 'FEVER! 쾌속 출발',
       icon: 'assets/design/orb_bolt.png?v=20261121hd44',
       price: 100,
-      desc: '시작 후 4.5초간 FEVER 무적 질주 + 코인 자석 자동 발동!'
+      desc: '시작 후 6.5초간 FEVER 무적 질주 + 코인 자석 자동 발동!'
     }
   ];
 
@@ -536,7 +559,7 @@ window.RUN_DATA = (function () {
     { id: 'ach_comp_wins_30', icon: '', iconKey: 'trophy', title: '경쟁전 승부사', desc: '경쟁전 누적 30승 달성', metric: 'compWins', target: 30, rewardChest: 'gold' },
     { id: 'ach_comp_wins_150', icon: '', iconKey: 'trophy', title: '트로피 정복자', desc: '경쟁전 누적 150승 달성', metric: 'compWins', target: 150, rewardChest: 'diamond' },
     { id: 'ach_att_30', icon: '', iconKey: 'check', title: '개근의 전설', desc: '누적 30일 출석 달성', metric: 'totalAttendanceDays', target: 30, rewardChest: 'diamond' },
-    { id: 'ach_chars_all', icon: '', iconKey: 'crown', title: 'K-날씨 올컬렉터', desc: '캐릭터 6종 전체 수집 완료', metric: 'unlockedCount', target: 6, rewardChest: 'diamond' },
+    { id: 'ach_chars_all', icon: '', iconKey: 'crown', title: 'K-날씨 올컬렉터', desc: '캐릭터 7종 전체 수집 완료', metric: 'unlockedCount', target: 7, rewardChest: 'diamond' },
     { id: 'ach_skins_15', icon: '', iconKey: 'crown', title: 'K-패셔니스타', desc: '스킨 15종 이상 수집', metric: 'unlockedSkinCount', target: 15, rewardChest: 'diamond' }
   ];
 
@@ -690,13 +713,13 @@ window.RUN_DATA = (function () {
   function getCharEffectiveStats(charDef, charLv = 1, unlockedCount = 1) {
     const lv = Math.max(1, Math.min(MAX_CHAR_LEVEL, Math.floor(Number(charLv) || 1)));
     const lvSteps = lv - 1;
-    const hpBonus = Math.floor(lvSteps / 3); // Lv.4 (+1), Lv.7 (+2), Lv.10 (+3)
+    const hpBonus = 0;                       // 모든 캐릭터 체력은 레벨과 무관하게 5칸 고정!
     const lvGoldBonus = lvSteps * 0.03;      // 레벨당 골드 배율 +3% (Lv.10 총 +27%)
     const lvScoreBonus = lvSteps * 0.05;     // 레벨당 점수 배율 +5% (Lv.10 총 +45%)
     const dexScoreBonus = Math.max(0, unlockedCount - 1) * 0.03; // 도감 수집 보너스: 추가 해금당 점수 +3%!
     return {
       level: lv,
-      maxHp: (charDef.baseHp || 5) + hpBonus,
+      maxHp: 5,
       hpBonus,
       goldMult: Number(((charDef.goldMult || 1) + lvGoldBonus).toFixed(2)),
       scoreMult: Number(((charDef.scoreMult || 1) + lvScoreBonus + dexScoreBonus).toFixed(2)),

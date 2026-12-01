@@ -40,7 +40,8 @@ window.RunRenderer = (function () {
     { id: 'cyber_violet', frames: 4, runFrames: 8, ver: '20261121hd156' },
     { id: 'catgirl', frames: 4, runFrames: 8, ver: '20261121hd156' },
     { id: 'hades', frames: 3, runFrames: 4, ver: '20261121hd156' },
-    { id: 'maskman', frames: 4, runFrames: 8, ver: '20261121hd160' }
+    { id: 'maskman', frames: 4, runFrames: 8, ver: '20261121hd160' },
+    { id: 'puppy', frames: 4, runFrames: 4, ver: '20261121hd175' }
   ];
   const CHAR_ANIM_STATES = ['idle', 'run', 'jump', 'fall', 'slide', 'hurt', 'die'];
   const CHAR_VFX_SPRITES = [
@@ -193,7 +194,7 @@ window.RunRenderer = (function () {
   // Only preload lightweight core run HUD/item sprites & 4 seasonal skies on startup
   const CORE_BOOT_KEYS = [
     'item_coin', 'item_coin_1', 'item_coin_2', 'item_coin_side', 'item_star',
-    'orb_bolt', 'orb_magnet', 'orb_potion', 'spr_umbrella', 'spr_mask', 'spr_shield',
+    'orb_star', 'orb_bolt', 'orb_magnet', 'orb_potion', 'spr_umbrella', 'spr_mask', 'spr_shield',
     'ui_fever', 'fx_booster_0', 'fx_booster_1', 'fx_booster_2', 'fx_booster_3', 'fx_booster_4', 'fx_booster_5', 'fx_shield_ring',
     'chest_wood_0', 'chest_silver_0', 'chest_gold_0', 'chest_diamond_0',
     'sp_hail_0', 'sp_hail_1', 'sp_hail_2', 'sp_hail_3', 'sp_hail_4', 'sp_hail_5', 'sp_hail_6', 'sp_hail_7',
@@ -2963,6 +2964,13 @@ window.RunRenderer = (function () {
           ctx.fillStyle = k % 2 === 0 ? '#b78cff' : '#f2ecff';
           ctx.fillRect(Math.floor(cx - 14 - ox), Math.floor(cy - scaleHeight * 0.44 + oy), 3, 3);
         }
+      } else if (aura === 'puppy') {
+        for (let k = 0; k < 4; k++) {
+          const ox = ((t * 54 + k * 11) % 34);
+          const oy = Math.cos(t * 9 + k * 2.1) * 9;
+          ctx.fillStyle = k % 2 === 0 ? '#ffd06b' : '#ff6f61';
+          ctx.fillRect(Math.floor(cx - 14 - ox), Math.floor(cy - scaleHeight * 0.36 + oy), 3, 3);
+        }
       }
     }
 
@@ -3454,7 +3462,7 @@ window.RunRenderer = (function () {
       const spr = getSprite('orb_magnet');
       if (spr) ctx.drawImage(spr, x - 13, y - 13, 26, 26);
     } else if (it.kind === 'umbrella_fever') {
-      const spr = getSprite('orb_bolt');
+      const spr = getSprite('orb_star') || getSprite('item_star');
       if (spr) ctx.drawImage(spr, x - 13, y - 13, 26, 26);
     } else if (it.kind === 'speed_boost') {
       const spr = getSprite('orb_bolt');
@@ -3480,8 +3488,11 @@ window.RunRenderer = (function () {
     drawItemBubbleFront(ctx, x, y, bubbleR, rim, t);
   }
 
-  function drawFeverSkyBanner(ctx, t, feverTimer = 4.5) {
-    if (feverTimer <= 2.5) return;
+  const FEVER_TOTAL_DUR = 6.5;
+
+  function drawFeverSkyBanner(ctx, t, feverTimer = FEVER_TOTAL_DUR) {
+    const endWindow = FEVER_TOTAL_DUR - 2.0;
+    if (feverTimer <= endWindow) return;
     const spr = getSprite('ui_fever');
     if (!spr) return;
 
@@ -3492,12 +3503,12 @@ window.RunRenderer = (function () {
     const spanW = maxX - minX;
     const spanH = maxY - minY;
 
-    const elapsed = Math.max(0, 4.5 - feverTimer);
+    const elapsed = Math.max(0, FEVER_TOTAL_DUR - feverTimer);
     const popIn = elapsed < 0.18
       ? (0.62 + Math.sin((elapsed / 0.18) * Math.PI * 0.65) * 0.44)
       : (1 + Math.sin(t * 11) * 0.035);
     const fadeIn = Math.min(1, elapsed / 0.12);
-    const fadeOut = feverTimer < 2.95 ? Math.max(0, (feverTimer - 2.5) / 0.45) : 1;
+    const fadeOut = feverTimer < (endWindow + 0.45) ? Math.max(0, (feverTimer - endWindow) / 0.45) : 1;
     const alpha = Math.min(fadeIn, fadeOut) * 0.94;
     if (alpha <= 0.01) return;
 
@@ -3520,7 +3531,7 @@ window.RunRenderer = (function () {
     ctx.restore();
   }
 
-  function drawFeverOverlay(ctx, t, feverTimer = 4.5) {
+  function drawFeverOverlay(ctx, t, feverTimer = FEVER_TOTAL_DUR) {
     const minX = curView.minX;
     const maxX = curView.maxX;
     const minY = curView.minY;

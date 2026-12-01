@@ -258,8 +258,8 @@ window.LiveWeather = (function () {
         effectText: '빙판 미끄러움 · 속도 +7% · 점수 +20%'
       });
     } else if (t >= 13 && t <= 24) {
-      extraHp += 1;
-      feverGainMult *= 1.20;
+      feverGainMult *= 1.25;
+      scoreMult *= 1.10;
       factors.push({
         id: 'temp',
         icon: '',
@@ -267,7 +267,7 @@ window.LiveWeather = (function () {
         valueText: `${t.toFixed(1)}°C (습도 ${snap.humidity}%)`,
         kind: 'buff',
         badge: '쾌적 버프',
-        effectText: '최대 체력 +1 · 피버 충전 +20%'
+        effectText: '피버 충전 +25% · 점수 +10%'
       });
     } else if (t > 24) {
       goldMult *= 1.15;
