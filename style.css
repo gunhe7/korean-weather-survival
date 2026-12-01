@@ -31084,37 +31084,7 @@ body.is-pc-client .ctrl-key-badge {
 .ca-spark.a13 { left: 17%; width: 3.5px; height: 6px;--dx: 38px;  --dy: -500px; --dur: 3.8s; --del: 2.4s; }
 .ca-spark.a14 { left: 82%; width: 3.5px; height: 6px;--dx: -36px; --dy: -490px; --dur: 3.7s; --del: 1.3s; }
 
-/* 3. Top Championship Header Ribbon & Currency Bar */
-#view-comp .comp-lt-ribbon {
-  background: linear-gradient(180deg, #521524 0%, #240914 100%);
-  border: 2.5px solid #ff9c28;
-  box-shadow:
-    0 4px 0 #1e050a,
-    0 0 18px rgba(255, 114, 24, 0.48),
-    inset 0 1.5px 0 rgba(255, 224, 130, 0.48);
-}
-
-#view-comp .comp-lt-season {
-  background: linear-gradient(180deg, #fff480 0%, #ff9c14 56%, #e03212 100%);
-  color: #ffffff;
-  text-shadow: 0 1.2px 0 #4d0e00;
-  box-shadow: 0 0 10px rgba(255, 136, 24, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-}
-
-#view-comp .comp-lt-title {
-  color: #fff6dc;
-  text-shadow: 0 2px 0 #26060a, 0 0 10px rgba(255, 168, 52, 0.48);
-}
-
-#view-comp .comp-ob-topbar .comp-lt-cur,
-#view-comp .comp-ob-topbar .bs-char-nav-btn {
-  background: linear-gradient(180deg, rgba(58, 16, 28, 0.9) 0%, rgba(24, 7, 15, 0.94) 100%) !important;
-  border-color: rgba(255, 154, 48, 0.72) !important;
-  box-shadow:
-    0 4px 0 #140409,
-    0 0 12px rgba(255, 102, 24, 0.3),
-    inset 0 1.5px 0 rgba(255, 214, 130, 0.35) !important;
-}
+/* 3. Top Header Bar — Preserves Original Royal Navy Nav Buttons, Ribbon & Currency Boxes */
 
 /* 4. Left Runner Stage — Blazing Track, Championship Spotlight & Ember Medallions */
 #view-comp .comp-hero-perk-pill {
