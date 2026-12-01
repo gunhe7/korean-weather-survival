@@ -231,13 +231,139 @@
 
   const DEFAULT_CONTROL_LAYOUT = {
     customized: false,
-    jump: { x: 10, y: 84, scale: 1 },
-    umbrella: { x: 10, y: 61, scale: 1 },
-    slide: { x: 90, y: 84, scale: 1 },
-    mask: { x: 90, y: 61, scale: 1 }
+    jump: { x: 10, y: 84, scale: 1, opacity: 0.85 },
+    umbrella: { x: 10, y: 61, scale: 1, opacity: 0.85 },
+    slide: { x: 90, y: 84, scale: 1, opacity: 0.85 },
+    mask: { x: 90, y: 61, scale: 1, opacity: 0.85 }
   };
   const CTRL_LAYOUT_KEYS = ['jump', 'slide', 'umbrella', 'mask'];
   const CTRL_LAYOUT_LABELS = { jump: '점프', slide: '슬라이드', umbrella: '우산', mask: '마스크' };
+
+  const DEFAULT_KEY_BINDS = {
+    jump: 'Space',
+    slide: 'ArrowDown',
+    umbrella: 'KeyQ',
+    mask: 'KeyE',
+    pause: 'Escape'
+  };
+  const KEY_BIND_ACTIONS = ['jump', 'slide', 'umbrella', 'mask', 'pause'];
+  const KEY_BIND_META = {
+    jump: { name: '점프', sub: '장애물 넘기 · 2단/3단 점프 · 활강' },
+    slide: { name: '슬라이드', sub: '공중 장애물 피하기 · 급강하' },
+    umbrella: { name: '우산', sub: '폭우·우박 방어 · 태풍 시 접기' },
+    mask: { name: '마스크', sub: '황사·미세먼지·코로나 차단' },
+    pause: { name: '일시정지', sub: '일반 모드 주행 중 일시정지' }
+  };
+  const UNBINDABLE_KEY_CODES = new Set([
+    '', 'Unidentified', 'MetaLeft', 'MetaRight', 'OSLeft', 'OSRight',
+    'ContextMenu', 'CapsLock', 'NumLock', 'ScrollLock', 'PrintScreen', 'Pause', 'Fn', 'FnLock'
+  ]);
+
+  function isPcClient() {
+    try {
+      if (ONLINE && typeof ONLINE.detectClientPlatform === 'function') {
+        return ONLINE.detectClientPlatform().id === 'pc';
+      }
+      const ua = String((typeof navigator !== 'undefined' && navigator.userAgent) || '');
+      const plat = String((typeof navigator !== 'undefined' && navigator.platform) || '');
+      const touchPts = (typeof navigator !== 'undefined' && Number(navigator.maxTouchPoints)) || 0;
+      if (/iPad|iPhone|iPod|Android|Mobile/i.test(ua)) return false;
+      if (plat === 'MacIntel' && touchPts > 1) return false;
+      return true;
+    } catch {
+      return true;
+    }
+  }
+
+  function isBindableKeyCode(code) {
+    if (typeof code !== 'string') return false;
+    const trimmed = code.trim();
+    if (!trimmed || trimmed.length > 24) return false;
+    return !UNBINDABLE_KEY_CODES.has(trimmed);
+  }
+
+  function normalizeKeyBinds(raw) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const out = {};
+    const used = new Set();
+    KEY_BIND_ACTIONS.forEach((act) => {
+      const candidate = typeof src[act] === 'string' ? src[act].trim() : '';
+      if (isBindableKeyCode(candidate) && !used.has(candidate)) {
+        out[act] = candidate;
+        used.add(candidate);
+      } else {
+        out[act] = DEFAULT_KEY_BINDS[act];
+        used.add(out[act]);
+      }
+    });
+    // Guarantee no duplicate keys even when fallback hits another custom key
+    const seen = new Set();
+    KEY_BIND_ACTIONS.forEach((act) => {
+      if (!seen.has(out[act])) {
+        seen.add(out[act]);
+      } else {
+        const fallbacks = [DEFAULT_KEY_BINDS[act], 'Space', 'ArrowDown', 'KeyQ', 'KeyE', 'Escape', 'KeyZ', 'KeyX', 'KeyC', 'KeyV'];
+        const free = fallbacks.find((k) => !seen.has(k)) || DEFAULT_KEY_BINDS[act];
+        out[act] = free;
+        seen.add(free);
+      }
+    });
+    return out;
+  }
+
+  function formatKeyCodeLabel(code, compact = false) {
+    const c = String(code || '').trim();
+    if (!c) return '-';
+    if (c === 'Space') return 'SPACE';
+    if (c === 'ArrowUp') return '↑';
+    if (c === 'ArrowDown') return '↓';
+    if (c === 'ArrowLeft') return '←';
+    if (c === 'ArrowRight') return '→';
+    if (c === 'Escape') return 'ESC';
+    if (c === 'Enter' || c === 'NumpadEnter') return compact ? 'ENT' : 'ENTER';
+    if (c === 'Backspace') return 'BS';
+    if (c === 'Tab') return 'TAB';
+    if (c === 'ShiftLeft') return compact ? 'SHIFT' : 'L-SHIFT';
+    if (c === 'ShiftRight') return compact ? 'SHIFT' : 'R-SHIFT';
+    if (c === 'ControlLeft') return compact ? 'CTRL' : 'L-CTRL';
+    if (c === 'ControlRight') return compact ? 'CTRL' : 'R-CTRL';
+    if (c === 'AltLeft') return compact ? 'ALT' : 'L-ALT';
+    if (c === 'AltRight') return compact ? 'ALT' : 'R-ALT';
+    if (c === 'Backquote') return '`';
+    if (c === 'Minus') return '-';
+    if (c === 'Equal') return '=';
+    if (c === 'BracketLeft') return '[';
+    if (c === 'BracketRight') return ']';
+    if (c === 'Backslash') return '\\';
+    if (c === 'Semicolon') return ';';
+    if (c === 'Quote') return "'";
+    if (c === 'Comma') return ',';
+    if (c === 'Period') return '.';
+    if (c === 'Slash') return '/';
+    if (c === 'Delete') return 'DEL';
+    if (c === 'Insert') return 'INS';
+    if (c === 'Home') return 'HOME';
+    if (c === 'End') return 'END';
+    if (c === 'PageUp') return 'PGUP';
+    if (c === 'PageDown') return 'PGDN';
+    if (/^Key([A-Z])$/.test(c)) return c.slice(3);
+    if (/^Digit([0-9])$/.test(c)) return c.slice(5);
+    if (/^Numpad([0-9])$/.test(c)) return `N${c.slice(6)}`;
+    if (/^F([1-9]|1[0-2])$/.test(c)) return c;
+    return c.toUpperCase().slice(0, 7);
+  }
+
+  function resolveKeyAction(code, rawBinds) {
+    const kb = normalizeKeyBinds(rawBinds);
+    for (let i = 0; i < KEY_BIND_ACTIONS.length; i++) {
+      const act = KEY_BIND_ACTIONS[i];
+      if (kb[act] === code) return act;
+    }
+    // Preserve secondary default aliases when primary key stays default and alias isn't bound elsewhere
+    if (kb.jump === 'Space' && (code === 'ArrowUp' || code === 'KeyW')) return 'jump';
+    if (kb.slide === 'ArrowDown' && code === 'KeyS') return 'slide';
+    return null;
+  }
 
   function clampCtrlVal(v, min, max, fallback) {
     const n = Number(v);
@@ -254,7 +380,8 @@
       out[k] = {
         x: clampCtrlVal(item.x, 6, 94, defBtn.x),
         y: clampCtrlVal(item.y, 22, 92, defBtn.y),
-        scale: clampCtrlVal(item.scale, 0.6, 1.5, defBtn.scale)
+        scale: clampCtrlVal(item.scale, 0.6, 1.5, defBtn.scale),
+        opacity: clampCtrlVal(item.opacity, 0.15, 1, defBtn.opacity)
       };
     });
     return out;
@@ -308,6 +435,7 @@
       audioSettings: { sfxOn: true, bgmOn: true, sfxVol: 0.8, bgmVol: 0.45 },
       gameSettings: { hideCompOpponents: false },
       controlLayout: normalizeControlLayout(null),
+      keyBinds: normalizeKeyBinds(null),
       auth: cleanAuth,
       profile: { avatarCharId: null, avatarSkinId: null, nameColor: '#ffffff', nameFrame: 'none', unlockedFrames: [], frameExpires: {} },
       seasonPass: {
@@ -436,6 +564,7 @@
         hideCompOpponents: Boolean(raw.gameSettings && raw.gameSettings.hideCompOpponents)
       },
       controlLayout: normalizeControlLayout(raw.controlLayout),
+      keyBinds: normalizeKeyBinds(raw.keyBinds),
       auth: {
         ...cleanAuth,
         // Preserve custom saved nickname for this account if one was previously set
@@ -729,6 +858,15 @@
     btnReplayTutorial: document.getElementById('btn-replay-tutorial'),
     btnSettingsOk: document.getElementById('btn-settings-ok'),
     btnOpenCtrlEditor: document.getElementById('btn-open-ctrl-editor'),
+    settingsKeybindBar: document.getElementById('settings-keybind-bar'),
+    settingsKeybindSub: document.getElementById('settings-keybind-sub'),
+    btnOpenKeybindEditor: document.getElementById('btn-open-keybind-editor'),
+    keybindOverlay: document.getElementById('keybind-overlay'),
+    btnCloseKeybind: document.getElementById('btn-close-keybind'),
+    keybindGuideBanner: document.getElementById('keybind-guide-banner'),
+    keybindList: document.getElementById('keybind-list'),
+    btnKeybindReset: document.getElementById('btn-keybind-reset'),
+    btnKeybindDone: document.getElementById('btn-keybind-done'),
     btnOpenPreloadFromSettings: document.getElementById('btn-open-preload-from-settings'),
     settingsPreloadSub: document.getElementById('settings-preload-sub'),
     preloadOverlay: document.getElementById('preload-overlay'),
@@ -745,6 +883,8 @@
     ctrlEdSelectedName: document.getElementById('ctrl-ed-selected-name'),
     rngCtrlSize: document.getElementById('rng-ctrl-size'),
     lblCtrlSize: document.getElementById('lbl-ctrl-size'),
+    rngCtrlOpacity: document.getElementById('rng-ctrl-opacity'),
+    lblCtrlOpacity: document.getElementById('lbl-ctrl-opacity'),
     btnCtrlEdReset: document.getElementById('btn-ctrl-ed-reset'),
     btnCtrlEdCancel: document.getElementById('btn-ctrl-ed-cancel'),
     btnCtrlEdSave: document.getElementById('btn-ctrl-ed-save'),
@@ -4176,6 +4316,8 @@
       gameSettings: {
         hideCompOpponents: Boolean(primary.gameSettings && primary.gameSettings.hideCompOpponents)
       },
+      controlLayout: normalizeControlLayout(primary.controlLayout),
+      keyBinds: normalizeKeyBinds(primary.keyBinds),
       seasonPass: mergedSeasonPass,
       achievementsClaimed: { ...(secondary.achievementsClaimed || {}), ...(primary.achievementsClaimed || {}) },
       stageMilestonesClaimed: { ...(secondary.stageMilestonesClaimed || {}), ...(primary.stageMilestonesClaimed || {}) },
@@ -6188,7 +6330,25 @@
     return liveWeatherMods;
   }
 
+  function updateControlKeyBadges() {
+    const pcMode = isPcClient();
+    if (document.body) {
+      document.body.classList.toggle('is-pc-client', pcMode);
+    }
+    const kb = normalizeKeyBinds(save && save.keyBinds);
+    document.querySelectorAll('[data-key-action]').forEach((badge) => {
+      const act = badge.getAttribute('data-key-action');
+      if (!act || !kb[act]) return;
+      badge.textContent = formatKeyCodeLabel(kb[act], true);
+    });
+    if (el.settingsKeybindSub) {
+      el.settingsKeybindSub.textContent =
+        `점프 ${formatKeyCodeLabel(kb.jump, true)} · 슬라이드 ${formatKeyCodeLabel(kb.slide, true)} · 우산 ${formatKeyCodeLabel(kb.umbrella, true)} · 마스크 ${formatKeyCodeLabel(kb.mask, true)}`;
+    }
+  }
+
   function applyControlLayout() {
+    updateControlKeyBadges();
     if (!el.mobileControls) return;
     const lay = normalizeControlLayout(save && save.controlLayout);
     const btnMap = {
@@ -6201,12 +6361,13 @@
     CTRL_LAYOUT_KEYS.forEach((k) => {
       const btn = btnMap[k];
       if (!btn) return;
+      const cfg = lay[k];
+      btn.style.setProperty('--btn-opacity', String(cfg.opacity));
       if (!lay.customized) {
         btn.style.left = '';
         btn.style.top = '';
         btn.style.removeProperty('--btn-scale');
       } else {
-        const cfg = lay[k];
         btn.style.left = cfg.x + '%';
         btn.style.top = cfg.y + '%';
         btn.style.setProperty('--btn-scale', String(cfg.scale));
@@ -10493,6 +10654,7 @@
       el.chkHideCompOpp.classList.toggle('on', hideOpp);
       el.chkHideCompOpp.textContent = hideOpp ? 'ON' : 'OFF';
     }
+    updateControlKeyBadges();
   }
 
   async function toggleLandscapeFullscreen() {
@@ -16600,13 +16762,24 @@
       }
       if (ctrlEdDraft && ctrlEdDraft[id]) {
         const pct = Math.round(clampCtrlVal(ctrlEdDraft[id].scale, 0.6, 1.5, 1) * 100);
-        if (el.rngCtrlSize) el.rngCtrlSize.value = String(pct);
+        if (el.rngCtrlSize) {
+          el.rngCtrlSize.value = String(pct);
+          el.rngCtrlSize.style.setProperty('--pct', `${Math.round(((pct - 60) / 90) * 100)}%`);
+        }
         if (el.lblCtrlSize) el.lblCtrlSize.textContent = pct + '%';
+
+        const opPct = Math.round(clampCtrlVal(ctrlEdDraft[id].opacity, 0.15, 1, 0.85) * 100);
+        if (el.rngCtrlOpacity) {
+          el.rngCtrlOpacity.value = String(opPct);
+          el.rngCtrlOpacity.style.setProperty('--pct', `${Math.round(((opPct - 15) / 85) * 100)}%`);
+        }
+        if (el.lblCtrlOpacity) el.lblCtrlOpacity.textContent = opPct + '%';
       }
     }
 
     function renderCtrlEdNodes() {
       if (!ctrlEdDraft) return;
+      updateControlKeyBadges();
       ctrlEdNodes.forEach((node) => {
         const id = node.dataset.ctrlId;
         const cfg = ctrlEdDraft[id];
@@ -16614,6 +16787,7 @@
         node.style.left = cfg.x + '%';
         node.style.top = cfg.y + '%';
         node.style.setProperty('--btn-scale', String(cfg.scale));
+        node.style.setProperty('--btn-opacity', String(cfg.opacity));
       });
       selectCtrlEdButton(ctrlEdSelected);
     }
@@ -16696,9 +16870,23 @@
         const pct = Math.round(scale * 100);
         ctrlEdDraft.customized = true;
         ctrlEdDraft[ctrlEdSelected].scale = scale;
+        el.rngCtrlSize.style.setProperty('--pct', `${Math.round(((pct - 60) / 90) * 100)}%`);
         if (el.lblCtrlSize) el.lblCtrlSize.textContent = pct + '%';
         const activeNode = ctrlEdNodes.find((n) => n.dataset.ctrlId === ctrlEdSelected);
         if (activeNode) activeNode.style.setProperty('--btn-scale', String(scale));
+      });
+    }
+
+    if (el.rngCtrlOpacity) {
+      el.rngCtrlOpacity.addEventListener('input', () => {
+        if (!ctrlEdDraft || !ctrlEdDraft[ctrlEdSelected]) return;
+        const opacity = clampCtrlVal(Number(el.rngCtrlOpacity.value) / 100, 0.15, 1, 0.85);
+        const pct = Math.round(opacity * 100);
+        ctrlEdDraft[ctrlEdSelected].opacity = opacity;
+        el.rngCtrlOpacity.style.setProperty('--pct', `${Math.round(((pct - 15) / 85) * 100)}%`);
+        if (el.lblCtrlOpacity) el.lblCtrlOpacity.textContent = pct + '%';
+        const activeNode = ctrlEdNodes.find((n) => n.dataset.ctrlId === ctrlEdSelected);
+        if (activeNode) activeNode.style.setProperty('--btn-opacity', String(opacity));
       });
     }
 
@@ -16707,7 +16895,7 @@
         SFX.click();
         ctrlEdDraft = normalizeControlLayout(null);
         renderCtrlEdNodes();
-        showToast('기본 위치와 크기로 초기화했습니다.');
+        showToast('기본 위치·크기·투명도로 초기화했습니다.');
       });
     }
 
@@ -16726,6 +16914,107 @@
         applyControlLayout();
         closeControlEditor(true);
         showToast('조작 버튼 설정이 저장되었습니다.');
+      });
+    }
+
+    // PC-Only Custom Keyboard Keybinding Editor
+    let keybindListeningAction = null;
+    let keybindReturnSettings = false;
+
+    function renderKeybindList() {
+      if (!el.keybindList) return;
+      const kb = normalizeKeyBinds(save && save.keyBinds);
+      if (el.keybindGuideBanner) {
+        if (keybindListeningAction) {
+          const meta = KEY_BIND_META[keybindListeningAction] || { name: keybindListeningAction };
+          el.keybindGuideBanner.classList.add('listening');
+          el.keybindGuideBanner.textContent = keybindListeningAction === 'pause'
+            ? `[${meta.name}]에 지정할 키보드를 누르세요...`
+            : `[${meta.name}]에 지정할 키보드를 누르세요... (ESC: 입력 취소)`;
+        } else {
+          el.keybindGuideBanner.classList.remove('listening');
+          el.keybindGuideBanner.textContent = '변경할 키 버튼을 클릭한 뒤 원하는 키보드를 누르세요';
+        }
+      }
+      el.keybindList.innerHTML = '';
+      KEY_BIND_ACTIONS.forEach((act) => {
+        const meta = KEY_BIND_META[act] || { name: act, sub: '' };
+        const isListening = keybindListeningAction === act;
+        const row = document.createElement('div');
+        row.className = 'keybind-row';
+        row.innerHTML = `
+          <div class="keybind-row-meta">
+            <span class="keybind-row-name">${meta.name}</span>
+            <span class="keybind-row-sub">${meta.sub}</span>
+          </div>
+        `;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `keybind-key-btn${isListening ? ' listening' : ''}`;
+        btn.textContent = isListening ? '키 입력 대기...' : formatKeyCodeLabel(kb[act], false);
+        btn.addEventListener('click', () => {
+          SFX.click();
+          keybindListeningAction = isListening ? null : act;
+          renderKeybindList();
+        });
+        row.appendChild(btn);
+        el.keybindList.appendChild(row);
+      });
+    }
+
+    function openKeybindEditor() {
+      if (!isPcClient() || !el.keybindOverlay) return;
+      keybindListeningAction = null;
+      keybindReturnSettings = Boolean(el.settingsOverlay && !el.settingsOverlay.classList.contains('hidden'));
+      if (el.settingsOverlay) el.settingsOverlay.classList.add('hidden');
+      renderKeybindList();
+      el.keybindOverlay.classList.remove('hidden');
+    }
+
+    function closeKeybindEditor(reopenSettings) {
+      keybindListeningAction = null;
+      if (el.keybindOverlay) el.keybindOverlay.classList.add('hidden');
+      if (reopenSettings && keybindReturnSettings && el.settingsOverlay) {
+        renderSettingsUI();
+        el.settingsOverlay.classList.remove('hidden');
+      }
+    }
+
+    if (el.btnOpenKeybindEditor) {
+      el.btnOpenKeybindEditor.addEventListener('click', () => {
+        SFX.click();
+        openKeybindEditor();
+      });
+    }
+    if (el.btnCloseKeybind) {
+      el.btnCloseKeybind.addEventListener('click', () => {
+        SFX.click();
+        closeKeybindEditor(true);
+      });
+    }
+    if (el.btnKeybindDone) {
+      el.btnKeybindDone.addEventListener('click', () => {
+        SFX.click();
+        closeKeybindEditor(true);
+      });
+    }
+    if (el.btnKeybindReset) {
+      el.btnKeybindReset.addEventListener('click', () => {
+        SFX.click();
+        keybindListeningAction = null;
+        save.keyBinds = normalizeKeyBinds(null);
+        persistSave();
+        updateControlKeyBadges();
+        renderKeybindList();
+        showToast('키보드 조작키를 기본값으로 초기화했습니다.');
+      });
+    }
+    if (el.keybindOverlay) {
+      el.keybindOverlay.addEventListener('click', (e) => {
+        if (e.target === el.keybindOverlay) {
+          SFX.click();
+          closeKeybindEditor(true);
+        }
       });
     }
 
@@ -16989,11 +17278,57 @@
     window.addEventListener('pointerdown', onFirstPointerGesture, { passive: true });
     window.addEventListener('pointerdown', unlockBgmOnGesture);
 
-    // Desktop Keyboard Controls (Space/↑ Jump, ↓ Slide, Q Umbrella, E Mask, Esc Pause)
+    // Desktop Keyboard Controls (Customizable on PC; defaults: Space Jump, ↓ Slide, Q Umbrella, E Mask, Esc Pause)
     window.addEventListener('keydown', (e) => {
       if (window.StudioIntro && window.StudioIntro.isActive()) {
         if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') {
           e.preventDefault();
+        }
+        return;
+      }
+      if (el.keybindOverlay && !el.keybindOverlay.classList.contains('hidden')) {
+        e.preventDefault();
+        if (e.repeat) return;
+        if (keybindListeningAction) {
+          if (e.code === 'Escape' && keybindListeningAction !== 'pause') {
+            keybindListeningAction = null;
+            SFX.click();
+            renderKeybindList();
+            showToast('키 변경이 취소되었습니다.');
+            return;
+          }
+          if (!isBindableKeyCode(e.code)) {
+            SFX.hit();
+            showToast('이 키는 조작키로 지정할 수 없습니다.');
+            return;
+          }
+          const kb = normalizeKeyBinds(save.keyBinds);
+          const targetAct = keybindListeningAction;
+          const prevCode = kb[targetAct];
+          const conflictAct = KEY_BIND_ACTIONS.find((a) => a !== targetAct && kb[a] === e.code);
+          kb[targetAct] = e.code;
+          if (conflictAct) {
+            kb[conflictAct] = prevCode;
+          }
+          save.keyBinds = normalizeKeyBinds(kb);
+          keybindListeningAction = null;
+          SFX.buy();
+          persistSave();
+          updateControlKeyBadges();
+          renderKeybindList();
+          const tgtLabel = (KEY_BIND_META[targetAct] && KEY_BIND_META[targetAct].name) || targetAct;
+          const keyLabel = formatKeyCodeLabel(e.code, false);
+          if (conflictAct) {
+            const confLabel = (KEY_BIND_META[conflictAct] && KEY_BIND_META[conflictAct].name) || conflictAct;
+            showToast(`[${tgtLabel}] 키를 ${keyLabel}로 변경했습니다 (${confLabel}와 교환)`);
+          } else {
+            showToast(`[${tgtLabel}] 키를 ${keyLabel}로 변경했습니다.`);
+          }
+          return;
+        }
+        if (e.code === 'Escape') {
+          SFX.click();
+          closeKeybindEditor(true);
         }
         return;
       }
@@ -17016,25 +17351,27 @@
       if (run.spectatingAlly) {
         return;
       }
-      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+      const action = resolveKeyAction(e.code, save && save.keyBinds);
+      if (action === 'jump') {
         e.preventDefault();
         el.btnJump.classList.add('pressed');
         doJumpPress();
-      } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+      } else if (action === 'slide') {
         e.preventDefault();
         el.btnSlide.classList.add('pressed');
         doSlideStart();
-      } else if (e.code === 'KeyQ') {
+      } else if (action === 'umbrella') {
         e.preventDefault();
         el.btnToggleUmbrella.classList.add('pressed');
         toggleUmbrella();
-      } else if (e.code === 'KeyE') {
+      } else if (action === 'mask') {
         const chKeyE = getCharDef(run.charId);
         if (chKeyE && chKeyE.alwaysMask && !run.isTutorial) return;
         e.preventDefault();
         el.btnToggleMask.classList.add('pressed');
         toggleMask();
-      } else if (e.code === 'Escape') {
+      } else if (action === 'pause') {
+        e.preventDefault();
         if (run.gameMode === 'competitive') return;
         if (el.pauseOverlay && !el.pauseOverlay.classList.contains('hidden')) {
           resumeRunWithCountdown(true);
@@ -17046,15 +17383,16 @@
 
     window.addEventListener('keyup', (e) => {
       if (!run) return;
-      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+      const action = resolveKeyAction(e.code, save && save.keyBinds);
+      if (action === 'jump') {
         el.btnJump.classList.remove('pressed');
         doJumpRelease();
-      } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+      } else if (action === 'slide') {
         el.btnSlide.classList.remove('pressed');
         doSlideEnd();
-      } else if (e.code === 'KeyQ') {
+      } else if (action === 'umbrella') {
         el.btnToggleUmbrella.classList.remove('pressed');
-      } else if (e.code === 'KeyE') {
+      } else if (action === 'mask') {
         el.btnToggleMask.classList.remove('pressed');
       }
     });

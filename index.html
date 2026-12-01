@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#0d2147" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=20261121hd21" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png?v=20261121hd21" />
-  <link rel="manifest" href="manifest.json?v=20261121hd162" />
+  <link rel="manifest" href="manifest.json?v=20261121hd163" />
   <title>한국 날씨에서 살아남기</title>
   <link rel="preload" as="image" href="assets/studio/yagun_left.png?v=20261121hd59" />
   <link rel="preload" as="image" href="assets/studio/yagun_right.png?v=20261121hd59" />
@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Paperlogy-9Black.ttf" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd162" />
+  <link rel="stylesheet" href="style.css?v=20261121hd163" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -836,10 +836,26 @@
               </span>
               <div class="bs-set-acc-txt">
                 <div class="bs-set-name">조작 버튼 배치</div>
-                <div class="settings-acc-sub">점프 · 슬라이드 · 우산 · 마스크 크기/위치</div>
+                <div class="settings-acc-sub">점프 · 슬라이드 · 우산 · 마스크 크기/위치/투명도</div>
               </div>
             </div>
             <button id="btn-open-ctrl-editor" class="bs-set-action-btn gold" type="button">편집</button>
+          </div>
+
+          <div id="settings-keybind-bar" class="bs-set-ctrl-bar pc-only-block">
+            <div class="bs-set-tile-head">
+              <span class="bs-set-ico keybind" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16">
+                  <rect x="2.5" y="5.5" width="19" height="13" rx="2.6" fill="none" stroke="#ffffff" stroke-width="2.1"/>
+                  <path d="M6 10h2M10 10h2M14 10h2M18 10h0.5M6 14h12" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <div class="bs-set-acc-txt">
+                <div class="bs-set-name">키보드 조작키 설정</div>
+                <div id="settings-keybind-sub" class="settings-acc-sub">점프 SPACE · 슬라이드 ↓ · 우산 Q · 마스크 E</div>
+              </div>
+            </div>
+            <button id="btn-open-keybind-editor" class="bs-set-action-btn sky" type="button">설정</button>
           </div>
 
           <div class="bs-set-ctrl-bar">
@@ -1241,10 +1257,17 @@
 
       <div class="ctrl-ed-bar">
         <span id="ctrl-ed-selected-name" class="ctrl-ed-sel-pill">점프</span>
-        <div class="ctrl-ed-size-wrap">
-          <span class="ctrl-ed-size-lbl">크기</span>
-          <input id="rng-ctrl-size" class="arcade-slider bs-slider ctrl-ed-slider" type="range" min="60" max="150" step="5" value="100" aria-label="버튼 크기" />
-          <span id="lbl-ctrl-size" class="bs-vol-pill">100%</span>
+        <div class="ctrl-ed-sliders">
+          <div class="ctrl-ed-size-wrap">
+            <span class="ctrl-ed-size-lbl">크기</span>
+            <input id="rng-ctrl-size" class="arcade-slider bs-slider ctrl-ed-slider" type="range" min="60" max="150" step="5" value="100" aria-label="버튼 크기" />
+            <span id="lbl-ctrl-size" class="bs-vol-pill">100%</span>
+          </div>
+          <div class="ctrl-ed-size-wrap">
+            <span class="ctrl-ed-size-lbl">투명도</span>
+            <input id="rng-ctrl-opacity" class="arcade-slider bs-slider ctrl-ed-slider" type="range" min="15" max="100" step="5" value="85" aria-label="버튼 투명도" />
+            <span id="lbl-ctrl-opacity" class="bs-vol-pill">85%</span>
+          </div>
         </div>
         <div class="ctrl-ed-actions">
           <button id="btn-ctrl-ed-reset" class="bs-set-action-btn navy" type="button">초기화</button>
@@ -1253,25 +1276,51 @@
         </div>
       </div>
 
-      <div class="ctrl-ed-hint">버튼을 드래그해 위치를 옮기고 슬라이더로 크기를 조절하세요</div>
+      <div class="ctrl-ed-hint">버튼을 드래그해 위치를 옮기고 슬라이더로 크기와 투명도를 조절하세요</div>
 
       <div id="ctrl-ed-stage" class="ctrl-ed-stage">
         <button class="ctrl-ed-node gear-node" type="button" data-ctrl-id="umbrella" aria-label="우산 버튼">
           <img src="assets/ctrl/btn_umbrella_up.png" alt="우산" draggable="false" />
+          <span class="ctrl-key-badge ctrl-ed-key-badge" data-key-action="umbrella" aria-hidden="true">Q</span>
           <span class="ctrl-ed-node-lbl">우산</span>
         </button>
         <button class="ctrl-ed-node main-node" type="button" data-ctrl-id="jump" aria-label="점프 버튼">
           <img src="assets/ctrl/btn_jump_up.png" alt="점프" draggable="false" />
+          <span class="ctrl-key-badge ctrl-ed-key-badge" data-key-action="jump" aria-hidden="true">SPACE</span>
           <span class="ctrl-ed-node-lbl">점프</span>
         </button>
         <button class="ctrl-ed-node gear-node" type="button" data-ctrl-id="mask" aria-label="마스크 버튼">
           <img src="assets/ctrl/btn_mask_up.png" alt="마스크" draggable="false" />
+          <span class="ctrl-key-badge ctrl-ed-key-badge" data-key-action="mask" aria-hidden="true">E</span>
           <span class="ctrl-ed-node-lbl">마스크</span>
         </button>
         <button class="ctrl-ed-node main-node" type="button" data-ctrl-id="slide" aria-label="슬라이드 버튼">
           <img src="assets/ctrl/btn_slide_up.png" alt="슬라이드" draggable="false" />
+          <span class="ctrl-key-badge ctrl-ed-key-badge" data-key-action="slide" aria-hidden="true">↓</span>
           <span class="ctrl-ed-node-lbl">슬라이드</span>
         </button>
+      </div>
+    </div>
+
+    <!-- ================= PC-ONLY CUSTOM KEYBOARD BINDINGS MODAL ================= -->
+    <div id="keybind-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="키보드 조작키 설정">
+      <div class="cr-modal settings-arcade-modal bs-settings-modal keybind-modal">
+        <div class="cr-modal-bar settings-arcade-bar bs-settings-bar">
+          <span class="settings-bar-title">
+            <span>키보드 조작키 설정</span>
+          </span>
+          <button id="btn-close-keybind" class="modal-x-btn settings-x-btn" type="button" aria-label="닫기">
+            <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="modal-body bs-settings-body keybind-body">
+          <div id="keybind-guide-banner" class="keybind-guide-banner">변경할 키 버튼을 클릭한 뒤 원하는 키보드를 누르세요</div>
+          <div id="keybind-list" class="keybind-list"></div>
+          <div class="keybind-footer">
+            <button id="btn-keybind-reset" class="bs-set-action-btn navy" type="button">기본값 초기화</button>
+            <button id="btn-keybind-done" class="bs-set-action-btn gold" type="button">완료</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1575,6 +1624,7 @@
               <img src="assets/ctrl/btn_umbrella_up.png" alt="우산" class="ctrl-img up" />
               <img src="assets/ctrl/btn_umbrella_down.png" alt="" class="ctrl-img down" aria-hidden="true" />
             </span>
+            <span id="key-badge-umbrella" class="ctrl-key-badge" data-key-action="umbrella" aria-hidden="true">Q</span>
             <span class="gear-mini-pill">
               <span id="gear-umbrella-bar" class="gear-cd-bar" style="width: 0%"></span>
               <span id="gear-umbrella-state" class="gear-state">우산</span>
@@ -1586,6 +1636,7 @@
               <img src="assets/ctrl/btn_jump_up.png" alt="점프" class="ctrl-img up" />
               <img src="assets/ctrl/btn_jump_down.png" alt="" class="ctrl-img down" aria-hidden="true" />
             </span>
+            <span id="key-badge-jump" class="ctrl-key-badge" data-key-action="jump" aria-hidden="true">SPACE</span>
           </button>
         </div>
 
@@ -1618,6 +1669,7 @@
               <img src="assets/ctrl/btn_mask_up.png" alt="마스크" class="ctrl-img up" />
               <img src="assets/ctrl/btn_mask_down.png" alt="" class="ctrl-img down" aria-hidden="true" />
             </span>
+            <span id="key-badge-mask" class="ctrl-key-badge" data-key-action="mask" aria-hidden="true">E</span>
             <span class="gear-mini-pill">
               <span id="gear-mask-bar" class="gear-cd-bar" style="width: 0%"></span>
               <span id="gear-mask-state" class="gear-state">마스크</span>
@@ -1629,6 +1681,7 @@
               <img src="assets/ctrl/btn_slide_up.png" alt="슬라이드" class="ctrl-img up" />
               <img src="assets/ctrl/btn_slide_down.png" alt="" class="ctrl-img down" aria-hidden="true" />
             </span>
+            <span id="key-badge-slide" class="ctrl-key-badge" data-key-action="slide" aria-hidden="true">↓</span>
           </button>
         </div>
       </div>
@@ -2276,15 +2329,15 @@
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/online.js?v=20261121hd156"></script>
   <script src="js/renderer.js?v=20261121hd162"></script>
-  <script src="js/game.js?v=20261121hd162"></script>
+  <script src="js/game.js?v=20261121hd163"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd162') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd162');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd163') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd163');
         } catch {}
         swReloading = true;
         location.reload();
