@@ -31202,6 +31202,37 @@ body.is-pc-client .ctrl-key-badge {
   }
 }
 
+/* =========================================================================
+   CENTER SETTINGS GEAR DIRECTLY ABOVE WEATHER & FRIENDS DOCK (v20261121hd170)
+   ========================================================================= */
+#app-header .header-actions {
+  width: 96px;
+  margin-right: 2px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@media (max-height: 500px) {
+  #app-header .header-actions {
+    width: 76px;
+    margin-right: 2px;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 739px) {
+  #app-header .header-actions {
+    width: 82px;
+    margin-right: 2px;
+  }
+}
+
+@media (min-width: 740px) and (min-height: 620px) {
+  #app-header .header-actions {
+    width: 118px;
+    margin-right: 0;
+  }
+}
+
 
 
 
