@@ -27644,18 +27644,18 @@ body.is-pc-client .ctrl-key-badge {
   0%, 100% {
     transform: translateY(0) scale(1);
     box-shadow:
-      0 6px 0 #071022,
-      0 10px 20px rgba(24, 224, 104, 0.36),
-      inset 0 3px 0 rgba(235, 255, 242, 0.8),
-      inset 0 -5px 0 rgba(4, 72, 30, 0.45);
+      0 6px 0 #040812,
+      0 10px 22px rgba(11, 208, 253, 0.38),
+      inset 0 3px 0 rgba(186, 252, 255, 0.88),
+      inset 0 -5px 0 #0034b0;
   }
   50% {
     transform: translateY(-3px) scale(1.045);
     box-shadow:
-      0 9px 0 #071022,
-      0 14px 28px rgba(56, 255, 134, 0.62),
-      inset 0 3px 0 rgba(255, 255, 255, 0.9),
-      inset 0 -5px 0 rgba(4, 72, 30, 0.45);
+      0 9px 0 #040812,
+      0 14px 30px rgba(11, 208, 253, 0.68),
+      inset 0 3px 0 rgba(220, 254, 255, 0.94),
+      inset 0 -5px 0 #0034b0;
   }
 }
 
@@ -32593,6 +32593,52 @@ body.is-pc-client .ctrl-key-badge {
     padding: 0 10px !important;
   }
 }
+
+/* =========================================================================
+   UNIFIED ELECTRIC BLUE 2v2 PARTNER SLOT (v20261121hd182)
+   Matches '+' invite button, '2대2 팀원' pill, floor bar & partner spotlight
+   ========================================================================= */
+.comp-partner-kicker,
+.comp-partner-status-pill:not(.waiting) {
+  border: 2.5px solid var(--mb-ink) !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-cyan) !important;
+  box-shadow:
+    0 3px 0 var(--mb-ink),
+    0 0 12px rgba(11, 208, 253, 0.38),
+    inset 0 2px 0 rgba(186, 252, 255, 0.86),
+    inset 0 -3px 0 #0034b0 !important;
+  color: #ffffff !important;
+}
+
+.comp-partner-status-pill.is-play-ready {
+  border-color: #aef6ff !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-cyan) !important;
+  box-shadow:
+    0 3px 0 var(--mb-ink),
+    0 0 18px rgba(11, 208, 253, 0.82),
+    inset 0 2px 0 rgba(220, 254, 255, 0.92),
+    inset 0 -3px 0 #0034b0 !important;
+}
+
+.comp-partner-floor.empty,
+.comp-partner-floor.ready {
+  border: 2.5px solid var(--mb-ink) !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-cyan) !important;
+  box-shadow:
+    0 5px 0 var(--mb-ink),
+    0 0 18px rgba(11, 208, 253, 0.54),
+    inset 0 2.5px 0 rgba(186, 252, 255, 0.86),
+    inset 0 -3.5px 0 #0034b0 !important;
+}
+
+.comp-partner-spotlight {
+  background: radial-gradient(circle, rgba(28, 208, 255, 0.38) 0%, rgba(8, 108, 238, 0.16) 52%, transparent 74%) !important;
+}
+
+.comp-partner-name {
+  color: #b4f2ff !important;
+}
+
 
 
 
