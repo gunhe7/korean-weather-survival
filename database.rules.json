@@ -32,6 +32,15 @@
         "totalCoinsEver": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
         },
+        "totalDistanceEver": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+        },
+        "totalDodgesEver": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+        },
+        "totalAttendanceDays": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+        },
         "maxDodgeComboEver": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
         },

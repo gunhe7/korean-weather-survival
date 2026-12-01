@@ -108,6 +108,7 @@ window.RUN_DATA = (function () {
       avatar: 'assets/chars/port_yellow.png?v=20261121hd156',
       auraType: 'raincoat',
       price: 0,
+      gemPrice: 0,
       baseHp: 5,
       goldMult: 1.15,
       scoreMult: 1.12,
@@ -131,7 +132,8 @@ window.RUN_DATA = (function () {
       runFrames: 8,
       avatar: 'assets/chars/port_blue.png?v=20261121hd156',
       auraType: 'padding',
-      price: 5000,
+      price: 20000,
+      gemPrice: 300,
       baseHp: 3,
       goldMult: 1.08,
       scoreMult: 1.12,
@@ -153,7 +155,8 @@ window.RUN_DATA = (function () {
       runFrames: 8,
       avatar: 'assets/chars/port_hanbok.png?v=20261121hd156',
       auraType: 'hanbok',
-      price: 5000,
+      price: 20000,
+      gemPrice: 300,
       baseHp: 5,
       goldMult: 1.15,
       scoreMult: 1.25,
@@ -175,7 +178,8 @@ window.RUN_DATA = (function () {
       runFrames: 8,
       avatar: 'assets/chars/port_skier.png?v=20261121hd156',
       auraType: 'skier',
-      price: 5000,
+      price: 20000,
+      gemPrice: 300,
       baseHp: 5,
       goldMult: 1.12,
       scoreMult: 1.2,
@@ -197,7 +201,8 @@ window.RUN_DATA = (function () {
       runFrames: 8,
       avatar: 'assets/chars/port_santa.png?v=20261121hd156',
       auraType: 'santa',
-      price: 5000,
+      price: 20000,
+      gemPrice: 300,
       baseHp: 5,
       goldMult: 1.35,
       scoreMult: 1.22,
@@ -219,7 +224,8 @@ window.RUN_DATA = (function () {
       runFrames: 8,
       avatar: 'assets/chars/port_maskman.png?v=20261121hd160',
       auraType: 'maskman',
-      price: 5000,
+      price: 20000,
+      gemPrice: 300,
       baseHp: 5,
       goldMult: 1.18,
       scoreMult: 1.22,
@@ -255,31 +261,33 @@ window.RUN_DATA = (function () {
     { id: 'daily_dist', metric: 'dist', title: '800m 달리기', icon: '', iconKey: 'm_dist', target: 800, unit: 'm', rewardChest: 'gold' },
     { id: 'daily_jumps', metric: 'jumps', title: '점프 35회 성공', icon: '', iconKey: 'm_jump', target: 35, unit: '회', rewardChest: 'gold' },
     { id: 'daily_dodges', metric: 'dodges', title: '장애물 18회 회피', icon: '', iconKey: 'm_dodge', target: 18, unit: '회', rewardChest: 'gold' },
-    { id: 'daily_coins', metric: 'coins', title: '코인 30개 획득', icon: '', iconKey: 'coin', target: 30, unit: '개', rewardChest: 'gold' }
+    { id: 'daily_coins', metric: 'coins', title: '코인 25개 획득', icon: '', iconKey: 'coin', target: 25, unit: '개', rewardChest: 'gold' }
   ];
 
-  // 주간 퀘스트 (매주 월요일 초기화 · 완료 시 다이아 상자 1개!)
+  // 주간 퀘스트 (매주 월요일 초기화 · 일주일 도전 고난도 미션 · 완료 시 다이아 상자 1개!)
   const WEEKLY_MISSIONS = [
-    { id: 'weekly_dist', metric: 'dist', title: '5,000m 누적 달리기', icon: '', iconKey: 'm_dist', target: 5000, unit: 'm', rewardChest: 'diamond' },
-    { id: 'weekly_runs', metric: 'runs', title: '생존 도전 6회 플레이', icon: '', iconKey: 'm_play', target: 6, unit: '회', rewardChest: 'diamond' },
-    { id: 'weekly_dodges', metric: 'dodges', title: '장애물 90회 회피', icon: '', iconKey: 'm_dodge', target: 90, unit: '회', rewardChest: 'diamond' },
-    { id: 'weekly_year2', metric: 'year2Runs', title: '2년 차 이상 생존 3회', icon: '', iconKey: 'crown', target: 3, unit: '회', rewardChest: 'diamond' }
+    { id: 'weekly_consec3', metric: 'consecDays', title: '3일 연속 출석하기', icon: '', iconKey: 'check', target: 3, unit: '일', rewardChest: 'diamond' },
+    { id: 'weekly_dist', metric: 'dist', title: '누적 25,000m 달리기', icon: '', iconKey: 'm_dist', target: 25000, unit: 'm', rewardChest: 'diamond' },
+    { id: 'weekly_runs', metric: 'runs', title: '생존 도전 25회 플레이', icon: '', iconKey: 'm_play', target: 25, unit: '회', rewardChest: 'diamond' },
+    { id: 'weekly_dodges', metric: 'dodges', title: '장애물 450회 회피', icon: '', iconKey: 'm_dodge', target: 450, unit: '회', rewardChest: 'diamond' },
+    { id: 'weekly_comp_wins', metric: 'compWins', title: '경쟁전 10승 달성', icon: '', iconKey: 'crown', target: 10, unit: '승', rewardChest: 'diamond' },
+    { id: 'weekly_year2', metric: 'year2Runs', title: '2년 차 이상 생존 10회', icon: '', iconKey: 'crown', target: 10, unit: '회', rewardChest: 'diamond' }
   ];
 
   // 스킨 등급 정의 (오직 4등급: 희귀 · 영웅 · 전설 · 신화! 마일리지 교환 가격 & 중복 골드 보상)
   const SKIN_RARITIES = {
-    rare:      { id: 'rare',      name: '희귀', color: '#47c8ff', bg: '#18548a', dupGold: 300,  mileagePrice: 10 },
-    epic:      { id: 'epic',      name: '영웅', color: '#d084ff', bg: '#5a238a', dupGold: 650,  mileagePrice: 30 },
-    legendary: { id: 'legendary', name: '전설', color: '#ffca42', bg: '#8f5200', dupGold: 1200, mileagePrice: 50 },
-    mythic:    { id: 'mythic',    name: '신화', color: '#ff5ea8', bg: '#8a144d', dupGold: 2500, mileagePrice: 200 }
+    rare:      { id: 'rare',      name: '희귀', color: '#47c8ff', bg: '#18548a', dupGold: 300,  mileagePrice: 5 },
+    epic:      { id: 'epic',      name: '영웅', color: '#d084ff', bg: '#5a238a', dupGold: 650,  mileagePrice: 20 },
+    legendary: { id: 'legendary', name: '전설', color: '#ffca42', bg: '#8f5200', dupGold: 1200, mileagePrice: 70 },
+    mythic:    { id: 'mythic',    name: '신화', color: '#ff5ea8', bg: '#8a144d', dupGold: 2500, mileagePrice: 300 }
   };
   const SKIN_RARITY_ORDER = ['mythic', 'legendary', 'epic', 'rare'];
 
-  // 스킨 전용 뽑기 & 인게임 상자 드랍 설정
+  // 스킨 전용 뽑기 & 인게임 상자 드랍 설정 (중복 획득 시에만 1 마일리지 적립!)
   const SKIN_GACHA = {
     gemCostPerPull: 200,
-    mileagePerPull: 2,
-    dupMileageBonus: 2,
+    mileagePerPull: 0,
+    dupMileageBonus: 1,
     rates: { rare: 74.7, epic: 20, legendary: 5, mythic: 0.3 },
     runChestDropWeights: { wood: 56, silver: 27, gold: 13, diamond: 4 }
   };
@@ -307,7 +315,7 @@ window.RUN_DATA = (function () {
     { id: 'frost_santa',      name: '겨울왕국 산타',   rarity: 'rare', charId: 'fashionista',     filter: 'none', customAvatar: 'assets/chars/skin_port_frost_santa.png?v=20261121hd156',      outfitColor: { mode: 'red',     h: 202, s: 0.86, lm: 1.10 }, glow: '#75e6ff', trail: ['#75e6ff', '#ffffff'] },
     { id: 'mythic_typhoon',   name: '태풍의 지배자',   rarity: 'rare', charId: 'umbrella_master', filter: 'none', customAvatar: 'assets/chars/skin_port_mythic_typhoon.png?v=20261121hd156',   outfitColor: { mode: 'yellow',  h: 292, s: 0.80, lm: 0.92 }, glow: '#ff52b8', trail: ['#ff52b8', '#5ef5ff', '#ffe859'] },
     { id: 'mythic_celestial', name: '천상의 기상술사', rarity: 'rare', charId: 'iced_americano',  filter: 'none', customAvatar: 'assets/chars/skin_port_mythic_celestial.png?v=20261121hd156', outfitColor: { mode: 'blue',    h: 268, s: 0.78, lm: 1.06 }, glow: '#c96bff', trail: ['#c96bff', '#ffe866', '#66f2ff'] },
-    // 전설 스페셜 스킨 (스킨 뽑기 5% · 다이아 상자 25% & 15회 천장 · 마일리지 50 교환!)
+    // 전설 스페셜 스킨 (스킨 뽑기 5% · 다이아 상자 5% & 15회 천장 · 마일리지 70 교환!)
     {
       id: 'thunder_legendary',
       name: '썬더',
@@ -350,7 +358,7 @@ window.RUN_DATA = (function () {
       trail: ['#d98cff', '#8e38ff', '#ffffff'],
       desc: '8프레임 전용 풀애니메이션(달리기·점프·슬라이드) & 사이버 바이올렛 망토 전설 스킨!'
     },
-    // 신화 스페셜 스킨 (스킨 뽑기 · 마일리지 200 교환!)
+    // 신화 스페셜 스킨 (스킨 뽑기 · 마일리지 300 교환!)
     {
       id: 'catgirl_hoodie',
       name: '화이트 냥이 후드',
@@ -430,7 +438,7 @@ window.RUN_DATA = (function () {
       gemRange: [1, 2],
       pityTarget: null,
       pityMinRarity: null,
-      rates: { gold: 75, rare: 23, epic: 1.5, legendary: 0, mythic: 0, diamond: 0.5 }
+      rates: { gold: 76, rare: 23, epic: 0.5, legendary: 0, mythic: 0, diamond: 0.5 }
     },
     silver: {
       id: 'silver',
@@ -446,7 +454,7 @@ window.RUN_DATA = (function () {
       gemRange: [2, 4],
       pityTarget: null,
       pityMinRarity: null,
-      rates: { gold: 65, rare: 30, epic: 3, legendary: 0, mythic: 0, diamond: 2 }
+      rates: { gold: 66.5, rare: 30, epic: 1.5, legendary: 0, mythic: 0, diamond: 2 }
     },
     gold: {
       id: 'gold',
@@ -462,7 +470,7 @@ window.RUN_DATA = (function () {
       gemRange: [5, 10],
       pityTarget: 10,
       pityMinRarity: 'epic',
-      rates: { gold: 50, rare: 25, epic: 17, legendary: 3, mythic: 0, diamond: 5 }
+      rates: { gold: 54.5, rare: 30, epic: 10, legendary: 0.5, mythic: 0, diamond: 5 }
     },
     diamond: {
       id: 'diamond',
@@ -478,7 +486,7 @@ window.RUN_DATA = (function () {
       gemRange: [10, 20],
       pityTarget: 15,
       pityMinRarity: 'legendary',
-      rates: { gold: 25, rare: 10, epic: 30, legendary: 25, mythic: 0, diamond: 10 }
+      rates: { gold: 40, rare: 25, epic: 20, legendary: 5, mythic: 0, diamond: 10 }
     }
   };
   const CHEST_ORDER = ['wood', 'silver', 'gold', 'diamond'];
@@ -494,27 +502,34 @@ window.RUN_DATA = (function () {
     { day: 7, label: '다이아 상자', chest: 'diamond', gold: 0, gems: 0, booster: null }
   ];
 
-  // 업적 시스템 (10종 — 난이도별 실버 / 골드 / 다이아 상자 지급!)
+  // 장기 마스터리 업적 시스템 (카트라이더 러쉬플러스 스타일 · 장기간 도전 보상!)
   const ACHIEVEMENTS = [
-    { id: 'dist_500', icon: '', iconKey: 'm_dist', title: '첫 걸음마', desc: '단일 주행 500m 도달', metric: 'bestDistanceM', target: 500, rewardChest: 'silver' },
-    { id: 'dist_1500', icon: '', iconKey: 'm_dist', title: '도심 마라토너', desc: '단일 주행 1,500m 도달', metric: 'bestDistanceM', target: 1500, rewardChest: 'gold' },
-    { id: 'dist_3000', icon: '', iconKey: 'crown', title: '대한민국 종주', desc: '단일 주행 3,000m 도달', metric: 'bestDistanceM', target: 3000, rewardChest: 'diamond' },
-    { id: 'coins_200', icon: '', iconKey: 'coin', title: '코인 수집가', desc: '누적 코인 80개 획득', metric: 'totalCoinsEver', target: 80, rewardChest: 'silver' },
-    { id: 'coins_1000', icon: '', iconKey: 'coin', title: '황금 만능주의', desc: '누적 코인 300개 획득', metric: 'totalCoinsEver', target: 300, rewardChest: 'gold' },
-    { id: 'year_2', icon: '', iconKey: 'm_play', title: '사계절 정복자', desc: '2년 차 이상 생존 돌파', metric: 'bestYear', target: 2, rewardChest: 'gold' },
-    { id: 'year_3', icon: '', iconKey: 'crown', title: '기후 생존왕', desc: '3년 차 이상 생존 돌파', metric: 'bestYear', target: 3, rewardChest: 'diamond' },
-    { id: 'dodge_10', icon: '', iconKey: 'm_dodge', title: '회피의 달인', desc: '장애물 10연속 회피 성공', metric: 'maxDodgeComboEver', target: 10, rewardChest: 'gold' },
-    { id: 'chars_3', icon: '', iconKey: 'm_play', title: '동료 수집가', desc: '캐릭터 3종 이상 해금', metric: 'unlockedCount', target: 3, rewardChest: 'gold' },
-    { id: 'chars_6', icon: '', iconKey: 'crown', title: 'K-날씨 올컬렉터', desc: '캐릭터 5종 전체 수집 완료', metric: 'unlockedCount', target: 5, rewardChest: 'diamond' }
+    { id: 'ach_dist_30k', icon: '', iconKey: 'm_dist', title: '장거리 주자 I', desc: '누적 30,000m 달리기', metric: 'totalDistanceEver', target: 30000, rewardChest: 'silver' },
+    { id: 'ach_dist_150k', icon: '', iconKey: 'm_dist', title: '장거리 주자 II', desc: '누적 150,000m 달리기', metric: 'totalDistanceEver', target: 150000, rewardChest: 'gold' },
+    { id: 'ach_dist_500k', icon: '', iconKey: 'crown', title: '지구 반 바퀴', desc: '누적 500,000m 달리기', metric: 'totalDistanceEver', target: 500000, rewardChest: 'diamond' },
+    { id: 'ach_best_dist_5k', icon: '', iconKey: 'crown', title: '극한 마라토너', desc: '단일 주행 5,000m 돌파', metric: 'bestDistanceM', target: 5000, rewardChest: 'diamond' },
+    { id: 'ach_score_30k', icon: '', iconKey: 'm_play', title: '하이 스코어러', desc: '단일 최고 점수 30,000점 돌파', metric: 'bestScore', target: 30000, rewardChest: 'gold' },
+    { id: 'ach_score_80k', icon: '', iconKey: 'crown', title: '날씨의 신', desc: '단일 최고 점수 80,000점 돌파', metric: 'bestScore', target: 80000, rewardChest: 'diamond' },
+    { id: 'ach_year_5', icon: '', iconKey: 'crown', title: '오계절 초월자', desc: '단일 주행 5년 차 이상 생존', metric: 'bestYear', target: 5, rewardChest: 'diamond' },
+    { id: 'ach_plays_100', icon: '', iconKey: 'm_play', title: '베테랑 러너', desc: '누적 100판 플레이', metric: 'playCount', target: 100, rewardChest: 'silver' },
+    { id: 'ach_plays_500', icon: '', iconKey: 'crown', title: '백전노장', desc: '누적 500판 플레이', metric: 'playCount', target: 500, rewardChest: 'diamond' },
+    { id: 'ach_dodges_3000', icon: '', iconKey: 'm_dodge', title: '회피의 화신', desc: '누적 장애물 3,000회 회피', metric: 'totalDodgesEver', target: 3000, rewardChest: 'gold' },
+    { id: 'ach_combo_50', icon: '', iconKey: 'm_dodge', title: '무결점 반사신경', desc: '장애물 50연속 회피 성공', metric: 'maxDodgeComboEver', target: 50, rewardChest: 'diamond' },
+    { id: 'ach_coins_10k', icon: '', iconKey: 'coin', title: '황금 재벌', desc: '누적 코인 10,000개 수집', metric: 'totalCoinsEver', target: 10000, rewardChest: 'gold' },
+    { id: 'ach_comp_wins_30', icon: '', iconKey: 'crown', title: '경쟁전 승부사', desc: '경쟁전 누적 30승 달성', metric: 'compWins', target: 30, rewardChest: 'gold' },
+    { id: 'ach_comp_wins_150', icon: '', iconKey: 'crown', title: '트로피 정복자', desc: '경쟁전 누적 150승 달성', metric: 'compWins', target: 150, rewardChest: 'diamond' },
+    { id: 'ach_att_30', icon: '', iconKey: 'check', title: '개근의 전설', desc: '누적 30일 출석 달성', metric: 'totalAttendanceDays', target: 30, rewardChest: 'diamond' },
+    { id: 'ach_chars_all', icon: '', iconKey: 'crown', title: 'K-날씨 올컬렉터', desc: '캐릭터 6종 전체 수집 완료', metric: 'unlockedCount', target: 6, rewardChest: 'diamond' },
+    { id: 'ach_skins_15', icon: '', iconKey: 'crown', title: 'K-패셔니스타', desc: '스킨 15종 이상 수집', metric: 'unlockedSkinCount', target: 15, rewardChest: 'diamond' }
   ];
 
   // 스테이지(연도/계절 최초 도달) 마일스톤 보상
   const STAGE_MILESTONES = [
-    { id: 'y1_summer', year: 1, seasonIdx: 1, label: '첫 여름 돌파', rewardGold: 40 },
-    { id: 'y1_autumn', year: 1, seasonIdx: 2, label: '첫 가을 돌파', rewardGold: 50 },
-    { id: 'y1_winter', year: 1, seasonIdx: 3, label: '첫 겨울 돌파', rewardGold: 70 },
-    { id: 'y2_spring', year: 2, seasonIdx: 0, label: '첫 2년 차 진입', rewardGold: 150 },
-    { id: 'y3_spring', year: 3, seasonIdx: 0, label: '첫 3년 차 진입', rewardGold: 300 }
+    { id: 'y1_summer', year: 1, seasonIdx: 1, label: '첫 여름 돌파', rewardGold: 25 },
+    { id: 'y1_autumn', year: 1, seasonIdx: 2, label: '첫 가을 돌파', rewardGold: 35 },
+    { id: 'y1_winter', year: 1, seasonIdx: 3, label: '첫 겨울 돌파', rewardGold: 50 },
+    { id: 'y2_spring', year: 2, seasonIdx: 0, label: '첫 2년 차 진입', rewardGold: 80 },
+    { id: 'y3_spring', year: 3, seasonIdx: 0, label: '첫 3년 차 진입', rewardGold: 150 }
   ];
 
   // 실시간 한국 기상 환경 변수 패턴 (조작감·물리·장비 연동)
@@ -630,7 +645,7 @@ window.RUN_DATA = (function () {
       tripleWaveChance: effYears < 0.72 ? 0 : Math.min(0.42, 0.14 + (effYears - 0.72) * 0.22),
       dmgMult: 1 + effYears * 0.2,
       scoreMult: 1 + effYears * 0.35,
-      goldBonus: Math.floor(effYears * 0.6)
+      goldBonus: 0
     };
   }
 
@@ -973,7 +988,7 @@ window.RUN_DATA = (function () {
   const PASS_DAILY_MISSIONS = [
     { id: 'pm_runs_2', metric: 'runs', title: '생존 도전 2회 플레이', iconKey: 'm_play', target: 2, unit: '회', xp: 100 },
     { id: 'pm_dist_600', metric: 'dist', title: '누적 600m 달리기', iconKey: 'm_dist', target: 600, unit: 'm', xp: 100 },
-    { id: 'pm_coins_60', metric: 'coins', title: '코인 60개 모으기', iconKey: 'coin', target: 60, unit: '개', xp: 100 },
+    { id: 'pm_coins_60', metric: 'coins', title: '코인 35개 모으기', iconKey: 'coin', target: 35, unit: '개', xp: 100 },
     { id: 'pm_jumps_30', metric: 'jumps', title: '점프 30회 성공', iconKey: 'm_jump', target: 30, unit: '회', xp: 100 },
     { id: 'pm_dodges_15', metric: 'dodges', title: '장애물 15회 회피', iconKey: 'm_dodge', target: 15, unit: '회', xp: 150 }
   ];

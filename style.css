@@ -17805,12 +17805,15 @@ input:focus-visible {
 
 #char-detail-overlay.bs-char-detail-screen .brawl-detail-actions {
   margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 #char-detail-overlay.bs-char-detail-screen .brawl-main-cta {
   width: 100%;
-  padding: 11px 14px;
-  font-size: clamp(16px, 2vw, 19px);
+  padding: 10px 14px;
+  font-size: clamp(15px, 1.9vw, 18px);
   font-weight: 900;
   letter-spacing: 0.02em;
   border-radius: 10px;
@@ -17824,6 +17827,27 @@ input:focus-visible {
     0 -1px 0 #071022;
   box-shadow: 0 5px 0 #071022, inset 0 3px 0 rgba(255, 255, 255, 0.55);
   transform: skewX(-6deg);
+}
+
+#char-detail-overlay.bs-char-detail-screen .brawl-main-cta.brawl-gem-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: linear-gradient(180deg, #59e3ff 0%, #1ea6f5 55%, #0c6fd6 100%);
+  text-shadow:
+    0 2px 0 #07387a,
+    -1.2px 0 0 #071022,
+    1.2px 0 0 #071022,
+    0 -1px 0 #071022;
+}
+
+#char-detail-overlay.bs-char-detail-screen .brawl-main-cta.brawl-gem-cta.hidden {
+  display: none;
+}
+
+.bs-set-ico.comp-eye {
+  background: linear-gradient(180deg, #ff6b81 0%, #cf2548 100%);
 }
 
 #char-detail-overlay.bs-char-detail-screen .brawl-main-cta:active:not(:disabled) {

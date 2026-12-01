@@ -3782,7 +3782,7 @@ window.RunRenderer = (function () {
         running: !isDead,
         skinDef: gSkin || null,
         scaleHeight: isSpec ? 64 : 60,
-        ghostAlpha: isSpec ? 1.0 : (g.alpha !== undefined ? g.alpha : 0.56),
+        ghostAlpha: isSpec ? 1.0 : (g.alpha !== undefined ? g.alpha : 0.26),
         teamOutlineColor: g.outlineColor || ''
       }, t + (g.phaseOffset || 0));
 
@@ -3790,7 +3790,7 @@ window.RunRenderer = (function () {
       const tagTxt = isSpec ? `관전 중 · ${g.nickname || '팀원'}` : g.label;
       if (tagTxt) {
         ctx.save();
-        ctx.globalAlpha = isSpec ? 0.96 : 0.86;
+        ctx.globalAlpha = isSpec ? 0.96 : 0.48;
         ctx.font = isSpec ? '900 9.5px "Noto Sans KR", sans-serif' : '900 8.5px "Noto Sans KR", sans-serif';
         const tw = Math.ceil(ctx.measureText(tagTxt).width);
         const pw = tw + (isSpec ? 14 : 10);
@@ -3820,6 +3820,7 @@ window.RunRenderer = (function () {
           spectatedGhost = g;
           return;
         }
+        if (run.hideCompOpponents && g && !g.isAlly) return;
         drawCompGhost(g);
       });
     }

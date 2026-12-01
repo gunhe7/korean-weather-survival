@@ -76,6 +76,15 @@
     return `${y}-${m}-${day}`;
   }
 
+  function getYesterdayKey() {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
   function getWeekKey() {
     if (ONLINE && ONLINE.getWeekInfo) return ONLINE.getWeekInfo().weekKey;
     const d = new Date();
@@ -282,18 +291,22 @@
       bestScore: 0,
       bestYear: 1,
       bestDistanceM: 0,
+      totalDistanceEver: 0,
+      totalDodgesEver: 0,
       totalCoinsEver: 0,
+      totalAttendanceDays: 0,
       maxDodgeComboEver: 0,
       playCount: 0,
-      attendance: { lastClaimDate: '', streak: 0 },
+      attendance: { lastClaimDate: '', streak: 0, consecStreak: 0 },
       dailyMissions: { date: today, progress: { dist: 0, coins: 0, jumps: 0, dodges: 0 }, claimed: {} },
-      weeklyMissions: { week, progress: { dist: 0, runs: 0, dodges: 0, year2Runs: 0 }, claimed: {} },
+      weeklyMissions: { week, progress: { consecDays: 0, dist: 0, runs: 0, dodges: 0, compWins: 0, year2Runs: 0 }, claimed: {} },
       achievementsClaimed: {},
       stageMilestonesClaimed: {},
       scoreRoadClaimed: {},
       tutorialDone: false,
       cloudUpdatedAt: 0,
       audioSettings: { sfxOn: true, bgmOn: true, sfxVol: 0.8, bgmVol: 0.45 },
+      gameSettings: { hideCompOpponents: false },
       controlLayout: normalizeControlLayout(null),
       auth: cleanAuth,
       profile: { avatarCharId: null, avatarSkinId: null, nameColor: '#ffffff', nameFrame: 'none', unlockedFrames: [], frameExpires: {} },
@@ -387,7 +400,19 @@
       bestScore: clampSaveInt(raw.bestScore, 0, 4999990, 0),
       bestYear: clampSaveInt(raw.bestYear, 1, 999, 1),
       bestDistanceM: clampSaveInt(raw.bestDistanceM, 0, 10000000, 0),
+      totalDistanceEver: Math.max(
+        clampSaveInt(raw.totalDistanceEver, 0, 1000000000, 0),
+        clampSaveInt(raw.bestDistanceM, 0, 10000000, 0)
+      ),
+      totalDodgesEver: Math.max(
+        clampSaveInt(raw.totalDodgesEver, 0, 100000000, 0),
+        clampSaveInt(raw.maxDodgeComboEver, 0, 1000000, 0)
+      ),
       totalCoinsEver: clampSaveInt(raw.totalCoinsEver, 0, 1000000000, 0),
+      totalAttendanceDays: Math.max(
+        clampSaveInt(raw.totalAttendanceDays, 0, 100000, 0),
+        clampSaveInt(raw.attendance && raw.attendance.streak, 0, 100000, 0)
+      ),
       maxDodgeComboEver: clampSaveInt(raw.maxDodgeComboEver, 0, 1000000, 0),
       playCount: clampSaveInt(raw.playCount, 0, 1000000, 0),
       attendance: { ...def.attendance, ...(raw.attendance || {}) },
@@ -398,7 +423,7 @@
       },
       weeklyMissions: {
         week,
-        progress: { dist: 0, runs: 0, dodges: 0, year2Runs: 0, ...(rawWeekly.progress || {}) },
+        progress: { consecDays: 0, dist: 0, runs: 0, dodges: 0, compWins: 0, year2Runs: 0, ...(rawWeekly.progress || {}) },
         claimed: { ...(rawWeekly.claimed || {}) }
       },
       achievementsClaimed: { ...(raw.achievementsClaimed || {}) },
@@ -407,6 +432,9 @@
       tutorialDone: Boolean(raw.tutorialDone || (Number(raw.playCount) || 0) > 0 || (Number(raw.bestScore) || 0) > 0),
       cloudUpdatedAt: typeof raw.cloudUpdatedAt === 'number' && Number.isFinite(raw.cloudUpdatedAt) ? Math.max(0, Math.floor(raw.cloudUpdatedAt)) : 0,
       audioSettings: { ...def.audioSettings, ...(raw.audioSettings || {}) },
+      gameSettings: {
+        hideCompOpponents: Boolean(raw.gameSettings && raw.gameSettings.hideCompOpponents)
+      },
       controlLayout: normalizeControlLayout(raw.controlLayout),
       auth: {
         ...cleanAuth,
@@ -527,7 +555,7 @@
     if (!save.weeklyMissions || save.weeklyMissions.week !== week) {
       save.weeklyMissions = {
         week,
-        progress: { dist: 0, runs: 0, dodges: 0, year2Runs: 0 },
+        progress: { consecDays: 0, dist: 0, runs: 0, dodges: 0, compWins: 0, year2Runs: 0 },
         claimed: {}
       };
     }
@@ -693,6 +721,7 @@
     chkSfxOn: document.getElementById('chk-sfx-on'),
     rngSfxVol: document.getElementById('rng-sfx-vol'),
     lblSfxVol: document.getElementById('lbl-sfx-vol'),
+    chkHideCompOpp: document.getElementById('chk-hide-comp-opp'),
     settingsAccountBadge: document.getElementById('settings-account-badge'),
     settingsAccountName: document.getElementById('settings-account-name'),
     settingsAccountSub: document.getElementById('settings-account-sub'),
@@ -803,8 +832,6 @@
     qdotDaily: document.getElementById('qdot-daily'),
     qdotWeekly: document.getElementById('qdot-weekly'),
     qdotAch: document.getElementById('qdot-ach'),
-    qdotAtt: document.getElementById('qdot-att'),
-    btnTabOpenAttendance: document.getElementById('btn-tab-open-attendance'),
     btnQuestProb: document.getElementById('btn-quest-prob'),
     questResetLabel: document.getElementById('quest-reset-label'),
     pityGoldChip: document.getElementById('pity-gold-chip'),
@@ -1066,6 +1093,7 @@
     detailPassiveDesc: document.getElementById('detail-passive-desc'),
     detailSkinsRow: document.getElementById('detail-skins-row'),
     btnDetailMain: document.getElementById('btn-detail-main'),
+    btnDetailBuyGem: document.getElementById('btn-detail-buy-gem'),
 
     viewRun: document.getElementById('view-run'),
     runCanvasWrap: document.getElementById('run-canvas-wrap'),
@@ -1311,10 +1339,10 @@
 
   // ===================== CHEST & SKIN GACHA ENGINE (4 RARITIES · MILEAGE · TICKETS!) =====================
   function getSkinMileagePrice(sk) {
-    if (!sk) return 10;
+    if (!sk) return 5;
     if (typeof sk.mileagePrice === 'number' && sk.mileagePrice > 0) return sk.mileagePrice;
     const rar = DATA.SKIN_RARITIES[sk.rarity];
-    return (rar && rar.mileagePrice) || 10;
+    return (rar && rar.mileagePrice) || 5;
   }
 
   function computeGachaCost(count) {
@@ -1347,13 +1375,17 @@
     }
     const picked = pool[Math.floor(Math.random() * pool.length)];
     const alreadyOwned = save.unlockedSkins.includes(picked.id);
-    const milGain = (DATA.SKIN_GACHA && DATA.SKIN_GACHA.mileagePerPull) || 2;
+    const milGain = (DATA.SKIN_GACHA && typeof DATA.SKIN_GACHA.mileagePerPull === 'number')
+      ? DATA.SKIN_GACHA.mileagePerPull
+      : 0;
     let dupMileage = 0;
     if (!alreadyOwned) {
       save.unlockedSkins.push(picked.id);
     } else {
-      // Duplicate skin in Skin Gacha awards +2 extra Mileage!
-      dupMileage = (DATA.SKIN_GACHA && DATA.SKIN_GACHA.dupMileageBonus) || 2;
+      // Duplicate skin awards +1 Mileage!
+      dupMileage = (DATA.SKIN_GACHA && typeof DATA.SKIN_GACHA.dupMileageBonus === 'number')
+        ? DATA.SKIN_GACHA.dupMileageBonus
+        : 1;
     }
 
     save.mileage = (save.mileage || 0) + milGain + dupMileage;
@@ -1858,7 +1890,7 @@
 
   function showGachaResultModal(results, count) {
     if (!el.gachaResultOverlay || !el.gachaResGrid) return;
-    const baseMileage = results.reduce((s, x) => s + (x.milGain || 2), 0);
+    const baseMileage = results.reduce((s, x) => s + (typeof x.milGain === 'number' ? x.milGain : 0), 0);
     const dupMileageTotal = results.reduce((s, x) => s + (x.dupMileage || 0), 0);
     const totalMileage = baseMileage + dupMileageTotal;
     const newSkins = results.filter((x) => x.isNew);
@@ -1869,7 +1901,9 @@
       el.gachaResTitle.textContent = count > 1 ? `스킨 ${count}회 뽑기 결과` : '스킨 1회 뽑기 결과';
     }
     if (el.gachaResMileage) {
-      el.gachaResMileage.textContent = `+${totalMileage} 마일리지 (보유 ${(save.mileage || 0).toLocaleString('ko-KR')})`;
+      el.gachaResMileage.textContent = totalMileage > 0
+        ? `+${totalMileage} 마일리지 (보유 ${(save.mileage || 0).toLocaleString('ko-KR')})`
+        : `중복 시 +1 마일리지 (보유 ${(save.mileage || 0).toLocaleString('ko-KR')})`;
     }
 
     el.gachaResGrid.className = `gacha-res-grid ${count === 1 ? 'single' : 'multi'}`;
@@ -1894,7 +1928,7 @@
           <img src="${skAv}" alt="${sk.name}" style="${skFlt ? `filter:${skFlt};` : ''}" />
         </div>
         <div class="gacha-rc-name">${sk.name}</div>
-        <div class="gacha-rc-sub">${item.isNew ? ownerChar.name : `중복 +${item.dupMileage || 2}M`}</div>
+        <div class="gacha-rc-sub">${item.isNew ? ownerChar.name : `중복 +${item.dupMileage || 1}M`}</div>
       `;
       el.gachaResGrid.appendChild(card);
     });
@@ -1903,8 +1937,8 @@
       const parts = [];
       if (newSkins.length > 0) parts.push(`신규 ${newSkins.length}종`);
       if (dupMileageTotal > 0) parts.push(`중복 +${dupMileageTotal}M`);
-      parts.push(`총 +${totalMileage} 마일리지`);
-      el.gachaResSummary.textContent = parts.join(' · ');
+      if (totalMileage > 0) parts.push(`총 +${totalMileage} 마일리지`);
+      el.gachaResSummary.textContent = parts.join(' · ') || '뽑기 완료';
     }
 
     if (el.btnGachaResEquip) {
@@ -1954,7 +1988,7 @@
         const ts = d ? `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : '';
         const dupLabel = h.dupMileage > 0
           ? `중복+${h.dupMileage}M`
-          : (h.dupGold > 0 ? `중복 +${h.dupGold.toLocaleString('ko-KR')}G` : '중복+2M');
+          : (h.dupGold > 0 ? `중복 +${h.dupGold.toLocaleString('ko-KR')}G` : '중복+1M');
         return `
           <div class="gacha-hist-row">
             <span class="gacha-rc-rar" style="background:${rar.bg};color:${rar.color}">${rar.name}</span>
@@ -1981,11 +2015,15 @@
       save.unlockedSkins.push(picked.id);
       return { kind: 'skin', rarity: picked.rarity, skin: picked, isDuplicate: false, pityTriggered };
     }
-    // Duplicate skin protection -> grant transparent disclosed gold refund!
+    // Duplicate skin protection -> grant transparent disclosed gold refund + 1 mileage!
     const effRar = DATA.SKIN_RARITIES[rarity] ? rarity : 'rare';
     const dupGold = (DATA.SKIN_RARITIES[effRar] && DATA.SKIN_RARITIES[effRar].dupGold) || 300;
+    const dupMileage = (DATA.SKIN_GACHA && typeof DATA.SKIN_GACHA.dupMileageBonus === 'number')
+      ? DATA.SKIN_GACHA.dupMileageBonus
+      : 1;
     save.gold += dupGold;
-    return { kind: 'dup_gold', rarity: effRar, amount: dupGold, isDuplicate: true, pityTriggered };
+    save.mileage = (save.mileage || 0) + dupMileage;
+    return { kind: 'dup_gold', rarity: effRar, amount: dupGold, dupMileage, isDuplicate: true, pityTriggered };
   }
 
   function rollChestReward(tierId) {
@@ -2199,12 +2237,13 @@
       };
     } else if (rw.kind === 'dup_gold') {
       const rar = DATA.SKIN_RARITIES[rw.rarity] || DATA.SKIN_RARITIES.rare;
-      el.chestRewardRarity.textContent = `${rar.name} 스킨 전체 보유 (중복 대체)`;
+      const dupMil = typeof rw.dupMileage === 'number' ? rw.dupMileage : 1;
+      el.chestRewardRarity.textContent = `${rar.name} 스킨 중복 보상`;
       el.chestRewardRarity.style.background = rar.bg;
       el.chestRewardRarity.style.color = rar.color;
       el.chestRewardVisual.innerHTML = `<img src="assets/design/item_coin.png?v=${ASSET_VER}" alt="중복 골드" class="rw-big-ico" />`;
-      el.chestRewardName.textContent = `+${rw.amount.toLocaleString('ko-KR')} G`;
-      el.chestRewardSub.textContent = `해당 등급 스킨을 모두 보유해 중복 방지 골드로 지급되었습니다!`;
+      el.chestRewardName.textContent = `+${rw.amount.toLocaleString('ko-KR')} G · +${dupMil}M`;
+      el.chestRewardSub.textContent = `해당 등급 스킨을 모두 보유해 중복 보상 골드와 마일리지(+${dupMil}M)가 지급되었습니다!`;
     }
 
     // Update live pity badge after roll
@@ -2235,22 +2274,31 @@
     const gPity = save.pity.gold || 0;
     const dPity = save.pity.diamond || 0;
     const gRates = (DATA.SKIN_GACHA && DATA.SKIN_GACHA.rates) || { rare: 74.7, epic: 20, legendary: 5, mythic: 0.3 };
+    const dupMil = (DATA.SKIN_GACHA && typeof DATA.SKIN_GACHA.dupMileageBonus === 'number') ? DATA.SKIN_GACHA.dupMileageBonus : 1;
+    const rRare = (DATA.SKIN_RARITIES && DATA.SKIN_RARITIES.rare && DATA.SKIN_RARITIES.rare.mileagePrice) || 5;
+    const rEpic = (DATA.SKIN_RARITIES && DATA.SKIN_RARITIES.epic && DATA.SKIN_RARITIES.epic.mileagePrice) || 20;
+    const rLeg = (DATA.SKIN_RARITIES && DATA.SKIN_RARITIES.legendary && DATA.SKIN_RARITIES.legendary.mileagePrice) || 70;
+    const rMyth = (DATA.SKIN_RARITIES && DATA.SKIN_RARITIES.mythic && DATA.SKIN_RARITIES.mythic.mileagePrice) || 300;
+    const cw = DATA.CHESTS.wood.rates;
+    const cs = DATA.CHESTS.silver.rates;
+    const cg = DATA.CHESTS.gold.rates;
+    const cd = DATA.CHESTS.diamond.rates;
     el.probModalBody.innerHTML = `
       <div class="prob-section">
         <h4>스킨 전용 뽑기 확률 &amp; 마일리지 교환 (4등급 체계)</h4>
         <table class="prob-table">
           <thead>
-            <tr><th>등급</th><th>뽑기 확률</th><th>마일리지 교환</th><th>뽑기 중복 보상</th></tr>
+            <tr><th>등급</th><th>뽑기 확률</th><th>마일리지 교환</th><th>중복 시 적립</th></tr>
           </thead>
           <tbody>
-            <tr><td style="color:#47c8ff">희귀 (RARE)</td><td>${gRates.rare}%</td><td>10 마일리지</td><td>+2 마일리지</td></tr>
-            <tr><td style="color:#d084ff">영웅 (EPIC)</td><td>${gRates.epic}%</td><td>30 마일리지</td><td>+2 마일리지</td></tr>
-            <tr><td style="color:#ffca42">전설 (LEGENDARY)</td><td>${gRates.legendary}%</td><td>50 마일리지</td><td>+2 마일리지</td></tr>
-            <tr><td style="color:#ff5ea8">신화 (MYTHIC)</td><td>${gRates.mythic}%</td><td>200 마일리지</td><td>+2 마일리지</td></tr>
+            <tr><td style="color:#47c8ff">희귀 (RARE)</td><td>${gRates.rare}%</td><td>${rRare} 마일리지</td><td>+${dupMil} 마일리지</td></tr>
+            <tr><td style="color:#d084ff">영웅 (EPIC)</td><td>${gRates.epic}%</td><td>${rEpic} 마일리지</td><td>+${dupMil} 마일리지</td></tr>
+            <tr><td style="color:#ffca42">전설 (LEGENDARY)</td><td>${gRates.legendary}%</td><td>${rLeg} 마일리지</td><td>+${dupMil} 마일리지</td></tr>
+            <tr><td style="color:#ff5ea8">신화 (MYTHIC)</td><td>${gRates.mythic}%</td><td>${rMyth} 마일리지</td><td>+${dupMil} 마일리지</td></tr>
           </tbody>
         </table>
         <ul class="prob-rules" style="margin-top:6px;">
-          <li><strong>뽑기 비용:</strong> ${ticketIconHtml('xs')} 뽑기권 1장/회 (뽑기권 부족 시 ${uiIcon('gem', 'xs')} 200 보석/회) · <strong>1회당 +2 마일리지 적립 + 중복 스킨 출현 시 +2 마일리지 추가 지급!</strong></li>
+          <li><strong>뽑기 비용:</strong> ${ticketIconHtml('xs')} 뽑기권 1장/회 (뽑기권 부족 시 ${uiIcon('gem', 'xs')} 200 보석/회) · <strong>중복 스킨 획득 시에만 +${dupMil} 마일리지 적립!</strong></li>
           <li><strong>${ticketIconHtml('xs')} 상자 → 뽑기권 교환 (상자 보관함):</strong> 나무 15개 · 은 10개 · 황금 5개 · 다이아 2개 = 뽑기권 1장</li>
           <li>미출시 중간 등급(영웅)은 희귀 스킨 풀로 자동 전환되며, 전설(${gRates.legendary}%) · 신화(${gRates.mythic}%) 스킨 확률은 그대로 유지됩니다.</li>
           <li><strong>시즌 패스 전용 스킨(얼음황제):</strong> 시즌 기간 동안 골드 패스로만 획득할 수 있으며, 시즌 종료 후 신화 등급 뽑기 풀에 추가됩니다.</li>
@@ -2263,12 +2311,12 @@
             <tr><th>보상</th><th>나무(500G)</th><th>은(1,000G)</th><th>${uiIcon('crown', 'xs')} 황금(40${uiIcon('gem', 'xs')})</th><th>${uiIcon('gem', 'xs')} 다이아(100${uiIcon('gem', 'xs')})</th></tr>
           </thead>
           <tbody>
-            <tr><td>${uiIcon('coin', 'xs')} 골드</td><td>75%</td><td>65%</td><td>50%</td><td>25%</td></tr>
-            <tr><td style="color:#47c8ff">희귀 스킨</td><td>23%</td><td>30%</td><td>25%</td><td>10%</td></tr>
-            <tr><td style="color:#d084ff">영웅 스킨</td><td>1.5%</td><td>3%</td><td>17%</td><td>30%</td></tr>
-            <tr><td style="color:#ffca42">전설 스킨</td><td>-</td><td>-</td><td>3%</td><td>25%</td></tr>
-            <tr><td style="color:#ff5ea8">신화 스킨</td><td colspan="4">상자 미출현 (스킨 뽑기 · 마일리지 200 교환)</td></tr>
-            <tr><td style="color:#7ef6ff">${uiIcon('gem', 'xs')} 다이아</td><td>0.5%</td><td>2%</td><td>5%</td><td>10%</td></tr>
+            <tr><td>${uiIcon('coin', 'xs')} 골드</td><td>${cw.gold}%</td><td>${cs.gold}%</td><td>${cg.gold}%</td><td>${cd.gold}%</td></tr>
+            <tr><td style="color:#47c8ff">희귀 스킨</td><td>${cw.rare}%</td><td>${cs.rare}%</td><td>${cg.rare}%</td><td>${cd.rare}%</td></tr>
+            <tr><td style="color:#d084ff">영웅 스킨</td><td>${cw.epic}%</td><td>${cs.epic}%</td><td>${cg.epic}%</td><td>${cd.epic}%</td></tr>
+            <tr><td style="color:#ffca42">전설 스킨</td><td>-</td><td>-</td><td>${cg.legendary}%</td><td>${cd.legendary}%</td></tr>
+            <tr><td style="color:#ff5ea8">신화 스킨</td><td colspan="4">상자 미출현 (스킨 뽑기 · 마일리지 ${rMyth} 교환)</td></tr>
+            <tr><td style="color:#7ef6ff">${uiIcon('gem', 'xs')} 다이아</td><td>${cw.diamond}%</td><td>${cs.diamond}%</td><td>${cg.diamond}%</td><td>${cd.diamond}%</td></tr>
           </tbody>
         </table>
       </div>
@@ -2962,9 +3010,12 @@
           }
           note = `${rarInfo.name} 스킨 [${sk.name}] 획득`;
         } else {
+          const dupMil = (DATA.SKIN_GACHA && typeof DATA.SKIN_GACHA.dupMileageBonus === 'number')
+            ? DATA.SKIN_GACHA.dupMileageBonus
+            : 1;
           save.gold += rarInfo.dupGold;
-          save.mileage = (save.mileage || 0) + rarInfo.mileagePrice;
-          note = `[${sk.name}] 중복 보상 +${rarInfo.dupGold}G · 마일리지 +${rarInfo.mileagePrice}`;
+          save.mileage = (save.mileage || 0) + dupMil;
+          note = `[${sk.name}] 중복 보상 +${rarInfo.dupGold}G · 마일리지 +${dupMil}`;
         }
       }
     }
@@ -4047,16 +4098,27 @@
     const bestDayObj = cDayScore >= lDayScore ? c.dailyWeatherRank : l.dailyWeatherRank;
 
     const todayKey = getTodayKey();
-    const cAtt = (c.attendance && typeof c.attendance === 'object') ? c.attendance : { lastClaimDate: '', streak: 0 };
-    const lAtt = (l.attendance && typeof l.attendance === 'object') ? l.attendance : { lastClaimDate: '', streak: 0 };
+    const cAtt = (c.attendance && typeof c.attendance === 'object') ? c.attendance : { lastClaimDate: '', streak: 0, consecStreak: 0 };
+    const lAtt = (l.attendance && typeof l.attendance === 'object') ? l.attendance : { lastClaimDate: '', streak: 0, consecStreak: 0 };
     const latestClaimDate = [cAtt.lastClaimDate || '', lAtt.lastClaimDate || ''].sort().pop() || '';
     const mergedAttendance = {
       lastClaimDate: (cAtt.lastClaimDate === todayKey || lAtt.lastClaimDate === todayKey) ? todayKey : latestClaimDate,
-      streak: Math.max(Number(cAtt.streak) || 0, Number(lAtt.streak) || 0)
+      streak: Math.max(Number(cAtt.streak) || 0, Number(lAtt.streak) || 0),
+      consecStreak: Math.max(Number(cAtt.consecStreak) || 0, Number(lAtt.consecStreak) || 0)
     };
     const mergedDailyClaimed = {
       ...((c.dailyMissions && c.dailyMissions.date === todayKey && c.dailyMissions.claimed) || {}),
       ...((l.dailyMissions && l.dailyMissions.date === todayKey && l.dailyMissions.claimed) || {})
+    };
+    const cWkProg = (c.weeklyMissions && c.weeklyMissions.week === curWk && c.weeklyMissions.progress) || {};
+    const lWkProg = (l.weeklyMissions && l.weeklyMissions.week === curWk && l.weeklyMissions.progress) || {};
+    const mergedWeeklyProgress = {
+      consecDays: Math.max(Number(cWkProg.consecDays) || 0, Number(lWkProg.consecDays) || 0),
+      dist: Math.max(Number(cWkProg.dist) || 0, Number(lWkProg.dist) || 0),
+      runs: Math.max(Number(cWkProg.runs) || 0, Number(lWkProg.runs) || 0),
+      dodges: Math.max(Number(cWkProg.dodges) || 0, Number(lWkProg.dodges) || 0),
+      compWins: Math.max(Number(cWkProg.compWins) || 0, Number(lWkProg.compWins) || 0),
+      year2Runs: Math.max(Number(cWkProg.year2Runs) || 0, Number(lWkProg.year2Runs) || 0)
     };
     const mergedWeeklyClaimed = {
       ...((c.weeklyMissions && c.weeklyMissions.week === curWk && c.weeklyMissions.claimed) || {}),
@@ -4093,7 +4155,10 @@
       bestScore: Math.max(c.bestScore || 0, l.bestScore || 0),
       bestYear: Math.max(c.bestYear || 1, l.bestYear || 1),
       bestDistanceM: Math.max(c.bestDistanceM || 0, l.bestDistanceM || 0),
+      totalDistanceEver: Math.max(c.totalDistanceEver || 0, l.totalDistanceEver || 0),
+      totalDodgesEver: Math.max(c.totalDodgesEver || 0, l.totalDodgesEver || 0),
       totalCoinsEver: Math.max(c.totalCoinsEver || 0, l.totalCoinsEver || 0),
+      totalAttendanceDays: Math.max(c.totalAttendanceDays || 0, l.totalAttendanceDays || 0),
       maxDodgeComboEver: Math.max(c.maxDodgeComboEver || 0, l.maxDodgeComboEver || 0),
       playCount: Math.max(c.playCount || 0, l.playCount || 0),
       nickChangesUsed: Math.max(c.nickChangesUsed || 0, l.nickChangesUsed || 0),
@@ -4104,8 +4169,12 @@
         claimed: mergedDailyClaimed
       },
       weeklyMissions: {
-        ...(primary.weeklyMissions || { week: curWk, progress: {}, claimed: {} }),
+        week: curWk,
+        progress: mergedWeeklyProgress,
         claimed: mergedWeeklyClaimed
+      },
+      gameSettings: {
+        hideCompOpponents: Boolean(primary.gameSettings && primary.gameSettings.hideCompOpponents)
       },
       seasonPass: mergedSeasonPass,
       achievementsClaimed: { ...(secondary.achievementsClaimed || {}), ...(primary.achievementsClaimed || {}) },
@@ -4804,6 +4873,7 @@
         startTutorialRun();
       } else {
         try { maybeConsumePendingFriendInvite(); } catch {}
+        try { triggerAutoAttendanceOnHomeEntry(); } catch {}
       }
     }, 340);
   }
@@ -4995,6 +5065,7 @@
     }
     if (el.introOverlay && el.introOverlay.classList.contains('hidden')) {
       try { maybeConsumePendingFriendInvite(); } catch {}
+      try { triggerAutoAttendanceOnHomeEntry(); } catch {}
     }
   }
 
@@ -6193,13 +6264,11 @@
     const hasDaily = DATA.DAILY_MISSIONS.some((m) => (dProg[m.metric] || 0) >= m.target && !dClaimed[m.id]);
     const hasWeekly = DATA.WEEKLY_MISSIONS.some((m) => (wProg[m.metric] || 0) >= m.target && !wClaimed[m.id]);
     const hasAch = DATA.ACHIEVEMENTS.some((a) => getAchievementMetricValue(a.metric) >= a.target && !(save.achievementsClaimed && save.achievementsClaimed[a.id]));
-    const hasAtt = canClaimAttendanceToday();
     if (el.qdotDaily) el.qdotDaily.classList.toggle('hidden', !hasDaily);
     if (el.qdotWeekly) el.qdotWeekly.classList.toggle('hidden', !hasWeekly);
     if (el.qdotAch) el.qdotAch.classList.toggle('hidden', !hasAch);
-    if (el.qdotAtt) el.qdotAtt.classList.toggle('hidden', !hasAtt);
     if (el.navMissionDot) {
-      el.navMissionDot.classList.toggle('hidden', !(hasDaily || hasWeekly || hasAch || hasAtt));
+      el.navMissionDot.classList.toggle('hidden', !(hasDaily || hasWeekly || hasAch));
     }
   }
 
@@ -6736,7 +6805,7 @@
       card.addEventListener('click', () => {
         if (!unlocked) {
           SFX.hit();
-          showToast(`${ch.name} 캐릭터는 상자나 캐릭터 탭에서 먼저 해금해 주세요.`);
+          showToast(`${ch.name} 캐릭터는 캐릭터 탭에서 20,000G 또는 300 보석으로 해금해 주세요.`);
           return;
         }
         SFX.click();
@@ -9216,7 +9285,11 @@
     save.compMatches = (save.compMatches || 0) + 1;
     save.compSeasonMatches = (save.compSeasonMatches || 0) + 1;
     save.compSeasonId = DATA.getGameSeasonInfo ? DATA.getGameSeasonInfo().seasonId : 's1';
-    if (outcome === 'win') save.compWins = (save.compWins || 0) + 1;
+    if (outcome === 'win') {
+      save.compWins = (save.compWins || 0) + 1;
+      ensureTodayMissions();
+      save.weeklyMissions.progress.compWins = (save.weeklyMissions.progress.compWins || 0) + 1;
+    }
     if ((m.myScore || 0) > (save.compBestScore || 0)) save.compBestScore = m.myScore || 0;
     save.gold += totalGold;
     save.playCount += 1;
@@ -9513,7 +9586,7 @@
 
         const isThisSpec = Boolean(isSpec && g.uid === run.spectateAllyUid);
         g.isSpectated = isThisSpec;
-        g.alpha = isThisSpec ? 1.0 : 0.56;
+        g.alpha = isThisSpec ? 1.0 : 0.26;
 
         let targetX;
         if (isThisSpec) {
@@ -9680,7 +9753,7 @@
     if (!run || !run.compMatch || !ally) return;
     const cm = run.compMatch;
     const myLockedScore = Math.max(0, Math.floor(run.score || 0));
-    const distGoldBonus = Math.floor((run.elapsed || 0) * 0.25);
+    const distGoldBonus = Math.floor((run.elapsed || 0) * 0.42);
     const totalGoldEarned = Math.floor((run.gold || 0) + distGoldBonus);
 
     ensureTodayMissions();
@@ -9963,7 +10036,7 @@
     commitRunMissionProgress();
 
     const leaveScore = Math.max(0, Math.floor(run.score || 0));
-    const distGoldBonus = Math.floor((run.elapsed || 0) * 0.25);
+    const distGoldBonus = Math.floor((run.elapsed || 0) * 0.42);
     const totalGoldEarned = Math.floor((run.gold || 0) + distGoldBonus);
     settleCompetitiveMatch(leaveScore, totalGoldEarned, { leftEarly: true });
   }
@@ -10325,11 +10398,19 @@
   }
 
   function getAchievementMetricValue(metric) {
+    if (metric === 'totalDistanceEver') return Math.max(save.totalDistanceEver || 0, save.bestDistanceM || 0);
     if (metric === 'bestDistanceM') return save.bestDistanceM || 0;
-    if (metric === 'totalCoinsEver') return save.totalCoinsEver || 0;
+    if (metric === 'bestScore') return save.bestScore || 0;
     if (metric === 'bestYear') return save.bestYear || 1;
+    if (metric === 'playCount') return save.playCount || 0;
+    if (metric === 'totalDodgesEver') return Math.max(save.totalDodgesEver || 0, save.maxDodgeComboEver || 0);
     if (metric === 'maxDodgeComboEver') return save.maxDodgeComboEver || 0;
+    if (metric === 'totalCoinsEver') return save.totalCoinsEver || 0;
+    if (metric === 'compWins') return save.compWins || 0;
+    if (metric === 'trophies') return save.trophies || 0;
+    if (metric === 'totalAttendanceDays') return Math.max(save.totalAttendanceDays || 0, (save.attendance && save.attendance.streak) || 0);
     if (metric === 'unlockedCount') return save.unlockedChars.length;
+    if (metric === 'unlockedSkinCount') return (save.unlockedSkins && save.unlockedSkins.length) || 0;
     return 0;
   }
 
@@ -10406,6 +10487,12 @@
     el.rngSfxVol.value = String(sfxPct);
     el.rngSfxVol.style.setProperty('--pct', `${st.sfxOn ? sfxPct : 0}%`);
     el.lblSfxVol.textContent = `${sfxPct}%`;
+
+    if (el.chkHideCompOpp) {
+      const hideOpp = Boolean(save.gameSettings && save.gameSettings.hideCompOpponents);
+      el.chkHideCompOpp.classList.toggle('on', hideOpp);
+      el.chkHideCompOpp.textContent = hideOpp ? 'ON' : 'OFF';
+    }
   }
 
   async function toggleLandscapeFullscreen() {
@@ -10434,16 +10521,19 @@
     setTimeout(renderSettingsUI, 150);
   }
 
-  function renderAttendanceUI() {
+  let lastAutoAttReward = null;
+  let autoAttWaitTimer = null;
+
+  function renderAttendanceUI(autoGranted = null) {
     const claimable = canClaimAttendanceToday();
-    const dayIdx = getNextAttendanceDayIndex();
+    const dayIdx = autoGranted ? autoGranted.dayIdx : getNextAttendanceDayIndex();
 
     el.attDaysGrid.innerHTML = '';
     const claimedDays = claimable ? dayIdx : dayIdx + 1;
     DATA.ATTENDANCE_REWARDS.forEach((rw, idx) => {
       const cell = document.createElement('div');
       const isClaimed = idx < claimedDays;
-      const isToday = claimable && idx === dayIdx;
+      const isToday = (claimable && idx === dayIdx) || Boolean(autoGranted && idx === autoGranted.dayIdx);
       const chest = rw.chest ? DATA.CHESTS[rw.chest] : null;
       cell.className = `att-day-cell${idx === 6 ? ' day7' : ''}${isClaimed ? ' claimed' : ''}${isToday ? ' today' : ''}`;
       const icoHtml = isClaimed
@@ -10459,20 +10549,52 @@
       el.attDaysGrid.appendChild(cell);
     });
 
-    if (claimable) {
+    if (autoGranted && autoGranted.rw) {
+      const rw = autoGranted.rw;
+      const cStreak = autoGranted.consecStreak || 1;
+      el.attModalDesc.innerHTML = uiText(`오늘(${rw.day}일차) 출석 보상 지급 완료! (${rw.label}) · ${cStreak}일 연속 출석`, 'sm');
+      el.btnClaimAttendance.disabled = false;
+      el.btnClaimAttendance.textContent = rw.chest && !autoGranted.chestOpened
+        ? `${rw.day}일차 출석 상자 바로 열기`
+        : '확인';
+    } else if (claimable) {
       const rw = DATA.ATTENDANCE_REWARDS[dayIdx];
       el.attModalDesc.innerHTML = uiText(`오늘(${rw.day}일차) 출석 보상: ${rw.label}`, 'sm');
       el.btnClaimAttendance.disabled = false;
-      el.btnClaimAttendance.textContent = `${rw.day}일차 출석 상자 열기!`;
+      el.btnClaimAttendance.textContent = `${rw.day}일차 출석 보상 받기`;
     } else {
-      el.attModalDesc.textContent = '오늘 출석 보상을 이미 받았습니다! 내일 또 방문해 주세요.';
-      el.btnClaimAttendance.disabled = true;
-      el.btnClaimAttendance.textContent = '오늘 출석 완료';
+      const cStreak = (save.attendance && save.attendance.consecStreak) || 1;
+      el.attModalDesc.textContent = `오늘 출석 보상을 이미 받았습니다! (연속 출석 ${cStreak}일차)`;
+      el.btnClaimAttendance.disabled = false;
+      el.btnClaimAttendance.textContent = '확인';
     }
   }
 
-  function claimAttendanceToday() {
-    if (!canClaimAttendanceToday()) return;
+  function claimAttendanceToday(opts = {}) {
+    const autoPopup = Boolean(opts && opts.autoPopup);
+    if (!canClaimAttendanceToday()) {
+      if (lastAutoAttReward && lastAutoAttReward.rw && lastAutoAttReward.rw.chest && !lastAutoAttReward.chestOpened) {
+        const chestTier = lastAutoAttReward.rw.chest;
+        if (save.chestBag && (save.chestBag[chestTier] || 0) > 0) {
+          save.chestBag[chestTier] -= 1;
+          lastAutoAttReward.chestOpened = true;
+          persistSave();
+          el.attendanceOverlay.classList.add('hidden');
+          refreshAllMenus();
+          openChestModal(chestTier);
+          return;
+        }
+      }
+      if (el.attendanceOverlay) el.attendanceOverlay.classList.add('hidden');
+      return;
+    }
+
+    const todayKey = getTodayKey();
+    const yesterdayKey = getYesterdayKey();
+    const prevDate = (save.attendance && save.attendance.lastClaimDate) || '';
+    const isConsec = prevDate === yesterdayKey;
+    const nextConsec = isConsec ? ((save.attendance && save.attendance.consecStreak) || 1) + 1 : 1;
+
     const dayIdx = getNextAttendanceDayIndex();
     const rw = DATA.ATTENDANCE_REWARDS[dayIdx];
     if (rw.gold) save.gold += rw.gold;
@@ -10480,19 +10602,72 @@
     if (rw.booster) {
       save.boosters[rw.booster] = (save.boosters[rw.booster] || 0) + 1;
     }
-    save.attendance = {
-      lastClaimDate: getTodayKey(),
-      streak: ((save.attendance && save.attendance.streak) || 0) + 1
-    };
-    SFX.reward();
-    persistSave();
-    el.attendanceOverlay.classList.add('hidden');
-    refreshAllMenus();
     if (rw.chest) {
+      save.chestBag = save.chestBag || { wood: 0, silver: 0, gold: 0, diamond: 0 };
+      save.chestBag[rw.chest] = (save.chestBag[rw.chest] || 0) + 1;
+    }
+
+    save.attendance = {
+      lastClaimDate: todayKey,
+      streak: ((save.attendance && save.attendance.streak) || 0) + 1,
+      consecStreak: nextConsec
+    };
+    save.totalAttendanceDays = Math.max(
+      (save.totalAttendanceDays || 0) + 1,
+      save.attendance.streak
+    );
+
+    ensureTodayMissions();
+    save.weeklyMissions.progress.consecDays = Math.max(
+      save.weeklyMissions.progress.consecDays || 0,
+      Math.min(7, nextConsec)
+    );
+
+    lastAutoAttReward = { rw, dayIdx, consecStreak: nextConsec, chestOpened: false };
+    SFX.reward();
+    persistSave(true);
+    refreshAllMenus();
+
+    if (autoPopup) {
+      renderAttendanceUI(lastAutoAttReward);
+      if (el.attendanceOverlay) el.attendanceOverlay.classList.remove('hidden');
+      showToast(`${rw.day}일차 출석 보상 지급 완료! (${rw.label})`);
+      return;
+    }
+
+    el.attendanceOverlay.classList.add('hidden');
+    if (rw.chest && save.chestBag && (save.chestBag[rw.chest] || 0) > 0) {
+      save.chestBag[rw.chest] -= 1;
+      lastAutoAttReward.chestOpened = true;
+      persistSave();
+      refreshAllMenus();
       openChestModal(rw.chest);
     } else {
       showToast(`${rw.day}일차 출석 보상 수령! (${rw.label})`);
     }
+  }
+
+  function triggerAutoAttendanceOnHomeEntry() {
+    if (autoAttWaitTimer) {
+      clearTimeout(autoAttWaitTimer);
+      autoAttWaitTimer = null;
+    }
+    if (!save || !save.tutorialDone) return;
+    if (run && run.active) return;
+    const studioEl = document.getElementById('studio-intro');
+    if (studioEl && !studioEl.classList.contains('hidden')) return;
+    if (el.introOverlay && !el.introOverlay.classList.contains('hidden')) return;
+    if (el.loginOverlay && !el.loginOverlay.classList.contains('hidden')) return;
+    if (el.attendanceOverlay && !el.attendanceOverlay.classList.contains('hidden')) return;
+    if (cloudSyncInFlight) {
+      autoAttWaitTimer = setTimeout(() => {
+        autoAttWaitTimer = null;
+        triggerAutoAttendanceOnHomeEntry();
+      }, 280);
+      return;
+    }
+    if (!canClaimAttendanceToday()) return;
+    claimAttendanceToday({ autoPopup: true });
   }
 
   function renderBrawlQuests() {
@@ -10719,7 +10894,7 @@
     el.homeCharLvBadge.textContent = unlocked ? getCharShortSkill(ch) : '잠금';
     el.homeCharTier.textContent = unlocked
       ? (skin ? `${skin.name}` : ch.tier)
-      : `${ch.price.toLocaleString('ko-KR')}G`;
+      : `${ch.price.toLocaleString('ko-KR')}G · 보석 ${ch.gemPrice || 300}`;
     el.homeCharName.textContent = ch.name;
 
     // Brawl Stars Bottom-Left Chest Vault Button (상자 보관함)
@@ -10736,9 +10911,9 @@
       el.btnPlayLabel.textContent = '플레이';
       el.btnPlaySub.textContent = ch.name;
     } else {
-      el.btnPlayStart.disabled = save.gold < ch.price;
-      el.btnPlayLabel.textContent = `${ch.price.toLocaleString('ko-KR')}G 해금`;
-      el.btnPlaySub.textContent = `${ch.name} 구매 후 플레이`;
+      el.btnPlayStart.disabled = false;
+      el.btnPlayLabel.textContent = '캐릭터 해금';
+      el.btnPlaySub.textContent = `${ch.price.toLocaleString('ko-KR')}G · 보석 ${ch.gemPrice || 300}`;
     }
   }
 
@@ -11066,6 +11241,10 @@
     el.detailPassiveDesc.textContent = ch.passiveDesc;
 
     if (unlocked) {
+      if (el.btnDetailBuyGem) {
+        el.btnDetailBuyGem.classList.add('hidden');
+        el.btnDetailBuyGem.onclick = null;
+      }
       if (selected) {
         el.btnDetailMain.className = 'item-action-btn done brawl-main-cta';
         el.btnDetailMain.textContent = '장착 중';
@@ -11085,10 +11264,18 @@
         };
       }
     } else {
+      const gemCost = ch.gemPrice || 300;
       el.btnDetailMain.className = 'cr-gold-btn brawl-main-cta';
       el.btnDetailMain.textContent = `${ch.price.toLocaleString('ko-KR')}G 해금`;
       el.btnDetailMain.disabled = save.gold < ch.price;
-      el.btnDetailMain.onclick = () => buyCharacter(ch, detailCharIdx);
+      el.btnDetailMain.onclick = () => buyCharacter(ch, detailCharIdx, 'gold');
+
+      if (el.btnDetailBuyGem) {
+        el.btnDetailBuyGem.classList.remove('hidden');
+        el.btnDetailBuyGem.innerHTML = `${uiIcon('gem', 'btn')} <span>${gemCost.toLocaleString('ko-KR')} 보석 해금</span>`;
+        el.btnDetailBuyGem.disabled = (save.gems || 0) < gemCost;
+        el.btnDetailBuyGem.onclick = () => buyCharacter(ch, detailCharIdx, 'gems');
+      }
     }
   }
 
@@ -11171,7 +11358,7 @@
           <img src="${initRunSrc}" alt="${ch.name}" class="bs-rcard-img running-roster" style="animation-delay:${-(idx * 0.09).toFixed(2)}s;${skFilter ? `filter:${skFilter};` : ''}" />
           <div class="bs-rcard-foot">
             <div class="bs-rcard-meta">
-              <span class="bs-rcard-stat">${unlocked ? `${uiIcon('heart', 'xs')} ${stats.maxHp}` : `${uiIcon('coin', 'xs')} ${ch.price.toLocaleString('ko-KR')}`}</span>
+              <span class="bs-rcard-stat">${unlocked ? `${uiIcon('heart', 'xs')} ${stats.maxHp}` : `${uiIcon('coin', 'xs')} ${ch.price.toLocaleString('ko-KR')} · ${uiIcon('gem', 'xs')} ${ch.gemPrice || 300}`}</span>
               <span class="bs-rcard-bar"><i style="width:${unlocked ? hpPct : 0}%"></i></span>
             </div>
             <span class="bs-rcard-name">${ch.name}</span>
@@ -11204,10 +11391,26 @@
     });
   }
 
-  function buyCharacter(ch, idx) {
+  function buyCharacter(ch, idx, currency = 'gold') {
     if (isCharUnlocked(ch.id)) return;
+    if (currency === 'gems') {
+      const gemCost = ch.gemPrice || 300;
+      if ((save.gems || 0) < gemCost) {
+        showToast(`보석이 부족합니다! (보유 ${(save.gems || 0).toLocaleString('ko-KR')} / 필요 ${gemCost.toLocaleString('ko-KR')} 보석)`);
+        return;
+      }
+      SFX.buy();
+      save.gems -= gemCost;
+      save.unlockedChars.push(ch.id);
+      save.selectedChar = ch.id;
+      previewCharIdx = idx;
+      persistSave(true);
+      refreshAllMenus();
+      showToast(`[${ch.name}] 보석 해금 및 장착 완료!`);
+      return;
+    }
     if (save.gold < ch.price) {
-      showToast('골드가 부족합니다! 달리면서 코인을 모아보세요.');
+      showToast(`골드가 부족합니다! (필요 ${ch.price.toLocaleString('ko-KR')}G 또는 ${ch.gemPrice || 300} 보석)`);
       return;
     }
     SFX.buy();
@@ -11215,9 +11418,9 @@
     save.unlockedChars.push(ch.id);
     save.selectedChar = ch.id;
     previewCharIdx = idx;
-    persistSave();
+    persistSave(true);
     refreshAllMenus();
-    showToast(`[${ch.name}] 해금 및 장착 완료!`);
+    showToast(`[${ch.name}] 골드 해금 및 장착 완료!`);
   }
 
   function openSkinExchangeModal() {
@@ -11243,14 +11446,16 @@
     const mythicSkins = sortedSkins.filter((s) => s.rarity === 'mythic');
     const otherSkins = sortedSkins.filter((s) => s.rarity !== 'mythic');
 
-    // Featured Mythic Skin Banner (200M Exchange)
+    // Featured Mythic Skin Banner (300M Exchange)
+    const mythicMilPrice = (DATA.SKIN_RARITIES && DATA.SKIN_RARITIES.mythic && DATA.SKIN_RARITIES.mythic.mileagePrice) || 300;
+    const dupMilAmt = (DATA.SKIN_GACHA && typeof DATA.SKIN_GACHA.dupMileageBonus === 'number') ? DATA.SKIN_GACHA.dupMileageBonus : 1;
     if (mythicSkins.length > 0) {
       const featSec = document.createElement('div');
       featSec.className = 'bs-shop-section';
       featSec.innerHTML = `
         <div class="bs-shop-sec-head mythic">
           <span class="bs-shop-sec-title">신화 스페셜 스킨</span>
-          <span class="bs-shop-sec-sub">스킨 뽑기 획득 또는 200M 확정 교환</span>
+          <span class="bs-shop-sec-sub">스킨 뽑기 획득 또는 ${mythicMilPrice}M 확정 교환</span>
         </div>
       `;
       mythicSkins.forEach((sk) => {
@@ -11293,7 +11498,7 @@
           btn.onclick = () => {
             if ((save.mileage || 0) < milPrice) {
               closeSkinExchangeModal();
-              showToast(`마일리지가 부족합니다! (보유 ${save.mileage || 0}M / 필요 ${milPrice}M) 스킨 뽑기 1회당 +2M!`);
+              showToast(`마일리지가 부족합니다! (보유 ${save.mileage || 0}M / 필요 ${milPrice}M) 중복 스킨 획득 시 +${dupMilAmt}M 적립!`);
               return;
             }
             SFX.chestJackpot();
@@ -11311,13 +11516,13 @@
       el.skinExchangeBody.appendChild(featSec);
     }
 
-    // Standard Skin Exchange Grid (Rare 10M · Epic 30M · Legendary 50M)
+    // Standard Skin Exchange Grid (Rare 5M · Epic 20M · Legendary 70M)
     const gridSec = document.createElement('div');
     gridSec.className = 'bs-shop-section';
     gridSec.innerHTML = `
       <div class="bs-shop-sec-head skins">
         <span class="bs-shop-sec-title">마일리지 교환 목록</span>
-        <span class="bs-shop-sec-sub">뽑기 1회 +2M · 중복 +2M 추가</span>
+        <span class="bs-shop-sec-sub">중복 스킨 획득 시 +${dupMilAmt}M 적립</span>
       </div>
     `;
     const grid = document.createElement('div');
@@ -11463,7 +11668,7 @@
               <div class="gacha-season-kicker">봄 · 여름 · 가을 · 겨울</div>
               <div class="gacha-main-title">사계절 기상 스킨 소환</div>
               <div class="gacha-sub-strip">
-                <span>1회 소환 <strong>+2M</strong> · 중복 시 <strong>+2M 추가</strong> · 전 등급 스킨 출현</span>
+                <span>중복 스킨 획득 시 <strong>+1M 적립</strong> · 전 등급 스킨 출현</span>
               </div>
               <div class="gacha-rate-chips">
                 <span class="gr-chip mythic">신화 ${(DATA.SKIN_GACHA && DATA.SKIN_GACHA.rates ? DATA.SKIN_GACHA.rates.mythic : 0.3)}%</span>
@@ -11539,13 +11744,14 @@
           : (tierId === 'diamond'
             ? `${uiIcon('gem', 'xs')} 전설 천장 ${save.pity.diamond || 0}/15`
             : `${uiIcon('coin', 'xs')} ${chest.goldRange[0]}~${chest.goldRange[1]}G`);
+        const r = chest.rates || {};
         const rateSummary = tierId === 'wood'
-          ? `희귀 23% · 영웅 1.5% · ${uiIcon('gem', 'xs')} 0.5%`
+          ? `희귀 ${r.rare}% · 영웅 ${r.epic}% · ${uiIcon('gem', 'xs')} ${r.diamond}%`
           : (tierId === 'silver'
-            ? `희귀 30% · 영웅 3% · ${uiIcon('gem', 'xs')} 2%`
+            ? `희귀 ${r.rare}% · 영웅 ${r.epic}% · ${uiIcon('gem', 'xs')} ${r.diamond}%`
             : (tierId === 'gold'
-              ? '희귀 25% · 영웅 17% · 전설 3%'
-              : `영웅 30% · 전설 25% · ${uiIcon('gem', 'xs')} 10%`));
+              ? `희귀 ${r.rare}% · 영웅 ${r.epic}% · 전설 ${r.legendary}%`
+              : `영웅 ${r.epic}% · 전설 ${r.legendary}% · ${uiIcon('gem', 'xs')} ${r.diamond}%`));
 
         const card = document.createElement('div');
         card.className = `bs-offer-card tier-${tierId}`;
@@ -11834,6 +12040,9 @@
     const coins = run.coinsCollected || 0;
     const jumps = run.jumpCount || 0;
     const dodges = run.dodgesTotal || 0;
+
+    save.totalDistanceEver = (save.totalDistanceEver || 0) + dist;
+    save.totalDodgesEver = (save.totalDodgesEver || 0) + dodges;
 
     save.dailyMissions.progress.dist = (save.dailyMissions.progress.dist || 0) + dist;
     save.dailyMissions.progress.coins = (save.dailyMissions.progress.coins || 0) + coins;
@@ -12168,6 +12377,7 @@
       itemCd: 1.35,
       obstacles: [],
       items: [],
+      hideCompOpponents: Boolean(save.gameSettings && save.gameSettings.hideCompOpponents),
       lastHitCause: '극한 한국 날씨에 체력이 다했습니다!'
     };
 
@@ -12194,7 +12404,7 @@
           skinId: gSkin ? gSkin.id : null,
           team: pTeam,
           isAlly,
-          alpha: 0.56,
+          alpha: 0.26,
           outlineColor: is2v2 ? (isAlly ? '#24f56a' : '#ff2c46') : '',
           label: is2v2
             ? `${isAlly ? '팀원' : '상대'} · ${p.nickname || '러너'}`
@@ -12859,31 +13069,30 @@
       }
     }
 
-    // Natural Non-Overlapping Coin Guide Arcs (centered cleanly OVER low/tall obstacles or cleanly BELOW air obstacles!)
-    if (Math.random() < 0.58) {
+    // Natural Non-Overlapping Coin Guide Arcs (tuned for ~100G average per run!)
+    if (Math.random() < 0.38) {
       const obsCx = startX + preset.w / 2;
       if (preset.lane === 'low') {
         const peakY = Math.min(Renderer.GROUND_Y - preset.h - 28, Renderer.GROUND_Y - 80);
-        const sideY = Math.min(Renderer.GROUND_Y - 46, peakY + 32);
+        const sideY = Math.min(Renderer.GROUND_Y - 46, peakY + 28);
         const pts = [
-          { x: obsCx - 44, y: sideY },
-          { x: obsCx,      y: peakY },
-          { x: obsCx + 44, y: sideY }
+          { x: obsCx - 24, y: sideY },
+          { x: obsCx + 24, y: peakY }
         ];
         pts.forEach((pt) => pushSafeItem({ kind: 'coin', x: pt.x, y: pt.y }, 18, 16, 24));
       } else if (preset.lane === 'tall') {
-        const hasBig = Math.random() < 0.28;
+        const hasBig = Math.random() < 0.14;
         const peakY = Math.min(Renderer.GROUND_Y - preset.h - 40, Renderer.GROUND_Y - 102);
         const sideY = peakY + 32;
         const pts = [
-          { x: obsCx - 50, y: sideY, kind: 'coin' },
+          { x: obsCx - 48, y: sideY, kind: 'coin' },
           { x: obsCx,      y: peakY, kind: hasBig ? 'big_coin' : 'coin' },
-          { x: obsCx + 50, y: sideY, kind: 'coin' }
+          { x: obsCx + 48, y: sideY, kind: 'coin' }
         ];
         pts.forEach((pt) => pushSafeItem({ kind: pt.kind, x: pt.x, y: pt.y }, 18, 16, 24));
       } else if (preset.lane === 'air') {
-        for (let i = -1; i <= 1; i++) {
-          pushSafeItem({ kind: 'coin', x: obsCx + i * 26, y: Renderer.GROUND_Y - 11 }, 16, 8, 22);
+        for (let i = 0; i < 2; i++) {
+          pushSafeItem({ kind: 'coin', x: obsCx - 16 + i * 32, y: Renderer.GROUND_Y - 11 }, 16, 8, 22);
         }
       } else {
         for (let i = 0; i < 2; i++) {
@@ -13172,7 +13381,7 @@
           run.year = newYear;
           run.seasonIdx = 0;
           run.seasonId = DATA.SEASONS[0].id;
-          const yearGoldBonus = 20 + run.year * 5;
+          const yearGoldBonus = 12 + run.year * 2;
           run.score += Math.round(600 * run.year * run.scoreMult);
           run.gold += yearGoldBonus;
           run.winPoseTimer = 0.9;
@@ -13188,7 +13397,7 @@
           const sObj = DATA.SEASONS[run.seasonIdx];
           run.seasonId = sObj.id;
           run.score += Math.round(200 * run.year * run.scoreMult);
-          run.gold += 5;
+          run.gold += 3;
           run.heatGauge = 0;
           SFX.seasonUp();
           const nextDiff = DATA.getYearDifficulty(run.year, run.elapsed);
@@ -14107,8 +14316,11 @@
       if (dist < 24) {
         run.items.splice(i, 1);
         if (it.kind === 'coin' || it.kind === 'big_coin') {
-          const baseG = (it.kind === 'big_coin' ? 4 : 1) + diff.goldBonus;
-          const gainedG = Math.max(1, Math.round(baseG * run.goldMult));
+          const baseG = it.kind === 'big_coin' ? 3 : 1;
+          const rawG = baseG * (run.goldMult || 1);
+          run.goldFrac = (run.goldFrac || 0) + rawG;
+          const gainedG = Math.max(1, Math.floor(run.goldFrac));
+          run.goldFrac = Math.max(0, run.goldFrac - gainedG);
           const gainedS = Math.round((it.kind === 'big_coin' ? 120 : 30) * run.scoreMult);
           run.gold += gainedG;
           run.coinsCollected += it.kind === 'big_coin' ? 2 : 1;
@@ -14169,7 +14381,7 @@
           Renderer.spawnPickupEffect(it.x, it.y, burstColor, true);
           Renderer.spawnFloater(`${tierIco} ${chestDef.name} 보관함 저장!`, burstColor, it.x, it.y - 16);
         } else if (it.kind === 'chest') {
-          const bonusG = Math.round(12 * run.goldMult);
+          const bonusG = Math.max(1, Math.round(6 * run.goldMult));
           run.gold += bonusG;
           run.coinsCollected += 4;
           run.score += 250;
@@ -14883,7 +15095,7 @@
 
     const finalScore = Math.floor(run.score);
     const finalDist = run.distanceM || 0;
-    const distGoldBonus = Math.floor(run.elapsed * 0.25);
+    const distGoldBonus = Math.floor((run.elapsed || 0) * 0.42);
     const totalGoldEarned = run.gold + distGoldBonus;
 
     // 8-Player Competitive Trophy Race Settlement!
@@ -15010,6 +15222,7 @@
     updateCompPendingPill();
     updateCompOwQueueBarUI();
     renderCompModeAndDuoUI();
+    try { triggerAutoAttendanceOnHomeEntry(); } catch {}
   }
 
   // ===================== MAIN LOOP =====================
@@ -15625,7 +15838,7 @@
           settleCompetitiveMatch(run.spectateLockedScore || Math.floor(run.score || 0), run.spectateLockedGold || Math.floor(run.gold || 0), { leftEarly: false, silentPageHide: true });
         } else {
           const leaveScore = Math.max(0, Math.floor(run.score || 0));
-          const distGoldBonus = Math.floor((run.elapsed || 0) * 0.25);
+          const distGoldBonus = Math.floor((run.elapsed || 0) * 0.42);
           const totalGoldEarned = Math.floor((run.gold || 0) + distGoldBonus);
           settleCompetitiveMatch(leaveScore, totalGoldEarned, { leftEarly: true, silentPageHide: true });
         }
@@ -16011,23 +16224,25 @@
       });
     }
 
-    // 7-Day Attendance Reward Modal (accessible from Missions Tab)
-    function openAttendanceModal() {
-      SFX.click();
-      renderAttendanceUI();
-      el.attendanceOverlay.classList.remove('hidden');
+    // 7-Day Attendance Reward Modal (auto-opens & grants on Home entry)
+    function closeAttendanceOverlay() {
+      el.attendanceOverlay.classList.add('hidden');
+      if (lastAutoAttReward && lastAutoAttReward.rw && lastAutoAttReward.rw.chest && !lastAutoAttReward.chestOpened) {
+        const cDef = DATA.CHESTS[lastAutoAttReward.rw.chest];
+        showToast(`${(cDef && cDef.name) || '출석 상자'}가 상자 보관함에 저장되었습니다!`);
+        lastAutoAttReward.chestOpened = true;
+      }
     }
-    el.btnTabOpenAttendance.addEventListener('click', openAttendanceModal);
     el.btnCloseAttendance.addEventListener('click', () => {
       SFX.click();
-      el.attendanceOverlay.classList.add('hidden');
+      closeAttendanceOverlay();
     });
     el.attendanceOverlay.addEventListener('click', (e) => {
       if (e.target === el.attendanceOverlay) {
-        el.attendanceOverlay.classList.add('hidden');
+        closeAttendanceOverlay();
       }
     });
-    el.btnClaimAttendance.addEventListener('click', claimAttendanceToday);
+    el.btnClaimAttendance.addEventListener('click', () => claimAttendanceToday());
 
     // Achievements Modal
     el.btnCloseAchievements.addEventListener('click', () => {
@@ -16540,6 +16755,21 @@
       SFX.applySettings({ sfxVol: v, sfxOn: v > 0 });
       saveAudioState();
     });
+    if (el.chkHideCompOpp) {
+      el.chkHideCompOpp.addEventListener('click', () => {
+        SFX.click();
+        save.gameSettings = save.gameSettings || { hideCompOpponents: false };
+        save.gameSettings.hideCompOpponents = !save.gameSettings.hideCompOpponents;
+        if (run) {
+          run.hideCompOpponents = Boolean(save.gameSettings.hideCompOpponents);
+        }
+        persistSave();
+        renderSettingsUI();
+        showToast(save.gameSettings.hideCompOpponents
+          ? '경쟁전 상대 숨기기 ON (상대 러너가 표시되지 않습니다)'
+          : '경쟁전 상대 숨기기 OFF (상대 러너가 투명하게 표시됩니다)');
+      });
+    }
     if (el.btnLandscapeRun) el.btnLandscapeRun.addEventListener('click', toggleLandscapeFullscreen);
 
     // Hardware Landscape Lock Guard & Event Hooks
@@ -16639,6 +16869,7 @@
           if (ONLINE && save && save.auth && save.auth.loggedIn && ONLINE.isRankedProvider(save.auth.provider) && save.auth.uid) {
             syncAccountWithCloud(save.auth, { minIntervalMs: 8000 });
           }
+          try { triggerAutoAttendanceOnHomeEntry(); } catch {}
         }
       }
     });
@@ -16678,7 +16909,7 @@
         try { tryAutoLockLandscape(true); } catch {}
         const ch = DATA.CHARACTERS[previewCharIdx] || DATA.CHARACTERS[0];
         if (!isCharUnlocked(ch.id)) {
-          buyCharacter(ch, previewCharIdx);
+          openCharDetail(previewCharIdx);
           return;
         }
         save.selectedChar = ch.id;

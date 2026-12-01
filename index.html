@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#0d2147" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=20261121hd21" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png?v=20261121hd21" />
-  <link rel="manifest" href="manifest.json?v=20261121hd161" />
+  <link rel="manifest" href="manifest.json?v=20261121hd162" />
   <title>한국 날씨에서 살아남기</title>
   <link rel="preload" as="image" href="assets/studio/yagun_left.png?v=20261121hd59" />
   <link rel="preload" as="image" href="assets/studio/yagun_right.png?v=20261121hd59" />
@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Paperlogy-9Black.ttf" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd161" />
+  <link rel="stylesheet" href="style.css?v=20261121hd162" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -373,7 +373,6 @@
             <button class="bs-qtab ach" data-qtab="ach" type="button">업적<span id="qdot-ach" class="sub-notify-dot hidden" aria-hidden="true"></span></button>
           </div>
           <div class="bs-quest-head-actions">
-            <button id="btn-tab-open-attendance" class="bs-hdr-pill att" type="button">출석<span id="qdot-att" class="sub-notify-dot hidden" aria-hidden="true"></span></button>
             <button id="btn-quest-prob" class="bs-hdr-pill prob" type="button">확률·천장</button>
           </div>
         </div>
@@ -841,6 +840,23 @@
               </div>
             </div>
             <button id="btn-open-ctrl-editor" class="bs-set-action-btn gold" type="button">편집</button>
+          </div>
+
+          <div class="bs-set-ctrl-bar">
+            <div class="bs-set-tile-head">
+              <span class="bs-set-ico comp-eye" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16">
+                  <path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="round"/>
+                  <circle cx="12" cy="12" r="2.8" fill="#ffffff"/>
+                  <path d="M4 4l16 16" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <div class="bs-set-acc-txt">
+                <div class="bs-set-name">경쟁전 상대 숨기기</div>
+                <div class="settings-acc-sub">경쟁전 주행 중 상대 러너를 화면에서 숨깁니다</div>
+              </div>
+            </div>
+            <button id="chk-hide-comp-opp" class="bs-set-toggle" type="button">OFF</button>
           </div>
 
           <div class="bs-set-ctrl-bar bs-set-preload-bar">
@@ -1311,6 +1327,7 @@
             <div class="bs-char-left-bottom">
               <div class="brawl-detail-actions">
                 <button id="btn-detail-main" class="cr-gold-btn brawl-main-cta" type="button">선택</button>
+                <button id="btn-detail-buy-gem" class="cr-gem-btn brawl-main-cta brawl-gem-cta hidden" type="button">300 보석 해금</button>
               </div>
             </div>
           </div>
@@ -1953,7 +1970,7 @@
       <div class="gacha-res-stage">
         <div class="gacha-res-head">
           <span id="gacha-res-title" class="gacha-res-title">스킨 뽑기 결과</span>
-          <span id="gacha-res-mileage" class="gacha-res-mileage-pill">+2 마일리지 적립</span>
+          <span id="gacha-res-mileage" class="gacha-res-mileage-pill">중복 시 +1 마일리지 적립</span>
         </div>
         <div id="gacha-res-grid" class="gacha-res-grid"></div>
         <div class="gacha-res-footer">
@@ -1990,7 +2007,7 @@
               <span class="bs-ex-m-badge">M</span>
               <strong id="exchange-mileage-val">0</strong>
             </span>
-            <span class="bs-ex-rate-tag">희귀 10M · 영웅 30M · 전설 50M · 신화 200M</span>
+            <span class="bs-ex-rate-tag">희귀 5M · 영웅 20M · 전설 70M · 신화 300M</span>
           </div>
           <button id="btn-close-skin-exchange" class="modal-x-btn settings-x-btn bs-ex-close" type="button" aria-label="닫기">
             <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
@@ -2252,22 +2269,22 @@
   <!-- Official Firebase Auth SDK (Google Real OAuth) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="js/data.js?v=20261121hd160"></script>
+  <script src="js/data.js?v=20261121hd162"></script>
   <script src="js/ui-icons.js?v=20261121hd156"></script>
   <script src="js/weather-live.js?v=20261121hd156"></script>
   <script src="js/audio.js?v=20261121hd159"></script>
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/online.js?v=20261121hd156"></script>
-  <script src="js/renderer.js?v=20261121hd160"></script>
-  <script src="js/game.js?v=20261121hd160"></script>
+  <script src="js/renderer.js?v=20261121hd162"></script>
+  <script src="js/game.js?v=20261121hd162"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd161') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd161');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd162') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd162');
         } catch {}
         swReloading = true;
         location.reload();
