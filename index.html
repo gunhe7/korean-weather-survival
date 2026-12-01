@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#0d2147" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=20261121hd21" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png?v=20261121hd21" />
-  <link rel="manifest" href="manifest.json?v=20261121hd165" />
+  <link rel="manifest" href="manifest.json?v=20261121hd166" />
   <title>한국 날씨에서 살아남기</title>
   <link rel="preload" as="image" href="assets/studio/yagun_left.png?v=20261121hd59" />
   <link rel="preload" as="image" href="assets/studio/yagun_right.png?v=20261121hd59" />
@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Paperlogy-9Black.ttf" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd164" />
+  <link rel="stylesheet" href="style.css?v=20261121hd166" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -710,37 +710,37 @@
     <nav id="bottom-nav" class="pixel-nav-bar" aria-label="하단 메뉴바">
       <button class="nav-btn" data-tab="shop" type="button" aria-label="상점">
         <span class="nav-spr-stack">
-          <img src="assets/nav/nav_shop_off.png" alt="상점" class="nav-spr off" />
-          <img src="assets/nav/nav_shop_on.png" alt="" class="nav-spr on" aria-hidden="true" />
+          <img src="assets/nav/nav_shop_off.png?v=20261121hd166" alt="상점" class="nav-spr off" />
+          <img src="assets/nav/nav_shop_on.png?v=20261121hd166" alt="" class="nav-spr on" aria-hidden="true" />
         </span>
       </button>
 
       <button class="nav-btn" data-tab="missions" type="button" aria-label="미션">
         <span id="nav-mission-dot" class="nav-notify-dot hidden">!</span>
         <span class="nav-spr-stack">
-          <img src="assets/nav/nav_mission_off.png" alt="미션" class="nav-spr off" />
-          <img src="assets/nav/nav_mission_on.png" alt="" class="nav-spr on" aria-hidden="true" />
+          <img src="assets/nav/nav_mission_off.png?v=20261121hd166" alt="미션" class="nav-spr off" />
+          <img src="assets/nav/nav_mission_on.png?v=20261121hd166" alt="" class="nav-spr on" aria-hidden="true" />
         </span>
       </button>
 
       <button class="nav-btn nav-home-btn active" data-tab="home" type="button" aria-label="홈">
         <span class="nav-spr-stack home-stack">
-          <img src="assets/nav/nav_home_off.png" alt="홈" class="nav-spr off" />
-          <img src="assets/nav/nav_home_on.png" alt="" class="nav-spr on" aria-hidden="true" />
+          <img src="assets/nav/nav_home_off.png?v=20261121hd166" alt="홈" class="nav-spr off" />
+          <img src="assets/nav/nav_home_on.png?v=20261121hd166" alt="" class="nav-spr on" aria-hidden="true" />
         </span>
       </button>
 
       <button class="nav-btn" data-tab="chars" type="button" aria-label="캐릭터">
         <span class="nav-spr-stack">
-          <img src="assets/nav/nav_char_off.png" alt="캐릭터" class="nav-spr off" />
-          <img src="assets/nav/nav_char_on.png" alt="" class="nav-spr on" aria-hidden="true" />
+          <img src="assets/nav/nav_char_off.png?v=20261121hd166" alt="캐릭터" class="nav-spr off" />
+          <img src="assets/nav/nav_char_on.png?v=20261121hd166" alt="" class="nav-spr on" aria-hidden="true" />
         </span>
       </button>
 
       <button class="nav-btn" data-tab="rank" type="button" aria-label="랭킹">
         <span class="nav-spr-stack">
-          <img src="assets/nav/nav_rank_off.png" alt="랭킹" class="nav-spr off" />
-          <img src="assets/nav/nav_rank_on.png" alt="" class="nav-spr on" aria-hidden="true" />
+          <img src="assets/nav/nav_rank_off.png?v=20261121hd166" alt="랭킹" class="nav-spr off" />
+          <img src="assets/nav/nav_rank_on.png?v=20261121hd166" alt="" class="nav-spr on" aria-hidden="true" />
         </span>
       </button>
     </nav>
@@ -2359,8 +2359,8 @@
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd165') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd165');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd166') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd166');
         } catch {}
         swReloading = true;
         location.reload();
