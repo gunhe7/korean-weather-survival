@@ -30965,6 +30965,476 @@ body.is-pc-client .ctrl-key-badge {
   }
 }
 
+/* =========================================================================
+   BLAZING COMPETITIVE ARENA LOBBY (#view-comp · v20261121hd173)
+   Matching Fiery Championship Atmosphere, Molten Panel & Crackling Sparks
+   ========================================================================= */
+
+/* 1. Fiery Championship Dusk Backdrop + Blazing God-Rays */
+#view-comp .comp-lobby-arena.comp-arena-blazing {
+  background:
+    radial-gradient(ellipse 76% 52% at 50% 106%, rgba(255, 92, 18, 0.56) 0%, rgba(196, 26, 36, 0.34) 40%, rgba(22, 8, 28, 0) 76%),
+    radial-gradient(ellipse 46% 56% at 24% 58%, rgba(255, 118, 28, 0.24) 0%, transparent 72%),
+    radial-gradient(ellipse 44% 54% at 78% 52%, rgba(255, 76, 22, 0.26) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(36, 10, 28, 0.78) 0%, rgba(74, 18, 34, 0.56) 46%, rgba(34, 10, 18, 0.88) 78%, #15070e 100%),
+    url('assets/home_bg.jpg') center / cover no-repeat !important;
+}
+
+#view-comp .comp-arena-blazing .comp-lobby-rays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 142, 42, 0.14) 0deg 10deg,
+    transparent 10deg 22deg
+  );
+  opacity: 0.42;
+}
+
+/* 2. Full-Arena Ambient Fire Horizon & 14 Rising Ember Sparks */
+.comp-arena-fire-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.comp-arena-horizon-flame {
+  position: absolute;
+  left: -4%;
+  bottom: -6px;
+  width: 108%;
+  height: 118px;
+  transform-origin: center bottom;
+  opacity: 0.72;
+  will-change: transform, opacity;
+  animation: compFlameWaveA 2.2s ease-in-out infinite;
+}
+
+.ca-spark {
+  position: absolute;
+  bottom: -10px;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #fff07a 36%, #ff7a14 78%, rgba(255, 52, 12, 0) 100%);
+  box-shadow: 0 0 8px rgba(255, 152, 28, 0.95), 0 0 15px rgba(255, 62, 18, 0.68);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: compArenaSparkRise var(--dur, 3.2s) linear var(--del, 0s) infinite;
+}
+
+.ca-spark.a1  { left: 5%;  width: 5px; height: 8px;  --dx: 28px;  --dy: -380px; --dur: 2.9s; --del: 0.0s; }
+.ca-spark.a2  { left: 13%; width: 4px; height: 6px;  --dx: -20px; --dy: -440px; --dur: 3.5s; --del: 0.7s; }
+.ca-spark.a3  { left: 21%; width: 6px; height: 9px;  --dx: 34px;  --dy: -410px; --dur: 2.6s; --del: 1.4s; }
+.ca-spark.a4  { left: 29%; width: 4px; height: 7px;  --dx: -26px; --dy: -470px; --dur: 3.3s; --del: 0.3s; }
+.ca-spark.a5  { left: 37%; width: 5px; height: 8px;  --dx: 22px;  --dy: -390px; --dur: 2.8s; --del: 1.9s; }
+.ca-spark.a6  { left: 45%; width: 3.5px; height: 6px;--dx: -30px; --dy: -460px; --dur: 3.6s; --del: 0.95s; }
+.ca-spark.a7  { left: 53%; width: 6px; height: 9px;  --dx: 26px;  --dy: -420px; --dur: 2.7s; --del: 1.6s; }
+.ca-spark.a8  { left: 61%; width: 4px; height: 7px;  --dx: -18px; --dy: -450px; --dur: 3.4s; --del: 0.45s; }
+.ca-spark.a9  { left: 69%; width: 5px; height: 8px;  --dx: 32px;  --dy: -400px; --dur: 2.95s;--del: 2.1s; }
+.ca-spark.a10 { left: 77%; width: 4px; height: 6px;  --dx: -24px; --dy: -470px; --dur: 3.25s;--del: 1.15s; }
+.ca-spark.a11 { left: 85%; width: 6px; height: 9px;  --dx: 24px;  --dy: -410px; --dur: 2.65s;--del: 0.2s; }
+.ca-spark.a12 { left: 93%; width: 5px; height: 8px;  --dx: -28px; --dy: -390px; --dur: 3.1s; --del: 1.75s; }
+.ca-spark.a13 { left: 17%; width: 3.5px; height: 6px;--dx: 38px;  --dy: -500px; --dur: 3.8s; --del: 2.4s; }
+.ca-spark.a14 { left: 82%; width: 3.5px; height: 6px;--dx: -36px; --dy: -490px; --dur: 3.7s; --del: 1.3s; }
+
+/* 3. Top Championship Header Ribbon & Currency Bar */
+#view-comp .comp-lt-ribbon {
+  background: linear-gradient(180deg, #521524 0%, #240914 100%);
+  border: 2.5px solid #ff9c28;
+  box-shadow:
+    0 4px 0 #1e050a,
+    0 0 18px rgba(255, 114, 24, 0.48),
+    inset 0 1.5px 0 rgba(255, 224, 130, 0.48);
+}
+
+#view-comp .comp-lt-season {
+  background: linear-gradient(180deg, #fff480 0%, #ff9c14 56%, #e03212 100%);
+  color: #ffffff;
+  text-shadow: 0 1.2px 0 #4d0e00;
+  box-shadow: 0 0 10px rgba(255, 136, 24, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+#view-comp .comp-lt-title {
+  color: #fff6dc;
+  text-shadow: 0 2px 0 #26060a, 0 0 10px rgba(255, 168, 52, 0.48);
+}
+
+#view-comp .comp-ob-topbar .comp-lt-cur,
+#view-comp .comp-ob-topbar .bs-char-nav-btn {
+  background: linear-gradient(180deg, rgba(58, 16, 28, 0.9) 0%, rgba(24, 7, 15, 0.94) 100%) !important;
+  border-color: rgba(255, 154, 48, 0.72) !important;
+  box-shadow:
+    0 4px 0 #140409,
+    0 0 12px rgba(255, 102, 24, 0.3),
+    inset 0 1.5px 0 rgba(255, 214, 130, 0.35) !important;
+}
+
+/* 4. Left Runner Stage — Blazing Track, Championship Spotlight & Ember Medallions */
+#view-comp .comp-hero-perk-pill {
+  background: linear-gradient(180deg, #fff072 0%, #ff9514 58%, #db3212 100%);
+  border: 2px solid #2b0704;
+  color: #ffffff;
+  text-shadow: 0 1.3px 0 #4a0d00;
+  box-shadow: 0 3px 0 #240604, 0 0 14px rgba(255, 128, 24, 0.65), inset 0 1.5px 0 rgba(255, 255, 255, 0.72);
+}
+
+#view-comp .comp-hero-char-name {
+  color: #fff7de;
+  text-shadow:
+    -1.6px -1.6px 0 #2b0706,
+     1.6px -1.6px 0 #2b0706,
+    -1.6px  1.6px 0 #2b0706,
+     1.6px  1.6px 0 #2b0706,
+     0px    3px   0 #1e0404,
+     0px    0px   14px rgba(255, 146, 36, 0.68);
+}
+
+#view-comp .comp-hero-spotlight {
+  background: radial-gradient(circle, rgba(255, 126, 28, 0.42) 0%, rgba(214, 34, 46, 0.2) 48%, transparent 74%);
+}
+
+#view-comp .comp-ob-track-floor {
+  background: linear-gradient(180deg, #ffd44a 0%, #ff6314 52%, #7d1010 100%);
+  border: 2.5px solid #240604;
+  box-shadow:
+    0 5px 0 #1f0504,
+    0 0 22px rgba(255, 108, 22, 0.78),
+    0 0 40px rgba(255, 48, 18, 0.42),
+    inset 0 2px 0 rgba(255, 248, 186, 0.78);
+}
+
+#view-comp .comp-ob-slot {
+  background: linear-gradient(180deg, rgba(64, 18, 30, 0.92) 0%, rgba(26, 8, 16, 0.96) 100%);
+  border: 2px solid rgba(255, 156, 48, 0.74);
+  box-shadow:
+    0 3.5px 0 #1a0408,
+    0 0 12px rgba(255, 98, 22, 0.28),
+    inset 0 1.5px 0 rgba(255, 214, 132, 0.35);
+}
+
+#view-comp .comp-ob-slot-lbl {
+  color: #ffc96e;
+}
+
+#view-comp .comp-ob-slot strong {
+  color: #ffffff;
+  text-shadow: 0 1.5px 0 #240608, 0 0 8px rgba(255, 168, 52, 0.38);
+}
+
+#view-comp .comp-ob-clock-chip {
+  background: linear-gradient(180deg, rgba(56, 14, 24, 0.92) 0%, rgba(24, 6, 14, 0.96) 100%);
+  border: 2px solid rgba(255, 164, 58, 0.72);
+  color: #ffe89e;
+  box-shadow: 0 3px 0 #1a0408, 0 0 12px rgba(255, 108, 24, 0.3);
+}
+
+#view-comp .comp-ob-stack-btn.silver {
+  background: linear-gradient(180deg, #fffdf5 0%, #ffe6b8 55%, #f2b766 100%) !important;
+  border-color: #3d1204 !important;
+  color: #2b0c00 !important;
+  box-shadow:
+    0 4px 0 #240704,
+    0 0 14px rgba(255, 152, 42, 0.42),
+    inset 0 2px 0 rgba(255, 255, 255, 0.92) !important;
+}
+
+#view-comp .comp-ob-stack-btn.gold {
+  background: linear-gradient(180deg, #fff278 0%, #ffb618 52%, #eb5c08 100%) !important;
+  border-color: #3d1002 !important;
+  color: #ffffff !important;
+  text-shadow: 0 1.5px 0 #4d1200;
+  box-shadow:
+    0 4px 0 #2b0802,
+    0 0 16px rgba(255, 128, 24, 0.56),
+    inset 0 2px 0 rgba(255, 255, 255, 0.78) !important;
+}
+
+/* 5. Right Tier Showcase Panel — Blazing Championship Feature Panel */
+#view-comp .comp-ob-panel.comp-ow-panel {
+  position: relative;
+  border: 3px solid #ffaa30 !important;
+  background:
+    radial-gradient(ellipse 90% 62% at 50% 104%, rgba(255, 102, 20, 0.46) 0%, rgba(186, 24, 38, 0.3) 38%, rgba(34, 12, 46, 0.94) 74%, rgba(18, 7, 26, 0.98) 100%) !important;
+  box-shadow:
+    0 6px 0 #2d0904,
+    0 0 0 2px #071022,
+    0 0 24px rgba(255, 112, 22, 0.62),
+    0 0 46px rgba(255, 48, 20, 0.32),
+    inset 0 0 24px rgba(255, 122, 28, 0.24),
+    inset 0 1.5px 0 rgba(255, 234, 138, 0.52) !important;
+  animation: compPanelFirePulse 2.6s ease-in-out infinite;
+}
+
+#view-comp .comp-ow-panel > .comp-ob-panel-head,
+#view-comp .comp-ow-panel > .comp-ow-showcase,
+#view-comp .comp-ow-panel > .comp-ow-bar-box {
+  position: relative;
+  z-index: 2;
+}
+
+#view-comp .comp-ow-panel .comp-ob-panel-head {
+  background: rgba(34, 8, 16, 0.84);
+  border: 1.8px solid rgba(255, 164, 58, 0.58);
+  color: #ffd79e;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
+}
+
+#view-comp .comp-ow-panel .comp-ob-panel-head strong {
+  color: #fff084;
+}
+
+/* Inner Panel Flames & 8 Rising Sparks */
+.comp-panel-fire-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.comp-panel-flame {
+  position: absolute;
+  left: -5%;
+  bottom: -4px;
+  width: 110%;
+  transform-origin: center bottom;
+  will-change: transform, opacity;
+}
+
+.comp-panel-flame.back {
+  height: 108px;
+  opacity: 0.66;
+  animation: compFlameWaveA 1.8s ease-in-out infinite;
+}
+
+.comp-panel-flame.front {
+  height: 82px;
+  opacity: 0.72;
+  animation: compFlameWaveB 1.35s ease-in-out infinite;
+}
+
+.cp-spark {
+  position: absolute;
+  bottom: 18px;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #fff078 38%, #ff7a14 78%, rgba(255, 56, 12, 0) 100%);
+  box-shadow: 0 0 8px rgba(255, 148, 28, 0.95), 0 0 14px rgba(255, 68, 18, 0.68);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: compSparkFly var(--dur, 2.2s) linear var(--del, 0s) infinite;
+}
+
+.cp-spark.p1 { left: 10%; width: 5px; height: 8px;  --dx: 18px;  --dy: -250px; --dur: 2.1s; --del: 0.0s; }
+.cp-spark.p2 { left: 22%; width: 4px; height: 6px;  --dx: -16px; --dy: -280px; --dur: 2.4s; --del: 0.45s; }
+.cp-spark.p3 { left: 36%; width: 6px; height: 9px;  --dx: 14px;  --dy: -260px; --dur: 1.9s; --del: 0.95s; }
+.cp-spark.p4 { left: 49%; width: 4px; height: 7px;  --dx: -20px; --dy: -290px; --dur: 2.3s; --del: 0.25s; }
+.cp-spark.p5 { left: 62%; width: 5px; height: 8px;  --dx: 16px;  --dy: -255px; --dur: 2.0s; --del: 1.25s; }
+.cp-spark.p6 { left: 75%; width: 6px; height: 9px;  --dx: -14px; --dy: -270px; --dur: 1.85s;--del: 0.68s; }
+.cp-spark.p7 { left: 88%; width: 4px; height: 7px;  --dx: -18px; --dy: -245px; --dur: 2.25s;--del: 1.55s; }
+.cp-spark.p8 { left: 42%; width: 3.5px; height: 6px; --dx: 24px; --dy: -300px; --dur: 2.5s; --del: 1.85s; }
+
+/* Fiery Diamond Frame + Emblem Glow */
+#view-comp .comp-ow-diamond-frame {
+  border-color: #ff9c2c;
+  background: radial-gradient(circle, rgba(255, 166, 46, 0.28) 0%, rgba(164, 24, 34, 0.32) 48%, rgba(14, 6, 24, 0.56) 80%);
+  box-shadow:
+    0 0 32px rgba(255, 108, 22, 0.58),
+    inset 0 0 22px rgba(255, 188, 64, 0.34);
+  opacity: 0.88;
+}
+
+#view-comp .comp-ow-emblem-img {
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 16px rgba(255, 146, 36, 0.58));
+}
+
+#view-comp .comp-ow-tier-name {
+  text-shadow:
+    0 3px 0 #1f0506,
+    -1.6px 0 0 #1f0506,
+    1.6px 0 0 #1f0506,
+    0 0 18px rgba(255, 152, 34, 0.72);
+}
+
+#view-comp .comp-ow-trophy-total {
+  background: rgba(34, 8, 16, 0.86);
+  border: 2px solid rgba(255, 182, 62, 0.72);
+  box-shadow: 0 3px 0 #1a0406, 0 0 14px rgba(255, 118, 24, 0.42);
+}
+
+#view-comp .comp-ow-trophy-total strong {
+  color: #fff394;
+}
+
+#view-comp .comp-ow-trophy-total span {
+  color: #ffc984;
+}
+
+#view-comp .comp-ow-bar-box {
+  background: rgba(24, 7, 14, 0.86);
+  border: 2px solid rgba(255, 148, 44, 0.58);
+  box-shadow: inset 0 1.5px 0 rgba(255, 214, 132, 0.25), 0 4px 12px rgba(0, 0, 0, 0.42);
+}
+
+#view-comp .comp-ow-bar-track {
+  background: #14050a;
+  border-color: #2b090e;
+}
+
+#view-comp .comp-ow-remain-txt {
+  color: #ffd9a8;
+}
+
+#view-comp .comp-ow-detail-btn {
+  background: linear-gradient(180deg, #ff9224 0%, #c92638 100%) !important;
+  border-color: #2b0706 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2.5px 0 #1f0406, 0 0 10px rgba(255, 108, 24, 0.48), inset 0 1.5px 0 rgba(255, 232, 164, 0.55) !important;
+}
+
+/* 6. Bottom Mode Switcher & Blazing PLAY! CTA with Popping Sparks */
+#view-comp .comp-mode-switch {
+  background: rgba(28, 7, 15, 0.88);
+  border: 2px solid rgba(255, 152, 46, 0.58);
+  box-shadow: 0 4px 0 #160408, 0 0 14px rgba(255, 98, 22, 0.28);
+}
+
+#view-comp .comp-mode-pill:not(.active) {
+  background: linear-gradient(180deg, rgba(56, 18, 30, 0.86) 0%, rgba(28, 9, 18, 0.94) 100%);
+  color: #e6b8c4;
+}
+
+#view-comp .comp-mode-pill[data-cmode="1v1"].active {
+  background: linear-gradient(180deg, #ff9e24 0%, #e62b38 100%) !important;
+  border-color: #2b0706 !important;
+  box-shadow: 0 3px 0 #1f0406, 0 0 16px rgba(255, 104, 24, 0.72), inset 0 2px 0 rgba(255, 242, 178, 0.65) !important;
+}
+
+#view-comp #btn-comp-lobby-start.comp-ob-play-btn {
+  position: relative;
+  overflow: visible !important;
+}
+
+#view-comp #btn-comp-lobby-start.comp-ob-play-btn:not(.is-locked):not(.is-queueing):not(.is-result-ready):not(.is-duo-ready) {
+  background: linear-gradient(180deg, #fff584 0%, #ffc41c 48%, #ff5e00 100%) !important;
+  border: 3px solid #2b0800 !important;
+  box-shadow:
+    0 6px 0 #3a0b00,
+    0 0 24px rgba(255, 128, 22, 0.86),
+    0 0 44px rgba(255, 56, 18, 0.48),
+    inset 0 3px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -4px 0 rgba(176, 42, 0, 0.56) !important;
+}
+
+#view-comp #btn-comp-lobby-start.comp-ob-play-btn:not(.is-locked):not(.is-queueing):not(.is-result-ready):not(.is-duo-ready) .comp-ob-play-main {
+  text-shadow:
+    -1.8px -1.8px 0 #4d1200,
+     1.8px -1.8px 0 #4d1200,
+    -1.8px  1.8px 0 #4d1200,
+     1.8px  1.8px 0 #4d1200,
+     0px    3px   0 #380b00;
+}
+
+#view-comp #btn-comp-lobby-start.comp-ob-play-btn:not(.is-locked):not(.is-queueing):not(.is-result-ready):not(.is-duo-ready) .comp-ob-play-sub {
+  color: #3d1000;
+}
+
+#view-comp #btn-comp-lobby-start > .comp-lobby-play-sheen-clip {
+  position: absolute !important;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1 !important;
+}
+
+.comp-lobby-play-sheen {
+  position: absolute;
+  top: -15%;
+  left: -45%;
+  width: 34%;
+  height: 130%;
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.72) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: translateX(-140%) skewX(-18deg);
+  animation: compHeaderSweep 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+#view-comp #btn-comp-lobby-start > .comp-lobby-play-sparks {
+  position: absolute !important;
+  inset: -14px -16px;
+  pointer-events: none;
+  z-index: 5 !important;
+  overflow: visible;
+}
+
+#view-comp #btn-comp-lobby-start > .comp-ob-play-main,
+#view-comp #btn-comp-lobby-start > .comp-ob-play-sub {
+  position: relative;
+  z-index: 3;
+}
+
+#btn-comp-lobby-start.is-locked .comp-lobby-play-sparks,
+#btn-comp-lobby-start.is-locked .comp-lobby-play-sheen-clip {
+  display: none;
+}
+
+.comp-lobby-play-sparks .lp1 { left: 10px;  top: 18%;    --ox: -22px; --oy: -30px; --dur: 1.5s; --del: 0.05s; }
+.comp-lobby-play-sparks .lp2 { left: 26%;   top: 6px;    --ox: -12px; --oy: -26px; --dur: 1.75s;--del: 0.55s; }
+.comp-lobby-play-sparks .lp3 { right: 26%;  top: 6px;    --ox: 14px;  --oy: -28px; --dur: 1.6s; --del: 0.95s; }
+.comp-lobby-play-sparks .lp4 { right: 10px; top: 20%;    --ox: 22px;  --oy: -32px; --dur: 1.55s;--del: 0.3s; }
+.comp-lobby-play-sparks .lp5 { left: 14px;  bottom: 12px;--ox: -20px; --oy: -34px; --dur: 1.85s;--del: 1.15s; }
+.comp-lobby-play-sparks .lp6 { right: 14px; bottom: 12px;--ox: 20px;  --oy: -34px; --dur: 1.7s; --del: 0.72s; }
+
+@keyframes compArenaSparkRise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.4);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.96;
+  }
+  70% {
+    transform: translate3d(calc(var(--dx) * 0.72), calc(var(--dy) * 0.72), 0) scale(1.05);
+    opacity: 0.86;
+  }
+  100% {
+    transform: translate3d(var(--dx), var(--dy), 0) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes compPanelFirePulse {
+  0%, 100% {
+    box-shadow:
+      0 6px 0 #2d0904,
+      0 0 0 2px #071022,
+      0 0 20px rgba(255, 108, 22, 0.56),
+      0 0 40px rgba(255, 44, 18, 0.28),
+      inset 0 0 22px rgba(255, 122, 28, 0.22),
+      inset 0 1.5px 0 rgba(255, 234, 138, 0.5);
+  }
+  50% {
+    box-shadow:
+      0 6px 0 #2d0904,
+      0 0 0 2px #071022,
+      0 0 30px rgba(255, 152, 34, 0.84),
+      0 0 56px rgba(255, 62, 20, 0.48),
+      inset 0 0 28px rgba(255, 136, 32, 0.34),
+      inset 0 1.5px 0 rgba(255, 244, 168, 0.65);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comp-arena-horizon-flame,
+  .ca-spark,
+  .comp-panel-flame,
+  .cp-spark,
+  #view-comp .comp-ob-panel.comp-ow-panel,
+  .comp-lobby-play-sheen {
+    animation: none !important;
+  }
+}
+
 
 
 

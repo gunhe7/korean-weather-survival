@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#0d2147" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=20261121hd21" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png?v=20261121hd21" />
-  <link rel="manifest" href="manifest.json?v=20261121hd172" />
+  <link rel="manifest" href="manifest.json?v=20261121hd173" />
   <title>한국 날씨에서 살아남기</title>
   <link rel="preload" as="image" href="assets/studio/yagun_left.png?v=20261121hd59" />
   <link rel="preload" as="image" href="assets/studio/yagun_right.png?v=20261121hd59" />
@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Paperlogy-9Black.ttf" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd172" />
+  <link rel="stylesheet" href="style.css?v=20261121hd173" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -458,8 +458,36 @@
 
       <!-- 6. DEDICATED COMPETITIVE LOBBY TAB (카트라이더 러시플러스 스타일 x 브롤스타즈 디자인) -->
       <section id="view-comp" class="tab-view bs-comp-lobby-view" aria-label="경쟁전 로비">
-        <div class="comp-lobby-arena">
+        <div class="comp-lobby-arena comp-arena-blazing">
           <div class="comp-lobby-rays" aria-hidden="true"></div>
+
+          <!-- Blazing Championship Arena Ambient Fire Horizon & Rising Sparks -->
+          <div class="comp-arena-fire-layer" aria-hidden="true">
+            <svg class="comp-arena-horizon-flame" viewBox="0 0 800 120" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="compArenaHorizonG" x1="0%" y1="100%" x2="0%" y2="0%">
+                  <stop offset="0%" stop-color="#ff4814" stop-opacity="0.72"/>
+                  <stop offset="48%" stop-color="#ff8518" stop-opacity="0.32"/>
+                  <stop offset="100%" stop-color="#ffd447" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0 120 L0 74 Q64 26 132 68 Q208 18 286 64 Q366 12 444 60 Q522 22 604 66 Q692 16 760 62 L800 50 L800 120 Z" fill="url(#compArenaHorizonG)"/>
+            </svg>
+            <span class="ca-spark a1"></span>
+            <span class="ca-spark a2"></span>
+            <span class="ca-spark a3"></span>
+            <span class="ca-spark a4"></span>
+            <span class="ca-spark a5"></span>
+            <span class="ca-spark a6"></span>
+            <span class="ca-spark a7"></span>
+            <span class="ca-spark a8"></span>
+            <span class="ca-spark a9"></span>
+            <span class="ca-spark a10"></span>
+            <span class="ca-spark a11"></span>
+            <span class="ca-spark a12"></span>
+            <span class="ca-spark a13"></span>
+            <span class="ca-spark a14"></span>
+          </div>
 
           <!-- Top OvenBreak x Brawl Stars Header Bar -->
           <div class="comp-lobby-topbar comp-ob-topbar">
@@ -582,6 +610,37 @@
 
             <!-- RIGHT: OVERWATCH-STYLE LARGE TIER EMBLEM + TROPHY PROGRESS BAR PANEL -->
             <div class="comp-ob-panel comp-ow-panel">
+              <div class="comp-panel-fire-bg" aria-hidden="true">
+                <svg class="comp-panel-flame back" viewBox="0 0 320 110" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="compPanelFlameBackG" x1="0%" y1="100%" x2="0%" y2="0%">
+                      <stop offset="0%" stop-color="#ff3b14" stop-opacity="0.78"/>
+                      <stop offset="52%" stop-color="#ff7e18" stop-opacity="0.42"/>
+                      <stop offset="100%" stop-color="#ffd447" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 110 L0 68 Q32 20 68 62 Q106 14 148 56 Q188 8 232 54 Q274 20 320 64 L320 110 Z" fill="url(#compPanelFlameBackG)"/>
+                </svg>
+                <svg class="comp-panel-flame front" viewBox="0 0 320 84" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="compPanelFlameFrontG" x1="0%" y1="100%" x2="0%" y2="0%">
+                      <stop offset="0%" stop-color="#ff9a14" stop-opacity="0.82"/>
+                      <stop offset="56%" stop-color="#ffe152" stop-opacity="0.38"/>
+                      <stop offset="100%" stop-color="#fff8b0" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 84 L0 54 Q42 22 86 50 Q132 16 178 46 Q226 12 270 48 Q298 26 320 52 L320 84 Z" fill="url(#compPanelFlameFrontG)"/>
+                </svg>
+                <span class="cp-spark p1"></span>
+                <span class="cp-spark p2"></span>
+                <span class="cp-spark p3"></span>
+                <span class="cp-spark p4"></span>
+                <span class="cp-spark p5"></span>
+                <span class="cp-spark p6"></span>
+                <span class="cp-spark p7"></span>
+                <span class="cp-spark p8"></span>
+              </div>
+
               <div class="comp-ob-panel-head">
                 <span>정산까지:</span>
                 <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#ff5470" stroke="#071022" stroke-width="1.5"/><path d="M8 4.2v4l2.6 1.5" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -668,6 +727,15 @@
               </div>
 
               <button id="btn-comp-lobby-start" class="comp-ob-play-btn" type="button">
+                <span class="comp-lobby-play-sheen-clip" aria-hidden="true"><span class="comp-lobby-play-sheen"></span></span>
+                <span class="comp-lobby-play-sparks" aria-hidden="true">
+                  <span class="co-spark lp1"></span>
+                  <span class="co-spark lp2"></span>
+                  <span class="co-spark lp3"></span>
+                  <span class="co-spark lp4"></span>
+                  <span class="co-spark lp5"></span>
+                  <span class="co-spark lp6"></span>
+                </span>
                 <span id="comp-lobby-start-main" class="comp-ob-play-main">PLAY!</span>
                 <span id="comp-lobby-start-sub" class="comp-ob-play-sub">1대1 크로스 플레이 매칭</span>
               </button>
@@ -2413,8 +2481,8 @@
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd172') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd172');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd173') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd173');
         } catch {}
         swReloading = true;
         location.reload();
