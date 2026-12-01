@@ -17367,12 +17367,15 @@ body.is-pc-client .ctrl-key-badge {
    BRAWL STARS ROSTER GRID & FULL-SCREEN 3-COL SHOWCASE (v20261121hd101)
    ========================================================================= */
 #view-chars {
-  padding: 6px 10px 10px !important;
+  padding: 6px 10px 84px !important;
 }
 
 #view-chars.active {
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
+  height: auto;
+  min-height: 100%;
   gap: 7px;
 }
 
@@ -19884,9 +19887,10 @@ body.is-pc-client .ctrl-key-badge {
 /* 2. iPad / Tablet & Desktop Tall Screens: Fill Screen Generously & Eliminate Empty Space! */
 @media (min-width: 740px) and (min-height: 540px) {
   #view-chars.active {
-    height: 100%;
-    padding: 8px 18px 82px !important;
-    justify-content: center;
+    height: auto;
+    min-height: 100%;
+    padding: 8px 18px 104px !important;
+    justify-content: flex-start;
     gap: 12px;
   }
 
