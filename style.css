@@ -31751,16 +31751,16 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 /* =========================================================================
-   MENU BAR UNIFIED DESIGN & GLOSSY BEVEL BUTTON TEXTURE SYSTEM (v20261121hd177)
-   Exact palette, 3D chamfered bevel, pure black ink outline & diagonal top-left
-   white specular pill sampled directly from assets/nav/nav_*_{off,on}.png
-   and assets/ui/btn_{weather,friends}_up.png
+   MENU BAR UNIFIED DESIGN & GLOSSY BEVEL BUTTON TEXTURE SYSTEM (v20261121hd179)
+   Smooth studio enamel specular sheen + 3D menu-bar bevels + pure black ink
+   outlines (bottom #bottom-nav bar preserved in its original design)
    ========================================================================= */
 
 :root {
   --mb-ink: #040812;
-  --mb-gloss-pill: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 24'%3E%3Cellipse cx='16' cy='10.5' rx='12.5' ry='4.3' transform='rotate(-26 16 10.5)' fill='%23ffffff' fill-opacity='0.94'/%3E%3C/svg%3E");
-  --mb-gloss-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 24'%3E%3Cellipse cx='16' cy='10.5' rx='12.5' ry='4.3' transform='rotate(-26 16 10.5)' fill='%23ffffff' fill-opacity='0.52'/%3E%3C/svg%3E");
+  --mb-sheen-btn: radial-gradient(ellipse 84% 48% at 50% -6%, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.14) 56%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.07) 44%, rgba(255, 255, 255, 0) 48%);
+  --mb-sheen-dark: radial-gradient(ellipse 80% 44% at 50% -8%, rgba(164, 210, 255, 0.28) 0%, rgba(120, 178, 255, 0.08) 58%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, rgba(164, 210, 255, 0.14) 0%, rgba(120, 178, 255, 0.04) 42%, rgba(255, 255, 255, 0) 47%);
+  --mb-sheen-card: linear-gradient(180deg, rgba(168, 214, 255, 0.15) 0%, rgba(120, 174, 255, 0.03) 34%, rgba(255, 255, 255, 0) 42%);
   --mb-grad-navy: linear-gradient(180deg, #3b5bae 0%, #2a4388 15%, #1e3168 25%, #1a2a5d 78%, #243d86 90%, #0e1942 100%);
   --mb-grad-cyan: linear-gradient(180deg, #42ecff 0%, #0bd0fd 15%, #0c67d4 27%, #0457e2 77%, #00dffd 91%, #003cd1 100%);
   --mb-grad-sky: linear-gradient(180deg, #52dbff 0%, #22b7f2 15%, #1ea3fa 28%, #168bf2 78%, #47d0ff 90%, #0865df 100%);
@@ -31780,8 +31780,8 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 /* -------------------------------------------------------------------------
-   1. Replace Old Horizontal Top-Wash Gloss (::before) With Crisp Menu-Bar
-      Diagonal Specular Pill Painted Cleanly in Background Layers
+   1. Disable Old Stacked ::before Gloss So Single Smooth Enamel Sheen Renders
+      Cleanly Behind Text & Icons Without Collision
    ------------------------------------------------------------------------- */
 .bs-play-btn::before,
 .bs-vault-home-btn::before,
@@ -31856,33 +31856,21 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 /* -------------------------------------------------------------------------
-   2. Bottom Menu Bar Housing — Exact Royal Navy Ink-Beveled Dock Frame
+   2. Bottom Menu Bar Housing — Preserves Original Frosted Dock Design
    ------------------------------------------------------------------------- */
-#bottom-nav.pixel-nav-bar {
-  background: linear-gradient(180deg, #2b458a 0%, #1a2d62 42%, #111e47 84%, #0b1433 100%) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border: 3px solid var(--mb-ink) !important;
-  box-shadow:
-    0 5px 0 var(--mb-ink),
-    0 12px 24px rgba(3, 8, 22, 0.62),
-    inset 0 2.5px 0 rgba(126, 178, 255, 0.46),
-    inset 0 -3.5px 0 #09112e,
-    inset 0 0 0 2px rgba(59, 91, 174, 0.36) !important;
-}
 
 /* -------------------------------------------------------------------------
    3. Top HUD Header — Profile Strip, Currency Boxes & '+' Buttons
    ------------------------------------------------------------------------- */
 .bs-prof-avatar-box {
   border: 3px solid var(--mb-ink) !important;
-  background: var(--mb-gloss-pill) 4px 3px / 18px 11px no-repeat, var(--mb-grad-cyan) !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-cyan) !important;
   box-shadow: var(--mb-bevel-cyan) !important;
 }
 
 .bs-prof-name-strip {
   border-color: var(--mb-ink) !important;
-  background: var(--mb-gloss-soft) 14px 2px / 16px 9px no-repeat, var(--mb-grad-navy) !important;
+  background: var(--mb-sheen-card), var(--mb-grad-navy) !important;
   box-shadow:
     0 3px 0 var(--mb-ink),
     inset 0 2px 0 rgba(126, 176, 255, 0.42),
@@ -31891,7 +31879,7 @@ body.is-pc-client .ctrl-key-badge {
 
 .bs-prof-score-tag {
   border-color: var(--mb-ink) !important;
-  background: var(--mb-gloss-pill) 3px 1.5px / 13px 7.5px no-repeat, var(--mb-grad-gold) !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-gold) !important;
   box-shadow:
     0 2.5px 0 var(--mb-ink),
     inset 0 1.5px 0 rgba(255, 254, 212, 0.9),
@@ -31911,7 +31899,7 @@ body.is-pc-client .ctrl-key-badge {
 #app-header .res-pill.gold-res-pill,
 #app-header .res-pill.gem-res-pill {
   border-color: var(--mb-ink) !important;
-  background: var(--mb-gloss-soft) 18px 2.5px / 17px 9.5px no-repeat, var(--mb-grad-navy) !important;
+  background: var(--mb-sheen-card), var(--mb-grad-navy) !important;
   box-shadow:
     0 4px 0 var(--mb-ink),
     0 6px 12px rgba(3, 8, 22, 0.42),
@@ -31922,7 +31910,7 @@ body.is-pc-client .ctrl-key-badge {
 
 #app-header .res-pill .res-plus {
   border-color: var(--mb-ink) !important;
-  background: var(--mb-gloss-pill) 2.5px 2px / 11px 6.5px no-repeat, var(--mb-grad-green) !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-green) !important;
   box-shadow:
     0 2.5px 0 var(--mb-ink),
     inset 0 1.5px 0 rgba(206, 255, 216, 0.85),
@@ -31930,7 +31918,7 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 #app-header .res-pill .res-plus.gem {
-  background: var(--mb-gloss-pill) 2.5px 2px / 11px 6.5px no-repeat, var(--mb-grad-cyan) !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-cyan) !important;
   box-shadow:
     0 2.5px 0 var(--mb-ink),
     inset 0 1.5px 0 rgba(186, 252, 255, 0.86),
@@ -31938,7 +31926,7 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 #app-header .res-pill .res-plus.pp {
-  background: var(--mb-gloss-pill) 2.5px 2px / 11px 6.5px no-repeat, var(--mb-grad-purple) !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-purple) !important;
   box-shadow:
     0 2.5px 0 var(--mb-ink),
     inset 0 1.5px 0 rgba(248, 214, 255, 0.82),
@@ -31949,7 +31937,7 @@ body.is-pc-client .ctrl-key-badge {
 .bs-power-tag,
 .bs-pass-img-title {
   border-color: var(--mb-ink) !important;
-  background: var(--mb-gloss-pill) 4px 2px / 15px 8.5px no-repeat, var(--mb-grad-gold) !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-gold) !important;
   box-shadow:
     0 3px 0 var(--mb-ink),
     inset 0 2px 0 rgba(255, 254, 212, 0.9),
@@ -31959,7 +31947,7 @@ body.is-pc-client .ctrl-key-badge {
 .bs-tier-tag,
 .bs-pass-meta-bar {
   border-color: var(--mb-ink) !important;
-  background: var(--mb-gloss-soft) 4px 2px / 15px 8.5px no-repeat, var(--mb-grad-navy) !important;
+  background: var(--mb-sheen-card), var(--mb-grad-navy) !important;
   box-shadow:
     0 3px 0 var(--mb-ink),
     inset 0 2px 0 rgba(126, 176, 255, 0.42),
@@ -32007,20 +31995,14 @@ body.is-pc-client .ctrl-key-badge {
 .comp-chat-qbtn,
 .tut-skip-btn {
   border: 2.5px solid var(--mb-ink) !important;
-  background: var(--mb-gloss-pill) 5px 3px / 20px 11.5px no-repeat, var(--mb-grad-navy) !important;
+  background: var(--mb-sheen-dark), var(--mb-grad-navy) !important;
   box-shadow: var(--mb-bevel-navy) !important;
   color: #e6f2ff;
 }
 
-/* Subtle soft gloss on compact currency pills & ribbon so numbers remain razor clear */
 .bs-char-cur-pill,
 .comp-lt-ribbon {
-  background: var(--mb-gloss-soft) 5px 2.5px / 17px 9.5px no-repeat, var(--mb-grad-navy) !important;
-}
-
-.bs-char-nav-btn,
-.bs-char-hanger-pill {
-  background: var(--mb-gloss-pill) 4px 3px / 18px 10.5px no-repeat, var(--mb-grad-navy) !important;
+  background: var(--mb-sheen-card), var(--mb-grad-navy) !important;
 }
 
 /* -------------------------------------------------------------------------
@@ -32068,7 +32050,7 @@ body.is-pc-client .ctrl-key-badge {
 .sq-hdr-btn,
 .comp-chat-send-btn {
   border: 2.5px solid var(--mb-ink) !important;
-  background: var(--mb-gloss-pill) 5px 3.5px / 22px 12.5px no-repeat, var(--mb-grad-cyan) !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-cyan) !important;
   box-shadow: var(--mb-bevel-cyan) !important;
   color: #ffffff !important;
   text-shadow:
@@ -32092,18 +32074,9 @@ body.is-pc-client .ctrl-key-badge {
   text-shadow: none !important;
 }
 
-/* Compact specular pill on tight buttons like Pause / Refresh / Detail */
-.bs-pause-btn,
-.bs-refresh-btn,
-.weather-refresh-btn,
-.comp-ow-detail-btn,
-.comp-partner-plus-btn {
-  background: var(--mb-gloss-pill) 3.5px 2.5px / 15px 9px no-repeat, var(--mb-grad-cyan) !important;
-}
-
 /* Preserve Blazing Fiery 1v1 Pill in Competitive Lobby */
 #view-comp .comp-mode-pill[data-cmode="1v1"].active {
-  background: var(--mb-gloss-pill) 4px 2.5px / 16px 9px no-repeat, linear-gradient(180deg, #ffab2e 0%, #f0481e 58%, #c91828 100%) !important;
+  background: var(--mb-sheen-btn), linear-gradient(180deg, #ffab2e 0%, #f0481e 58%, #c91828 100%) !important;
   border: 2.5px solid var(--mb-ink) !important;
   box-shadow: 0 3.5px 0 #040812, 0 0 16px rgba(255, 104, 24, 0.72), inset 0 2px 0 rgba(255, 244, 184, 0.78), inset 0 -3px 0 #7a0c10 !important;
 }
@@ -32119,7 +32092,7 @@ body.is-pc-client .ctrl-key-badge {
 .cr-modal-bar.bs-exchange-bar,
 .cr-modal-bar.comp-modal-bar {
   background:
-    var(--mb-gloss-pill) 7px 4px / 24px 13px no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.06) 44%, rgba(255, 255, 255, 0) 48%),
     linear-gradient(180deg, #3ee9ff 0%, #0ecaf8 14%, #0d69d8 30%, #0651cc 84%, #00c8f2 95%, #0038ad 100%) !important;
   border-bottom: 3px solid var(--mb-ink) !important;
   box-shadow:
@@ -32154,15 +32127,15 @@ body.is-pc-client .ctrl-key-badge {
 .weather-play-cta,
 .settings-ok-btn {
   border: 2.8px solid var(--mb-ink) !important;
-  background: var(--mb-gloss-pill) 6px 4px / 24px 13.5px no-repeat, var(--mb-grad-gold) !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-gold) !important;
   box-shadow: var(--mb-bevel-gold) !important;
 }
 
-/* Extra-chunky hero bottom lip & wider glossy pill on Main Home PLAY & Chest Vault */
+/* Extra-chunky hero bottom lip on Main Home PLAY & Chest Vault */
 .bs-play-btn,
 .bs-vault-home-btn.has-chests {
   border-width: 3px !important;
-  background: var(--mb-gloss-pill) 7px 4.5px / 28px 15.5px no-repeat, var(--mb-grad-gold) !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-gold) !important;
   box-shadow:
     0 6px 0 var(--mb-ink),
     0 10px 20px rgba(3, 8, 22, 0.45),
@@ -32173,7 +32146,7 @@ body.is-pc-client .ctrl-key-badge {
 
 .bs-vault-home-btn:not(.has-chests) {
   border-width: 3px !important;
-  background: var(--mb-gloss-pill) 7px 4.5px / 26px 14.5px no-repeat, var(--mb-grad-cyan) !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-cyan) !important;
   box-shadow:
     0 6px 0 var(--mb-ink),
     0 10px 20px rgba(3, 8, 22, 0.45),
@@ -32182,10 +32155,10 @@ body.is-pc-client .ctrl-key-badge {
     inset 0 0 0 2px rgba(11, 208, 253, 0.45) !important;
 }
 
-/* Preserve Blazing Competitive PLAY! Fire Gradient + Add Menu Bar Diagonal Gloss Pill */
+/* Preserve Blazing Competitive PLAY! Fire Gradient With Smooth Specular Sheen */
 #view-comp #btn-comp-lobby-start.comp-ob-play-btn:not(.is-locked):not(.is-queueing):not(.is-result-ready):not(.is-duo-ready) {
   border: 3px solid var(--mb-ink) !important;
-  background: var(--mb-gloss-pill) 7px 4.5px / 28px 15.5px no-repeat, linear-gradient(180deg, #fff688 0%, #ffc81a 46%, #ff5e00 92%, #cc3400 100%) !important;
+  background: var(--mb-sheen-btn), linear-gradient(180deg, #fff688 0%, #ffc81a 46%, #ff5e00 92%, #cc3400 100%) !important;
   box-shadow:
     0 6px 0 var(--mb-ink),
     0 0 24px rgba(255, 128, 22, 0.86),
@@ -32196,7 +32169,7 @@ body.is-pc-client .ctrl-key-badge {
 
 #mode-card-comp.comp-main-feature .bs-ev-simple-play.comp {
   border: 2.8px solid var(--mb-ink) !important;
-  background: var(--mb-gloss-pill) 6px 3.5px / 22px 12px no-repeat, linear-gradient(180deg, #fff688 0%, #ffc81a 48%, #ff6406 94%, #c93800 100%) !important;
+  background: var(--mb-sheen-btn), linear-gradient(180deg, #fff688 0%, #ffc81a 48%, #ff6406 94%, #c93800 100%) !important;
   box-shadow:
     0 4px 0 var(--mb-ink),
     0 0 18px rgba(255, 148, 28, 0.72),
@@ -32225,7 +32198,7 @@ body.is-pc-client .ctrl-key-badge {
 .item-action-btn.done,
 .comp-ob-play-btn.is-duo-ready {
   border: 2.5px solid var(--mb-ink) !important;
-  background: var(--mb-gloss-pill) 5px 3.5px / 21px 12px no-repeat, var(--mb-grad-green) !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-green) !important;
   box-shadow: var(--mb-bevel-green) !important;
 }
 
@@ -32240,7 +32213,7 @@ body.is-pc-client .ctrl-key-badge {
 #char-skins-overlay .bs-buy-btn.equip,
 #char-skins-overlay .bs-buy-btn.mileage {
   border: 2.5px solid var(--mb-ink) !important;
-  background: var(--mb-gloss-pill) 5px 3.5px / 21px 12px no-repeat, var(--mb-grad-purple) !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-purple) !important;
   box-shadow: var(--mb-bevel-purple) !important;
   color: #ffffff !important;
 }
@@ -32254,7 +32227,7 @@ body.is-pc-client .ctrl-key-badge {
 .bs-pause-action.danger,
 .ow-qb-cancel {
   border: 2.5px solid var(--mb-ink) !important;
-  background: var(--mb-gloss-pill) 4px 2.5px / 15px 9px no-repeat, var(--mb-grad-red) !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-red) !important;
   box-shadow: var(--mb-bevel-red) !important;
   color: #ffffff !important;
 }
@@ -32262,7 +32235,7 @@ body.is-pc-client .ctrl-key-badge {
 .comp-ob-stack-btn.silver,
 .login-provider-btn.google {
   border: 2.5px solid var(--mb-ink) !important;
-  background: var(--mb-gloss-pill) 6px 3.5px / 22px 12px no-repeat, var(--mb-grad-ice) !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-ice) !important;
   box-shadow: var(--mb-bevel-ice) !important;
   color: #0b1a38 !important;
 }
@@ -32305,7 +32278,7 @@ body.is-pc-client .ctrl-key-badge {
 .cr-modal .att-day-cell {
   border: 2.5px solid var(--mb-ink) !important;
   background:
-    var(--mb-gloss-soft) 5px 3px / 18px 10px no-repeat,
+    var(--mb-sheen-card),
     linear-gradient(180deg, #294286 0%, #1c2f66 22%, #152452 84%, #0e193d 100%) !important;
   box-shadow:
     0 4px 0 var(--mb-ink),
@@ -32324,12 +32297,12 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 .bs-ev-simple-head.normal {
-  background: var(--mb-gloss-pill) 7px 4px / 24px 13px no-repeat, var(--mb-grad-gold) !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-gold) !important;
   border-bottom: 2.8px solid var(--mb-ink) !important;
 }
 
 .bs-ev-simple-head.today {
-  background: var(--mb-gloss-pill) 7px 4px / 24px 13px no-repeat, var(--mb-grad-cyan) !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-cyan) !important;
   border-bottom: 2.8px solid var(--mb-ink) !important;
 }
 
@@ -32362,7 +32335,7 @@ body.is-pc-client .ctrl-key-badge {
 .tut-run-step-pill,
 .ow-queue-bar {
   border: 2.5px solid var(--mb-ink) !important;
-  background: var(--mb-gloss-soft) 5px 2.5px / 16px 9px no-repeat, var(--mb-grad-navy) !important;
+  background: var(--mb-sheen-card), var(--mb-grad-navy) !important;
   box-shadow:
     0 3.5px 0 var(--mb-ink),
     inset 0 2px 0 rgba(126, 176, 255, 0.42),
