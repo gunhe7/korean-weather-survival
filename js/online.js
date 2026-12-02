@@ -581,6 +581,7 @@ window.OnlineService = (function () {
 
     src.gold = clampInt(src.gold, 0, 50000000, 0);
     src.gems = clampInt(src.gems, 0, 5000000, 0);
+    src.pp = clampInt(src.pp, 0, 5000000, 0);
     src.trophies = clampInt(src.trophies, 0, 50000, 0);
     src.bestScore = clampInt(src.bestScore, 0, 4999990, 0);
     src.bestYear = clampInt(src.bestYear, 1, 999, 1);
@@ -598,10 +599,11 @@ window.OnlineService = (function () {
     src.mileage = clampInt(src.mileage, 0, 1000000, 0);
     src.selectedChar = sanitizeSafeText(src.selectedChar || 'umbrella_master', 40) || 'umbrella_master';
 
+    const maxCharLv = (window.DATA && Number(window.DATA.MAX_CHAR_LEVEL)) || 10;
     if (src.charLevels && typeof src.charLevels === 'object') {
       const cleanLv = {};
       Object.keys(src.charLevels).forEach((k) => {
-        cleanLv[k] = clampInt(src.charLevels[k], 1, 5, 1);
+        cleanLv[k] = clampInt(src.charLevels[k], 1, maxCharLv, 1);
       });
       src.charLevels = cleanLv;
     }

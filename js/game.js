@@ -737,6 +737,9 @@
     const auth = save.auth;
     if (ONLINE && auth && auth.loggedIn && ONLINE.isRankedProvider(auth.provider) && auth.uid) {
       if (!opts.forceCloud && cloudHydratedUid !== auth.uid) {
+        if (immediateCloud && !cloudSyncInFlight && typeof syncAccountWithCloud === 'function') {
+          try { syncAccountWithCloud(auth, { silent: true }); } catch {}
+        }
         return;
       }
       if (cloudSaveTimer) {
@@ -5030,11 +5033,16 @@
     if (!raw || typeof raw !== 'object') return false;
     const skins = Array.isArray(raw.unlockedSkins) ? raw.unlockedSkins : (raw.unlockedSkins ? Object.values(raw.unlockedSkins) : []);
     const chars = Array.isArray(raw.unlockedChars) ? raw.unlockedChars : (raw.unlockedChars ? Object.values(raw.unlockedChars) : []);
+    const hasCharUpgrades = Boolean(
+      raw.charLevels && typeof raw.charLevels === 'object' &&
+      Object.values(raw.charLevels).some((lv) => (Number(lv) || 1) > 1)
+    );
     return Boolean(
       (Number(raw.playCount) || 0) > 0 ||
       (Number(raw.bestScore) || 0) > 0 ||
       skins.length > 0 ||
       chars.length > 1 ||
+      hasCharUpgrades ||
       (Number(raw.gems) || 0) > 0 ||
       (Number(raw.pp) || 0) > 0 ||
       (Number(raw.gold) || 0) > 80 ||
@@ -5047,10 +5055,14 @@
     if (!s) return 0;
     const cb = s.chestBag || {};
     const bagWeight = (cb.wood || 0) * 80 + (cb.silver || 0) * 180 + (cb.gold || 0) * 400 + (cb.diamond || 0) * 900;
+    const charLvSteps = s.charLevels && typeof s.charLevels === 'object'
+      ? Object.values(s.charLevels).reduce((acc, lv) => acc + Math.max(0, (Number(lv) || 1) - 1), 0)
+      : 0;
     return (s.bestScore || 0)
       + (s.playCount || 0) * 120
       + (s.unlockedSkins ? s.unlockedSkins.length : 0) * 600
       + (s.unlockedChars ? Math.max(0, s.unlockedChars.length - 1) : 0) * 500
+      + charLvSteps * 300
       + (s.gold || 0)
       + (s.pp || 0) * 3
       + (s.gems || 0) * 15

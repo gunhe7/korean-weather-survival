@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#0d2147" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=20261121hd21" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png?v=20261121hd21" />
-  <link rel="manifest" href="manifest.json?v=20261121hd188" />
+  <link rel="manifest" href="manifest.json?v=20261121hd189" />
   <title>한국 날씨에서 살아남기</title>
   <link rel="preload" as="image" href="assets/studio/yagun_left.png?v=20261121hd59" />
   <link rel="preload" as="image" href="assets/studio/yagun_right.png?v=20261121hd59" />
@@ -2559,17 +2559,17 @@
   <script src="js/weather-live.js?v=20261121hd175"></script>
   <script src="js/audio.js?v=20261121hd186"></script>
   <script src="js/studio-intro.js?v=20261121hd156"></script>
-  <script src="js/online.js?v=20261121hd165"></script>
+  <script src="js/online.js?v=20261121hd189"></script>
   <script src="js/renderer.js?v=20261121hd175"></script>
-  <script src="js/game.js?v=20261121hd187"></script>
+  <script src="js/game.js?v=20261121hd189"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd188') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd188');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd189') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd189');
         } catch {}
         swReloading = true;
         location.reload();
