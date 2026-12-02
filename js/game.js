@@ -1379,8 +1379,11 @@
 
     iapOverlay: document.getElementById('iap-overlay'),
     btnCloseIap: document.getElementById('btn-close-iap'),
+    iapBarTitle: document.getElementById('iap-bar-title'),
+    iapHeroImg: document.getElementById('iap-hero-img'),
     iapPackName: document.getElementById('iap-pack-name'),
     iapPackGems: document.getElementById('iap-pack-gems'),
+    iapGoldPerks: document.getElementById('iap-gold-perks'),
     iapPackPrice: document.getElementById('iap-pack-price'),
     iapPayNote: document.getElementById('iap-pay-note'),
     btnIapCancel: document.getElementById('btn-iap-cancel'),
@@ -1416,9 +1419,23 @@
     spSeasonTimer: document.getElementById('sp-season-timer'),
     btnSpTabRewards: document.getElementById('btn-sp-tab-rewards'),
     btnSpTabMissions: document.getElementById('btn-sp-tab-missions'),
+    btnSpTabShowcase: document.getElementById('btn-sp-tab-showcase'),
     spMissionDot: document.getElementById('sp-mission-dot'),
     spRewardsPane: document.getElementById('sp-rewards-pane'),
     spMissionsPane: document.getElementById('sp-missions-pane'),
+    spShowcasePane: document.getElementById('sp-showcase-pane'),
+    btnSpRailPreview: document.getElementById('btn-sp-rail-preview'),
+    spRailHeroAura: document.getElementById('sp-rail-hero-aura'),
+    spRailHeroSprite: document.getElementById('sp-rail-hero-sprite'),
+    btnSpJumpFinal: document.getElementById('btn-sp-jump-final'),
+    spShowcaseCanvas: document.getElementById('sp-showcase-canvas'),
+    btnSpScCinematic: document.getElementById('btn-sp-sc-cinematic'),
+    spScModeCaption: document.getElementById('sp-sc-mode-caption'),
+    spScLootGrid: document.getElementById('sp-sc-loot-grid'),
+    btnSpScBuyGold: document.getElementById('btn-sp-sc-buy-gold'),
+    spScOwnedBar: document.getElementById('sp-sc-owned-bar'),
+    spScOwnedTxt: document.getElementById('sp-sc-owned-txt'),
+    btnSpScGoRewards: document.getElementById('btn-sp-sc-go-rewards'),
     btnSpMsubDaily: document.getElementById('btn-sp-msub-daily'),
     btnSpMsubWeekly: document.getElementById('btn-sp-msub-weekly'),
     btnSpMsubGold: document.getElementById('btn-sp-msub-gold'),
@@ -1862,7 +1879,10 @@
       }
       if (el.gachaRevealStatus) {
         const dupMil = typeof entry.dupMileage === 'number' ? entry.dupMileage : 1;
-        if (entry.isNew === false) {
+        if (entry.previewLabel) {
+          el.gachaRevealStatus.textContent = entry.previewLabel;
+          el.gachaRevealStatus.className = 'grv-status-pill';
+        } else if (entry.isNew === false) {
           el.gachaRevealStatus.textContent = `중복 +${dupMil}M`;
           el.gachaRevealStatus.className = 'grv-status-pill dup';
         } else {
@@ -4138,7 +4158,7 @@
     const completedLockedGold = sp.goldUnlocked ? [] : getClaimablePassGoldMissions(true);
     const readyMissions = [...readyDaily, ...readyWeekly, ...readyGold];
     const totalClaimable = unclaimed.length + prog.bonusClaimable;
-    currentSpTab = currentSpTab === 'missions' ? 'missions' : 'rewards';
+    currentSpTab = (currentSpTab === 'missions' || currentSpTab === 'showcase') ? currentSpTab : 'rewards';
     if (currentSpMissionSubtab !== 'daily' && currentSpMissionSubtab !== 'weekly' && currentSpMissionSubtab !== 'gold') {
       currentSpMissionSubtab = 'daily';
     }
@@ -4151,12 +4171,18 @@
       el.btnSpTabMissions.classList.toggle('active', currentSpTab === 'missions');
       el.btnSpTabMissions.setAttribute('aria-selected', String(currentSpTab === 'missions'));
     }
+    if (el.btnSpTabShowcase) {
+      el.btnSpTabShowcase.classList.toggle('active', currentSpTab === 'showcase');
+      el.btnSpTabShowcase.setAttribute('aria-selected', String(currentSpTab === 'showcase'));
+    }
     if (el.spRewardsPane) el.spRewardsPane.classList.toggle('hidden', currentSpTab !== 'rewards');
     if (el.spMissionsPane) el.spMissionsPane.classList.toggle('hidden', currentSpTab !== 'missions');
+    if (el.spShowcasePane) el.spShowcasePane.classList.toggle('hidden', currentSpTab !== 'showcase');
     if (el.spMissionDot) {
       el.spMissionDot.classList.toggle('hidden', readyMissions.length <= 0);
       el.spMissionDot.textContent = readyMissions.length > 9 ? '9+' : String(readyMissions.length);
     }
+    renderSeasonPassShowcaseInfo(sp, prog);
 
     if (el.spTierPill) {
       el.spTierPill.textContent = prog.isMax ? `Lv.${prog.maxTier} MAX` : `Lv.${prog.tier} / ${prog.maxTier}`;
@@ -4327,14 +4353,27 @@
       const canClaim = reached && !isClaimed && (!isGold || sp.goldUnlocked);
       const needsPass = reached && isGold && !sp.goldUnlocked;
       const isFinal = tierNum === spCfg.maxTier;
+      const isDiamondMilestone = isGold && !isFinal && rw && rw.kind === 'chest' && rw.chest === 'diamond';
 
       const card = document.createElement('div');
-      card.className = `sp-card ${isGold ? 'gold-track' : 'free-track'}${isFinal ? ' tier-final' : ''}${isClaimed ? ' claimed' : (canClaim ? ' ready' : ' locked')}`;
+      card.className = `sp-card ${isGold ? 'gold-track' : 'free-track'}${isFinal ? ' tier-final' : ''}${isDiamondMilestone ? ' tier-milestone' : ''}${isClaimed ? ' claimed' : (canClaim ? ' ready' : ' locked')}`;
       card.innerHTML = `
-        ${isGold && isFinal ? '<span class="sp-final-tag">최종 보상</span>' : ''}
+        ${isGold && isFinal ? '<span class="sp-final-tag">80티어 최종</span>' : ''}
+        ${isGold && isFinal ? '<span class="sp-final-aura-bg" aria-hidden="true"></span>' : ''}
         ${formatSeasonPassIconHtml(rw)}
         <div class="sp-rw-lbl">${rw.label}</div>
       `;
+      if (isGold && isFinal) {
+        const artBox = card.querySelector('.sp-rw-box');
+        if (artBox) {
+          artBox.classList.add('sp-final-previewable');
+          artBox.title = '신화 스킨 얼음황제 미리보기';
+          artBox.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            openSeasonPassShowcase();
+          });
+        }
+      }
       const btn = document.createElement('button');
       btn.type = 'button';
       if (canClaim) {
@@ -4349,6 +4388,10 @@
         btn.className = 'sp-claim-btn locked';
         btn.innerHTML = `${uiIcon('crown', 'xs', 'sp-btn-ico')}<span>골드 필요</span>`;
         btn.onclick = () => openGoldPassPurchase();
+      } else if (isGold && isFinal) {
+        btn.className = 'sp-claim-btn preview-mythic';
+        btn.innerHTML = `${uiIcon('crown', 'xs', 'sp-btn-ico')}<span>미리보기</span>`;
+        btn.onclick = () => openSeasonPassShowcase();
       } else {
         btn.className = 'sp-claim-btn locked-clean';
         btn.innerHTML = `<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Lv.${tierNum}</span>`;
@@ -4447,11 +4490,538 @@
     }
   }
 
+  // ===================== SEASON PASS MYTHIC SKIN LIVE SHOWCASE ENGINE =====================
+  const SP_SHOWCASE_MODES = {
+    run:      '얼음황제 전용 4프레임 질주 & 절대영도 오라',
+    jump:     '만년설 도약 점프 & 빙결 충격파 이펙트',
+    slide:    '초저공 빙판 슬라이드 & 얼음 파편 스파크',
+    umbrella: '전용 [눈꽃 우산] 장착 — 비와 우박을 막아내는 황실 결계',
+    mask:     '전용 [빙결 마스크] 장착 — 미세먼지·바이러스 차단 냉기',
+    shield:   '전용 [빙결 구체 보호막] — 치명적 충돌을 흡수하는 결정 방벽',
+    booster:  '전용 [혜성 부스터] — 은하 서리 추진으로 장애물 돌파!'
+  };
+
+  let spShowcaseMode = 'run';
+  let spShowcaseRaf = 0;
+  let spShowcaseAssets = null;
+  let spShowcaseParticles = null;
+  let spRailLastFrameIdx = -1;
+  let spRailLastAuraIdx = -1;
+  let spLootSummaryBuilt = false;
+
+  function ensureSpShowcaseAssets() {
+    if (spShowcaseAssets) return spShowcaseAssets;
+    const ver = '20261121hd196';
+    const loadImg = (src) => {
+      const im = new Image();
+      im.src = `${src}?v=${ver}`;
+      return im;
+    };
+    spShowcaseAssets = {
+      aura:    Array.from({ length: 6 }, (_, i) => loadImg(`assets/chars/ice_emperor_aura_${i}.png`)),
+      run:     Array.from({ length: 4 }, (_, i) => loadImg(`assets/chars/ice_emperor_run_${i}.png`)),
+      jump:    Array.from({ length: 4 }, (_, i) => loadImg(`assets/chars/ice_emperor_jump_${i}.png`)),
+      slide:   Array.from({ length: 4 }, (_, i) => loadImg(`assets/chars/ice_emperor_slide_${i}.png`)),
+      booster: Array.from({ length: 4 }, (_, i) => loadImg(`assets/chars/ice_emperor_booster_${i}.png`)),
+      umbrella: loadImg('assets/chars/ice_emperor_umbrella.png'),
+      mask:     loadImg('assets/chars/ice_emperor_mask.png'),
+      shield:   loadImg('assets/chars/ice_emperor_shield.png')
+    };
+    spShowcaseParticles = Array.from({ length: 34 }, (_, i) => ({
+      x: ((i * 73) % 100) / 100,
+      y: ((i * 41) % 100) / 100,
+      r: 1.4 + (i % 4) * 0.9,
+      vy: 0.04 + (i % 5) * 0.015,
+      vx: -0.018 + (i % 3) * 0.014,
+      tw: (i * 0.71) % (Math.PI * 2),
+      kind: i % 3 === 0 ? 'star' : 'flake'
+    }));
+    return spShowcaseAssets;
+  }
+
+  function computeGoldPassTotals() {
+    const tiers = (DATA.SEASON_PASS && DATA.SEASON_PASS.tiers) || [];
+    const totals = { gems: 0, gold: 0, tickets: 0, diamondChests: 0, goldChests: 0 };
+    tiers.forEach((row) => {
+      const g = row && row.gold;
+      if (!g) return;
+      if (g.kind === 'gems') totals.gems += g.amount || 0;
+      else if (g.kind === 'gold') totals.gold += g.amount || 0;
+      else if (g.kind === 'ticket') totals.tickets += g.amount || 0;
+      else if (g.kind === 'chest') {
+        if (g.chest === 'diamond') totals.diamondChests += g.amount || 0;
+        else if (g.chest === 'gold') totals.goldChests += g.amount || 0;
+      }
+    });
+    return totals;
+  }
+
+  function renderSeasonPassShowcaseInfo(sp, prog) {
+    if (el.spScLootGrid && !spLootSummaryBuilt) {
+      const tot = computeGoldPassTotals();
+      const diaIcon = (DATA.CHESTS && DATA.CHESTS.diamond && DATA.CHESTS.diamond.icon) || 'assets/ui/chest_diamond.png';
+      const goldIcon = (DATA.CHESTS && DATA.CHESTS.gold && DATA.CHESTS.gold.icon) || 'assets/ui/chest_gold.png';
+      el.spScLootGrid.innerHTML = `
+        <div class="sp-sc-loot-pill gem">${uiIcon('gem', 'xs')}<span>보석 <strong>${tot.gems.toLocaleString('ko-KR')}</strong></span></div>
+        <div class="sp-sc-loot-pill ticket">${uiIcon('ticket', 'xs')}<span>뽑기권 <strong>${tot.tickets.toLocaleString('ko-KR')}장</strong></span></div>
+        <div class="sp-sc-loot-pill dia"><img src="${diaIcon}?v=${ASSET_VER}" alt="" class="sp-sc-mini-art" /><span>다이아 상자 <strong>${tot.diamondChests}개</strong></span></div>
+        <div class="sp-sc-loot-pill gchest"><img src="${goldIcon}?v=${ASSET_VER}" alt="" class="sp-sc-mini-art" /><span>골드 상자 <strong>${tot.goldChests}개</strong></span></div>
+        <div class="sp-sc-loot-pill coin">${uiIcon('coin', 'xs')}<span>골드 <strong>${tot.gold.toLocaleString('ko-KR')} G</strong></span></div>
+        <div class="sp-sc-loot-pill skin">${uiIcon('crown', 'xs')}<span>신화 스킨 <strong>얼음황제</strong></span></div>
+      `;
+      spLootSummaryBuilt = true;
+    }
+    if (el.btnSpScBuyGold) el.btnSpScBuyGold.classList.toggle('hidden', Boolean(sp.goldUnlocked));
+    if (el.spScOwnedBar) el.spScOwnedBar.classList.toggle('hidden', !sp.goldUnlocked);
+    if (el.spScOwnedTxt && sp.goldUnlocked) {
+      const rem = Math.max(0, (prog.maxTier || 80) - (prog.tier || 0));
+      el.spScOwnedTxt.textContent = rem <= 0
+        ? '골드 패스 완료 · 신화 얼음황제 달성!'
+        : `골드 패스 활성 중 · 80티어까지 ${rem}티어 남음`;
+    }
+    syncSpShowcaseModeButtons();
+  }
+
+  function syncSpShowcaseModeButtons() {
+    document.querySelectorAll('.sp-sc-act-btn[data-sc-mode], .sp-sc-vfx-card[data-sc-mode]').forEach((btn) => {
+      const isAct = btn.getAttribute('data-sc-mode') === spShowcaseMode;
+      btn.classList.toggle('active', isAct);
+    });
+    if (el.spScModeCaption) {
+      el.spScModeCaption.textContent = SP_SHOWCASE_MODES[spShowcaseMode] || SP_SHOWCASE_MODES.run;
+    }
+  }
+
+  function setSpShowcaseMode(mode) {
+    if (!SP_SHOWCASE_MODES[mode]) return;
+    spShowcaseMode = mode;
+    syncSpShowcaseModeButtons();
+  }
+
+  function openSeasonPassShowcase(initialMode = null) {
+    SFX.click();
+    currentSpTab = 'showcase';
+    if (initialMode && SP_SHOWCASE_MODES[initialMode]) {
+      spShowcaseMode = initialMode;
+    }
+    renderSeasonPassModal();
+    startSpShowcaseLoop();
+  }
+
+  function stopSpShowcaseLoop() {
+    if (spShowcaseRaf) {
+      cancelAnimationFrame(spShowcaseRaf);
+      spShowcaseRaf = 0;
+    }
+  }
+
+  function drawShowcaseStar4(ctx, x, y, r, color, alpha, rot) {
+    if (alpha <= 0.02) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot || 0);
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const rad = i % 2 === 0 ? r : r * 0.32;
+      const a = (i * Math.PI) / 4;
+      const px = Math.cos(a) * rad;
+      const py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function renderSpShowcaseFrame(nowMs) {
+    if (!el.seasonPassOverlay || el.seasonPassOverlay.classList.contains('hidden')) {
+      spShowcaseRaf = 0;
+      return;
+    }
+    const assets = ensureSpShowcaseAssets();
+    const t = nowMs * 0.001;
+
+    // 1. Animate compact Ice Emperor spotlight on the Rewards left rail
+    if (currentSpTab === 'rewards' && el.spRailHeroSprite && el.spRailHeroAura) {
+      const runIdx = Math.floor(t * 8.5) % 4;
+      const auraIdx = Math.floor(t * 9.5) % 6;
+      if (runIdx !== spRailLastFrameIdx) {
+        spRailLastFrameIdx = runIdx;
+        el.spRailHeroSprite.src = `assets/chars/ice_emperor_run_${runIdx}.png?v=20261121hd196`;
+      }
+      if (auraIdx !== spRailLastAuraIdx) {
+        spRailLastAuraIdx = auraIdx;
+        el.spRailHeroAura.src = `assets/chars/ice_emperor_aura_${auraIdx}.png?v=20261121hd196`;
+      }
+    }
+
+    // 2. Render full 60fps Ice Emperor Mythic Showcase Canvas
+    if (currentSpTab === 'showcase' && el.spShowcaseCanvas) {
+      const canvas = el.spShowcaseCanvas;
+      const rect = canvas.getBoundingClientRect();
+      const cw = Math.max(220, Math.round(rect.width || 420));
+      const ch = Math.max(150, Math.round(rect.height || 260));
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
+        canvas.width = Math.round(cw * dpr);
+        canvas.height = Math.round(ch * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        // Deep arctic night-royal sky gradient
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, ch);
+        bgGrad.addColorStop(0, '#071333');
+        bgGrad.addColorStop(0.55, '#0d265c');
+        bgGrad.addColorStop(1, '#08183d');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Flowing arctic aurora curtains
+        ctx.save();
+        for (let b = 0; b < 3; b++) {
+          const baseY = ch * (0.18 + b * 0.13);
+          const aurGrad = ctx.createLinearGradient(0, baseY - 40, cw, baseY + 40);
+          if (b === 0) {
+            aurGrad.addColorStop(0, 'rgba(60, 214, 255, 0)');
+            aurGrad.addColorStop(0.35, 'rgba(66, 224, 255, 0.22)');
+            aurGrad.addColorStop(0.68, 'rgba(130, 108, 255, 0.20)');
+            aurGrad.addColorStop(1, 'rgba(255, 214, 84, 0)');
+          } else if (b === 1) {
+            aurGrad.addColorStop(0, 'rgba(116, 98, 255, 0)');
+            aurGrad.addColorStop(0.5, 'rgba(98, 232, 255, 0.16)');
+            aurGrad.addColorStop(1, 'rgba(116, 98, 255, 0)');
+          } else {
+            aurGrad.addColorStop(0, 'rgba(255, 216, 86, 0)');
+            aurGrad.addColorStop(0.5, 'rgba(255, 220, 106, 0.13)');
+            aurGrad.addColorStop(1, 'rgba(90, 220, 255, 0)');
+          }
+          ctx.fillStyle = aurGrad;
+          ctx.beginPath();
+          ctx.moveTo(0, baseY + 34);
+          for (let x = 0; x <= cw; x += 24) {
+            const wave = Math.sin(x * 0.015 + t * (0.9 + b * 0.35) + b * 1.7) * (14 + b * 4);
+            ctx.lineTo(x, baseY + wave);
+          }
+          ctx.lineTo(cw, baseY + 46);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Central glacial-gold spotlight halo
+        const cx = cw * 0.5;
+        const groundY = ch * 0.80;
+        const haloGrad = ctx.createRadialGradient(cx, ch * 0.48, 12, cx, ch * 0.48, Math.min(cw, ch) * 0.52);
+        haloGrad.addColorStop(0, spShowcaseMode === 'booster' ? 'rgba(136, 118, 255, 0.44)' : 'rgba(92, 226, 255, 0.34)');
+        haloGrad.addColorStop(0.52, 'rgba(64, 146, 255, 0.14)');
+        haloGrad.addColorStop(1, 'rgba(8, 24, 61, 0)');
+        ctx.fillStyle = haloGrad;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Rising crystalline light rays behind podium
+        ctx.save();
+        for (let r = -2; r <= 2; r++) {
+          const rx = cx + r * 32 + Math.sin(t * 0.8 + r) * 8;
+          const beamGrad = ctx.createLinearGradient(rx, groundY, rx, ch * 0.08);
+          beamGrad.addColorStop(0, 'rgba(116, 232, 255, 0.16)');
+          beamGrad.addColorStop(1, 'rgba(116, 232, 255, 0)');
+          ctx.fillStyle = beamGrad;
+          ctx.beginPath();
+          ctx.moveTo(rx - 10, groundY);
+          ctx.lineTo(rx - 26, ch * 0.08);
+          ctx.lineTo(rx + 26, ch * 0.08);
+          ctx.lineTo(rx + 10, groundY);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Falling twinkling snow & diamond frost stars
+        if (spShowcaseParticles) {
+          spShowcaseParticles.forEach((p) => {
+            const px = ((p.x + t * p.vx + 10) % 1) * cw;
+            const py = ((p.y + t * p.vy) % 1) * ch;
+            const tw = 0.45 + 0.55 * Math.sin(t * 3.1 + p.tw);
+            if (p.kind === 'star') {
+              drawShowcaseStar4(ctx, px, py, p.r * 2.1, '#d8f6ff', tw * 0.85, t * 0.8 + p.tw);
+            } else {
+              ctx.save();
+              ctx.globalAlpha = tw * 0.72;
+              ctx.fillStyle = '#e8faff';
+              ctx.beginPath();
+              ctx.arc(px, py, p.r, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          });
+        }
+
+        // Royal Frost Dais Platform
+        const daisRx = Math.min(cw * 0.34, 138);
+        const daisRy = Math.max(18, ch * 0.085);
+        ctx.save();
+        const daisGlow = ctx.createRadialGradient(cx, groundY, 10, cx, groundY, daisRx * 1.25);
+        daisGlow.addColorStop(0, 'rgba(98, 234, 255, 0.50)');
+        daisGlow.addColorStop(0.6, 'rgba(64, 150, 255, 0.22)');
+        daisGlow.addColorStop(1, 'rgba(8, 24, 61, 0)');
+        ctx.fillStyle = daisGlow;
+        ctx.beginPath();
+        ctx.ellipse(cx, groundY + 4, daisRx * 1.25, daisRy * 1.45, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const padGrad = ctx.createLinearGradient(cx, groundY - daisRy, cx, groundY + daisRy);
+        padGrad.addColorStop(0, '#5ee4ff');
+        padGrad.addColorStop(0.5, '#1d75d8');
+        padGrad.addColorStop(1, '#0e347a');
+        ctx.fillStyle = padGrad;
+        ctx.strokeStyle = '#ffd966';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(cx, groundY, daisRx, daisRy, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Inner pulsing frost rune ring
+        ctx.strokeStyle = 'rgba(210, 248, 255, 0.65)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([8, 6]);
+        ctx.lineDashOffset = -t * 18;
+        ctx.beginPath();
+        ctx.ellipse(cx, groundY, daisRx * 0.72, daisRy * 0.68, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Compute motion & sprite frame per preview mode
+        const sprSize = Math.min(cw * 0.36, ch * 0.58, 156);
+        let charX = cx;
+        let charY = groundY - sprSize * 0.44;
+        let tilt = 0;
+        let spriteImg = assets.run[Math.floor(t * 9.5) % 4];
+        let shadowScale = 1;
+
+        if (spShowcaseMode === 'jump') {
+          const phase = (t * 1.35) % 1;
+          const arc = Math.sin(phase * Math.PI);
+          const lift = arc * Math.min(62, ch * 0.24);
+          charY -= lift;
+          shadowScale = 1 - arc * 0.38;
+          const jf = Math.min(3, Math.floor(phase * 4));
+          spriteImg = assets.jump[jf];
+          // Takeoff icy shockwave ring
+          if (phase < 0.35) {
+            const pNorm = phase / 0.35;
+            ctx.save();
+            ctx.strokeStyle = `rgba(148, 242, 255, ${(1 - pNorm) * 0.85})`;
+            ctx.lineWidth = 2.6 * (1 - pNorm * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(cx, groundY, daisRx * (0.3 + pNorm * 0.85), daisRy * (0.3 + pNorm * 0.85), 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        } else if (spShowcaseMode === 'slide') {
+          charY = groundY - sprSize * 0.34;
+          spriteImg = assets.slide[Math.floor(t * 10) % 4];
+          // Ice skid sparks behind slide
+          for (let s = 0; s < 8; s++) {
+            const spP = ((t * 2.2 + s * 0.125) % 1);
+            const sx = cx - sprSize * 0.16 - spP * (cw * 0.26);
+            const sy = groundY - 4 - Math.sin(spP * Math.PI) * (12 + (s % 3) * 8);
+            drawShowcaseStar4(ctx, sx, sy, 4.5 * (1 - spP * 0.5), s % 2 ? '#aef5ff' : '#ffffff', 1 - spP, spP * 4);
+          }
+        } else {
+          // Run / Umbrella / Mask / Shield / Booster smooth sprint bounce
+          const bounce = Math.abs(Math.sin(t * 9.5)) * 5;
+          charY -= bounce;
+          if (spShowcaseMode === 'booster') {
+            charX = cx + 14;
+            tilt = 0.08;
+            spriteImg = assets.run[Math.floor(t * 14) % 4];
+          }
+        }
+
+        // Ground contact shadow
+        ctx.save();
+        ctx.fillStyle = 'rgba(4, 12, 34, 0.52)';
+        ctx.beginPath();
+        ctx.ellipse(charX, groundY - 2, sprSize * 0.26 * shadowScale, sprSize * 0.08 * shadowScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Speed wind lines for run & booster modes
+        if (spShowcaseMode === 'run' || spShowcaseMode === 'booster') {
+          const lineCount = spShowcaseMode === 'booster' ? 14 : 7;
+          const speed = spShowcaseMode === 'booster' ? 2.4 : 1.15;
+          ctx.save();
+          for (let i = 0; i < lineCount; i++) {
+            const lp = (t * speed + i * 0.17) % 1;
+            const lx = cw * (1.05 - lp * 1.25);
+            const ly = ch * (0.2 + ((i * 29) % 58) / 100);
+            const len = spShowcaseMode === 'booster' ? (42 + (i % 3) * 24) : (22 + (i % 3) * 14);
+            ctx.strokeStyle = i % 2 === 0 ? 'rgba(130, 240, 255, 0.45)' : 'rgba(166, 134, 255, 0.38)';
+            ctx.lineWidth = spShowcaseMode === 'booster' ? 2.4 : 1.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(lx, ly);
+            ctx.lineTo(lx + len, ly);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 6-Frame Animated Mythic Aura behind Ice Emperor
+        const auraImg = assets.aura[Math.floor(t * 10) % 6];
+        if (auraImg && auraImg.complete && auraImg.naturalWidth > 0) {
+          const auraPulse = 1 + Math.sin(t * 4.2) * 0.045;
+          const auraSz = sprSize * 1.38 * auraPulse;
+          ctx.save();
+          ctx.globalAlpha = 0.92;
+          ctx.drawImage(auraImg, charX - auraSz * 0.5, charY - auraSz * 0.5, auraSz, auraSz);
+          ctx.restore();
+        }
+
+        // Exclusive Booster Comet Jet behind character
+        if (spShowcaseMode === 'booster') {
+          const bImg = assets.booster[Math.floor(t * 14) % 4];
+          if (bImg && bImg.complete && bImg.naturalWidth > 0) {
+            const bw = sprSize * 1.45;
+            const bh = bw * (bImg.naturalHeight / Math.max(1, bImg.naturalWidth));
+            ctx.save();
+            ctx.globalAlpha = 0.96;
+            ctx.drawImage(bImg, charX - bw * 0.88, charY - bh * 0.48, bw, bh);
+            ctx.restore();
+          }
+        }
+
+        // Draw Ice Emperor Character Sprite
+        if (spriteImg && spriteImg.complete && spriteImg.naturalWidth > 0) {
+          ctx.save();
+          ctx.translate(charX, charY);
+          if (tilt) ctx.rotate(tilt);
+          ctx.drawImage(spriteImg, -sprSize * 0.5, -sprSize * 0.5, sprSize, sprSize);
+
+          // Exclusive Frost Mask overlay aligned to face
+          if (spShowcaseMode === 'mask' && assets.mask && assets.mask.complete && assets.mask.naturalWidth > 0) {
+            const mw = sprSize * 0.36;
+            const mh = mw * (assets.mask.naturalHeight / Math.max(1, assets.mask.naturalWidth));
+            ctx.drawImage(assets.mask, sprSize * 0.01, -sprSize * 0.03, mw, mh);
+          }
+
+          // Exclusive Snowflake Royal Umbrella overhead
+          if (spShowcaseMode === 'umbrella' && assets.umbrella && assets.umbrella.complete && assets.umbrella.naturalWidth > 0) {
+            const uw = sprSize * 0.86;
+            const uh = uw * (assets.umbrella.naturalHeight / Math.max(1, assets.umbrella.naturalWidth));
+            ctx.save();
+            ctx.translate(sprSize * 0.14, -sprSize * 0.48);
+            ctx.rotate(-0.14 + Math.sin(t * 5) * 0.04);
+            ctx.drawImage(assets.umbrella, -uw * 0.5, -uh * 0.5, uw, uh);
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        // Umbrella Mode: Shimmering ice rain droplets deflecting off canopy
+        if (spShowcaseMode === 'umbrella') {
+          ctx.save();
+          for (let d = 0; d < 16; d++) {
+            const rp = (t * 1.65 + d * 0.19) % 1;
+            const rx = cw * (0.14 + ((d * 37) % 72) / 100);
+            const ry = rp * groundY;
+            const hitUmbrella = Math.abs(rx - (charX + sprSize * 0.12)) < sprSize * 0.42 && ry > charY - sprSize * 0.84;
+            if (hitUmbrella) {
+              drawShowcaseStar4(ctx, rx, charY - sprSize * 0.82, 4.5, '#aef5ff', 0.85, t * 3 + d);
+            } else {
+              ctx.strokeStyle = 'rgba(146, 232, 255, 0.55)';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(rx, ry);
+              ctx.lineTo(rx - 4, ry + 12);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+
+        // Mask Mode: Swirling cold frost mist clouds sweeping cleanly past
+        if (spShowcaseMode === 'mask') {
+          ctx.save();
+          for (let m = 0; m < 7; m++) {
+            const mp = (t * 0.55 + m * 0.15) % 1;
+            const mx = cw * (1.05 - mp * 1.2);
+            const my = charY + ((m % 3) - 1) * 28 + Math.sin(t * 2 + m) * 10;
+            const mr = 18 + (m % 3) * 10;
+            const mg = ctx.createRadialGradient(mx, my, 2, mx, my, mr);
+            mg.addColorStop(0, 'rgba(176, 245, 255, 0.34)');
+            mg.addColorStop(1, 'rgba(176, 245, 255, 0)');
+            ctx.fillStyle = mg;
+            ctx.beginPath();
+            ctx.arc(mx, my, mr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Exclusive Crystal Shield Sphere overlay + orbiting stars
+        if (spShowcaseMode === 'shield' && assets.shield && assets.shield.complete && assets.shield.naturalWidth > 0) {
+          const shPulse = 1 + Math.sin(t * 5) * 0.035;
+          const shSz = sprSize * 1.30 * shPulse;
+          ctx.save();
+          ctx.globalAlpha = 0.92;
+          ctx.drawImage(assets.shield, charX - shSz * 0.5, charY - shSz * 0.5, shSz, shSz);
+          ctx.restore();
+          for (let k = 0; k < 4; k++) {
+            const ang = t * 2.2 + (k * Math.PI) / 2;
+            const ox = charX + Math.cos(ang) * (shSz * 0.48);
+            const oy = charY + Math.sin(ang) * (shSz * 0.44);
+            drawShowcaseStar4(ctx, ox, oy, 6.5, '#ffffff', 0.9, ang);
+          }
+        }
+
+        ctx.restore();
+      }
+    }
+
+    spShowcaseRaf = requestAnimationFrame(renderSpShowcaseFrame);
+  }
+
+  function startSpShowcaseLoop() {
+    ensureSpShowcaseAssets();
+    if (!spShowcaseRaf) {
+      spShowcaseRaf = requestAnimationFrame(renderSpShowcaseFrame);
+    }
+  }
+
+  function playIceEmperorCinematicPreview() {
+    const sk = DATA.getSkinById ? DATA.getSkinById('ice_emperor_mythic') : null;
+    if (!sk) return;
+    SFX.click();
+    playSkinRevealCinematic([{ skin: sk, rarity: 'mythic', previewLabel: '80티어 미리보기' }]);
+  }
+
+  function scrollSeasonPassToFinal() {
+    if (!el.spTrack) return;
+    SFX.click();
+    const finalCol = el.spTrack.querySelector('.sp-col.tier-final');
+    if (finalCol && el.spTrack.scrollTo) {
+      const targetX = Math.max(0, finalCol.offsetLeft - el.spTrack.offsetLeft - 16);
+      el.spTrack.scrollTo({ left: targetX, behavior: 'smooth' });
+    } else {
+      el.spTrack.scrollLeft = el.spTrack.scrollWidth;
+    }
+  }
+
   function openSeasonPassModal() {
     if (!el.seasonPassOverlay) return;
     SFX.click();
     renderSeasonPassModal();
     el.seasonPassOverlay.classList.remove('hidden');
+    startSpShowcaseLoop();
   }
 
   function openGoldPassPurchase() {
@@ -6494,11 +7064,37 @@
     if (!pack || !el.iapOverlay) return;
     SFX.click();
     pendingGemPack = pack;
+    const isGoldPass = Boolean(pack.isGoldPass);
+    el.iapOverlay.classList.toggle('gold-pass-mode', isGoldPass);
+    if (el.iapBarTitle) {
+      el.iapBarTitle.innerHTML = isGoldPass
+        ? `${uiIcon('crown', 'sm')} 시즌 1 골드 패스 활성화`
+        : `${uiIcon('gem', 'sm')} 보석 스토어 결제`;
+    }
+    if (el.iapHeroImg) {
+      el.iapHeroImg.src = isGoldPass
+        ? 'assets/chars/port_ice_emperor.png?v=20261121hd196'
+        : 'assets/icons/ico_gem.svg?v=20261121hd156';
+      el.iapHeroImg.classList.toggle('iap-gold-hero-portrait', isGoldPass);
+    }
     if (el.iapPackName) el.iapPackName.textContent = pack.name;
     if (el.iapPackGems) {
-      el.iapPackGems.innerHTML = pack.isGoldPass
-        ? `${uiIcon('crown', 'sm')} 골드 패스 활성화 + 즉시 3티어(300 XP) · 골드 전용 주간 미션 · 무지개 프리즘 닉네임 · 최종 신화 스킨 [얼음황제]`
+      el.iapPackGems.innerHTML = isGoldPass
+        ? `${uiIcon('crown', 'sm')} <span>80티어 신화 스킨 [얼음황제] &amp; 골드 보상 트랙 전체 해금</span>`
         : `+${pack.gems.toLocaleString('ko-KR')} ${uiIcon('gem', 'sm')} 즉시 지급`;
+    }
+    if (el.iapGoldPerks) {
+      el.iapGoldPerks.classList.toggle('hidden', !isGoldPass);
+      if (isGoldPass) {
+        el.iapGoldPerks.innerHTML = `
+          <div class="iap-perk-row">${uiIcon('check', 'xs')}<span>구매 즉시 <strong>+300 XP (3티어 바로 상승)</strong></span></div>
+          <div class="iap-perk-row">${uiIcon('check', 'xs')}<span>골드 패스 전용 주간 미션 <strong>매주 +2,400 XP</strong></span></div>
+          <div class="iap-perk-row">${uiIcon('check', 'xs')}<span>프로필 <strong class="nick-rainbow">무지개 프리즘 닉네임</strong> 해금</span></div>
+          <div class="iap-perk-row">${uiIcon('check', 'xs')}<span>80티어 <strong>신화 스킨 얼음황제</strong> + 보석·다이아 상자 대량 획득</span></div>
+        `;
+      } else {
+        el.iapGoldPerks.innerHTML = '';
+      }
     }
     if (el.iapPackPrice) el.iapPackPrice.textContent = `₩${pack.krwPrice.toLocaleString('ko-KR')}`;
     const isNativeApp = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -6506,13 +7102,15 @@
       el.iapPayNote.innerHTML = isNativeApp
         ? `Google Play / App Store 공식 인앱 결제 · 상품ID: ${pack.productId}`
         : (
-          pack.isGoldPass
+          isGoldPass
             ? '스토어 결제 연동 규격 (₩9,900) · 웹 미리보기에서는 테스트 결제로 골드 패스가 활성화됩니다.'
             : `스토어 결제 연동 규격 (100${uiIcon('gem', 'xs')} = ₩1,000) · 웹 미리보기에서는 테스트 결제로 보석이 지급됩니다.`
         );
     }
     if (el.btnIapConfirm) {
-      el.btnIapConfirm.textContent = `₩${pack.krwPrice.toLocaleString('ko-KR')} 결제하기`;
+      el.btnIapConfirm.textContent = isGoldPass
+        ? `₩${pack.krwPrice.toLocaleString('ko-KR')} 골드 패스 활성화`
+        : `₩${pack.krwPrice.toLocaleString('ko-KR')} 결제하기`;
     }
     el.iapOverlay.classList.remove('hidden');
   }
@@ -17322,6 +17920,7 @@
       el.btnCloseSeasonPass.addEventListener('click', () => {
         SFX.click();
         closeSeasonPassSkipModal();
+        stopSpShowcaseLoop();
         if (el.seasonPassOverlay) el.seasonPassOverlay.classList.add('hidden');
       });
     }
@@ -17329,6 +17928,7 @@
       el.seasonPassOverlay.addEventListener('click', (e) => {
         if (e.target === el.seasonPassOverlay) {
           closeSeasonPassSkipModal();
+          stopSpShowcaseLoop();
           el.seasonPassOverlay.classList.add('hidden');
         }
       });
@@ -17376,6 +17976,7 @@
         SFX.click();
         currentSpTab = 'rewards';
         renderSeasonPassModal();
+        startSpShowcaseLoop();
       });
     }
     if (el.btnSpTabMissions) {
@@ -17394,6 +17995,40 @@
         renderSeasonPassModal();
       });
     }
+    if (el.btnSpTabShowcase) {
+      el.btnSpTabShowcase.addEventListener('click', () => {
+        if (currentSpTab === 'showcase') return;
+        openSeasonPassShowcase();
+      });
+    }
+    if (el.btnSpRailPreview) {
+      el.btnSpRailPreview.addEventListener('click', () => openSeasonPassShowcase());
+    }
+    if (el.btnSpJumpFinal) {
+      el.btnSpJumpFinal.addEventListener('click', scrollSeasonPassToFinal);
+    }
+    if (el.btnSpScCinematic) {
+      el.btnSpScCinematic.addEventListener('click', playIceEmperorCinematicPreview);
+    }
+    if (el.btnSpScBuyGold) {
+      el.btnSpScBuyGold.addEventListener('click', openGoldPassPurchase);
+    }
+    if (el.btnSpScGoRewards) {
+      el.btnSpScGoRewards.addEventListener('click', () => {
+        SFX.click();
+        currentSpTab = 'rewards';
+        renderSeasonPassModal();
+        startSpShowcaseLoop();
+      });
+    }
+    document.querySelectorAll('.sp-sc-act-btn[data-sc-mode], .sp-sc-vfx-card[data-sc-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-sc-mode');
+        if (!mode) return;
+        SFX.click();
+        setSpShowcaseMode(mode);
+      });
+    });
     const bindSpMissionSubtab = (btnEl, subKey) => {
       if (!btnEl) return;
       btnEl.addEventListener('click', () => {
