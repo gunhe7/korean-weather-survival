@@ -36506,6 +36506,237 @@ body.is-pc-client .ctrl-key-badge {
   }
 }
 
+/* =========================================================================
+   MYTHIC SKIN SIGNATURE THEME: LUXURIOUS CRIMSON-RED RAINBOW PRISM (v211)
+   Deep imperial ruby-crimson core refracting smooth rose-gold & opal prism
+   ========================================================================= */
+:root {
+  --mythic-prism-ribbon: linear-gradient(
+    112deg,
+    #8c061c 0%,
+    #d40e2a 18%,
+    #ff2e4c 33%,
+    #ff8c38 46%,
+    #ffe078 53%,
+    #ff2e63 64%,
+    #a81058 77%,
+    #5cd8ff 86%,
+    #d40e2a 100%
+  );
+  --mythic-prism-surface: linear-gradient(
+    130deg,
+    #5c0414 0%,
+    #9c0a24 24%,
+    #c71432 42%,
+    #8f1242 62%,
+    #660828 80%,
+    #400310 100%
+  );
+  --mythic-prism-sheen: linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 198, 120, 0.20) 32%,
+    rgba(255, 108, 148, 0.24) 48%,
+    rgba(116, 234, 255, 0.20) 62%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  --mythic-prism-text: linear-gradient(
+    96deg,
+    #ff4d63 0%,
+    #ffad5c 24%,
+    #fff1b8 42%,
+    #ff5488 62%,
+    #82ecff 82%,
+    #ff4d63 100%
+  );
+}
+
+@keyframes mythicCrimsonPrismFlow {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Inline Mythic Prism Text (Probability Table, Labels) */
+.mythic-prism-txt {
+  display: inline-block;
+  font-weight: 900;
+  background: var(--mythic-prism-text);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mythicCrimsonPrismFlow 4.2s ease-in-out infinite;
+  filter: drop-shadow(0 1px 0 rgba(40, 2, 10, 0.8));
+}
+
+/* 1. Mythic Ribbons, Pills, Badges & Section Headers */
+.skin-rar-pill.rar-mythic,
+.gacha-rc-rar.rar-mythic,
+.gr-chip.mythic,
+#view-shop .bs-gacha-screen .gr-chip.mythic,
+.bs-offer-ribbon.skin-rar-rib.rar-mythic,
+#char-skins-overlay .bs-offer-ribbon.skin-rar-rib.rar-mythic,
+.sp-sc-mythic-pill,
+.gacha-reveal-overlay.rar-mythic .grv-tier-ribbon,
+#detail-hero-stage.bs-char-arena.skin-rar-mythic .bs-char-ribbon,
+.bs-shop-sec-head.mythic,
+#view-shop .bs-shop-sec-head.mythic,
+#skin-exchange-overlay .bs-shop-sec-head.mythic,
+.sp-sc-loot-pill.skin {
+  background: var(--mythic-prism-ribbon) !important;
+  background-size: 260% 260% !important;
+  color: #ffffff !important;
+  border-color: #050a17 !important;
+  text-shadow: 0 1.6px 0 #2b020c, 0 0 8px rgba(255, 70, 96, 0.45) !important;
+  animation: mythicCrimsonPrismFlow 4.6s ease-in-out infinite !important;
+}
+
+.gacha-wish-banner.rar-mythic {
+  background: var(--mythic-prism-ribbon) !important;
+  background-size: 260% 260% !important;
+  color: #ffffff !important;
+  border-color: #ffd8c2 !important;
+  text-shadow: 0 2.5px 0 #38030e, 0 0 24px rgba(255, 42, 74, 0.92), 0 0 12px rgba(255, 224, 138, 0.85) !important;
+  box-shadow: 0 0 54px rgba(255, 42, 74, 0.92), 0 0 24px rgba(255, 212, 118, 0.78) !important;
+  animation: wishBannerPop 0.42s cubic-bezier(0.22, 1.35, 0.36, 1) forwards, mythicCrimsonPrismFlow 4.2s ease-in-out infinite !important;
+}
+
+.gr-chip.mythic,
+#view-shop .bs-gacha-screen .gr-chip.mythic {
+  box-shadow: 0 2px 0 #050a17, inset 0 1.5px 0 rgba(255, 224, 210, 0.48) !important;
+}
+
+/* 2. Mythic Skin Cards, Hero Banners, Exchange & Vault Cards */
+.bs-mythic-hero-banner,
+#skin-exchange-overlay .bs-mythic-hero-banner,
+#char-skins-overlay .bs-offer-card.skin-card.rar-mythic,
+.bs-offer-card.skin-card.rar-mythic,
+.vb-card.rar-mythic,
+.skin-shop-card.rar-mythic {
+  background: var(--mythic-prism-sheen), var(--mythic-prism-surface) !important;
+  background-size: 240% 240%, 100% 100% !important;
+  border-color: #ff475e !important;
+  box-shadow:
+    0 4px 0 #050a17,
+    0 0 18px rgba(232, 22, 58, 0.42),
+    inset 0 2px 0 rgba(255, 214, 198, 0.40) !important;
+  animation: mythicCrimsonPrismFlow 5.4s ease-in-out infinite;
+}
+
+.gacha-res-card.rar-mythic {
+  background: var(--mythic-prism-sheen), var(--mythic-prism-surface) !important;
+  background-size: 240% 240%, 100% 100% !important;
+  border-color: #ff475e !important;
+  box-shadow:
+    0 4px 0 #050a17,
+    0 0 20px rgba(232, 22, 58, 0.56),
+    inset 0 2px 0 rgba(255, 214, 198, 0.44) !important;
+  animation: gachaCardPop 0.34s cubic-bezier(0.22, 1.32, 0.36, 1) forwards, mythicCrimsonPrismFlow 5.4s ease-in-out infinite;
+}
+
+.skin-shop-card.rar-mythic {
+  border-left: 5px solid #ff3850 !important;
+}
+
+.bs-mythic-exclusive {
+  background: linear-gradient(180deg, rgba(64, 6, 18, 0.92), rgba(34, 3, 10, 0.96)) !important;
+  border: 1.8px solid #ff8c66 !important;
+  color: #ffe8c2 !important;
+}
+
+.comp-skin-chip.rar-mythic {
+  border-color: #ff475e !important;
+  background: var(--mythic-prism-ribbon) !important;
+  background-size: 240% 240% !important;
+  color: #ffffff !important;
+  animation: mythicCrimsonPrismFlow 4.6s ease-in-out infinite;
+}
+
+/* 3. Character Roster Card, Detail Showcase Arena & Competitive Picker */
+#char-list .bs-rcard-main.skin-rar-mythic {
+  background:
+    var(--mythic-prism-sheen),
+    radial-gradient(ellipse 84% 70% at 50% 42%, #ff4757 0%, #c90d2b 42%, #6e0619 82%, #2e020c 100%) !important;
+  background-size: 260% 260%, 100% 100% !important;
+  animation: mythicCrimsonPrismFlow 5.6s ease-in-out infinite;
+}
+
+#char-list .bs-rcard-main.skin-rar-mythic .bs-rcard-podium {
+  background: radial-gradient(ellipse at center, rgba(255, 232, 200, 0.72) 0%, rgba(255, 62, 92, 0.46) 52%, rgba(58, 4, 16, 0.52) 100%) !important;
+}
+
+#detail-hero-stage.bs-char-arena.skin-rar-mythic {
+  background:
+    var(--mythic-prism-sheen),
+    radial-gradient(ellipse 68% 72% at 50% 48%, #ff4f64 0%, #c90e2c 40%, #6b0618 78%, #29020b 100%) !important;
+  background-size: 260% 260%, 100% 100% !important;
+  animation: mythicCrimsonPrismFlow 6s ease-in-out infinite;
+}
+
+.comp-pick-av-box.skin-rar-mythic {
+  background:
+    var(--mythic-prism-sheen),
+    radial-gradient(circle at 50% 36%, #ff4f64 0%, #c40e2b 56%, #590516 100%) !important;
+  background-size: 240% 240%, 100% 100% !important;
+  border-color: #ff6b7d !important;
+  animation: mythicCrimsonPrismFlow 5s ease-in-out infinite;
+}
+
+/* 4. Season Pass Tier 80 Final Mythic Card */
+.sp-card.tier-final.gold-track {
+  background:
+    var(--mythic-prism-sheen),
+    repeating-conic-gradient(from 0deg at 50% 42%, rgba(255, 232, 166, 0.14) 0deg 18deg, transparent 18deg 36deg),
+    linear-gradient(180deg, #b80c28 0%, #750824 58%, #360312 100%) !important;
+  background-size: 260% 260%, 100% 100%, 100% 100% !important;
+  border: 3px solid #ffe463 !important;
+  box-shadow: 0 4px 0 #050a17, 0 0 16px rgba(255, 56, 86, 0.45), inset 0 2px 0 rgba(255, 240, 198, 0.55) !important;
+  animation: mythicCrimsonPrismFlow 5.2s ease-in-out infinite;
+}
+
+/* 5. Cookie Run / Brawl Stars Mythic Skin Reveal Cinematic */
+.gacha-reveal-overlay.rar-mythic .grv-letterbox.top {
+  border-bottom-color: rgba(255, 74, 102, 0.72) !important;
+}
+
+.gacha-reveal-overlay.rar-mythic .grv-letterbox.bottom {
+  border-top-color: rgba(255, 74, 102, 0.72) !important;
+}
+
+.gacha-reveal-overlay.rar-mythic .grv-teaser {
+  color: #ffd8dc !important;
+  text-shadow: 0 2px 16px rgba(255, 42, 74, 0.85) !important;
+}
+
+.gacha-reveal-overlay.rar-mythic .grv-skin-name {
+  color: #ffffff !important;
+  text-shadow:
+    -2px -2px 0 #38030e,
+     2px -2px 0 #38030e,
+    -2px  2px 0 #38030e,
+     2px  2px 0 #38030e,
+     0px  5px 0 #210108,
+     0px  0px 30px rgba(255, 44, 78, 0.92),
+     0px  0px 14px rgba(255, 214, 148, 0.85) !important;
+}
+
+.gacha-reveal-overlay.rar-mythic .grv-quote-card {
+  border-color: rgba(255, 92, 118, 0.86) !important;
+  background:
+    var(--mythic-prism-sheen),
+    linear-gradient(135deg, rgba(66, 6, 20, 0.92) 0%, rgba(28, 3, 12, 0.90) 100%) !important;
+  background-size: 240% 240%, 100% 100% !important;
+  box-shadow:
+    0 8px 26px rgba(0, 0, 0, 0.62),
+    0 0 24px rgba(235, 28, 64, 0.42),
+    inset 0 1.5px 0 rgba(255, 214, 206, 0.38) !important;
+}
+
+.gacha-reveal-overlay.rar-mythic.phase-reveal .grv-quote-card {
+  animation: grvFadeUp 0.44s cubic-bezier(0.22, 1.18, 0.36, 1) 0.36s forwards, mythicCrimsonPrismFlow 5.4s ease-in-out infinite;
+}
+
 
 
 

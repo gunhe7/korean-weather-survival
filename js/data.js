@@ -338,7 +338,7 @@ window.RUN_DATA = (function () {
     rare:      { id: 'rare',      name: '희귀', color: '#47c8ff', bg: '#18548a', dupGold: 300,  mileagePrice: 5 },
     epic:      { id: 'epic',      name: '영웅', color: '#d084ff', bg: '#5a238a', dupGold: 650,  mileagePrice: 20 },
     legendary: { id: 'legendary', name: '전설', color: '#ffca42', bg: '#8f5200', dupGold: 1200, mileagePrice: 70 },
-    mythic:    { id: 'mythic',    name: '신화', color: '#ff5ea8', bg: '#8a144d', dupGold: 2500, mileagePrice: 300 }
+    mythic:    { id: 'mythic',    name: '신화', color: '#ff3850', bg: '#7d081c', dupGold: 2500, mileagePrice: 300 }
   };
   const SKIN_RARITY_ORDER = ['mythic', 'legendary', 'epic', 'rare'];
 

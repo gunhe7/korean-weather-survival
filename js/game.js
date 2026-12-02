@@ -1815,10 +1815,10 @@
       const sk = entry.skin;
       const isMythic = (entry.rarity || sk.rarity) === 'mythic';
       const ownerChar = getCharDef(sk.charId);
-      const glowHex = sk.glow || (isMythic ? '#c96bff' : '#ffd43b');
+      const glowHex = sk.glow || (isMythic ? '#ff2b45' : '#ffd43b');
       const trailCols = Array.isArray(sk.trail) && sk.trail.length > 0
         ? sk.trail
-        : (isMythic ? ['#d97aff', '#ff64c4', '#ffe86b'] : ['#ffe857', '#ff9d14', '#ffffff']);
+        : (isMythic ? ['#ff2644', '#ff8c42', '#ffe07d', '#ff3b82', '#6ce8ff'] : ['#ffe857', '#ff9d14', '#ffffff']);
       const copyDef = SKIN_REVEAL_QUOTES[sk.id] || {
         teaser: isMythic ? '신화의 강림이 시작된다...' : '전설의 기운이 깨어난다...',
         quote: isMythic
@@ -2350,7 +2350,7 @@
       rare:      { main: '#4ad8ff', trail: '#1b88ff', alt: '#b3f2ff', flash: 'rgba(180, 240, 255, 0.92)', label: '희귀 스킨 소환!' },
       epic:      { main: '#d27bff', trail: '#8a35ff', alt: '#f5c7ff', flash: 'rgba(232, 196, 255, 0.94)', label: '영웅 스킨 출현!' },
       legendary: { main: '#ffd545', trail: '#ff9614', alt: '#fff5b3', flash: 'rgba(255, 244, 196, 0.97)', label: '전설 스킨 강림!' },
-      mythic:    { main: '#ff5eb8', trail: '#a855f7', alt: '#ffe46b', flash: 'rgba(255, 224, 246, 0.98)', label: '신화 MYTHIC 스킨 강림!!' }
+      mythic:    { main: '#ff2644', trail: '#a80822', alt: '#ffd96b', flash: 'rgba(255, 224, 230, 0.98)', label: '신화 MYTHIC 스킨 강림!!' }
     };
     const initPal = PALETTES.rare;
     const targetPal = PALETTES[bestRarity] || PALETTES.rare;
@@ -2662,11 +2662,12 @@
           try { SFX.wishImpact(bestRarity); } catch {}
           haptic(bestRarity === 'mythic' || bestRarity === 'legendary' ? 32 : 16);
           const cnt = bestRarity === 'mythic' ? 115 : (bestRarity === 'legendary' ? 95 : 70);
+          const mythicPrismPalette = ['#ff2442', '#ff4757', '#ff9f43', '#ffe07d', '#ff3b7a', '#6ce8ff'];
           for (let i = 0; i < cnt; i++) {
             const ang = Math.random() * Math.PI * 2;
             const spd = 120 + Math.random() * (Math.max(W, H) * 0.68);
             const colPick = bestRarity === 'mythic'
-              ? (i % 3 === 0 ? targetPal.main : (i % 3 === 1 ? targetPal.alt : '#8be8ff'))
+              ? mythicPrismPalette[i % mythicPrismPalette.length]
               : (i % 2 === 0 ? targetPal.main : targetPal.alt);
             burstSparks.push({
               x: p3.x,
@@ -2824,7 +2825,7 @@
       card.style.animationDelay = `${Math.min(idx * 55, 550)}ms`;
       card.innerHTML = `
         <div class="gacha-rc-top">
-          <span class="gacha-rc-rar" style="background:${rar.bg};color:${rar.color}">${rar.name}</span>
+          <span class="gacha-rc-rar rar-${sk.rarity}" style="background:${rar.bg};color:${rar.color}">${rar.name}</span>
           ${item.isNew ? '<span class="gacha-rc-new">NEW</span>' : '<span class="gacha-rc-dup">중복</span>'}
         </div>
         <div class="gacha-rc-art">
@@ -3176,7 +3177,7 @@
             <tr><td style="color:#47c8ff">희귀 (RARE)</td><td>${gRates.rare}%</td><td>${rRare} 마일리지</td><td>+${dupMil} 마일리지</td></tr>
             <tr><td style="color:#d084ff">영웅 (EPIC)</td><td>${gRates.epic}%</td><td>${rEpic} 마일리지</td><td>+${dupMil} 마일리지</td></tr>
             <tr><td style="color:#ffca42">전설 (LEGENDARY)</td><td>${gRates.legendary}%</td><td>${rLeg} 마일리지</td><td>+${dupMil} 마일리지</td></tr>
-            <tr><td style="color:#ff5ea8">신화 (MYTHIC)</td><td>${gRates.mythic}%</td><td>${rMyth} 마일리지</td><td>+${dupMil} 마일리지</td></tr>
+            <tr><td><span class="mythic-prism-txt">신화 (MYTHIC)</span></td><td>${gRates.mythic}%</td><td>${rMyth} 마일리지</td><td>+${dupMil} 마일리지</td></tr>
           </tbody>
         </table>
         <ul class="prob-rules" style="margin-top:6px;">
@@ -3197,7 +3198,7 @@
             <tr><td style="color:#47c8ff">희귀 스킨</td><td>${cw.rare}%</td><td>${cs.rare}%</td><td>${cg.rare}%</td><td>${cd.rare}%</td></tr>
             <tr><td style="color:#d084ff">영웅 스킨</td><td>${cw.epic}%</td><td>${cs.epic}%</td><td>${cg.epic}%</td><td>${cd.epic}%</td></tr>
             <tr><td style="color:#ffca42">전설 스킨</td><td>-</td><td>-</td><td>${cg.legendary}%</td><td>${cd.legendary}%</td></tr>
-            <tr><td style="color:#ff5ea8">신화 스킨</td><td colspan="4">상자 미출현 (스킨 뽑기 · 마일리지 ${rMyth} 교환)</td></tr>
+            <tr><td><span class="mythic-prism-txt">신화 스킨</span></td><td colspan="4">상자 미출현 (스킨 뽑기 · 마일리지 ${rMyth} 교환)</td></tr>
             <tr><td style="color:#7ef6ff">${uiIcon('gem', 'xs')} 다이아</td><td>${cw.diamond}%</td><td>${cs.diamond}%</td><td>${cg.diamond}%</td><td>${cd.diamond}%</td></tr>
             <tr><td style="color:#ff8cf8">${uiIcon('pp', 'xs')} PP (확정)</td><td>${DATA.CHESTS.wood.ppRange[0]}~${DATA.CHESTS.wood.ppRange[1]}</td><td>${DATA.CHESTS.silver.ppRange[0]}~${DATA.CHESTS.silver.ppRange[1]}</td><td>${DATA.CHESTS.gold.ppRange[0]}~${DATA.CHESTS.gold.ppRange[1]}</td><td>${DATA.CHESTS.diamond.ppRange[0]}~${DATA.CHESTS.diamond.ppRange[1]}</td></tr>
           </tbody>
@@ -14177,7 +14178,7 @@
           </div>
           <div class="bs-mythic-info">
             <div class="bs-mythic-badges">
-              <span class="skin-rar-pill" style="background:#b0165e;color:#fff">신화 MYTHIC</span>
+              <span class="skin-rar-pill rar-mythic">신화 MYTHIC</span>
               <span class="bs-mythic-exclusive">뽑기 · 마일리지 교환</span>
             </div>
             <div class="bs-mythic-name">${sk.name}</div>
