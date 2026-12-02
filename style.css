@@ -29849,6 +29849,45 @@ body.is-pc-client .ctrl-key-badge {
   transform: skewX(8deg);
 }
 
+.bs-fin-overlay.awaiting-tap {
+  cursor: pointer;
+}
+
+.bs-fin-tap-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(22px, var(--safe-bottom)) + 8px);
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 7px 22px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.44);
+  background: rgba(7, 14, 34, 0.82);
+  color: #fff6c9;
+  font-family: var(--font-ui);
+  font-size: clamp(12px, 1.9vw, 15px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.52);
+  animation: bsFinTapPulse 1.25s ease-in-out infinite alternate;
+}
+
+.bs-fin-tap-hint.hidden {
+  display: none !important;
+}
+
+.bs-fin-overlay.phase-wipe .bs-fin-tap-hint {
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+@keyframes bsFinTapPulse {
+  0%   { opacity: 0.56; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 1;    transform: translateX(-50%) translateY(-3px); }
+}
+
 .bs-fin-curtain {
   position: absolute;
   top: -12%;

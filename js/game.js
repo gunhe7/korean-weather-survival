@@ -1023,6 +1023,7 @@
     compFinishTitle: document.getElementById('comp-finish-title'),
     compFinishSub: document.getElementById('comp-finish-sub'),
     compFinishScores: document.getElementById('comp-finish-scores'),
+    compFinishTapHint: document.getElementById('comp-finish-tap-hint'),
     btnCompMode1v1: document.getElementById('btn-comp-mode-1v1'),
     btnCompMode2v2: document.getElementById('btn-comp-mode-2v2'),
     compDuoPanel: document.getElementById('comp-duo-panel'),
@@ -8887,6 +8888,7 @@
   let compFinishSeq = 0;
   let compFinishTimers = [];
   let compFinishActive = false;
+  let compFinishTapCleanup = null;
 
   function cancelCompIntroTransition() {
     compIntroSeq += 1;
@@ -8903,6 +8905,13 @@
     compFinishActive = false;
     compFinishTimers.forEach((id) => clearTimeout(id));
     compFinishTimers = [];
+    if (typeof compFinishTapCleanup === 'function') {
+      try { compFinishTapCleanup(); } catch {}
+      compFinishTapCleanup = null;
+    }
+    if (el.compFinishTapHint) {
+      el.compFinishTapHint.classList.add('hidden');
+    }
     if (el.compFinishOverlay) {
       el.compFinishOverlay.className = 'bs-fin-overlay hidden';
     }
@@ -9104,27 +9113,73 @@
     }
 
     el.compFinishOverlay.className = `bs-fin-overlay ${themeCls}`;
+    if (el.compFinishTapHint) el.compFinishTapHint.classList.add('hidden');
     void el.compFinishOverlay.offsetWidth;
     el.compFinishOverlay.classList.add('phase-slam');
     try { SFX.compMatchFinish(outcome, isKo); } catch {}
 
-    const wipeAt = fast ? 920 : 1220;
-    compFinishTimers.push(setTimeout(() => {
-      if (compFinishSeq !== seq) return;
-      el.compFinishOverlay.classList.remove('phase-slam');
+    let wiped = false;
+    function startFinishWipe() {
+      if (wiped || compFinishSeq !== seq) return;
+      wiped = true;
+      if (typeof compFinishTapCleanup === 'function') {
+        try { compFinishTapCleanup(); } catch {}
+        compFinishTapCleanup = null;
+      }
+      if (el.compFinishTapHint) el.compFinishTapHint.classList.add('hidden');
+      el.compFinishOverlay.classList.remove('phase-slam', 'awaiting-tap');
       el.compFinishOverlay.classList.add('phase-wipe');
-    }, wipeAt));
 
-    compFinishTimers.push(setTimeout(() => {
-      if (compFinishSeq !== seq) return;
-      if (typeof onReveal === 'function') onReveal();
-    }, wipeAt + 260));
+      compFinishTimers.push(setTimeout(() => {
+        if (compFinishSeq !== seq) return;
+        if (typeof onReveal === 'function') onReveal();
+      }, 260));
 
+      compFinishTimers.push(setTimeout(() => {
+        if (compFinishSeq !== seq) return;
+        compFinishActive = false;
+        el.compFinishOverlay.className = 'bs-fin-overlay hidden';
+      }, 580));
+    }
+
+    const requireTap = outcome !== 'wait';
+    if (!requireTap) {
+      const wipeAt = fast ? 920 : 1220;
+      compFinishTimers.push(setTimeout(() => {
+        startFinishWipe();
+      }, wipeAt));
+      return;
+    }
+
+    // Hold VICTORY / DEFEAT / DRAW until the player taps the screen (or presses Enter/Space)
     compFinishTimers.push(setTimeout(() => {
-      if (compFinishSeq !== seq) return;
-      compFinishActive = false;
-      el.compFinishOverlay.className = 'bs-fin-overlay hidden';
-    }, wipeAt + 580));
+      if (compFinishSeq !== seq || wiped) return;
+      el.compFinishOverlay.classList.add('awaiting-tap');
+      if (el.compFinishTapHint) el.compFinishTapHint.classList.remove('hidden');
+
+      const onTapProceed = (e) => {
+        if (compFinishSeq !== seq || wiped) return;
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+        try { SFX.click(); } catch {}
+        startFinishWipe();
+      };
+      const onKeyProceed = (e) => {
+        if (compFinishSeq !== seq || wiped) return;
+        if (e && (e.code === 'Space' || e.code === 'Enter')) {
+          e.preventDefault();
+          try { SFX.click(); } catch {}
+          startFinishWipe();
+        }
+      };
+
+      el.compFinishOverlay.addEventListener('click', onTapProceed);
+      window.addEventListener('keydown', onKeyProceed);
+      compFinishTapCleanup = () => {
+        if (el.compFinishOverlay) el.compFinishOverlay.removeEventListener('click', onTapProceed);
+        window.removeEventListener('keydown', onKeyProceed);
+      };
+    }, 460));
   }
 
   function cancelCompetitiveMatchmaking(silent = false) {
