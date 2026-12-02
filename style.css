@@ -9581,7 +9581,7 @@ input:focus-visible {
   object-fit: contain;
   pointer-events: none;
   opacity: 0.56;
-  filter: drop-shadow(0 0 16px rgba(168, 76, 255, 0.72));
+  filter: drop-shadow(0 0 16px var(--aura-glow, rgba(168, 76, 255, 0.72)));
   animation: hadesHomeAuraPulse 2.4s ease-in-out infinite;
 }
 

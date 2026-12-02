@@ -38,7 +38,7 @@ window.RunRenderer = (function () {
     { id: 'thunder', frames: 4, runFrames: 8, ver: '20261121hd156' },
     { id: 'cyber_cyan', frames: 4, runFrames: 4, ver: '20261121hd156' },
     { id: 'cyber_violet', frames: 4, runFrames: 8, ver: '20261121hd156' },
-    { id: 'catgirl', frames: 4, runFrames: 8, ver: '20261121hd156' },
+    { id: 'catgirl', frames: 4, runFrames: 4, ver: '20261121hd194' },
     { id: 'hades', frames: 3, runFrames: 4, ver: '20261121hd156' },
     { id: 'maskman', frames: 4, runFrames: 4, ver: '20261121hd192' },
     { id: 'puppy', frames: 4, runFrames: 4, ver: '20261121hd175' },
@@ -47,6 +47,9 @@ window.RunRenderer = (function () {
   const CHAR_ANIM_STATES = ['idle', 'run', 'jump', 'fall', 'slide', 'hurt', 'die'];
   const CHAR_VFX_SPRITES = [
     'fx_dash_gold', 'fx_dash_blue', 'fx_shield_ring', 'catgirl_fx_paw',
+    'catgirl_umbrella', 'catgirl_mask', 'catgirl_shield',
+    'catgirl_aura_0', 'catgirl_aura_1', 'catgirl_aura_2', 'catgirl_aura_3', 'catgirl_aura_4', 'catgirl_aura_5',
+    'catgirl_booster_0', 'catgirl_booster_1', 'catgirl_booster_2', 'catgirl_booster_3',
     'hades_umbrella', 'hades_mask',
     'hades_shield_0', 'hades_shield_1', 'hades_shield_2', 'hades_shield_3', 'hades_shield_4', 'hades_shield_5',
     'hades_booster_0', 'hades_booster_1', 'hades_booster_2', 'hades_booster_3', 'hades_booster_4', 'hades_booster_5',
@@ -109,6 +112,11 @@ window.RunRenderer = (function () {
     SPRITE_URL_MAP[`port_${sk.id}`] = `assets/chars/port_${sk.id}.png?v=${skVer}`;
   });
   CHAR_VFX_SPRITES.forEach((key) => { SPRITE_URL_MAP[key] = `assets/chars/${key}.png?v=${SPRITE_VER}`; });
+  [
+    'catgirl_umbrella', 'catgirl_mask', 'catgirl_shield',
+    'catgirl_aura_0', 'catgirl_aura_1', 'catgirl_aura_2', 'catgirl_aura_3', 'catgirl_aura_4', 'catgirl_aura_5',
+    'catgirl_booster_0', 'catgirl_booster_1', 'catgirl_booster_2', 'catgirl_booster_3'
+  ].forEach((key) => { SPRITE_URL_MAP[key] = `assets/chars/${key}.png?v=20261121hd194`; });
   SPRITE_URL_MAP['ice_emperor_shield'] = 'assets/chars/ice_emperor_shield.png?v=20261121hd89';
   SPRITE_URL_MAP['fx_shield_ring'] = 'assets/chars/fx_shield_ring.png?v=20261121hd108';
   for (let bf = 0; bf < 6; bf++) {
@@ -271,6 +279,13 @@ window.RunRenderer = (function () {
     if (skinDef) {
       if (skinDef.customUmbrella) requestSprite(skinDef.customUmbrella);
       if (skinDef.customMask) requestSprite(skinDef.customMask);
+      if (skinDef.customShieldVfx) requestSprite(skinDef.customShieldVfx);
+      if (skinDef.customBoosterPrefix) {
+        for (let f = 0; f < (skinDef.customBoosterFrames || 12); f++) requestSprite(`${skinDef.customBoosterPrefix}_${f}`);
+      }
+      if (skinDef.customAuraPrefix) {
+        for (let f = 0; f < (skinDef.customAuraFrames || 6); f++) requestSprite(`${skinDef.customAuraPrefix}_${f}`);
+      }
     }
   }
 
@@ -2684,12 +2699,14 @@ window.RunRenderer = (function () {
     ctx.fill();
     ctx.restore();
 
-    // Default 6-frame Flipped Blue Comic Jet Booster (all non-Mythic chars/skins + Hoodie Catgirl; same for FEVER!) OR Custom Mythic Booster Jet
+    // Default 6-frame Flipped Blue Comic Jet Booster OR Custom Mythic Booster Jet
     if (!dead && (feverTimer > 0 || speedBoostTimer > 0 || pengiIceSlide)) {
       let dashSpr = null;
-      const isCustomBooster = Boolean(skinDef && skinDef.customBoosterPrefix && skinDef.id !== 'catgirl_hoodie');
+      const isCustomBooster = Boolean(skinDef && skinDef.customBoosterPrefix);
       if (isCustomBooster) {
-        const bf = Math.floor(t * 18) % (skinDef.customBoosterFrames || 12);
+        const bFrames = skinDef.customBoosterFrames || 12;
+        const bFps = bFrames <= 4 ? 12 : 18;
+        const bf = Math.floor(t * bFps) % bFrames;
         dashSpr = getSprite(`${skinDef.customBoosterPrefix}_${bf}`) || getSprite(`${skinDef.customBoosterPrefix}_0`);
       } else {
         const bf = Math.floor(t * 15) % 6;
@@ -2700,7 +2717,7 @@ window.RunRenderer = (function () {
         const dh = Math.round((isCustomBooster ? (isProne ? 36 : 44) : (isProne ? 30 : 38)) * pulse);
         const dw = Math.round(dh * (dashSpr.naturalWidth / dashSpr.naturalHeight));
         ctx.save();
-        ctx.globalAlpha = isCustomBooster ? 0.94 : 0.95;
+        ctx.globalAlpha = isCustomBooster ? 0.95 : 0.95;
         ctx.imageSmoothingEnabled = true;
         const offsetBack = isCustomBooster ? 6 : 2;
         ctx.drawImage(dashSpr, Math.floor(cx - dw - offsetBack), Math.floor(cy - (isProne ? 18 : scaleHeight * 0.48) - dh / 2), dw, dh);
@@ -2708,7 +2725,7 @@ window.RunRenderer = (function () {
       }
     }
 
-    // Always-on soft glowing underworld aura BEHIND Mythic Hades (intensifies smoothly during FEVER!)
+    // Always-on soft glowing aura BEHIND Mythic skins (Hades, Ice Emperor, White Cat Hoodie; intensifies smoothly during FEVER!)
     if (!dead && skinDef && skinDef.customAuraPrefix) {
       const isFever = feverTimer > 0;
       const af = Math.floor(t * (isFever ? 14 : 9)) % (skinDef.customAuraFrames || 6);
@@ -2718,13 +2735,19 @@ window.RunRenderer = (function () {
       const backR = isFever ? (isProne ? 38 : scaleHeight * 0.82) : (isProne ? 30 : scaleHeight * 0.68);
       const backGrad = ctx.createRadialGradient(cx, auraCy, 4, cx, auraCy, backR);
       const isIceEmp = skinDef.id === 'ice_emperor_mythic';
+      const isCatHood = skinDef.id === 'catgirl_hoodie';
       backGrad.addColorStop(
         0,
         isIceEmp
           ? (isFever ? 'rgba(104, 214, 255, 0.48)' : 'rgba(96, 186, 255, 0.30)')
-          : (isFever ? 'rgba(180, 92, 255, 0.48)' : 'rgba(166, 78, 255, 0.28)')
+          : (isCatHood
+            ? (isFever ? 'rgba(255, 134, 210, 0.52)' : 'rgba(255, 148, 216, 0.34)')
+            : (isFever ? 'rgba(180, 92, 255, 0.48)' : 'rgba(166, 78, 255, 0.28)'))
       );
-      backGrad.addColorStop(1, isIceEmp ? 'rgba(98, 114, 255, 0)' : 'rgba(120, 42, 235, 0)');
+      backGrad.addColorStop(
+        1,
+        isIceEmp ? 'rgba(98, 114, 255, 0)' : (isCatHood ? 'rgba(255, 110, 198, 0)' : 'rgba(120, 42, 235, 0)')
+      );
       ctx.save();
       ctx.fillStyle = backGrad;
       ctx.beginPath();
@@ -2732,8 +2755,13 @@ window.RunRenderer = (function () {
       ctx.fill();
       if (auraSpr) {
         const pulse = 1.0 + Math.sin(t * (isFever ? 10 : 4.5)) * 0.05;
-        const aSz = Math.round((isFever ? (isProne ? 60 : scaleHeight * 1.44) : (isProne ? 54 : scaleHeight * 1.30)) * pulse);
-        ctx.globalAlpha = isFever ? 0.84 : (0.36 + Math.sin(t * 4.5) * 0.08);
+        const baseAuraSz = isCatHood
+          ? (isFever ? (isProne ? 66 : scaleHeight * 1.58) : (isProne ? 58 : scaleHeight * 1.44))
+          : (isFever ? (isProne ? 60 : scaleHeight * 1.44) : (isProne ? 54 : scaleHeight * 1.30));
+        const aSz = Math.round(baseAuraSz * pulse);
+        ctx.globalAlpha = isCatHood
+          ? (isFever ? 0.92 : (0.66 + Math.sin(t * 4.5) * 0.10))
+          : (isFever ? 0.84 : (0.36 + Math.sin(t * 4.5) * 0.08));
         ctx.imageSmoothingEnabled = true;
         ctx.drawImage(auraSpr, Math.floor(cx - aSz / 2), Math.floor(auraCy - aSz / 2), aSz, aSz);
       }
@@ -2748,7 +2776,7 @@ window.RunRenderer = (function () {
       ctx.beginPath();
       ctx.arc(cx, cy - (isProne ? 14 : scaleHeight * 0.48), isProne ? 24 : scaleHeight * 0.56, 0, Math.PI * 2);
       ctx.stroke();
-    } else if (!dead && shield && feverTimer <= 0 && hasCustomShield) {
+    } else if (!dead && shield && feverTimer <= 0 && hasCustomShield && !(skinDef && skinDef.customShieldOver)) {
       let ringSpr = null;
       if (skinDef && skinDef.customShieldPrefix) {
         const sf = Math.floor(t * 10) % (skinDef.customShieldFrames || 6);
@@ -3097,15 +3125,19 @@ window.RunRenderer = (function () {
       ctx.restore();
     }
 
-    // Default Iridescent Glossy Bubble Shield rendered OVER the character (crystal-clear center encloses runner!)
-    if (!dead && shield && feverTimer <= 0 && !hasCustomShield) {
-      const bubbleSpr = getSprite('fx_shield_ring');
+    // Default Iridescent Glossy Bubble Shield OR Custom Bubble Overlay Shield rendered OVER the character (crystal-clear center encloses runner!)
+    const useOverShield = !hasCustomShield || Boolean(skinDef && skinDef.customShieldOver);
+    if (!dead && shield && feverTimer <= 0 && useOverShield) {
+      const isCustomOver = Boolean(skinDef && skinDef.customShieldOver && skinDef.customShieldVfx);
+      const bubbleSpr = isCustomOver
+        ? (getSprite(skinDef.customShieldVfx) || getSprite('fx_shield_ring'))
+        : getSprite('fx_shield_ring');
       const pulse = 1 + Math.sin(t * 7.5) * 0.035;
-      const rSz = Math.round((isProne ? 56 : scaleHeight * 1.28) * pulse);
+      const rSz = Math.round((isProne ? (isCustomOver ? 58 : 56) : scaleHeight * (isCustomOver ? 1.34 : 1.28)) * pulse);
       const bCy = cy - (isProne ? 16 : scaleHeight * 0.5);
       if (bubbleSpr) {
         ctx.save();
-        ctx.globalAlpha = 0.92;
+        ctx.globalAlpha = isCustomOver ? 0.96 : 0.92;
         ctx.imageSmoothingEnabled = true;
         ctx.drawImage(bubbleSpr, Math.floor(cx - rSz / 2), Math.floor(bCy - rSz / 2), rSz, rSz);
         ctx.restore();

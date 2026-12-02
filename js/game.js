@@ -1759,13 +1759,14 @@
       };
 
       // Preload live running frames & custom aura frames
+      const revealSprVer = sk.customAnimSkin ? getCharSpriteVer(sk.customAnimSkin) : ASSET_VER;
       const runUrls = sk.customAnimSkin
-        ? Array.from({ length: Math.max(1, sk.customRunFrames || 4) }, (_, f) => `assets/chars/${sk.customAnimSkin}_run_${f}.png?v=${ASSET_VER}`)
+        ? Array.from({ length: Math.max(1, sk.customRunFrames || 4) }, (_, f) => `assets/chars/${sk.customAnimSkin}_run_${f}.png?v=${revealSprVer}`)
         : [getSkinAvatar(ownerChar, sk)];
       runUrls.forEach((src) => { const im = new Image(); im.src = src; });
 
       const auraUrls = sk.customAuraPrefix
-        ? Array.from({ length: Math.max(1, sk.customAuraFrames || 6) }, (_, f) => `assets/chars/${sk.customAuraPrefix}_${f}.png?v=${ASSET_VER}`)
+        ? Array.from({ length: Math.max(1, sk.customAuraFrames || 6) }, (_, f) => `assets/chars/${sk.customAuraPrefix}_${f}.png?v=${revealSprVer}`)
         : [];
       auraUrls.forEach((src) => { const im = new Image(); im.src = src; });
 
@@ -12038,6 +12039,7 @@
   }
 
   function getCharSpriteVer(animSkin) {
+    if (animSkin === 'catgirl') return '20261121hd194';
     if (animSkin === 'blue' || animSkin === 'skier' || animSkin === 'santa') return '20261121hd193';
     if (animSkin === 'yellow' || animSkin === 'maskman' || animSkin === 'hanbok') return '20261121hd192';
     if (animSkin === 'puppy') return '20261121hd175';
@@ -12068,6 +12070,7 @@
       el.homeHeroAura.classList.toggle('hidden', !hasAura);
       if (hasAura) {
         el.homeHeroAura.src = `assets/chars/${skin.customAuraPrefix}_0.png?v=${charSprVer}`;
+        el.homeHeroAura.style.setProperty('--aura-glow', skin.glow || 'rgba(168, 76, 255, 0.72)');
       }
     }
     const homeLv = getCharLevel(ch.id);
@@ -12938,7 +12941,7 @@
             </div>
           </button>
           <button type="button" class="gacha-banner-thumb exchange" data-gaction="exchange">
-            <img src="assets/chars/port_catgirl.png?v=${ASSET_VER}" alt="마일리지 스킨 교환" class="gacha-thumb-art" />
+            <img src="assets/chars/port_catgirl.png?v=${getCharSpriteVer('catgirl')}" alt="마일리지 스킨 교환" class="gacha-thumb-art" />
             <div class="gacha-thumb-txt">
               <strong>스킨 교환소</strong>
               <span>보유 ${(save.mileage || 0).toLocaleString('ko-KR')}M</span>
@@ -13045,7 +13048,7 @@
             <div class="gacha-showcase-collage" aria-hidden="true">
               <img src="assets/chars/hades_aura_0.png?v=${ASSET_VER}" alt="" class="gc-art-aura" />
               <img src="assets/chars/port_thunder.png?v=${ASSET_VER}" alt="" class="gc-art-side left-far" />
-              <img src="assets/chars/port_catgirl.png?v=${ASSET_VER}" alt="" class="gc-art-side left" />
+              <img src="assets/chars/port_catgirl.png?v=${getCharSpriteVer('catgirl')}" alt="" class="gc-art-side left" />
               <img src="assets/chars/port_hades.png?v=${ASSET_VER}" alt="" class="gc-art-center" />
               <img src="assets/chars/port_cyber_cyan.png?v=${ASSET_VER}" alt="" class="gc-art-side right" />
               <img src="assets/chars/port_cyber_violet.png?v=${ASSET_VER}" alt="" class="gc-art-side right-far" />

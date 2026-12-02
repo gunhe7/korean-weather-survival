@@ -426,12 +426,19 @@ window.RUN_DATA = (function () {
       filter: 'none',
       customAnimSkin: 'catgirl',
       customAnimFrames: 4,
-      customRunFrames: 8,
-      customAvatar: 'assets/chars/port_catgirl.png?v=20261121hd156',
-      customShieldVfx: 'catgirl_fx_paw',
+      customRunFrames: 4,
+      customAvatar: 'assets/chars/port_catgirl.png?v=20261121hd194',
+      customUmbrella: 'catgirl_umbrella',
+      customMask: 'catgirl_mask',
+      customShieldVfx: 'catgirl_shield',
+      customShieldOver: true,
+      customBoosterPrefix: 'catgirl_booster',
+      customBoosterFrames: 4,
+      customAuraPrefix: 'catgirl_aura',
+      customAuraFrames: 6,
       glow: '#ff96dc',
       trail: ['#ff96dc', '#ffffff', '#ffc4ee'],
-      desc: '8프레임 전용 풀애니메이션(달리기·점프·슬라이드) & 핑크 냥이 발바닥 오라!'
+      desc: '전용 핑크 냥이 오라 · 고양이 귀 우산 & 마스크 · 무지개 방울 보호막 · 4프레임 발바닥 혜성 부스터!'
     },
     {
       id: 'hades_mythic',
