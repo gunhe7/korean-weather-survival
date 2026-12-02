@@ -4472,9 +4472,11 @@
       jump:    Array.from({ length: 4 }, (_, i) => loadImg(`assets/chars/ice_emperor_jump_${i}.png`)),
       slide:   Array.from({ length: 4 }, (_, i) => loadImg(`assets/chars/ice_emperor_slide_${i}.png`)),
       booster: Array.from({ length: 4 }, (_, i) => loadImg(`assets/chars/ice_emperor_booster_${i}.png`)),
-      umbrella: loadImg('assets/chars/ice_emperor_umbrella.png'),
-      mask:     loadImg('assets/chars/ice_emperor_mask.png'),
-      shield:   loadImg('assets/chars/ice_emperor_shield.png')
+      umbrella:   loadImg('assets/chars/ice_emperor_umbrella.png'),
+      mask:       loadImg('assets/chars/ice_emperor_mask.png'),
+      shield:     loadImg('assets/chars/ice_emperor_shield.png'),
+      iceTile:    loadImg('assets/world/sp_ice_tile.png'),
+      iceCrystal: loadImg('assets/world/sp_ice_crystal.png')
     };
     spShowcaseParticles = Array.from({ length: 34 }, (_, i) => ({
       x: ((i * 73) % 100) / 100,
@@ -4663,45 +4665,61 @@
         }
         ctx.restore();
 
-        // Central glacial-gold spotlight halo
+        // Central subtle glacial ambient glow
         const cx = cw * 0.5;
-        const groundY = ch * 0.80;
-        const haloGrad = ctx.createRadialGradient(cx, ch * 0.48, 12, cx, ch * 0.48, Math.min(cw, ch) * 0.52);
-        haloGrad.addColorStop(0, spShowcaseMode === 'booster' ? 'rgba(136, 118, 255, 0.44)' : 'rgba(92, 226, 255, 0.34)');
-        haloGrad.addColorStop(0.52, 'rgba(64, 146, 255, 0.14)');
+        const groundY = Math.round(ch * 0.72);
+        const haloGrad = ctx.createRadialGradient(cx, groundY - ch * 0.24, 10, cx, groundY - ch * 0.24, Math.min(cw, ch) * 0.46);
+        haloGrad.addColorStop(0, spShowcaseMode === 'booster' ? 'rgba(136, 118, 255, 0.34)' : 'rgba(92, 226, 255, 0.24)');
+        haloGrad.addColorStop(0.55, 'rgba(64, 146, 255, 0.10)');
         haloGrad.addColorStop(1, 'rgba(8, 24, 61, 0)');
         ctx.fillStyle = haloGrad;
         ctx.fillRect(0, 0, cw, ch);
 
-        // Rising crystalline light rays behind podium
+        // Soft distant snowy mountain ridge (hand-crafted winter horizon)
         ctx.save();
-        for (let r = -2; r <= 2; r++) {
-          const rx = cx + r * 32 + Math.sin(t * 0.8 + r) * 8;
-          const beamGrad = ctx.createLinearGradient(rx, groundY, rx, ch * 0.08);
-          beamGrad.addColorStop(0, 'rgba(116, 232, 255, 0.16)');
-          beamGrad.addColorStop(1, 'rgba(116, 232, 255, 0)');
-          ctx.fillStyle = beamGrad;
-          ctx.beginPath();
-          ctx.moveTo(rx - 10, groundY);
-          ctx.lineTo(rx - 26, ch * 0.08);
-          ctx.lineTo(rx + 26, ch * 0.08);
-          ctx.lineTo(rx + 10, groundY);
-          ctx.closePath();
-          ctx.fill();
+        ctx.fillStyle = 'rgba(20, 56, 122, 0.65)';
+        ctx.beginPath();
+        ctx.moveTo(0, groundY + 6);
+        const ridgeShift = (t * (spShowcaseMode === 'booster' ? 42 : 16)) % 180;
+        for (let rx = -180; rx <= cw + 180; rx += 90) {
+          const x0 = rx - ridgeShift;
+          ctx.lineTo(x0 + 45, groundY - 26 - Math.sin((rx / 90) * 1.7) * 10);
+          ctx.lineTo(x0 + 90, groundY - 4);
         }
+        ctx.lineTo(cw, groundY + 6);
+        ctx.closePath();
+        ctx.fill();
         ctx.restore();
+
+        // Parallax hand-drawn ice crystal clusters along the winter horizon
+        const runScrollSpeed = spShowcaseMode === 'booster' ? 360 : 145;
+        const crystalImg = assets.iceCrystal;
+        if (crystalImg && crystalImg.complete && crystalImg.naturalWidth > 0) {
+          const cStep = 175;
+          const cShift = (t * runScrollSpeed * 0.36) % cStep;
+          ctx.save();
+          ctx.globalAlpha = 0.72;
+          for (let ix = -cStep; ix <= cw + cStep; ix += cStep) {
+            const cIdx = Math.abs(Math.round(ix / cStep)) % 3;
+            const cH = 34 + cIdx * 10;
+            const cW = cH * (crystalImg.naturalWidth / Math.max(1, crystalImg.naturalHeight));
+            const drawX = ix - cShift;
+            ctx.drawImage(crystalImg, drawX, groundY - cH + 6, cW, cH);
+          }
+          ctx.restore();
+        }
 
         // Falling twinkling snow & diamond frost stars
         if (spShowcaseParticles) {
           spShowcaseParticles.forEach((p) => {
             const px = ((p.x + t * p.vx + 10) % 1) * cw;
-            const py = ((p.y + t * p.vy) % 1) * ch;
+            const py = ((p.y + t * p.vy) % 1) * (groundY + 8);
             const tw = 0.45 + 0.55 * Math.sin(t * 3.1 + p.tw);
             if (p.kind === 'star') {
-              drawShowcaseStar4(ctx, px, py, p.r * 2.1, '#d8f6ff', tw * 0.85, t * 0.8 + p.tw);
+              drawShowcaseStar4(ctx, px, py, p.r * 1.9, '#d8f6ff', tw * 0.8, t * 0.8 + p.tw);
             } else {
               ctx.save();
-              ctx.globalAlpha = tw * 0.72;
+              ctx.globalAlpha = tw * 0.7;
               ctx.fillStyle = '#e8faff';
               ctx.beginPath();
               ctx.arc(px, py, p.r, 0, Math.PI * 2);
@@ -4711,46 +4729,41 @@
           });
         }
 
-        // Royal Frost Dais Platform
-        const daisRx = Math.min(cw * 0.34, 138);
-        const daisRy = Math.max(18, ch * 0.085);
-        ctx.save();
-        const daisGlow = ctx.createRadialGradient(cx, groundY, 10, cx, groundY, daisRx * 1.25);
-        daisGlow.addColorStop(0, 'rgba(98, 234, 255, 0.50)');
-        daisGlow.addColorStop(0.6, 'rgba(64, 150, 255, 0.22)');
-        daisGlow.addColorStop(1, 'rgba(8, 24, 61, 0)');
-        ctx.fillStyle = daisGlow;
-        ctx.beginPath();
-        ctx.ellipse(cx, groundY + 4, daisRx * 1.25, daisRy * 1.45, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        const padGrad = ctx.createLinearGradient(cx, groundY - daisRy, cx, groundY + daisRy);
-        padGrad.addColorStop(0, '#5ee4ff');
-        padGrad.addColorStop(0.5, '#1d75d8');
-        padGrad.addColorStop(1, '#0e347a');
-        ctx.fillStyle = padGrad;
-        ctx.strokeStyle = '#ffd966';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.ellipse(cx, groundY, daisRx, daisRy, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Inner pulsing frost rune ring
-        ctx.strokeStyle = 'rgba(210, 248, 255, 0.65)';
-        ctx.lineWidth = 1.4;
-        ctx.setLineDash([8, 6]);
-        ctx.lineDashOffset = -t * 18;
-        ctx.beginPath();
-        ctx.ellipse(cx, groundY, daisRx * 0.72, daisRy * 0.68, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
+        // Authentic In-Game Scrolling Snow-Capped Ice Runway (assets/world/sp_ice_tile.png)
+        const tileImg = assets.iceTile;
+        const floorH = Math.max(54, ch - groundY + 10);
+        if (tileImg && tileImg.complete && tileImg.naturalWidth > 0) {
+          const tileW = Math.max(68, Math.round(floorH * (tileImg.naturalWidth / Math.max(1, tileImg.naturalHeight))));
+          const tileStep = Math.max(48, tileW - 8);
+          const tileShift = (t * runScrollSpeed) % tileStep;
+          // Deep glacial bedrock fill behind tiles so zero seams show
+          const subGrad = ctx.createLinearGradient(0, groundY, 0, ch);
+          subGrad.addColorStop(0, '#1c63c9');
+          subGrad.addColorStop(1, '#081b44');
+          ctx.fillStyle = subGrad;
+          ctx.fillRect(0, groundY + 4, cw, ch - groundY);
+          for (let tx = -tileStep; tx <= cw + tileStep; tx += tileStep) {
+            ctx.drawImage(tileImg, Math.round(tx - tileShift), groundY - 4, tileW, floorH);
+          }
+          // Subtle bottom vignette so caption pill reads sharply
+          const capFade = ctx.createLinearGradient(0, ch - 34, 0, ch);
+          capFade.addColorStop(0, 'rgba(6, 16, 42, 0)');
+          capFade.addColorStop(1, 'rgba(6, 16, 42, 0.58)');
+          ctx.fillStyle = capFade;
+          ctx.fillRect(0, ch - 34, cw, 34);
+        } else {
+          const fallbackFloor = ctx.createLinearGradient(0, groundY, 0, ch);
+          fallbackFloor.addColorStop(0, '#b8f2ff');
+          fallbackFloor.addColorStop(0.22, '#43b4f5');
+          fallbackFloor.addColorStop(1, '#0d3173');
+          ctx.fillStyle = fallbackFloor;
+          ctx.fillRect(0, groundY, cw, ch - groundY);
+        }
 
         // Compute motion & sprite frame per preview mode
-        const sprSize = Math.min(cw * 0.36, ch * 0.58, 156);
+        const sprSize = Math.min(cw * 0.36, ch * 0.54, 152);
         let charX = cx;
-        let charY = groundY - sprSize * 0.44;
+        let charY = groundY - sprSize * 0.42;
         let tilt = 0;
         let spriteImg = assets.run[Math.floor(t * 9.5) % 4];
         let shadowScale = 1;
@@ -4763,25 +4776,25 @@
           shadowScale = 1 - arc * 0.38;
           const jf = Math.min(3, Math.floor(phase * 4));
           spriteImg = assets.jump[jf];
-          // Takeoff icy shockwave ring
-          if (phase < 0.35) {
-            const pNorm = phase / 0.35;
+          // Takeoff snow puff ring right on the ice surface
+          if (phase < 0.32) {
+            const pNorm = phase / 0.32;
             ctx.save();
-            ctx.strokeStyle = `rgba(148, 242, 255, ${(1 - pNorm) * 0.85})`;
-            ctx.lineWidth = 2.6 * (1 - pNorm * 0.5);
+            ctx.strokeStyle = `rgba(218, 248, 255, ${(1 - pNorm) * 0.82})`;
+            ctx.lineWidth = 2.4 * (1 - pNorm * 0.5);
             ctx.beginPath();
-            ctx.ellipse(cx, groundY, daisRx * (0.3 + pNorm * 0.85), daisRy * (0.3 + pNorm * 0.85), 0, 0, Math.PI * 2);
+            ctx.ellipse(cx, groundY + 2, 18 + pNorm * 42, 5 + pNorm * 10, 0, 0, Math.PI * 2);
             ctx.stroke();
             ctx.restore();
           }
         } else if (spShowcaseMode === 'slide') {
-          charY = groundY - sprSize * 0.34;
+          charY = groundY - sprSize * 0.31;
           spriteImg = assets.slide[Math.floor(t * 10) % 4];
-          // Ice skid sparks behind slide
+          // Ice skid sparks kicking back off the snowy ground
           for (let s = 0; s < 8; s++) {
             const spP = ((t * 2.2 + s * 0.125) % 1);
             const sx = cx - sprSize * 0.16 - spP * (cw * 0.26);
-            const sy = groundY - 4 - Math.sin(spP * Math.PI) * (12 + (s % 3) * 8);
+            const sy = groundY - 2 - Math.sin(spP * Math.PI) * (12 + (s % 3) * 8);
             drawShowcaseStar4(ctx, sx, sy, 4.5 * (1 - spP * 0.5), s % 2 ? '#aef5ff' : '#ffffff', 1 - spP, spP * 4);
           }
         } else {
@@ -4795,11 +4808,11 @@
           }
         }
 
-        // Ground contact shadow
+        // Grounded contact shadow on the snowy ice tile surface
         ctx.save();
-        ctx.fillStyle = 'rgba(4, 12, 34, 0.52)';
+        ctx.fillStyle = 'rgba(5, 16, 44, 0.44)';
         ctx.beginPath();
-        ctx.ellipse(charX, groundY - 2, sprSize * 0.26 * shadowScale, sprSize * 0.08 * shadowScale, 0, 0, Math.PI * 2);
+        ctx.ellipse(charX, groundY + 3, sprSize * 0.25 * shadowScale, sprSize * 0.065 * shadowScale, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 

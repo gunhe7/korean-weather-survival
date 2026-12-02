@@ -2080,12 +2080,6 @@
                 <button class="sp-sc-act-btn" type="button" data-sc-mode="jump">점프</button>
                 <button class="sp-sc-act-btn" type="button" data-sc-mode="slide">슬라이드</button>
               </div>
-              <div class="sp-sc-ctrl-row vfx">
-                <button class="sp-sc-act-btn vfx" type="button" data-sc-mode="umbrella">눈꽃 우산</button>
-                <button class="sp-sc-act-btn vfx" type="button" data-sc-mode="mask">빙결 마스크</button>
-                <button class="sp-sc-act-btn vfx" type="button" data-sc-mode="shield">빙결 보호막</button>
-                <button class="sp-sc-act-btn vfx" type="button" data-sc-mode="booster">혜성 부스터</button>
-              </div>
             </div>
           </div>
 
@@ -2701,15 +2695,15 @@
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/online.js?v=20261121hd200"></script>
   <script src="js/renderer.js?v=20261121hd206"></script>
-  <script src="js/game.js?v=20261121hd209"></script>
+  <script src="js/game.js?v=20261121hd210"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd209') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd209');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd210') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd210');
         } catch {}
         swReloading = true;
         location.reload();
