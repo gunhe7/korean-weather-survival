@@ -30,10 +30,10 @@ window.RunRenderer = (function () {
   const SPRITE_VER = '20261121hd56';
   const CHAR_SHEET_SKINS = [
     { id: 'yellow', frames: 4, runFrames: 4, ver: '20261121hd192' },
-    { id: 'blue', frames: 3, runFrames: 8, ver: '20261121hd156' },
+    { id: 'blue', frames: 4, runFrames: 4, ver: '20261121hd193' },
     { id: 'hanbok', frames: 4, runFrames: 4, ver: '20261121hd192' },
-    { id: 'skier', frames: 4, runFrames: 8, ver: '20261121hd156' },
-    { id: 'santa', frames: 4, runFrames: 8, ver: '20261121hd156' },
+    { id: 'skier', frames: 4, runFrames: 4, ver: '20261121hd193' },
+    { id: 'santa', frames: 4, runFrames: 4, ver: '20261121hd193' },
     { id: 'ice_emperor', frames: 4, runFrames: 8, ver: '20261121hd156' },
     { id: 'thunder', frames: 4, runFrames: 8, ver: '20261121hd156' },
     { id: 'cyber_cyan', frames: 4, runFrames: 4, ver: '20261121hd156' },
@@ -2455,9 +2455,11 @@ window.RunRenderer = (function () {
           }
         } else if (mode === 'red') {
           const rg = pr - pg;
-          if ((hue >= 334 || hue <= 16) && sat >= 0.36 && lum >= 0.16 && lum <= 0.68 && rg >= 36) {
+          const isBaseRed = (hue >= 334 || hue <= 16) && sat >= 0.36 && lum >= 0.16 && lum <= 0.68 && rg >= 36;
+          const isRedSpec = (hue >= 340 || hue <= 9) && sat >= 0.42 && lum > 0.68 && lum <= 0.86 && rg >= 72;
+          if (isBaseRed || isRedSpec) {
             blend = Math.min(1, (rg - 32) / 32);
-            newL = Math.max(0.12, Math.min(0.86, lum * lumMult));
+            newL = Math.max(0.12, Math.min(0.88, lum * lumMult));
           }
         } else if (mode === 'padding') {
           const maxC = Math.max(pr, pg, pb);

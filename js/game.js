@@ -12038,6 +12038,7 @@
   }
 
   function getCharSpriteVer(animSkin) {
+    if (animSkin === 'blue' || animSkin === 'skier' || animSkin === 'santa') return '20261121hd193';
     if (animSkin === 'yellow' || animSkin === 'maskman' || animSkin === 'hanbok') return '20261121hd192';
     if (animSkin === 'puppy') return '20261121hd175';
     if (animSkin === 'pengi') return '20261121hd190';
