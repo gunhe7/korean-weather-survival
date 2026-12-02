@@ -1594,8 +1594,8 @@
       quote: '"먹구름을 찢는 단 한 줄기 번개처럼, 폭풍의 끝까지 질주한다!"'
     },
     cyber_cyan_legendary: {
-      teaser: '네온 시안 파동이 동기화된다...',
-      quote: '"네온 신호 연결 완료! 빛보다 빠른 속도로 도시의 빗속을 돌파한다."'
+      teaser: '차가운 눈보라를 가르는 서리 질주가 시작된다...',
+      quote: '"눈보라보다 빠른 프로스트 레이서 등장! 어떤 한파도 내가 먼저 돌파한다!"'
     },
     cyber_violet_legendary: {
       teaser: '보랏빛 수정의 빛이 미지의 길을 밝힌다...',
@@ -12039,6 +12039,7 @@
   }
 
   function getCharSpriteVer(animSkin) {
+    if (animSkin === 'ice_emperor' || animSkin === 'cyber_cyan') return '20261121hd196';
     if (animSkin === 'hades' || animSkin === 'cyber_violet') return '20261121hd195';
     if (animSkin === 'catgirl') return '20261121hd194';
     if (animSkin === 'blue' || animSkin === 'skier' || animSkin === 'santa') return '20261121hd193';
@@ -13051,7 +13052,7 @@
               <img src="assets/chars/port_thunder.png?v=${ASSET_VER}" alt="" class="gc-art-side left-far" />
               <img src="assets/chars/port_catgirl.png?v=${getCharSpriteVer('catgirl')}" alt="" class="gc-art-side left" />
               <img src="assets/chars/port_hades.png?v=${getCharSpriteVer('hades')}" alt="" class="gc-art-center" />
-              <img src="assets/chars/port_cyber_cyan.png?v=${ASSET_VER}" alt="" class="gc-art-side right" />
+              <img src="assets/chars/port_cyber_cyan.png?v=${getCharSpriteVer('cyber_cyan')}" alt="" class="gc-art-side right" />
               <img src="assets/chars/port_cyber_violet.png?v=${getCharSpriteVer('cyber_violet')}" alt="" class="gc-art-side right-far" />
             </div>
           </div>
