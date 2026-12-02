@@ -1428,7 +1428,6 @@
     btnSpRailPreview: document.getElementById('btn-sp-rail-preview'),
     spRailHeroAura: document.getElementById('sp-rail-hero-aura'),
     spRailHeroSprite: document.getElementById('sp-rail-hero-sprite'),
-    btnSpJumpFinal: document.getElementById('btn-sp-jump-final'),
     spShowcaseCanvas: document.getElementById('sp-showcase-canvas'),
     btnSpScCinematic: document.getElementById('btn-sp-sc-cinematic'),
     spScModeCaption: document.getElementById('sp-sc-mode-caption'),
@@ -4952,18 +4951,6 @@
     if (!sk) return;
     SFX.click();
     playSkinRevealCinematic([{ skin: sk, rarity: 'mythic', previewLabel: '80티어 미리보기' }]);
-  }
-
-  function scrollSeasonPassToFinal() {
-    if (!el.spTrack) return;
-    SFX.click();
-    const finalCol = el.spTrack.querySelector('.sp-col.tier-final');
-    if (finalCol && el.spTrack.scrollTo) {
-      const targetX = Math.max(0, finalCol.offsetLeft - el.spTrack.offsetLeft - 16);
-      el.spTrack.scrollTo({ left: targetX, behavior: 'smooth' });
-    } else {
-      el.spTrack.scrollLeft = el.spTrack.scrollWidth;
-    }
   }
 
   function openSeasonPassModal() {
@@ -18428,9 +18415,6 @@
     }
     if (el.btnSpRailPreview) {
       el.btnSpRailPreview.addEventListener('click', () => openSeasonPassShowcase());
-    }
-    if (el.btnSpJumpFinal) {
-      el.btnSpJumpFinal.addEventListener('click', scrollSeasonPassToFinal);
     }
     if (el.btnSpScCinematic) {
       el.btnSpScCinematic.addEventListener('click', playIceEmperorCinematicPreview);

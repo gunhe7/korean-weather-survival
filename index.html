@@ -2019,15 +2019,12 @@
                 <img src="assets/ui/pass_ticket_free.png?v=20261121hd156" alt="무료 패스 티켓" class="sp-rail-ticket" />
               </div>
               <div class="sp-rail-sub">완료 후 500 XP마다 다이아 상자</div>
-              <div class="sp-rail-free-actions">
-                <button id="btn-sp-skip-tier" class="sp-btn-skip" type="button">
-                  <img src="assets/icons/ico_skip.svg?v=20261121hd156" alt="" class="sp-btn-ico" />
-                  <span>1티어</span>
-                  <img src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="sp-btn-ico" />
-                  <span>100</span>
-                </button>
-                <button id="btn-sp-jump-final" class="sp-btn-jump-final" type="button" title="80티어 신화 보상 보기">80티어</button>
-              </div>
+              <button id="btn-sp-skip-tier" class="sp-btn-skip" type="button">
+                <img src="assets/icons/ico_skip.svg?v=20261121hd156" alt="" class="sp-btn-ico" />
+                <span>1티어</span>
+                <img src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="sp-btn-ico" />
+                <span>100</span>
+              </button>
             </div>
           </div>
 
@@ -2704,15 +2701,15 @@
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/online.js?v=20261121hd200"></script>
   <script src="js/renderer.js?v=20261121hd206"></script>
-  <script src="js/game.js?v=20261121hd207"></script>
+  <script src="js/game.js?v=20261121hd209"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd208') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd208');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd209') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd209');
         } catch {}
         swReloading = true;
         location.reload();
