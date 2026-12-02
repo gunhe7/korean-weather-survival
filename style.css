@@ -32946,6 +32946,142 @@ body.is-pc-client .ctrl-key-badge {
   }
 }
 
+/* =========================================================================
+   MEANINGFUL CHARACTER ROSTER RIGHT STAT RAIL (Score% / Gold% / Skins · hd185)
+   Replaces decorative Brawl diamond pips with live upgradeable runner stats
+   ========================================================================= */
+#char-list .bs-rcard-rail {
+  width: 46px;
+  padding: 5px 3px 4px;
+  gap: 3px;
+  background: linear-gradient(180deg, #213772 0%, #14234f 58%, #0d1839 100%);
+  border-left: 2.5px solid var(--mb-ink);
+  box-shadow: inset 1.5px 0 0 rgba(126, 176, 255, 0.24);
+}
+
+#char-list .bs-rcard-lv {
+  width: 100%;
+  padding: 2.5px 2px;
+  border-radius: 6px;
+  border: 1.8px solid var(--mb-ink);
+  font-size: 9px;
+  box-shadow: 0 2px 0 var(--mb-ink), inset 0 1.5px 0 rgba(255, 255, 255, 0.4);
+}
+
+.bs-rcard-metrics {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: auto 0;
+}
+
+.bs-rcard-metric {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5px 2px;
+  border-radius: 6px;
+  border: 1.4px solid rgba(4, 8, 18, 0.85);
+  background: rgba(7, 15, 38, 0.68);
+  box-shadow: inset 0 1px 0 rgba(124, 174, 255, 0.2);
+  line-height: 1.05;
+}
+
+.bs-rm-lbl {
+  font-size: 7.5px;
+  font-weight: 800;
+  color: #9ecaff;
+  letter-spacing: -0.02em;
+}
+
+.bs-rm-val {
+  font-size: 9.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  text-shadow: 0 1px 0 var(--mb-ink);
+}
+
+.bs-rcard-metric.score .bs-rm-val {
+  color: #ffe659;
+}
+
+.bs-rcard-metric.gold .bs-rm-val {
+  color: #72ff9e;
+}
+
+#char-list .bs-rcard-skins {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px 2px;
+  border-radius: 5px;
+  background: rgba(7, 15, 38, 0.56);
+  border: 1px solid rgba(114, 168, 255, 0.25);
+  color: #cfe6ff;
+  font-size: 8.5px;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#char-list .bs-rcard-skins svg {
+  flex-shrink: 0;
+  color: #7fd4ff;
+}
+
+@media (min-width: 740px) and (min-height: 540px) {
+  #char-list .bs-rcard-rail {
+    width: 60px;
+    padding: 7px 5px 6px;
+    gap: 5px;
+    border-left-width: 3px;
+  }
+
+  #char-list .bs-rcard-lv {
+    padding: 4px 2px;
+    font-size: 11px;
+    border-radius: 7px;
+  }
+
+  .bs-rcard-metrics {
+    gap: 5px;
+  }
+
+  .bs-rcard-metric {
+    padding: 4.5px 3px;
+    border-radius: 8px;
+    gap: 1.5px;
+  }
+
+  .bs-rm-lbl {
+    font-size: 9.5px;
+  }
+
+  .bs-rm-val {
+    font-size: 12.5px;
+  }
+
+  #char-list .bs-rcard-skins {
+    padding: 3.5px 3px;
+    border-radius: 6px;
+    font-size: 10px;
+    gap: 3px;
+  }
+
+  #char-list .bs-rcard-skins svg {
+    width: 11px;
+    height: 11px;
+  }
+}
+
+
 
 
 

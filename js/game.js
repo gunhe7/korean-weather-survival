@@ -11888,6 +11888,10 @@
       const initAuraSrc = hasAura ? `assets/chars/${eqSkin.customAuraPrefix}_0.png?v=${charSprVer}` : '';
       const skFilter = getSkinFilter(eqSkin);
 
+      const scorePct = Math.round((stats.scoreMult || 1) * 100);
+      const goldPct = Math.round((stats.goldMult || 1) * 100);
+      const skinCountTxt = charSkins.length > 0 ? `${ownedCharSkins}/${charSkins.length}` : '기본';
+
       const card = document.createElement('button');
       card.type = 'button';
       card.className = `brawl-card bs-rcard${selected ? ' selected' : ''}${unlocked ? '' : ' locked'}`;
@@ -11913,12 +11917,20 @@
         </div>
         <div class="bs-rcard-rail">
           <span class="bs-rcard-lv ${unlocked ? (isMaxLv ? 'max' : (selected ? 'eq' : 'owned')) : 'lock'}">${unlocked ? (isMaxLv ? 'MAX' : `Lv.${lv}`) : '잠금'}</span>
-          <div class="bs-rcard-pips" aria-hidden="true">
-            <span class="bs-pip p-green${unlocked ? ' on' : ''}"></span>
-            <span class="bs-pip p-gold${unlocked ? ' on' : ''}"></span>
-            <span class="bs-pip p-purple${ownedCharSkins > 0 ? ' on' : ''}"></span>
+          <div class="bs-rcard-metrics">
+            <div class="bs-rcard-metric score" title="점수 배율">
+              <span class="bs-rm-lbl">점수</span>
+              <strong class="bs-rm-val">${scorePct}%</strong>
+            </div>
+            <div class="bs-rcard-metric gold" title="골드 배율">
+              <span class="bs-rm-lbl">골드</span>
+              <strong class="bs-rm-val">${goldPct}%</strong>
+            </div>
           </div>
-          <span class="bs-rcard-skins">${ownedCharSkins}/${charSkins.length}</span>
+          <span class="bs-rcard-skins" title="${charSkins.length > 0 ? `보유 스킨 ${ownedCharSkins}/${charSkins.length}` : '기본 외형'}">
+            <svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M8 2.2a1.7 1.7 0 0 1 1.7 1.7c0 .7-.4 1.2-1 1.5l-.7.4 5.2 3.4a1 1 0 0 1-.5 1.8H3.3a1 1 0 0 1-.5-1.8L8 5.8V4.6a.6.6 0 1 0-.6-.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>${skinCountTxt}</span>
+          </span>
         </div>
       `;
       card.onclick = () => openCharDetail(idx);
