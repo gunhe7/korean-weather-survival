@@ -1,9 +1,9 @@
-/* ================= PAPERLOGY FONT FAMILY (2-WEIGHT MOBILE FAST LOAD: SAVES 4.7MB!) ================= */
-@font-face { font-family: 'Paperlogy'; src: url('assets/fonts/Paperlogy-6SemiBold.ttf') format('truetype'); font-weight: 100 700; font-display: swap; }
-@font-face { font-family: 'Paperlogy'; src: url('assets/fonts/Paperlogy-9Black.ttf') format('truetype'); font-weight: 800 900; font-display: swap; }
+/* ================= BITHUMB GOTHIC FONT FAMILY (UPRIGHT + ITALIC) ================= */
+@font-face { font-family: 'BithumbGothic'; src: url('assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202') format('truetype'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'BithumbGothic'; src: url('assets/fonts/Bithumb_Gothic_Original.ttf?v=20261121hd202') format('truetype'); font-weight: 100 900; font-style: italic; font-display: swap; }
 
 :root {
-  --font-ui: 'Paperlogy', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-ui: 'BithumbGothic', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
   --cr-blue-1: #1f7cc2;
   --cr-blue-2: #1766a6;
   --cr-dark: #142238;

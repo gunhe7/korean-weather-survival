@@ -1870,7 +1870,7 @@ window.RunRenderer = (function () {
           ctx.drawImage(spr, Math.floor(x + (f.w - sw) / 2), GROUND_Y - sh + 4, sw, sh);
         }
         ctx.fillStyle = '#a8ecff';
-        ctx.font = '800 9px "Paperlogy", sans-serif';
+        ctx.font = '800 9px "BithumbGothic", "Malgun Gothic", sans-serif';
         ctx.fillText('그늘', x + Math.floor(f.w / 2) - 10, GROUND_Y - 1);
       } else if (f.kind === 'car_roof') {
         // Flooded Red Car Platform strictly using sp_red_car!
@@ -1961,7 +1961,7 @@ window.RunRenderer = (function () {
       ctx.lineWidth = 1.2;
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
       ctx.stroke();
-      ctx.font = '900 11px "Paperlogy", sans-serif';
+      ctx.font = '900 11px "BithumbGothic", "Malgun Gothic", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 2.8;
       ctx.strokeStyle = '#09152e';
@@ -2084,7 +2084,7 @@ window.RunRenderer = (function () {
       ctx.lineWidth = 1.1;
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
       ctx.stroke();
-      ctx.font = '900 10.5px "Paperlogy", sans-serif';
+      ctx.font = '900 10.5px "BithumbGothic", "Malgun Gothic", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 2.6;
       ctx.strokeStyle = '#09152e';
@@ -2286,7 +2286,7 @@ window.RunRenderer = (function () {
       const warnTxt = (attack.totalCount || 1) > 1
         ? `우박 ${attack.stoneIdx || 1}/${attack.totalCount}! 우산 펴기!`
         : '우박 낙하! 우산 펴기!';
-      ctx.font = '900 10.5px "Paperlogy", sans-serif';
+      ctx.font = '900 10.5px "BithumbGothic", "Malgun Gothic", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 2.6;
       ctx.strokeStyle = '#09152e';
@@ -3277,7 +3277,7 @@ window.RunRenderer = (function () {
       ctx.lineWidth = 1.2;
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
       ctx.stroke();
-      ctx.font = '900 16px "Paperlogy", sans-serif';
+      ctx.font = '900 16px "BithumbGothic", "Malgun Gothic", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 2.5;
       ctx.strokeStyle = '#09152e';
@@ -3306,7 +3306,7 @@ window.RunRenderer = (function () {
       ctx.lineWidth = 2;
       ctx.strokeStyle = '#09152e';
       ctx.stroke();
-      ctx.font = '900 12px "Paperlogy", sans-serif';
+      ctx.font = '900 12px "BithumbGothic", "Malgun Gothic", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
       ctx.fillText('!', ix, 17);
@@ -3661,7 +3661,7 @@ window.RunRenderer = (function () {
       ctx.translate(fx, fy);
       ctx.scale(pop, pop);
       ctx.globalAlpha = Math.min(1, f.life * 2.4);
-      ctx.font = '900 12px "Paperlogy", "Malgun Gothic", sans-serif';
+      ctx.font = '900 12px "BithumbGothic", "Malgun Gothic", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 3.2;
       ctx.lineJoin = 'round';
@@ -3890,7 +3890,7 @@ window.RunRenderer = (function () {
       if (tagTxt) {
         ctx.save();
         ctx.globalAlpha = isSpec ? 0.96 : 0.48;
-        ctx.font = isSpec ? '900 9.5px "Noto Sans KR", sans-serif' : '900 8.5px "Noto Sans KR", sans-serif';
+        ctx.font = isSpec ? '900 9.5px "BithumbGothic", "Malgun Gothic", sans-serif' : '900 8.5px "BithumbGothic", "Malgun Gothic", sans-serif';
         const tw = Math.ceil(ctx.measureText(tagTxt).width);
         const pw = tw + (isSpec ? 14 : 10);
         const ph = isSpec ? 15 : 13;
