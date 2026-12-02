@@ -2498,6 +2498,37 @@ window.RunRenderer = (function () {
             }
             newL = Math.max(0.16, Math.min(0.76, 0.06 + lum * lumMult));
           }
+        } else if (mode === 'maskman_outfit') {
+          const maxC = Math.max(pr, pg, pb);
+          const minC = Math.min(pr, pg, pb);
+          const chroma = maxC - minC;
+          if (lum >= 0.14 && lum <= 0.58 && chroma <= 36 && sat <= 0.28 && (pr - pb) <= 14) {
+            const bLow = Math.min(1, (lum - 0.13) / 0.06);
+            const bHigh = Math.min(1, (0.60 - lum) / 0.07);
+            const bSat = Math.min(1, (0.30 - sat) / 0.08);
+            blend = Math.max(0, Math.min(bLow, bHigh, bSat));
+            newL = Math.max(0.16, Math.min(0.76, lum * lumMult));
+          }
+        } else if (mode === 'scarf') {
+          const rg = pr - pg;
+          const gb = pg - pb;
+          if ((hue >= 342 || hue <= 14) && sat >= 0.44 && lum >= 0.16 && lum <= 0.75 && rg >= 42 && gb <= 20) {
+            const bRg = Math.min(1, (rg - 38) / 34);
+            const bLum = Math.min(1, (0.77 - lum) / 0.06);
+            blend = Math.max(0, Math.min(bRg, bLum));
+            newL = Math.max(0.16, Math.min(0.84, lum * lumMult));
+          }
+        } else if (mode === 'pengi_gear') {
+          const br = pb - pr;
+          const gr = pg - pr;
+          const isBrightGear = hue >= 186 && hue <= 232 && sat >= 0.28 && lum >= 0.38 && lum <= 0.92 && br >= 24 && gr >= 9;
+          const isDeepGear = hue >= 195 && hue <= 228 && sat >= 0.46 && lum >= 0.22 && lum < 0.38 && br >= 54 && gr >= 18;
+          if (isBrightGear || isDeepGear) {
+            const bLum = isDeepGear ? Math.min(1, (sat - 0.44) / 0.14) : Math.min(1, (lum - 0.36) / 0.08);
+            const bBr = Math.min(1, (br - 20) / 28);
+            blend = Math.max(0, Math.min(bLum, bBr));
+            newL = Math.max(0.16, Math.min(0.90, lum * lumMult));
+          }
         }
 
         if (blend > 0) {

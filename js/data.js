@@ -351,9 +351,9 @@ window.RUN_DATA = (function () {
     runChestDropWeights: { wood: 56, silver: 27, gold: 13, diamond: 4 }
   };
 
-  // 26종 수집형 스킨 (희귀 20종 · 전설 3종: 썬더, 프로스트 레이서, 크리스탈 헌터 · 신화 3종: 화이트 냥이 후드, 명계의 군주 하데스, 얼음황제!)
+  // 35종 수집형 스킨 (희귀 29종 · 전설 3종: 썬더, 프로스트 레이서, 크리스탈 헌터 · 신화 3종: 화이트 냥이 후드, 명계의 군주 하데스, 얼음황제!)
   const SKINS = [
-    // 희귀 (20) — 의상 색상만 변경(피부·눈·머리색 원본 유지!)
+    // 희귀 (29) — 의상 색상만 변경(피부·눈·머리색·털·깃털 원본 유지!)
     { id: 'mint_rain',        name: '민트 우비',       rarity: 'rare', charId: 'umbrella_master', filter: 'none', customAvatar: 'assets/chars/skin_port_mint_rain.png?v=20261121hd192',        outfitColor: { mode: 'yellow',  h: 158, s: 0.76, lm: 1.02 }, glow: '#5ef5c8', trail: ['#5ef5c8', '#ffffff'] },
     { id: 'coral_rain',       name: '코랄 우비',       rarity: 'rare', charId: 'umbrella_master', filter: 'none', customAvatar: 'assets/chars/skin_port_coral_rain.png?v=20261121hd192',       outfitColor: { mode: 'yellow',  h: 12,  s: 0.88, lm: 0.96 }, glow: '#ff8a6b', trail: ['#ff8a6b', '#ffe0b5'] },
     { id: 'teal_pad',         name: '청록 패딩',       rarity: 'rare', charId: 'long_padding',    filter: 'none', customAvatar: 'assets/chars/skin_port_teal_pad.png?v=20261121hd193',         outfitColor: { mode: 'yellow',  h: 174, s: 0.78, lm: 0.96 }, glow: '#4ce0d2', trail: ['#4ce0d2', '#c8fff9'] },
@@ -374,7 +374,16 @@ window.RUN_DATA = (function () {
     { id: 'frost_santa',      name: '겨울왕국 산타',   rarity: 'rare', charId: 'fashionista',     filter: 'none', customAvatar: 'assets/chars/skin_port_frost_santa.png?v=20261121hd193',      outfitColor: { mode: 'red',     h: 202, s: 0.86, lm: 1.10 }, glow: '#75e6ff', trail: ['#75e6ff', '#ffffff'] },
     { id: 'mythic_typhoon',   name: '태풍의 지배자',   rarity: 'rare', charId: 'umbrella_master', filter: 'none', customAvatar: 'assets/chars/skin_port_mythic_typhoon.png?v=20261121hd192',   outfitColor: { mode: 'yellow',  h: 292, s: 0.80, lm: 0.92 }, glow: '#ff52b8', trail: ['#ff52b8', '#5ef5ff', '#ffe859'] },
     { id: 'mythic_celestial', name: '천상의 기상술사', rarity: 'rare', charId: 'iced_americano',  filter: 'none', customAvatar: 'assets/chars/skin_port_mythic_celestial.png?v=20261121hd193', outfitColor: { mode: 'blue',    h: 268, s: 0.78, lm: 1.06 }, glow: '#c96bff', trail: ['#c96bff', '#ffe866', '#66f2ff'] },
-    // 전설 스페셜 스킨 (스킨 뽑기 5% · 다이아 상자 5% & 15회 천장 · 마일리지 70 교환!)
+    { id: 'cobalt_maskman',   name: '코발트 마기꾼',   rarity: 'rare', charId: 'mask_master',     filter: 'none', customAvatar: 'assets/chars/skin_port_cobalt_maskman.png?v=20261121hd206',   outfitColor: { mode: 'maskman_outfit', h: 214, s: 0.72, lm: 1.48 }, glow: '#4da6ff', trail: ['#4da6ff', '#d6ecff'] },
+    { id: 'crimson_maskman',  name: '크림슨 마기꾼',   rarity: 'rare', charId: 'mask_master',     filter: 'none', customAvatar: 'assets/chars/skin_port_crimson_maskman.png?v=20261121hd206',  outfitColor: { mode: 'maskman_outfit', h: 354, s: 0.76, lm: 1.44 }, glow: '#ff5268', trail: ['#ff5268', '#ffd6dc'] },
+    { id: 'emerald_maskman',  name: '에메랄드 마기꾼', rarity: 'rare', charId: 'mask_master',     filter: 'none', customAvatar: 'assets/chars/skin_port_emerald_maskman.png?v=20261121hd206',  outfitColor: { mode: 'maskman_outfit', h: 152, s: 0.68, lm: 1.42 }, glow: '#47e89c', trail: ['#47e89c', '#d8ffec'] },
+    { id: 'sky_puppy',        name: '하늘 스카프 강아지',   rarity: 'rare', charId: 'puppy', filter: 'none', customAvatar: 'assets/chars/skin_port_sky_puppy.png?v=20261121hd206',      outfitColor: { mode: 'scarf', h: 198, s: 0.88, lm: 1.02 }, glow: '#4cd8ff', trail: ['#4cd8ff', '#ffffff'] },
+    { id: 'mint_puppy',       name: '민트 스카프 강아지',   rarity: 'rare', charId: 'puppy', filter: 'none', customAvatar: 'assets/chars/skin_port_mint_puppy.png?v=20261121hd206',     outfitColor: { mode: 'scarf', h: 156, s: 0.78, lm: 0.98 }, glow: '#4cf0a8', trail: ['#4cf0a8', '#e0fff2'] },
+    { id: 'lavender_puppy',   name: '라벤더 스카프 강아지', rarity: 'rare', charId: 'puppy', filter: 'none', customAvatar: 'assets/chars/skin_port_lavender_puppy.png?v=20261121hd206', outfitColor: { mode: 'scarf', h: 274, s: 0.76, lm: 1.06 }, glow: '#c27dff', trail: ['#c27dff', '#f2e0ff'] },
+    { id: 'berry_pengi',      name: '딸기 모자 펭이',  rarity: 'rare', charId: 'pengi', filter: 'none', customAvatar: 'assets/chars/skin_port_berry_pengi.png?v=20261121hd206', outfitColor: { mode: 'pengi_gear', h: 344, s: 0.86, lm: 0.96 }, glow: '#ff6e9c', trail: ['#ff6e9c', '#ffe3ec'] },
+    { id: 'mint_pengi',       name: '민트 모자 펭이',  rarity: 'rare', charId: 'pengi', filter: 'none', customAvatar: 'assets/chars/skin_port_mint_pengi.png?v=20261121hd206',  outfitColor: { mode: 'pengi_gear', h: 158, s: 0.78, lm: 0.96 }, glow: '#52f0b8', trail: ['#52f0b8', '#e0fff4'] },
+    { id: 'sunny_pengi',      name: '레몬 모자 펭이',  rarity: 'rare', charId: 'pengi', filter: 'none', customAvatar: 'assets/chars/skin_port_sunny_pengi.png?v=20261121hd206', outfitColor: { mode: 'pengi_gear', h: 44,  s: 0.94, lm: 0.98 }, glow: '#ffd84d', trail: ['#ffd84d', '#fff8d6'] },
+    // 전설 스페셜 스킨 (스킨 뽑기 5% · 다이아 상자 5% · 마일리지 70 교환!)
     {
       id: 'thunder_legendary',
       name: '썬더',
@@ -503,8 +512,6 @@ window.RUN_DATA = (function () {
       goldRange: [100, 250],
       gemRange: [1, 2],
       ppRange: [10, 25],
-      pityTarget: null,
-      pityMinRarity: null,
       rates: { gold: 76, rare: 23, epic: 0.5, legendary: 0, mythic: 0, diamond: 0.5 }
     },
     silver: {
@@ -520,8 +527,6 @@ window.RUN_DATA = (function () {
       goldRange: [250, 500],
       gemRange: [2, 4],
       ppRange: [25, 50],
-      pityTarget: null,
-      pityMinRarity: null,
       rates: { gold: 66.5, rare: 30, epic: 1.5, legendary: 0, mythic: 0, diamond: 2 }
     },
     gold: {
@@ -537,8 +542,6 @@ window.RUN_DATA = (function () {
       goldRange: [500, 1000],
       gemRange: [5, 10],
       ppRange: [55, 100],
-      pityTarget: 10,
-      pityMinRarity: 'epic',
       rates: { gold: 54.5, rare: 30, epic: 10, legendary: 0.5, mythic: 0, diamond: 5 }
     },
     diamond: {
@@ -554,8 +557,6 @@ window.RUN_DATA = (function () {
       goldRange: [1000, 2000],
       gemRange: [10, 20],
       ppRange: [120, 220],
-      pityTarget: 15,
-      pityMinRarity: 'legendary',
       rates: { gold: 40, rare: 25, epic: 20, legendary: 5, mythic: 0, diamond: 10 }
     }
   };

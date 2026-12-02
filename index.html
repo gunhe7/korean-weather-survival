@@ -370,15 +370,13 @@
             <button class="bs-qtab ach" data-qtab="ach" type="button">업적<span id="qdot-ach" class="sub-notify-dot hidden" aria-hidden="true"></span></button>
           </div>
           <div class="bs-quest-head-actions">
-            <button id="btn-quest-prob" class="bs-hdr-pill prob" type="button">확률·천장</button>
+            <button id="btn-quest-prob" class="bs-hdr-pill prob" type="button">확률 안내</button>
           </div>
         </div>
 
-        <!-- Live Pity & Reset Timer Banner -->
+        <!-- Reset Timer Banner -->
         <div class="bs-pity-bar">
           <span id="quest-reset-label" class="pity-chip timer">매일 초기화</span>
-          <span id="pity-gold-chip" class="pity-chip gold"><img src="assets/icons/ico_crown.svg?v=20261121hd156" alt="" class="ui-ico ui-ico-xs" /> 골드 천장 0/10</span>
-          <span id="pity-diamond-chip" class="pity-chip diamond"><img src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="ui-ico ui-ico-xs" /> 다이아 천장 0/15</span>
         </div>
 
         <!-- Brawl Stars Quest Cards Grid -->
@@ -1846,7 +1844,6 @@
       <div id="chest-open-stage" class="chest-open-stage tier-gold">
         <div class="chest-rays"></div>
         <div id="chest-open-title" class="chest-open-title">골드 상자</div>
-        <div id="chest-pity-note" class="chest-pity-note">영웅+ 천장까지 10회</div>
 
         <!-- Animated 8-Frame Uploaded Chest Sprite -->
         <button id="btn-tap-chest" class="chest-tap-stage" type="button" aria-label="상자 열기">
@@ -1857,7 +1854,6 @@
 
         <!-- Revealed Reward Card -->
         <div id="chest-reward-card" class="chest-reward-card hidden">
-          <div id="chest-reward-pity" class="chest-pity-tag hidden">천장 확정 보상</div>
           <div id="chest-reward-rarity" class="chest-rarity-pill">골드 보상</div>
           <div id="chest-reward-visual" class="chest-reward-visual"></div>
           <div id="chest-reward-name" class="chest-reward-name">+750 G</div>
@@ -1871,11 +1867,11 @@
       </div>
     </div>
 
-    <!-- ================= TRANSPARENT PROBABILITY & PITY INFO MODAL ================= -->
+    <!-- ================= TRANSPARENT PROBABILITY INFO MODAL ================= -->
     <div id="prob-overlay" class="modal-overlay hidden">
       <div class="cr-modal prob-modal">
         <div class="cr-modal-bar">
-          <span>상자 확률 · 천장 · 중복 보상 안내</span>
+          <span>상자 확률 · 중복 보상 안내</span>
           <button id="btn-close-prob" class="modal-x-btn settings-x-btn" type="button" aria-label="닫기">
             <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
           </button>
@@ -2685,22 +2681,22 @@
   <!-- Official Firebase Auth SDK (Google Real OAuth) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="js/data.js?v=20261121hd203"></script>
+  <script src="js/data.js?v=20261121hd206"></script>
   <script src="js/ui-icons.js?v=20261121hd168"></script>
   <script src="js/weather-live.js?v=20261121hd175"></script>
   <script src="js/audio.js?v=20261121hd186"></script>
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/online.js?v=20261121hd200"></script>
-  <script src="js/renderer.js?v=20261121hd202"></script>
-  <script src="js/game.js?v=20261121hd205"></script>
+  <script src="js/renderer.js?v=20261121hd206"></script>
+  <script src="js/game.js?v=20261121hd206"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd205') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd205');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd206') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd206');
         } catch {}
         swReloading = true;
         location.reload();

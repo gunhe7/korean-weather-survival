@@ -2932,61 +2932,32 @@
   function rollChestReward(tierId) {
     save.totalChestsOpened = (save.totalChestsOpened || 0) + 1;
     const chest = DATA.CHESTS[tierId] || DATA.CHESTS.wood;
-    const pity = save.pity || (save.pity = { gold: 0, diamond: 0 });
     let result = null;
 
-    // 1. Check Pity Guarantee FIRST! (신화는 상자에서 미출현)
-    if (tierId === 'gold' && (pity.gold || 0) >= chest.pityTarget - 1) {
-      // 10th Gold Chest -> Guaranteed Epic+ unowned skin!
-      const unownedEpic = DATA.SKINS.filter((s) => !s.seasonExclusive && s.rarity === 'epic' && !save.unlockedSkins.includes(s.id));
-      const unownedLeg = DATA.SKINS.filter((s) => !s.seasonExclusive && s.rarity === 'legendary' && !save.unlockedSkins.includes(s.id));
-      let chosenRarity = 'epic';
-      if (unownedLeg.length > 0 && (unownedEpic.length === 0 || Math.random() < 0.15)) {
-        chosenRarity = 'legendary';
-      } else if (unownedEpic.length === 0 && unownedLeg.length === 0) {
-        chosenRarity = 'epic';
-      }
-      pity.gold = 0;
-      result = pickSkinOrDupGold(chosenRarity, true);
-    } else if (tierId === 'diamond' && (pity.diamond || 0) >= chest.pityTarget - 1) {
-      // 15th Diamond Chest -> Guaranteed Legendary unowned skin (Mythic excluded from chests!)
-      pity.diamond = 0;
-      result = pickSkinOrDupGold('legendary', true);
-    } else {
-      // 2. Exact Weighted Probability Roll (uses totalWeight for safety; Mythic excluded from chests!)
-      const order = ['gold', 'rare', 'epic', 'legendary', 'diamond'];
-      const totalWeight = order.reduce((sum, k) => sum + (chest.rates[k] || 0), 0) || 100;
-      const r = Math.random() * totalWeight;
-      let acc = 0;
-      let hit = 'gold';
-      for (const k of order) {
-        acc += chest.rates[k] || 0;
-        if (r < acc) { hit = k; break; }
-      }
-
-      if (hit === 'gold') {
-        const amt = randInt(chest.goldRange[0], chest.goldRange[1]);
-        save.gold += amt;
-        result = { kind: 'gold', amount: amt, rarity: null, pityTriggered: false };
-      } else if (hit === 'diamond') {
-        const amt = randInt(chest.gemRange[0], chest.gemRange[1]);
-        save.gems += amt;
-        result = { kind: 'diamond', amount: amt, rarity: null, pityTriggered: false };
-      } else {
-        result = pickSkinOrDupGold(hit, false);
-      }
-
-      // 3. Update Pity Counters
-      if (tierId === 'gold') {
-        const isEpicPlus = hit === 'epic' || hit === 'legendary';
-        pity.gold = isEpicPlus ? 0 : (pity.gold || 0) + 1;
-      } else if (tierId === 'diamond') {
-        const isLeg = hit === 'legendary';
-        pity.diamond = isLeg ? 0 : (pity.diamond || 0) + 1;
-      }
+    // 1. Exact Weighted Probability Roll (uses totalWeight for safety; Mythic excluded from chests!)
+    const order = ['gold', 'rare', 'epic', 'legendary', 'diamond'];
+    const totalWeight = order.reduce((sum, k) => sum + (chest.rates[k] || 0), 0) || 100;
+    const r = Math.random() * totalWeight;
+    let acc = 0;
+    let hit = 'gold';
+    for (const k of order) {
+      acc += chest.rates[k] || 0;
+      if (r < acc) { hit = k; break; }
     }
 
-    // 4. Every chest also grants Brawl Stars style Power Points (PP) for character upgrades!
+    if (hit === 'gold') {
+      const amt = randInt(chest.goldRange[0], chest.goldRange[1]);
+      save.gold += amt;
+      result = { kind: 'gold', amount: amt, rarity: null };
+    } else if (hit === 'diamond') {
+      const amt = randInt(chest.gemRange[0], chest.gemRange[1]);
+      save.gems += amt;
+      result = { kind: 'diamond', amount: amt, rarity: null };
+    } else {
+      result = pickSkinOrDupGold(hit, false);
+    }
+
+    // 2. Every chest also grants Brawl Stars style Power Points (PP) for character upgrades!
     let ppGain = 0;
     if (chest && Array.isArray(chest.ppRange) && chest.ppRange.length >= 2) {
       ppGain = randInt(chest.ppRange[0], chest.ppRange[1]);
@@ -3011,17 +2982,7 @@
     el.chestOpenStage.className = `chest-open-stage tier-${tierId}`;
     el.chestOpenTitle.textContent = chest.name;
 
-    if (tierId === 'gold') {
-      const rem = Math.max(1, chest.pityTarget - (save.pity.gold || 0));
-      el.chestPityNote.textContent = rem === 1 ? '이번 상자 영웅 이상 스킨 확정!' : `영웅+ 천장까지 ${rem}회 남음 (${save.pity.gold || 0}/${chest.pityTarget})`;
-      el.chestPityNote.classList.remove('hidden');
-    } else if (tierId === 'diamond') {
-      const rem = Math.max(1, chest.pityTarget - (save.pity.diamond || 0));
-      el.chestPityNote.textContent = rem === 1 ? '이번 상자 전설 스킨 확정!' : `전설 천장까지 ${rem}회 남음 (${save.pity.diamond || 0}/${chest.pityTarget})`;
-      el.chestPityNote.classList.remove('hidden');
-    } else {
-      el.chestPityNote.classList.add('hidden');
-    }
+    if (el.chestPityNote) el.chestPityNote.classList.add('hidden');
 
     el.chestAnimImg.src = `assets/chests/chest_${tierId}_0.png?v=${ASSET_VER}`;
     el.chestAnimImg.classList.remove('burst', 'shaking');
@@ -3113,7 +3074,7 @@
   }
 
   function showChestRewardCard(rw) {
-    el.chestRewardPity.classList.toggle('hidden', !rw.pityTriggered);
+    if (el.chestRewardPity) el.chestRewardPity.classList.add('hidden');
     el.btnChestEquip.classList.add('hidden');
     el.btnChestEquip.onclick = null;
 
@@ -3178,15 +3139,6 @@
       }
     }
 
-    // Update live pity badge after roll
-    if (rw.tierId === 'gold') {
-      const rem = DATA.CHESTS.gold.pityTarget - (save.pity.gold || 0);
-      el.chestPityNote.textContent = `다음 골드 상자 영웅+ 천장까지 ${rem}회 (${save.pity.gold || 0}/${DATA.CHESTS.gold.pityTarget})`;
-    } else if (rw.tierId === 'diamond') {
-      const rem = DATA.CHESTS.diamond.pityTarget - (save.pity.diamond || 0);
-      el.chestPityNote.textContent = `다음 다이아 상자 전설 천장까지 ${rem}회 (${save.pity.diamond || 0}/${DATA.CHESTS.diamond.pityTarget})`;
-    }
-
     el.chestRewardCard.classList.remove('hidden');
     el.chestOpenStage.classList.add('revealed');
   }
@@ -3203,8 +3155,6 @@
 
   function openProbModal() {
     SFX.click();
-    const gPity = save.pity.gold || 0;
-    const dPity = save.pity.diamond || 0;
     const gRates = (DATA.SKIN_GACHA && DATA.SKIN_GACHA.rates) || { rare: 74.7, epic: 20, legendary: 5, mythic: 0.3 };
     const dupMil = (DATA.SKIN_GACHA && typeof DATA.SKIN_GACHA.dupMileageBonus === 'number') ? DATA.SKIN_GACHA.dupMileageBonus : 1;
     const rRare = (DATA.SKIN_RARITIES && DATA.SKIN_RARITIES.rare && DATA.SKIN_RARITIES.rare.mileagePrice) || 5;
@@ -3254,11 +3204,10 @@
         </table>
       </div>
       <div class="prob-section">
-        <h4>인게임 상자 드랍 &amp; 천장 시스템</h4>
+        <h4>인게임 상자 드랍 안내</h4>
         <ul class="prob-rules">
           <li><strong>달리기 중 상자 등장:</strong> 나무(56%) &gt; 은(27%) &gt; 황금(13%) &gt; 다이아(4%) 비율로 등장하며 획득 시 상자 보관함에 자동 저장!</li>
-          <li><strong>${uiIcon('crown', 'xs')} 골드 상자 천장 (10회):</strong> 영웅 이상 스킨 미획득 시 10회차 확정! (현재 <strong>${gPity} / 10회</strong>)</li>
-          <li><strong>${uiIcon('gem', 'xs')} 다이아 상자 천장 (15회):</strong> 전설 스킨 미획득 시 15회차 확정! (현재 <strong>${dPity} / 15회</strong>)</li>
+          <li><strong>상자 보상 안내:</strong> 모든 상자는 표기된 확률에 따라 독립적으로 추첨되며, 중복 스킨 획득 시 골드와 +${dupMil} 마일리지가 지급됩니다.</li>
         </ul>
       </div>
     `;
@@ -5210,11 +5159,7 @@
       const chest = DATA.CHESTS[tierId];
       const qty = (save.chestBag && save.chestBag[tierId]) || 0;
       const ticketCost = chest.ticketCost || 15;
-      const pityLine = tierId === 'gold'
-        ? `영웅+ 천장 ${save.pity.gold || 0}/10회`
-        : (tierId === 'diamond'
-          ? `전설 천장 ${save.pity.diamond || 0}/15회`
-          : `골드 ${chest.goldRange[0]}~${chest.goldRange[1]}G · 보석 ${chest.gemRange[0]}~${chest.gemRange[1]}`);
+      const infoLine = `골드 ${chest.goldRange[0]}~${chest.goldRange[1]}G · 보석 ${chest.gemRange[0]}~${chest.gemRange[1]}`;
 
       const card = document.createElement('div');
       card.className = `vault-card tier-${tierId}${qty > 0 ? ' ready' : ' empty'}`;
@@ -5226,7 +5171,7 @@
         <div class="vault-card-stage">
           <img src="${chest.icon}?v=${ASSET_VER}" alt="${chest.name}" class="vault-card-img" />
         </div>
-        <div class="vault-card-sub">${uiText(pityLine, 'xs')}</div>
+        <div class="vault-card-sub">${uiText(infoLine, 'xs')}</div>
       `;
       const btnRow = document.createElement('div');
       btnRow.className = 'vault-card-actions';
@@ -13256,11 +13201,6 @@
       b.classList.toggle('active', b.dataset.qtab === currentQuestSubtab);
     });
 
-    const gPity = save.pity.gold || 0;
-    const dPity = save.pity.diamond || 0;
-    if (el.pityGoldChip) el.pityGoldChip.innerHTML = `${uiIcon('crown', 'xs')} 골드 천장 ${gPity}/10`;
-    if (el.pityDiamondChip) el.pityDiamondChip.innerHTML = `${uiIcon('gem', 'xs')} 다이아 천장 ${dPity}/15`;
-
     const grid = el.bsQuestGrid;
     if (!grid) return;
     grid.innerHTML = '';
@@ -14554,10 +14494,10 @@
 
       DATA.CHEST_ORDER.forEach((tierId) => {
         const chest = DATA.CHESTS[tierId];
-        const pityInfo = tierId === 'gold'
-          ? `${uiIcon('crown', 'xs')} 영웅+ 천장 ${save.pity.gold || 0}/10`
+        const ribbonInfo = tierId === 'gold'
+          ? `${uiIcon('crown', 'xs')} ${chest.goldRange[0]}~${chest.goldRange[1]}G`
           : (tierId === 'diamond'
-            ? `${uiIcon('gem', 'xs')} 전설 천장 ${save.pity.diamond || 0}/15`
+            ? `${uiIcon('gem', 'xs')} 전설 스킨 ${chest.rates.legendary}%`
             : `${uiIcon('coin', 'xs')} ${chest.goldRange[0]}~${chest.goldRange[1]}G`);
         const r = chest.rates || {};
         const ppTxt = chest.ppRange ? ` · ${uiIcon('pp', 'xs')} ${chest.ppRange[0]}~${chest.ppRange[1]}` : '';
@@ -14572,7 +14512,7 @@
         const card = document.createElement('div');
         card.className = `bs-offer-card tier-${tierId}`;
         card.innerHTML = `
-          <div class="bs-offer-ribbon">${pityInfo}</div>
+          <div class="bs-offer-ribbon">${ribbonInfo}</div>
           <div class="bs-offer-stage">
             <div class="bs-offer-rays"></div>
             <img src="${chest.icon}?v=${ASSET_VER}" alt="${chest.name}" class="bs-offer-img chest" />
