@@ -17961,7 +17961,7 @@ body.is-pc-client .ctrl-key-badge {
   grid-template-columns: minmax(210px, 1.04fr) minmax(175px, 0.92fr) minmax(210px, 1.04fr);
   gap: 12px;
   align-items: stretch;
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* LEFT COLUMN */
@@ -17970,8 +17970,9 @@ body.is-pc-client .ctrl-key-badge {
   flex-direction: column;
   justify-content: space-between;
   min-height: 0;
-  padding: 4px 0 2px;
+  padding: 6px 6px 4px 10px;
   gap: 6px;
+  overflow: visible;
 }
 
 .bs-char-head-group {
@@ -17980,6 +17981,8 @@ body.is-pc-client .ctrl-key-badge {
   align-items: flex-start;
   gap: 6px;
   flex-shrink: 0;
+  overflow: visible;
+  padding: 2px 4px 4px 4px;
 }
 
 .bs-char-ribbon {
@@ -17987,13 +17990,14 @@ body.is-pc-client .ctrl-key-badge {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  max-width: 100%;
+  max-width: calc(100% - 8px);
+  margin-left: 4px;
   padding: 6px 20px 6px 9px;
   border: 3px solid #071022;
-  border-radius: 6px 10px 6px 4px;
-  background: linear-gradient(180deg, #42f55d 0%, #19c938 100%);
-  box-shadow: 0 5px 0 #071022, inset 0 2.5px 0 rgba(255, 255, 255, 0.42);
-  transform: skewX(-10deg);
+  border-radius: 8px 10px 8px 6px;
+  background: linear-gradient(180deg, #42eb64 0%, #1ec444 100%);
+  box-shadow: 0 4.5px 0 #071022, inset 0 2.5px 0 rgba(255, 255, 255, 0.38);
+  transform: skewX(-8deg);
 }
 
 .bs-char-arena.tier-raincoat .bs-char-ribbon {
@@ -18022,16 +18026,16 @@ body.is-pc-client .ctrl-key-badge {
   flex-shrink: 0;
   border-radius: 10px;
   border: 2.5px solid #071022;
-  background: linear-gradient(180deg, #fff078 0%, #f7a60a 100%);
+  background: linear-gradient(180deg, #ffe24a 0%, #f5a00a 100%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 3px 0 #071022, inset 0 2px 0 rgba(255, 255, 255, 0.55);
-  transform: skewX(10deg);
+  box-shadow: 0 3px 0 #071022, inset 0 2px 0 rgba(255, 255, 255, 0.46);
+  transform: skewX(8deg);
 }
 
 .bs-char-ribbon-txt {
-  transform: skewX(10deg);
+  transform: skewX(8deg);
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -18463,75 +18467,139 @@ body.is-pc-client .ctrl-key-badge {
 .bs-upgrade-cta {
   margin-top: 2px;
   width: 100%;
-  padding: 7px 10px;
-  border-radius: 10px;
-  border: 2.5px solid #071022;
-  background: linear-gradient(180deg, #43f06e 0%, #1dc446 56%, #119130 100%);
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 7px 8px 8px;
+  border-radius: 11px;
+  border: 3px solid #050a17;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 47%, rgba(255, 255, 255, 0) 48.5%),
+    linear-gradient(180deg, #44eb66 0%, #22c746 54%, #14a133 100%);
   color: #ffffff;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: center;
+  gap: 5px;
   cursor: pointer;
-  box-shadow: 0 4px 0 #071022, inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  box-shadow: 0 4px 0 #050a17, inset 0 2.5px 0 rgba(255, 255, 255, 0.42), inset 0 -4px 0 #0c7824;
   transition: transform 0.08s ease, filter 0.12s ease;
 }
 
 .bs-upgrade-cta:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow: 0 2px 0 #071022;
+  box-shadow: 0 2px 0 #050a17, inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 0 rgba(5, 10, 23, 0.35);
 }
 
 .bs-upgrade-cta.lacking {
-  background: linear-gradient(180deg, #4f5f7d 0%, #313f59 100%);
-  box-shadow: 0 3.5px 0 #071022, inset 0 1.5px 0 rgba(255, 255, 255, 0.2);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 47%, rgba(255, 255, 255, 0) 48.5%),
+    linear-gradient(180deg, #566e9c 0%, #3f537c 54%, #2f4066 100%);
+  box-shadow: 0 4px 0 #050a17, inset 0 2.5px 0 rgba(255, 255, 255, 0.24), inset 0 -4px 0 #1d2a48;
 }
 
 .bs-upgrade-cta.max {
+  flex-direction: row;
   justify-content: center;
-  background: linear-gradient(180deg, #ffdf4a 0%, #e88e07 100%);
+  padding: 9px 10px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.14) 47%, rgba(255, 255, 255, 0) 48.5%),
+    linear-gradient(180deg, #ffd838 0%, #ffb70a 54%, #f29600 100%);
   color: #241000;
   cursor: default;
+  box-shadow: 0 4px 0 #050a17, inset 0 2.5px 0 rgba(255, 255, 255, 0.48), inset 0 -4px 0 #c26e00;
 }
 
 .bs-upgrade-cta.hidden {
   display: none !important;
 }
 
+.bs-upg-top {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  line-height: 1;
+}
+
 .bs-upg-lbl {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 900;
   letter-spacing: 0.02em;
-  text-shadow: 0 1.5px 0 #071022;
+  color: #ffffff;
+  text-shadow:
+    -1.2px -1.2px 0 #050a17,
+     1.2px -1.2px 0 #050a17,
+    -1.2px  1.2px 0 #050a17,
+     1.2px  1.2px 0 #050a17,
+     0px    2px   0 #050a17;
   white-space: nowrap;
 }
 
+.bs-upg-lv-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1.8px solid #050a17;
+  background: linear-gradient(180deg, #ffe354 0%, #f5a608 100%);
+  color: #1c0c00;
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: none;
+  white-space: nowrap;
+  box-shadow: 0 1.5px 0 #050a17;
+}
+
+.bs-upgrade-cta.lacking .bs-upg-lv-tag {
+  background: linear-gradient(180deg, #8aa2cc 0%, #647ba6 100%);
+  color: #0b1428;
+}
+
 .bs-upgrade-cta.max .bs-upg-lbl {
+  color: #241000;
   text-shadow: none;
 }
 
 .bs-upg-costs {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
 }
 
 .bs-upg-cost-chip {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 3px;
+  min-width: 0;
+  max-width: 50%;
   padding: 2px 7px;
   border-radius: 7px;
-  border: 1.5px solid #071022;
-  background: rgba(7, 16, 34, 0.62);
+  border: 1.8px solid #050a17;
+  background: rgba(6, 13, 28, 0.72);
   font-size: 11.5px;
   font-weight: 900;
   color: #ffffff;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.bs-upg-cost-chip .ui-ico {
+  flex-shrink: 0;
 }
 
 .bs-upg-cost-chip.pp {
-  color: #ff9eff;
+  color: #f3a6ff;
 }
 
 .bs-upg-cost-chip.gold {
@@ -18539,8 +18607,9 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 .bs-upg-cost-chip.short {
-  color: #ff7a8a;
+  color: #ff8594;
   border-color: #ff475e;
+  background: rgba(68, 12, 24, 0.8);
 }
 
 .bs-rcard-up-badge {
@@ -18840,8 +18909,31 @@ body.is-pc-client .ctrl-key-badge {
     line-height: 1.22;
   }
   .bs-char-stats-card {
-    padding: 6px 8px 7px;
-    gap: 5px;
+    padding: 5px 7px 6px;
+    gap: 4px;
+  }
+  .bs-upgrade-cta {
+    padding: 5px 6px 6px;
+    gap: 3px;
+    border-width: 2.5px;
+  }
+  .bs-upg-lbl {
+    font-size: 11.5px;
+  }
+  .bs-upg-lv-tag {
+    font-size: 9.5px;
+    padding: 1.5px 5px;
+  }
+  .bs-upg-costs {
+    gap: 4px;
+  }
+  .bs-upg-cost-chip {
+    padding: 1.5px 5px;
+    font-size: 10px;
+    gap: 2.5px;
+  }
+  .bs-char-col-left {
+    padding: 4px 4px 4px 8px;
   }
   .bs-stats-lv-dot {
     width: 30px;
@@ -20196,7 +20288,7 @@ body.is-pc-client .ctrl-key-badge {
   }
 
   .bs-char-col-left {
-    padding: 16px 4px 12px;
+    padding: 16px 8px 12px 12px;
     gap: 14px;
   }
 
@@ -31945,32 +32037,32 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 /* =========================================================================
-   MENU BAR UNIFIED DESIGN & GLOSSY BEVEL BUTTON TEXTURE SYSTEM (v20261121hd179)
-   Smooth studio enamel specular sheen + 3D menu-bar bevels + pure black ink
-   outlines (bottom #bottom-nav bar preserved in its original design)
+   SMOOTH GLOSSY BRAWL BUTTON DESIGN SYSTEM (v20261121hd201)
+   Clean candy-gloss top sheen + smooth color gradients + crisp dark outlines
+   (zero neon outer glow or metallic chrome bounce banding)
    ========================================================================= */
 
 :root {
-  --mb-ink: #040812;
-  --mb-sheen-btn: radial-gradient(ellipse 84% 48% at 50% -6%, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.14) 56%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.07) 44%, rgba(255, 255, 255, 0) 48%);
-  --mb-sheen-dark: radial-gradient(ellipse 80% 44% at 50% -8%, rgba(164, 210, 255, 0.28) 0%, rgba(120, 178, 255, 0.08) 58%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, rgba(164, 210, 255, 0.14) 0%, rgba(120, 178, 255, 0.04) 42%, rgba(255, 255, 255, 0) 47%);
-  --mb-sheen-card: linear-gradient(180deg, rgba(168, 214, 255, 0.15) 0%, rgba(120, 174, 255, 0.03) 34%, rgba(255, 255, 255, 0) 42%);
-  --mb-grad-navy: linear-gradient(180deg, #3b5bae 0%, #2a4388 15%, #1e3168 25%, #1a2a5d 78%, #243d86 90%, #0e1942 100%);
-  --mb-grad-cyan: linear-gradient(180deg, #42ecff 0%, #0bd0fd 15%, #0c67d4 27%, #0457e2 77%, #00dffd 91%, #003cd1 100%);
-  --mb-grad-sky: linear-gradient(180deg, #52dbff 0%, #22b7f2 15%, #1ea3fa 28%, #168bf2 78%, #47d0ff 90%, #0865df 100%);
-  --mb-grad-gold: linear-gradient(180deg, #fff78c 0%, #ffe240 15%, #ffc814 28%, #f29a04 78%, #ffe154 90%, #c45c00 100%);
-  --mb-grad-green: linear-gradient(180deg, #7eff9b 0%, #3ce866 15%, #1ec446 28%, #139b33 78%, #58f57f 90%, #096921 100%);
-  --mb-grad-purple: linear-gradient(180deg, #e28eff 0%, #cf6ffb 15%, #bc54f0 28%, #9b38df 78%, #d276ff 90%, #741bb0 100%);
-  --mb-grad-red: linear-gradient(180deg, #ff8a92 0%, #ff4757 15%, #e82235 28%, #c21224 78%, #ff6370 90%, #820816 100%);
-  --mb-grad-ice: linear-gradient(180deg, #ffffff 0%, #edf7ff 18%, #d7ecff 78%, #ffffff 90%, #9dc7f0 100%);
-  --mb-bevel-navy: 0 4px 0 #040812, 0 7px 14px rgba(3, 8, 22, 0.4), inset 0 2.5px 0 rgba(128, 178, 255, 0.44), inset 0 -3.5px 0 #0a1334, inset 0 0 0 2px rgba(59, 91, 174, 0.42);
-  --mb-bevel-cyan: 0 4px 0 #040812, 0 0 12px rgba(11, 208, 253, 0.36), inset 0 2.5px 0 rgba(186, 252, 255, 0.86), inset 0 -4px 0 #0034b0, inset 0 0 0 2px rgba(11, 208, 253, 0.44);
-  --mb-bevel-gold: 0 4px 0 #040812, 0 7px 14px rgba(4, 8, 18, 0.38), inset 0 2.5px 0 rgba(255, 254, 212, 0.92), inset 0 -4px 0 #b85300, inset 0 0 0 2px rgba(255, 234, 120, 0.48);
-  --mb-bevel-green: 0 4px 0 #040812, 0 7px 12px rgba(4, 8, 18, 0.35), inset 0 2.5px 0 rgba(206, 255, 216, 0.84), inset 0 -3.5px 0 #08591c, inset 0 0 0 2px rgba(96, 245, 132, 0.4);
-  --mb-bevel-purple: 0 4px 0 #040812, 0 7px 12px rgba(4, 8, 18, 0.36), inset 0 2.5px 0 rgba(248, 214, 255, 0.82), inset 0 -3.5px 0 #5b1191, inset 0 0 0 2px rgba(207, 111, 251, 0.42);
-  --mb-bevel-red: 0 4px 0 #040812, 0 7px 12px rgba(4, 8, 18, 0.36), inset 0 2.5px 0 rgba(255, 208, 212, 0.8), inset 0 -3.5px 0 #6e0612, inset 0 0 0 2px rgba(255, 114, 126, 0.38);
-  --mb-bevel-ice: 0 4px 0 #040812, 0 7px 12px rgba(4, 8, 18, 0.32), inset 0 2.5px 0 #ffffff, inset 0 -3.5px 0 #7ba8d6, inset 0 0 0 2px rgba(210, 236, 255, 0.65);
-  --mb-bevel-press: 0 1.5px 0 #040812, inset 0 2px 0 rgba(255, 255, 255, 0.32), inset 0 -2px 0 rgba(4, 8, 18, 0.45);
+  --mb-ink: #050a17;
+  --mb-sheen-btn: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 47%, rgba(255, 255, 255, 0) 48.5%);
+  --mb-sheen-dark: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 47%, rgba(255, 255, 255, 0) 48.5%);
+  --mb-sheen-card: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 36%);
+  --mb-grad-navy: linear-gradient(180deg, #345291 0%, #243c73 54%, #192c59 100%);
+  --mb-grad-cyan: linear-gradient(180deg, #37abff 0%, #1c85f2 54%, #106ad1 100%);
+  --mb-grad-sky: linear-gradient(180deg, #4cbaff 0%, #2494f5 54%, #1474d6 100%);
+  --mb-grad-gold: linear-gradient(180deg, #ffd838 0%, #ffb70a 54%, #f29600 100%);
+  --mb-grad-green: linear-gradient(180deg, #44eb66 0%, #22c746 54%, #14a133 100%);
+  --mb-grad-purple: linear-gradient(180deg, #c968ff 0%, #a542f0 54%, #8526d4 100%);
+  --mb-grad-red: linear-gradient(180deg, #ff5e6e 0%, #e82e42 54%, #c71a2d 100%);
+  --mb-grad-ice: linear-gradient(180deg, #ffffff 0%, #ebf4ff 56%, #d4e6fa 100%);
+  --mb-bevel-navy: 0 4px 0 #050a17, inset 0 2.5px 0 rgba(255, 255, 255, 0.22), inset 0 -4px 0 #101e42;
+  --mb-bevel-cyan: 0 4px 0 #050a17, inset 0 2.5px 0 rgba(255, 255, 255, 0.40), inset 0 -4px 0 #0a4ca6;
+  --mb-bevel-gold: 0 4px 0 #050a17, inset 0 2.5px 0 rgba(255, 255, 255, 0.48), inset 0 -4px 0 #c26e00;
+  --mb-bevel-green: 0 4px 0 #050a17, inset 0 2.5px 0 rgba(255, 255, 255, 0.42), inset 0 -4px 0 #0c7824;
+  --mb-bevel-purple: 0 4px 0 #050a17, inset 0 2.5px 0 rgba(255, 255, 255, 0.38), inset 0 -4px 0 #5e159e;
+  --mb-bevel-red: 0 4px 0 #050a17, inset 0 2.5px 0 rgba(255, 255, 255, 0.38), inset 0 -4px 0 #8f0f1d;
+  --mb-bevel-ice: 0 4px 0 #050a17, inset 0 2.5px 0 #ffffff, inset 0 -4px 0 #a3bfde;
+  --mb-bevel-press: 0 1.5px 0 #050a17, inset 0 2px 0 rgba(255, 255, 255, 0.26), inset 0 -2px 0 rgba(5, 10, 23, 0.36);
 }
 
 /* -------------------------------------------------------------------------
@@ -32134,7 +32226,6 @@ body.is-pc-client .ctrl-key-badge {
 .bs-set-action-btn.navy,
 .bs-set-action-btn.slate,
 .bs-set-toggle:not(.on),
-.bs-upgrade-cta.lacking,
 .bs-buy-btn.done,
 #view-shop .bs-buy-btn.done,
 #skin-exchange-overlay .bs-buy-btn.done,
@@ -32235,7 +32326,7 @@ body.is-pc-client .ctrl-key-badge {
   box-shadow: 0 3.5px 0 #040812, 0 0 16px rgba(255, 104, 24, 0.72), inset 0 2px 0 rgba(255, 244, 184, 0.78), inset 0 -3px 0 #7a0c10 !important;
 }
 
-/* Unified Menu-Bar Electric Cyan-Blue Modal Header Bars */
+/* Smooth Glossy Brawl Modal Header Bars */
 .cr-modal-bar,
 .cr-modal-bar.settings-arcade-bar,
 .cr-modal-bar.bs-weather-bar,
@@ -32246,12 +32337,12 @@ body.is-pc-client .ctrl-key-badge {
 .cr-modal-bar.bs-exchange-bar,
 .cr-modal-bar.comp-modal-bar {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.06) 44%, rgba(255, 255, 255, 0) 48%),
-    linear-gradient(180deg, #3ee9ff 0%, #0ecaf8 14%, #0d69d8 30%, #0651cc 84%, #00c8f2 95%, #0038ad 100%) !important;
+    var(--mb-sheen-btn),
+    var(--mb-grad-cyan) !important;
   border-bottom: 3px solid var(--mb-ink) !important;
   box-shadow:
-    inset 0 2.5px 0 rgba(190, 252, 255, 0.85),
-    inset 0 -3px 0 rgba(0, 42, 138, 0.62) !important;
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -3px 0 #0a4ca6 !important;
 }
 
 /* -------------------------------------------------------------------------
@@ -32292,10 +32383,8 @@ body.is-pc-client .ctrl-key-badge {
   background: var(--mb-sheen-btn), var(--mb-grad-gold) !important;
   box-shadow:
     0 6px 0 var(--mb-ink),
-    0 10px 20px rgba(3, 8, 22, 0.45),
-    inset 0 3px 0 rgba(255, 254, 212, 0.94),
-    inset 0 -5px 0 #b85300,
-    inset 0 0 0 2px rgba(255, 234, 120, 0.5) !important;
+    inset 0 3px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -5px 0 #c26e00 !important;
 }
 
 .bs-vault-home-btn:not(.has-chests) {
@@ -32303,32 +32392,28 @@ body.is-pc-client .ctrl-key-badge {
   background: var(--mb-sheen-btn), var(--mb-grad-cyan) !important;
   box-shadow:
     0 6px 0 var(--mb-ink),
-    0 10px 20px rgba(3, 8, 22, 0.45),
-    inset 0 3px 0 rgba(186, 252, 255, 0.88),
-    inset 0 -5px 0 #0034b0,
-    inset 0 0 0 2px rgba(11, 208, 253, 0.45) !important;
+    inset 0 3px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -5px 0 #0a4ca6 !important;
 }
 
-/* Preserve Blazing Competitive PLAY! Fire Gradient With Smooth Specular Sheen */
+/* Preserve Vibrant Competitive PLAY! Warm Brawl Button */
 #view-comp #btn-comp-lobby-start.comp-ob-play-btn:not(.is-locked):not(.is-queueing):not(.is-result-ready):not(.is-duo-ready) {
   border: 3px solid var(--mb-ink) !important;
-  background: var(--mb-sheen-btn), linear-gradient(180deg, #fff688 0%, #ffc81a 46%, #ff5e00 92%, #cc3400 100%) !important;
+  background: var(--mb-sheen-btn), linear-gradient(180deg, #ffd838 0%, #ff9810 54%, #e85800 100%) !important;
   box-shadow:
     0 6px 0 var(--mb-ink),
-    0 0 24px rgba(255, 128, 22, 0.86),
-    0 0 42px rgba(255, 56, 18, 0.48),
-    inset 0 3px 0 rgba(255, 255, 220, 0.92),
-    inset 0 -5px 0 #a82e00 !important;
+    0 8px 18px rgba(232, 88, 0, 0.36),
+    inset 0 3px 0 rgba(255, 255, 255, 0.46),
+    inset 0 -5px 0 #b33c00 !important;
 }
 
 #mode-card-comp.comp-main-feature .bs-ev-simple-play.comp {
   border: 2.8px solid var(--mb-ink) !important;
-  background: var(--mb-sheen-btn), linear-gradient(180deg, #fff688 0%, #ffc81a 48%, #ff6406 94%, #c93800 100%) !important;
+  background: var(--mb-sheen-btn), linear-gradient(180deg, #ffd838 0%, #ff9810 54%, #e85800 100%) !important;
   box-shadow:
     0 4px 0 var(--mb-ink),
-    0 0 18px rgba(255, 148, 28, 0.72),
-    inset 0 2.5px 0 rgba(255, 255, 220, 0.9),
-    inset 0 -3.5px 0 #a83200 !important;
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.46),
+    inset 0 -4px 0 #b33c00 !important;
 }
 
 /* -------------------------------------------------------------------------

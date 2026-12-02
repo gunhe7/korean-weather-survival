@@ -12645,10 +12645,13 @@
         el.btnDetailUpgrade.className = `bs-upgrade-cta${ready ? '' : ' lacking'}`;
         el.btnDetailUpgrade.disabled = false;
         el.btnDetailUpgrade.innerHTML = `
-          <span class="bs-upg-lbl">Lv.${upgCost.nextLevel} 업그레이드</span>
+          <span class="bs-upg-top">
+            <span class="bs-upg-lbl">업그레이드</span>
+            <span class="bs-upg-lv-tag">Lv.${upgCost.nextLevel}</span>
+          </span>
           <span class="bs-upg-costs">
-            <span class="bs-upg-cost-chip pp${hasPp ? '' : ' short'}">${uiIcon('pp', 'xs')} ${upgCost.pp.toLocaleString('ko-KR')}</span>
-            <span class="bs-upg-cost-chip gold${hasGold ? '' : ' short'}">${uiIcon('coin', 'xs')} ${upgCost.gold.toLocaleString('ko-KR')}</span>
+            <span class="bs-upg-cost-chip pp${hasPp ? '' : ' short'}">${uiIcon('pp', 'xs')}<span>${upgCost.pp.toLocaleString('ko-KR')}</span></span>
+            <span class="bs-upg-cost-chip gold${hasGold ? '' : ' short'}">${uiIcon('coin', 'xs')}<span>${upgCost.gold.toLocaleString('ko-KR')}</span></span>
           </span>
         `;
         el.btnDetailUpgrade.onclick = () => upgradeCharacter(ch);
