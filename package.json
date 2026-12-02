@@ -16,7 +16,9 @@
   },
   "dependencies": {
     "@capacitor/core": "^6.2.0",
-    "@capacitor/screen-orientation": "^6.0.2"
+    "@capacitor/screen-orientation": "^6.0.2",
+    "@capacitor-firebase/app-check": "^6.3.1",
+    "cordova-plugin-purchase": "^13.11.1"
   },
   "devDependencies": {
     "@capacitor/android": "^6.2.0",

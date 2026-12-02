@@ -7250,6 +7250,10 @@
           const tryVer = await ONLINE.verifyPlayPurchase(pack.productId, purchaseToken);
           if (tryVer && tryVer.ok) verifiedRes = tryVer;
         }
+        // Finish / acknowledge the native transaction ONLY after server verification succeeds
+        if (typeof storeRes.finish === 'function' && (!strictStore || (verifiedRes && verifiedRes.ok))) {
+          try { await storeRes.finish(); } catch {}
+        }
       }
 
       SFX.chestJackpot();

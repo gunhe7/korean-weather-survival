@@ -22,14 +22,16 @@ const ALLOWED_ORIGINS = new Set([
 // Set ENFORCE_APP_CHECK=true in Firebase Functions environment once Play Integrity App Check is enabled
 const ENFORCE_APP_CHECK = String(process.env.ENFORCE_APP_CHECK || 'false').toLowerCase() === 'true';
 
-// Authoritative Server-Side Product Catalog (Never trust client gem/price values!)
+// Authoritative Server-Side Product Catalog (100% synced with js/data.js GEM_PACKS & SEASON_PASS)
 const PRODUCT_CATALOG = Object.freeze({
-  'com.gunhe7.kweathersurvival.gems100':    { type: 'gems', gems: 100,  consumable: true },
-  'com.gunhe7.kweathersurvival.gems330':    { type: 'gems', gems: 330,  consumable: true },
-  'com.gunhe7.kweathersurvival.gems550':    { type: 'gems', gems: 550,  consumable: true },
-  'com.gunhe7.kweathersurvival.gems1200':   { type: 'gems', gems: 1200, consumable: true },
-  'com.gunhe7.kweathersurvival.gems2500':   { type: 'gems', gems: 2500, consumable: true },
-  'com.gunhe7.kweathersurvival.gems5000':   { type: 'gems', gems: 5000, consumable: true },
+  'com.gunhe7.kweathersurvival.gems100':     { type: 'gems', gems: 100,   consumable: true },
+  'com.gunhe7.kweathersurvival.gems300':     { type: 'gems', gems: 300,   consumable: true },
+  'com.gunhe7.kweathersurvival.gems500':     { type: 'gems', gems: 500,   consumable: true },
+  'com.gunhe7.kweathersurvival.gems1000':    { type: 'gems', gems: 1000,  consumable: true },
+  'com.gunhe7.kweathersurvival.gems2000':    { type: 'gems', gems: 2000,  consumable: true },
+  'com.gunhe7.kweathersurvival.gems3000':    { type: 'gems', gems: 3000,  consumable: true },
+  'com.gunhe7.kweathersurvival.gems5000':    { type: 'gems', gems: 5000,  consumable: true },
+  'com.gunhe7.kweathersurvival.gems10000':   { type: 'gems', gems: 10000, consumable: true },
   'com.gunhe7.kweathersurvival.goldpass_s1': { type: 'gold_pass', seasonId: 's1', bonusXp: 300, consumable: false }
 });
 

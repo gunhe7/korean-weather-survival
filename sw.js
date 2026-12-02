@@ -1,4 +1,4 @@
-const CACHE_NAME = 'k-weather-survival-v20261121hd212';
+const CACHE_NAME = 'k-weather-survival-v20261121hd213';
 const ASSET_CACHE_NAME = 'k-weather-survival-assets-v1';
 const CORE_ASSETS = [
   './',
@@ -10,6 +10,7 @@ const CORE_ASSETS = [
   './js/weather-live.js',
   './js/audio.js',
   './js/studio-intro.js',
+  './js/native-bridge.js',
   './js/online.js',
   './js/renderer.js',
   './js/game.js'

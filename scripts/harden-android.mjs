@@ -114,6 +114,12 @@ if (!existingProguard.includes(keepMarker)) {
   const keepRules = `
 ${keepMarker}
 -keep class com.getcapacitor.** { *; }
+-keep class io.capawesome.capacitorjs.plugins.firebase.appcheck.** { *; }
+-keep class com.google.firebase.appcheck.** { *; }
+-keep class com.google.android.play.core.integrity.** { *; }
+-keep class com.android.billingclient.** { *; }
+-keep class cc.fovea.** { *; }
+-keep class org.apache.cordova.** { *; }
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
 }
