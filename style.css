@@ -32185,8 +32185,7 @@ body.is-pc-client .ctrl-key-badge {
 .comp-duo-btn.leave,
 .comp-partner-leave-btn,
 .comp-spectate-leave-btn,
-.bs-pause-action.danger,
-.ow-qb-cancel {
+.bs-pause-action.danger {
   border: 2.5px solid var(--mb-ink) !important;
   background: var(--mb-sheen-btn), var(--mb-grad-red) !important;
   box-shadow: var(--mb-bevel-red) !important;
@@ -32293,8 +32292,7 @@ body.is-pc-client .ctrl-key-badge {
 .score-num.bs-score-badge,
 .season-pill,
 .gear-mini-pill,
-.tut-run-step-pill,
-.ow-queue-bar {
+.tut-run-step-pill {
   border: 2.5px solid var(--mb-ink) !important;
   background: var(--mb-sheen-card), var(--mb-grad-navy) !important;
   box-shadow:
