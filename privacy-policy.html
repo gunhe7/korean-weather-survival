@@ -5,47 +5,169 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>개인정보처리방침 - 한국 날씨에서 살아남기</title>
   <style>
+    :root {
+      --bg: #071329;
+      --card: #0f244a;
+      --inner: #0b1b38;
+      --border: rgba(120, 186, 255, 0.28);
+      --text: #eef6ff;
+      --muted: #9bc0eb;
+      --gold: #ffe26b;
+      --sky: #7ce2ff;
+    }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 28px 18px 48px;
-      background: #0c1a36;
-      color: #e9f3ff;
-      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+      padding: 28px 16px 48px;
+      background: radial-gradient(circle at 50% 0%, #14336b 0%, var(--bg) 68%);
+      color: var(--text);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       line-height: 1.7;
     }
     main {
-      max-width: 720px;
+      max-width: 780px;
       margin: 0 auto;
-      background: #14274a;
-      border: 2px solid #2b4d85;
-      border-radius: 16px;
-      padding: 24px 22px;
+      background: linear-gradient(180deg, var(--card) 0%, #0b1b3a 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 26px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
     }
-    h1 { margin-top: 0; color: #ffe36e; font-size: 24px; }
-    h2 { color: #7ce2ff; font-size: 17px; margin-top: 22px; }
-    a { color: #ffe36e; }
+    h1 { margin: 0 0 8px; color: var(--gold); font-size: 25px; }
+    h2 { color: var(--sky); font-size: 17px; margin: 24px 0 8px; }
+    p, li { font-size: 14px; color: #dcebff; word-break: keep-all; }
+    ul { margin: 8px 0 12px; padding-left: 20px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px;
+      background: var(--inner);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+      word-break: keep-all;
+    }
+    th { background: rgba(25, 62, 128, 0.7); color: var(--gold); }
+    a { color: var(--gold); }
+    .meta {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--inner);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .en-note {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .footer-links {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
   <main>
     <h1>개인정보처리방침 (Privacy Policy)</h1>
-    <p><strong>앱 이름:</strong> 한국 날씨에서 살아남기 (K-Weather Survival)<br />
-       <strong>시행일자:</strong> 2026년 11월 21일</p>
+    <div class="meta">
+      <strong>앱 이름:</strong> 한국 날씨에서 살아남기 (Korean Weather Survival)<br />
+      <strong>패키지명:</strong> com.gunhe7.kweathersurvival<br />
+      <strong>개발사:</strong> YAGUN STUDIO<br />
+      <strong>최종 개정일:</strong> 2026년 12월 2일
+    </div>
 
-    <h2>1. 개인정보 수집 여부</h2>
-    <p>본 앱은 회원가입을 요구하지 않으며, 이름·이메일·전화번호·위치정보·기기 식별자 등 어떠한 개인정보도 외부 서버로 수집하거나 전송하지 않습니다.</p>
+    <p>YAGUN STUDIO(이하 "개발사")는 이용자의 개인정보를 중요하게 생각하며, 「개인정보 보호법」 및 Google Play 데이터 보안 정책을 준수합니다. 본 방침은 <strong>한국 날씨에서 살아남기</strong> 앱 및 웹 서비스에서 어떤 데이터가 수집·이용·보관·삭제되는지 투명하게 안내합니다.</p>
 
-    <h2>2. 게임 데이터 저장 방식</h2>
-    <p>최고 점수, 골드, 보석, 캐릭터·스킨 보유 현황, 퀘스트·업적 진행도 및 사운드 설정은 오직 사용자의 기기 내부 저장소(<code>localStorage</code>)에만 저장됩니다. 앱을 삭제하거나 브라우저 데이터를 지우면 함께 삭제됩니다.</p>
+    <h2>1. 수집하는 정보 및 이용 목적</h2>
+    <p>게스트 모드는 별도 로그인 없이 기기 로컬 저장소만 사용합니다. 이용자가 선택적으로 Google 또는 Apple 계정으로 로그인하거나 유료 상품을 구매할 경우 아래 정보가 처리됩니다.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>구분</th>
+          <th>처리 항목</th>
+          <th>이용 목적</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>계정 인증 (선택)</td>
+          <td>Firebase 사용자 고유 식별자(UID), 로그인 제공자(Google/Apple), 닉네임<br />(이메일은 Firebase Authentication 내부 인증에만 사용되며 게임 DB 및 랭킹에는 저장되지 않습니다.)</td>
+          <td>기기 간 클라우드 세이브 동기화, 계정 복구, 부정행위 방지</td>
+        </tr>
+        <tr>
+          <td>게임 플레이 및 소셜 데이터</td>
+          <td>점수, 거리, 트로피, 재화(골드·보석), 캐릭터·스킨·시즌 패스 진행도, 랭킹 기록, 친구 목록, 런 세션 검증 기록</td>
+          <td>게임 진행 저장, 주간·오늘의 날씨·경쟁전 랭킹 운영, 친구 기능 및 비정상 점수 차단</td>
+        </tr>
+        <tr>
+          <td>인앱 결제 (선택)</td>
+          <td>Google Play 결제 상품 ID, 구매 토큰(purchaseToken), 주문 번호</td>
+          <td>Google Play Developer API 영수증 서버 검증, 중복 지급 방지, 보석 및 골드 패스 지급</td>
+        </tr>
+        <tr>
+          <td>기기 및 보안 정보</td>
+          <td>플랫폼 유형(Android/iOS/PC), 앱 무결성 검증 토큰(Firebase App Check / Play Integrity)</td>
+          <td>크로스플레이 표시, 무단 API 호출 및 변조 앱 차단</td>
+        </tr>
+      </tbody>
+    </table>
 
-    <h2>3. 제3자 제공 및 광고</h2>
-    <p>본 앱은 수집하는 개인정보가 없으므로 제3자에게 개인정보를 제공하거나 공유하지 않습니다.</p>
+    <h2>2. 기기 내 저장소(LocalStorage / Cache Storage) 이용</h2>
+    <ul>
+      <li><strong>로컬 세이브:</strong> 오프라인 실행 및 빠른 로딩을 위해 기기 내 <code>localStorage</code>에 게임 진행도와 설정을 저장합니다.</li>
+      <li><strong>리소스 캐시:</strong> 이용자가 "리소스 미리 다운로드"를 실행하거나 게임을 플레이할 때 이미지·음향·UI 리소스가 앱 전용 브라우저 캐시(<code>Cache Storage</code>)에 저장됩니다. 갤러리나 공용 파일 폴더에는 접근하지 않으며, 설정에서 언제든지 캐시를 비울 수 있습니다.</li>
+      <li><strong>실시간 날씨 정보:</strong> "오늘의 날씨" 모드에서는 이용자가 직접 선택한 도시의 공개 기상 정보만 조회하며, GPS 정밀 위치 권한을 수집하지 않습니다.</li>
+    </ul>
 
-    <h2>4. 아동의 개인정보 보호</h2>
-    <p>본 앱은 만 14세 미만 아동을 포함한 모든 이용자의 개인정보를 수집하지 않습니다.</p>
+    <h2>3. 제3자 서비스 및 데이터 전송 암호화</h2>
+    <p>모든 네트워크 통신은 HTTPS/TLS로 암호화되어 전송되며, 다음의 신뢰할 수 있는 인프라 서비스를 사용합니다. 이용자 데이터를 제3자에게 판매하거나 맞춤형 광고 목적으로 공유하지 않습니다.</p>
+    <ul>
+      <li><strong>Google Firebase (Authentication, Realtime Database, Cloud Functions, App Check):</strong> 계정 인증, 클라우드 저장, 랭킹 및 결제·점수 서버 검증</li>
+      <li><strong>Google Play Billing:</strong> 안드로이드 인앱 결제 처리 및 환불 관리</li>
+    </ul>
 
-    <h2>5. 문의</h2>
-    <p>개인정보처리방침에 관한 문의는 프로젝트 저장소(<a href="https://github.com/gunhe7/korean-weather-survival">github.com/gunhe7/korean-weather-survival</a>)를 통해 연락해 주시기 바랍니다.</p>
+    <h2>4. 보관 기간 및 계정·데이터 영구 삭제 방법</h2>
+    <p>이용자의 계정 및 클라우드 데이터는 회원 탈퇴(계정 삭제) 요청 시 <strong>즉시 영구 삭제</strong>되며 복구할 수 없습니다.</p>
+    <ul>
+      <li><strong>앱 내 삭제:</strong> 앱 실행 -&gt; 우측 상단 <strong>설정</strong> -&gt; <strong>계정 삭제</strong> -&gt; <strong>영구 삭제</strong></li>
+      <li><strong>웹에서 즉시 삭제:</strong> 앱을 삭제한 경우에도 <a href="delete-account.html">계정 및 데이터 삭제 페이지</a>에서 Google 로그인 후 즉시 삭제할 수 있습니다.</li>
+      <li><strong>삭제 예외:</strong> Google Play 결제 및 환불 관련 법정 기록은 관련 전자상거래 법령 및 Google Play 정책에 따라 Google에서 별도 보관됩니다.</li>
+    </ul>
+
+    <h2>5. 아동의 개인정보 보호</h2>
+    <p>본 앱은 만 14세 미만(또는 거주 국가 법정 연령 미만) 아동의 개인정보를 고의로 수집하지 않습니다. 법정대리인이 아동의 계정 삭제를 요청할 경우 인앱 삭제 기능 또는 웹 삭제 페이지를 통해 즉시 삭제할 수 있습니다.</p>
+
+    <h2>6. 개인정보 보호 문의</h2>
+    <ul>
+      <li><strong>개발사:</strong> YAGUN STUDIO</li>
+      <li><strong>계정 삭제 포털:</strong> <a href="https://gunhe7.github.io/korean-weather-survival/delete-account.html">https://gunhe7.github.io/korean-weather-survival/delete-account.html</a></li>
+      <li><strong>문의 채널:</strong> <a href="https://github.com/gunhe7/korean-weather-survival/issues" target="_blank" rel="noopener noreferrer">github.com/gunhe7/korean-weather-survival/issues</a></li>
+    </ul>
+
+    <div class="en-note">
+      <strong>English Summary:</strong> <em>Korean Weather Survival</em> (<code>com.gunhe7.kweathersurvival</code>) uses optional Google/Apple Sign-In via Firebase Authentication, stores cloud game saves and leaderboards in Firebase Realtime Database (without storing email or profile photos in public database nodes), verifies in-app purchases server-side via Google Play Developer API, and protects backend calls with Firebase App Check / Play Integrity. Data is encrypted in transit via HTTPS and is never sold to third parties. Users can permanently delete their account and all associated data anytime inside the app (<strong>Settings &gt; Delete Account</strong>) or at <a href="https://gunhe7.github.io/korean-weather-survival/delete-account.html">delete-account.html</a>.
+    </div>
+
+    <div class="footer-links">
+      <a href="delete-account.html">계정 및 데이터 삭제 페이지</a>
+      <a href="index.html">게임으로 돌아가기</a>
+    </div>
   </main>
 </body>
 </html>

@@ -909,6 +909,13 @@
     settingsAccountName: document.getElementById('settings-account-name'),
     settingsAccountSub: document.getElementById('settings-account-sub'),
     btnSettingsSwitchLogin: document.getElementById('btn-settings-switch-login'),
+    btnSettingsDeleteAccount: document.getElementById('btn-settings-delete-account'),
+    deleteAccountOverlay: document.getElementById('delete-account-overlay'),
+    btnCloseDeleteAccount: document.getElementById('btn-close-delete-account'),
+    deleteAccountDesc: document.getElementById('delete-account-desc'),
+    deleteAccountStatus: document.getElementById('delete-account-status'),
+    btnDeleteAccountCancel: document.getElementById('btn-delete-account-cancel'),
+    btnDeleteAccountConfirm: document.getElementById('btn-delete-account-confirm'),
     btnReplayTutorial: document.getElementById('btn-replay-tutorial'),
     btnSettingsOk: document.getElementById('btn-settings-ok'),
     btnOpenCtrlEditor: document.getElementById('btn-open-ctrl-editor'),
@@ -6955,6 +6962,115 @@
     showToast('로그아웃되었습니다. 로고 아래에서 계정을 선택해 주세요.');
   }
 
+  let deleteAccountInFlight = false;
+
+  function openDeleteAccountModal() {
+    if (!el.deleteAccountOverlay) return;
+    SFX.click();
+    const curAuth = save && save.auth;
+    const isLinked = Boolean(curAuth && curAuth.loggedIn && ONLINE && ONLINE.isRankedProvider(curAuth.provider));
+    const nick = (curAuth && curAuth.nickname) || (isLinked ? '날씨러너' : '게스트');
+    if (el.deleteAccountDesc) {
+      el.deleteAccountDesc.textContent = isLinked
+        ? `[${nick}] 계정을 삭제하면 클라우드 세이브, 랭킹, 친구 및 인증 연동 정보가 즉시 영구 삭제되며 복구할 수 없습니다.`
+        : `[${nick}] 로컬 게스트 데이터를 삭제하면 이 기기에 저장된 모든 진행도와 재화가 즉시 초기화되며 복구할 수 없습니다.`;
+    }
+    if (el.deleteAccountStatus) {
+      el.deleteAccountStatus.textContent = '';
+      el.deleteAccountStatus.classList.add('hidden');
+    }
+    if (el.btnDeleteAccountConfirm) {
+      el.btnDeleteAccountConfirm.disabled = false;
+      el.btnDeleteAccountConfirm.textContent = '영구 삭제';
+    }
+    if (el.settingsOverlay) el.settingsOverlay.classList.add('hidden');
+    el.deleteAccountOverlay.classList.remove('hidden');
+  }
+
+  function closeDeleteAccountModal() {
+    if (deleteAccountInFlight) return;
+    SFX.click();
+    if (el.deleteAccountOverlay) el.deleteAccountOverlay.classList.add('hidden');
+  }
+
+  async function executeAccountDeletion() {
+    if (deleteAccountInFlight) return;
+    deleteAccountInFlight = true;
+    SFX.click();
+
+    const setStatus = (msg, isError = false) => {
+      if (!el.deleteAccountStatus) return;
+      el.deleteAccountStatus.textContent = msg;
+      el.deleteAccountStatus.classList.toggle('is-error', Boolean(isError));
+      el.deleteAccountStatus.classList.remove('hidden');
+    };
+
+    if (el.btnDeleteAccountConfirm) {
+      el.btnDeleteAccountConfirm.disabled = true;
+      el.btnDeleteAccountConfirm.textContent = '삭제 처리 중...';
+    }
+    setStatus('계정 및 클라우드 데이터를 삭제하는 중입니다...', false);
+
+    try {
+      if (cloudSaveTimer) {
+        clearTimeout(cloudSaveTimer);
+        cloudSaveTimer = null;
+      }
+
+      const prevAuth = save && save.auth ? { ...save.auth } : { ...activeAuth };
+      const isLinked = Boolean(prevAuth && prevAuth.loggedIn && ONLINE && ONLINE.isRankedProvider(prevAuth.provider) && prevAuth.uid);
+
+      if (isLinked && ONLINE && typeof ONLINE.deleteAccountAndCloudData === 'function') {
+        const res = await ONLINE.deleteAccountAndCloudData(prevAuth.uid);
+        if (!res || !res.ok) {
+          if (res && res.needsReauth) {
+            setStatus('보안을 위해 최근 로그인 인증이 필요합니다. 다시 로그인한 뒤 [설정 -> 계정 삭제]를 눌러 주세요.', true);
+            showToast('보안 확인을 위해 다시 로그인 후 계정 삭제를 진행해 주세요.');
+            return;
+          }
+          setStatus('계정 삭제 중 오류가 발생했습니다. 네트워크 상태를 확인하고 다시 시도해 주세요.', true);
+          showToast('계정 삭제에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+          return;
+        }
+      } else if (ONLINE && typeof ONLINE.signOutOAuth === 'function') {
+        try { await ONLINE.signOutOAuth(); } catch {}
+      }
+
+      // Erase all local storage slots for this account (or guest)
+      try {
+        const slotKey = getAccountSaveKey(prevAuth);
+        localStorage.removeItem(slotKey);
+        if (!isLinked || slotKey === GUEST_SAVE_KEY) {
+          localStorage.removeItem(GUEST_SAVE_KEY);
+          localStorage.removeItem(SAVE_KEY);
+          localStorage.removeItem(SAVE_BACKUP_KEY);
+        }
+        localStorage.removeItem(ACTIVE_AUTH_KEY);
+      } catch {}
+
+      cloudHydratedUid = '';
+      activeAuth = { loggedIn: false, provider: 'guest', uid: '', nickname: '', email: '' };
+      persistActiveAuth(activeAuth);
+      save = hydrateSaveData(null, activeAuth);
+
+      if (el.deleteAccountOverlay) el.deleteAccountOverlay.classList.add('hidden');
+      if (el.loginOverlay) el.loginOverlay.classList.add('hidden');
+      if (el.settingsOverlay) el.settingsOverlay.classList.add('hidden');
+      refreshAllMenus();
+      renderProfileUI();
+      if (el.introOverlay) {
+        el.introOverlay.classList.remove('hidden', 'leaving');
+      }
+      showToast('계정 및 모든 게임 데이터가 영구 삭제되었습니다.');
+    } finally {
+      deleteAccountInFlight = false;
+      if (el.btnDeleteAccountConfirm) {
+        el.btnDeleteAccountConfirm.disabled = false;
+        el.btnDeleteAccountConfirm.textContent = '영구 삭제';
+      }
+    }
+  }
+
   async function saveNicknameValue(rawVal) {
     const raw = String(rawVal || '').trim();
     if (!raw) {
@@ -7006,6 +7122,14 @@
 
   // ===================== IN-APP PURCHASE (REAL-MONEY GEM STORE: 100보석 = ₩1,000) =====================
   let pendingGemPack = null;
+  let iapInFlight = false;
+
+  function isStrictStoreEnvironment() {
+    return Boolean(
+      (typeof window !== 'undefined' && window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
+      (typeof window !== 'undefined' && window.KWS_PRODUCTION_BUILD === true)
+    );
+  }
 
   function openIapModal(pack) {
     if (!pack || !el.iapOverlay) return;
@@ -7048,10 +7172,10 @@
       }
     }
     if (el.iapPackPrice) el.iapPackPrice.textContent = `₩${pack.krwPrice.toLocaleString('ko-KR')}`;
-    const isNativeApp = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    const strictStore = isStrictStoreEnvironment();
     if (el.iapPayNote) {
-      el.iapPayNote.innerHTML = isNativeApp
-        ? `Google Play / App Store 공식 인앱 결제 · 상품ID: ${pack.productId}`
+      el.iapPayNote.innerHTML = strictStore
+        ? `Google Play / App Store 공식 인앱 결제 (서버 영수증 검증 보호) · 상품ID: ${pack.productId}`
         : (
           isGoldPass
             ? '스토어 결제 연동 규격 (₩9,900) · 웹 미리보기에서는 테스트 결제로 골드 패스가 활성화됩니다.'
@@ -7059,6 +7183,7 @@
         );
     }
     if (el.btnIapConfirm) {
+      el.btnIapConfirm.disabled = false;
       el.btnIapConfirm.textContent = isGoldPass
         ? `₩${pack.krwPrice.toLocaleString('ko-KR')} 골드 패스 활성화`
         : `₩${pack.krwPrice.toLocaleString('ko-KR')} 결제하기`;
@@ -7067,34 +7192,95 @@
   }
 
   async function confirmIapPurchase() {
-    if (!pendingGemPack) return;
+    if (!pendingGemPack || iapInFlight) return;
     const pack = pendingGemPack;
-    // Native Capacitor IAP bridge hook when packaged as Android/iOS store app
-    if (window.KWeatherIAP && typeof window.KWeatherIAP.purchase === 'function') {
-      try {
-        const res = await window.KWeatherIAP.purchase(pack.productId);
-        if (!res || res.cancelled) return;
-      } catch {
-        showToast('결제가 취소되었거나 실패했습니다.');
+    const strictStore = isStrictStoreEnvironment();
+    const hasNativeBridge = Boolean(window.KWeatherIAP && typeof window.KWeatherIAP.purchase === 'function');
+
+    // In Google Play / App Store production builds, NEVER allow unverified free test fallback!
+    if (strictStore) {
+      if (!hasNativeBridge) {
+        showToast('스토어 결제 모듈이 준비되지 않았습니다. 최신 버전으로 업데이트해 주세요.');
+        return;
+      }
+      if (!save.auth || !ONLINE || !ONLINE.isRankedProvider(save.auth.provider)) {
+        showToast('결제 내역 보호를 위해 Google 계정 로그인 후 구매해 주세요.');
+        if (el.iapOverlay) el.iapOverlay.classList.add('hidden');
+        openLoginOverlay();
         return;
       }
     }
-    SFX.chestJackpot();
-    if (pack.isGoldPass) {
-      const sp = ensureSeasonPass();
-      sp.goldUnlocked = true;
-      addSeasonPassXp(300);
-    } else {
-      save.gems = (save.gems || 0) + pack.gems;
+
+    iapInFlight = true;
+    const prevBtnText = el.btnIapConfirm ? el.btnIapConfirm.textContent : '';
+    if (el.btnIapConfirm) {
+      el.btnIapConfirm.disabled = true;
+      el.btnIapConfirm.textContent = strictStore ? '영수증 확인 중...' : '처리 중...';
     }
-    persistSave();
-    pendingGemPack = null;
-    if (el.iapOverlay) el.iapOverlay.classList.add('hidden');
-    refreshAllMenus();
-    if (pack.isGoldPass) {
-      showToast('시즌 1 골드 패스 활성화 완료 (+300 XP · 골드 전용 미션 · 무지개 닉네임 해금)');
-    } else {
-      showToast(`${pack.name} (₩${pack.krwPrice.toLocaleString('ko-KR')}) 결제 완료 (+${pack.gems.toLocaleString('ko-KR')} 보석 지급)`);
+
+    try {
+      let verifiedRes = null;
+      if (hasNativeBridge) {
+        let storeRes = null;
+        try {
+          storeRes = await window.KWeatherIAP.purchase(pack.productId);
+        } catch {
+          showToast('결제가 취소되었거나 실패했습니다.');
+          return;
+        }
+        if (!storeRes || storeRes.cancelled) return;
+
+        const purchaseToken = String(storeRes.purchaseToken || storeRes.token || '').trim();
+        if (strictStore) {
+          if (!purchaseToken || !ONLINE || typeof ONLINE.verifyPlayPurchase !== 'function') {
+            showToast('결제 영수증 정보가 누락되었습니다. 다시 시도해 주세요.');
+            return;
+          }
+          verifiedRes = await ONLINE.verifyPlayPurchase(pack.productId, purchaseToken);
+          if (!verifiedRes || !verifiedRes.ok) {
+            const errCode = (verifiedRes && verifiedRes.error) || 'verification_failed';
+            if (errCode === 'purchase_already_redeemed') {
+              showToast('이미 지급 완료된 결제 영수증입니다.');
+            } else {
+              showToast('영수증 서버 검증에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+            }
+            return;
+          }
+        } else if (purchaseToken && ONLINE && typeof ONLINE.verifyPlayPurchase === 'function' && save.auth && ONLINE.isRankedProvider(save.auth.provider)) {
+          const tryVer = await ONLINE.verifyPlayPurchase(pack.productId, purchaseToken);
+          if (tryVer && tryVer.ok) verifiedRes = tryVer;
+        }
+      }
+
+      SFX.chestJackpot();
+      if (pack.isGoldPass) {
+        const sp = ensureSeasonPass();
+        sp.goldUnlocked = true;
+        if (verifiedRes && typeof verifiedRes.seasonPassXp === 'number' && verifiedRes.seasonPassXp > (sp.xp || 0)) {
+          sp.xp = verifiedRes.seasonPassXp;
+        } else {
+          addSeasonPassXp(300);
+        }
+      } else if (verifiedRes && typeof verifiedRes.gemsTotal === 'number') {
+        save.gems = Math.max(save.gems || 0, verifiedRes.gemsTotal);
+      } else {
+        save.gems = (save.gems || 0) + pack.gems;
+      }
+      persistSave(true);
+      pendingGemPack = null;
+      if (el.iapOverlay) el.iapOverlay.classList.add('hidden');
+      refreshAllMenus();
+      if (pack.isGoldPass) {
+        showToast('시즌 1 골드 패스 활성화 완료 (+300 XP · 골드 전용 미션 · 무지개 닉네임 해금)');
+      } else {
+        showToast(`${pack.name} (₩${pack.krwPrice.toLocaleString('ko-KR')}) 결제 완료 (+${pack.gems.toLocaleString('ko-KR')} 보석 지급)`);
+      }
+    } finally {
+      iapInFlight = false;
+      if (el.btnIapConfirm) {
+        el.btnIapConfirm.disabled = false;
+        if (prevBtnText) el.btnIapConfirm.textContent = prevBtnText;
+      }
     }
   }
 
@@ -7167,13 +7353,13 @@
     };
   }
 
-  async function syncMyWeeklyScore() {
+  async function syncMyWeeklyScore(runMeta = null) {
     if (!ONLINE || !save.auth || !save.auth.uid) return;
     const info = ensureWeeklyRankCurrentWeek();
     const myChar = getCharDef(save.selectedChar);
     const mySkin = getEquippedSkin(myChar.id);
     const weeklyBest = Math.max(save.weeklyRank.bestScore || 0, 0);
-    await ONLINE.submitWeeklyScore({
+    const payload = {
       weekKey: info.weekKey,
       uid: save.auth.uid,
       nickname: save.auth.nickname || '날씨러너',
@@ -7184,10 +7370,25 @@
       score: weeklyBest,
       dist: save.weeklyRank.bestDist || save.bestDistanceM || 0,
       year: save.weeklyRank.bestYear || save.bestYear || 1
-    });
+    };
+    if (runMeta && runMeta.sessionId && ONLINE.submitVerifiedRunScore && ONLINE.isRankedProvider(save.auth.provider)) {
+      const ver = await ONLINE.submitVerifiedRunScore(runMeta.sessionId, {
+        ...payload,
+        score: runMeta.score || payload.score,
+        dist: runMeta.dist || payload.dist,
+        year: runMeta.year || payload.year
+      });
+      if (ver && ver.ok && ver.accepted) return;
+      if (ver && ver.rejected) {
+        showToast('비정상 플레이 기록이 감지되어 랭킹 등록이 보류되었습니다.');
+        return;
+      }
+      if (isStrictStoreEnvironment() && !(ver && ver.unavailable)) return;
+    }
+    await ONLINE.submitWeeklyScore(payload);
   }
 
-  async function syncMyDailyWeatherScore() {
+  async function syncMyDailyWeatherScore(runMeta = null) {
     if (!ONLINE || !ONLINE.submitDailyWeatherScore || !save.auth || !save.auth.uid) return;
     const dayInfo = ensureDailyWeatherRankToday();
     const myChar = getCharDef(save.selectedChar);
@@ -7195,7 +7396,7 @@
     const dr = save.dailyWeatherRank || {};
     const dailyBest = Math.max(dr.bestScore || 0, 0);
     if (dailyBest <= 0) return;
-    await ONLINE.submitDailyWeatherScore({
+    const payload = {
       dateKey: dayInfo.dateKey,
       uid: save.auth.uid,
       nickname: save.auth.nickname || '날씨러너',
@@ -7208,7 +7409,22 @@
       score: dailyBest,
       dist: dr.bestDist || 0,
       year: dr.bestYear || 1
-    });
+    };
+    if (runMeta && runMeta.sessionId && ONLINE.submitVerifiedRunScore && ONLINE.isRankedProvider(save.auth.provider)) {
+      const ver = await ONLINE.submitVerifiedRunScore(runMeta.sessionId, {
+        ...payload,
+        score: runMeta.score || payload.score,
+        dist: runMeta.dist || payload.dist,
+        year: runMeta.year || payload.year
+      });
+      if (ver && ver.ok && ver.accepted) return;
+      if (ver && ver.rejected) {
+        showToast('비정상 플레이 기록이 감지되어 랭킹 등록이 보류되었습니다.');
+        return;
+      }
+      if (isStrictStoreEnvironment() && !(ver && ver.unavailable)) return;
+    }
+    await ONLINE.submitDailyWeatherScore(payload);
   }
 
   // ===================== LIVE KMA WEATHER STATE, MODE SELECT MODAL & WEATHER MODAL =====================
@@ -15181,8 +15397,19 @@
       obstacles: [],
       items: [],
       hideCompOpponents: Boolean(save.gameSettings && save.gameSettings.hideCompOpponents),
-      lastHitCause: '극한 한국 날씨에 체력이 다했습니다!'
+      lastHitCause: '극한 한국 날씨에 체력이 다했습니다!',
+      serverSessionId: ''
     };
+
+    // Request server-issued anti-cheat run session token asynchronously for ranked runs
+    if (!isTutorial && (gameMode === 'normal' || gameMode === 'today_weather') && ONLINE && typeof ONLINE.startRunSession === 'function' && save.auth && ONLINE.isRankedProvider(save.auth.provider)) {
+      const activeRunRef = run;
+      ONLINE.startRunSession(gameMode).then((res) => {
+        if (res && res.ok && res.sessionId && run === activeRunRef) {
+          activeRunRef.serverSessionId = res.sessionId;
+        }
+      }).catch(() => {});
+    }
 
     if (Renderer && Renderer.preloadForRun) Renderer.preloadForRun(ch, skinDef, initSeasonId);
     if (run.gameMode === 'competitive' && run.compMatch && Array.isArray(run.compMatch.participants)) {
@@ -18050,10 +18277,16 @@
     }
 
     persistSave(true);
+    const runMeta = {
+      sessionId: run && run.serverSessionId ? run.serverSessionId : '',
+      score: finalScore,
+      dist: finalDist,
+      year: run.year || 1
+    };
     if (isTodayWeatherRun) {
-      syncMyDailyWeatherScore();
+      syncMyDailyWeatherScore(runMeta);
     } else {
-      syncMyWeeklyScore();
+      syncMyWeeklyScore(runMeta);
     }
 
     if (el.resBestScore) {
@@ -18480,6 +18713,23 @@
         SFX.click();
         el.settingsOverlay.classList.add('hidden');
         openLoginOverlay();
+      });
+    }
+    if (el.btnSettingsDeleteAccount) {
+      el.btnSettingsDeleteAccount.addEventListener('click', openDeleteAccountModal);
+    }
+    if (el.btnCloseDeleteAccount) {
+      el.btnCloseDeleteAccount.addEventListener('click', closeDeleteAccountModal);
+    }
+    if (el.btnDeleteAccountCancel) {
+      el.btnDeleteAccountCancel.addEventListener('click', closeDeleteAccountModal);
+    }
+    if (el.btnDeleteAccountConfirm) {
+      el.btnDeleteAccountConfirm.addEventListener('click', executeAccountDeletion);
+    }
+    if (el.deleteAccountOverlay) {
+      el.deleteAccountOverlay.addEventListener('click', (e) => {
+        if (e.target === el.deleteAccountOverlay) closeDeleteAccountModal();
       });
     }
 

@@ -36737,6 +36737,153 @@ body.is-pc-client .ctrl-key-badge {
   animation: grvFadeUp 0.44s cubic-bezier(0.22, 1.18, 0.36, 1) 0.36s forwards, mythicCrimsonPrismFlow 5.4s ease-in-out infinite;
 }
 
+/* ==========================================================================
+   ACCOUNT DELETION & PRIVACY POLICY UI (GOOGLE PLAY COMPLIANCE - v20261121hd212)
+   ========================================================================== */
+.bs-set-acc-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.bs-set-action-btn.danger {
+  background: linear-gradient(180deg, #ff5f6d 0%, #dc243c 58%, #9f1227 100%) !important;
+  color: #ffffff !important;
+  border-color: #071022 !important;
+  box-shadow: 0 3.5px 0 #071022, inset 0 1.5px 0 rgba(255, 222, 226, 0.46) !important;
+}
+
+.bs-set-action-btn.danger:hover {
+  filter: brightness(1.06);
+}
+
+.bs-settings-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bs-policy-link {
+  font-size: 11px;
+  font-weight: 800;
+  color: #7cc9ff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+.bs-policy-link:hover {
+  color: #d8f1ff;
+}
+
+.bs-delete-acc-modal {
+  width: min(460px, 92vw) !important;
+}
+
+.bs-delete-acc-bar {
+  background: linear-gradient(180deg, #b82138 0%, #7d1123 100%) !important;
+}
+
+.bs-delete-acc-body {
+  padding: 14px 16px 16px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: radial-gradient(circle at 50% 0%, #1d3266 0%, #0e1c40 72%, #08122b 100%);
+}
+
+.bs-del-warn-box {
+  padding: 12px 14px;
+  border-radius: 13px;
+  border: 2.2px solid rgba(255, 98, 118, 0.52);
+  background: rgba(20, 12, 30, 0.72);
+  box-shadow: inset 0 1.5px 0 rgba(255, 180, 190, 0.16);
+}
+
+.bs-del-desc {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  font-weight: 800;
+  color: #fff2f4;
+  word-break: keep-all;
+}
+
+.bs-del-list {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 700;
+  color: #c8defc;
+  word-break: keep-all;
+}
+
+.bs-del-subnote {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #93b4de;
+  word-break: keep-all;
+}
+
+.bs-del-status {
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 2px solid rgba(114, 198, 255, 0.45);
+  background: rgba(16, 40, 82, 0.85);
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 800;
+  color: #d9f1ff;
+  word-break: keep-all;
+}
+
+.bs-del-status.is-error {
+  border-color: rgba(255, 102, 118, 0.78);
+  background: rgba(96, 16, 30, 0.88);
+  color: #ffdce0;
+}
+
+.bs-del-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-height: 500px), (max-width: 760px) {
+  .bs-set-acc-btns {
+    gap: 5px;
+  }
+  .bs-set-acc-btns .bs-set-action-btn {
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+  .bs-delete-acc-body {
+    padding: 10px 12px 12px !important;
+    gap: 8px;
+  }
+  .bs-del-warn-box {
+    padding: 9px 11px;
+  }
+  .bs-del-desc {
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+  .bs-del-list {
+    font-size: 11px;
+    gap: 3px;
+    margin-bottom: 6px;
+  }
+}
+
+
 
 
 

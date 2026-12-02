@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd211" />
+  <link rel="stylesheet" href="style.css?v=20261121hd212" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -961,15 +961,55 @@
                 <div id="settings-account-sub" class="settings-acc-sub">게스트 로그인 중</div>
               </div>
             </div>
-            <button id="btn-settings-switch-login" class="bs-set-action-btn sky" type="button">계정 변경</button>
+            <div class="bs-set-acc-btns">
+              <button id="btn-settings-switch-login" class="bs-set-action-btn sky" type="button">계정 변경</button>
+              <button id="btn-settings-delete-account" class="bs-set-action-btn danger" type="button">계정 삭제</button>
+            </div>
           </div>
 
           <div class="bs-settings-footer">
-            <span class="bs-save-tag">자동 저장 활성</span>
+            <div class="bs-settings-meta">
+              <span class="bs-save-tag">자동 저장 활성</span>
+              <a class="bs-policy-link" href="privacy-policy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침</a>
+            </div>
             <div class="bs-settings-footer-btns">
               <button id="btn-replay-tutorial" class="bs-set-action-btn navy" type="button">튜토리얼</button>
               <button id="btn-settings-ok" class="bs-set-action-btn gold" type="button">확인</button>
             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= PERMANENT ACCOUNT & DATA DELETION CONFIRM MODAL ================= -->
+    <div id="delete-account-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="계정 및 데이터 영구 삭제">
+      <div class="cr-modal settings-arcade-modal bs-delete-acc-modal">
+        <div class="cr-modal-bar settings-arcade-bar bs-settings-bar bs-delete-acc-bar">
+          <span class="settings-bar-title">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M12 3L2.8 19.5a1.4 1.4 0 0 0 1.22 2.1h15.96a1.4 1.4 0 0 0 1.22-2.1L12 3zm0 6.2v5.4m0 3.2h.01" fill="none" stroke="#ffe554" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>계정 및 데이터 영구 삭제</span>
+          </span>
+          <button id="btn-close-delete-account" class="modal-x-btn settings-x-btn" type="button" aria-label="닫기">
+            <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="modal-body bs-delete-acc-body">
+          <div class="bs-del-warn-box">
+            <p id="delete-account-desc" class="bs-del-desc">계정을 삭제하면 아래 데이터가 즉시 영구 삭제되며 복구할 수 없습니다.</p>
+            <ul class="bs-del-list">
+              <li>클라우드 세이브 및 기기 로컬 저장 데이터 전체</li>
+              <li>보유 보석 · 골드 · 캐릭터 · 스킨 · 시즌 패스 진행도</li>
+              <li>주간 · 오늘의 날씨 · 경쟁전 랭킹 및 친구 목록 기록</li>
+              <li>Firebase 인증 계정 연동 정보 (Google / Apple)</li>
+            </ul>
+            <p class="bs-del-subnote">Google Play 결제 영수증 및 환불 법정 기록은 Google Play 정책에 따라 별도 보관됩니다.</p>
+          </div>
+          <div id="delete-account-status" class="bs-del-status hidden" role="alert"></div>
+          <div class="bs-del-actions">
+            <button id="btn-delete-account-cancel" class="bs-set-action-btn navy" type="button">취소</button>
+            <button id="btn-delete-account-confirm" class="bs-set-action-btn danger" type="button">영구 삭제</button>
           </div>
         </div>
       </div>
@@ -2693,17 +2733,17 @@
   <script src="js/weather-live.js?v=20261121hd175"></script>
   <script src="js/audio.js?v=20261121hd186"></script>
   <script src="js/studio-intro.js?v=20261121hd156"></script>
-  <script src="js/online.js?v=20261121hd200"></script>
+  <script src="js/online.js?v=20261121hd212"></script>
   <script src="js/renderer.js?v=20261121hd206"></script>
-  <script src="js/game.js?v=20261121hd211"></script>
+  <script src="js/game.js?v=20261121hd212"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd211') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd211');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd212') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd212');
         } catch {}
         swReloading = true;
         location.reload();

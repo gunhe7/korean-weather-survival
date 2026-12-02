@@ -1,0 +1,14 @@
+{
+  "name": "k-weather-survival-functions",
+  "description": "Server-authoritative Play Billing verification, anti-cheat scoring, and account deletion for K-Weather Survival",
+  "private": true,
+  "engines": {
+    "node": "20"
+  },
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^12.7.0",
+    "firebase-functions": "^6.1.1",
+    "googleapis": "^144.0.0"
+  }
+}

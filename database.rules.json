@@ -3,25 +3,35 @@
     ".read": false,
     ".write": false,
 
+    "verified_purchases": {
+      ".read": false,
+      ".write": false
+    },
+
+    "run_sessions": {
+      ".read": false,
+      ".write": false
+    },
+
     "user_saves": {
       ".read": false,
       ".write": false,
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.hasChildren(['gold', 'gems', 'bestScore', 'trophies', 'cloudUpdatedAt'])",
 
         "gold": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 50000000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 500000)"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 50000000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 150000)"
         },
         "gems": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 50000)"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 5500)"
         },
         "pp": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 100000)"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 50000)"
         },
         "trophies": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 50000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 500)"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 50000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 150)"
         },
         "bestScore": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 5000000"
@@ -63,10 +73,10 @@
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
         },
         "gachaTickets": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 50000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 500)"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 50000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 200)"
         },
         "nickChangeTickets": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 50)"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 20)"
         },
         "nickChangesUsed": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
@@ -96,10 +106,6 @@
           "shield": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" },
           "boost": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" }
         },
-        "pity": {
-          "gold": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000" },
-          "diamond": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000" }
-        },
         "seasonPass": {
           "xp": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000" },
           "goldUnlocked": { ".validate": "newData.isBoolean()" },
@@ -124,7 +130,10 @@
             ".validate": "newData.isString() && newData.val().length <= 12 && !newData.val().contains('<') && !newData.val().contains('>')"
           },
           "email": {
-            ".validate": "newData.isString() && newData.val().length <= 120"
+            ".validate": false
+          },
+          "photoURL": {
+            ".validate": false
           }
         }
       }
@@ -136,13 +145,13 @@
       "$weekKey": {
         ".read": true,
         "$uid": {
-          ".write": "auth != null && auth.uid === $uid && newData.exists() && (!data.exists() || !data.child('score').isNumber() || newData.child('score').val() >= data.child('score').val())",
+          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || !data.exists() || !data.child('score').isNumber() || newData.child('score').val() >= data.child('score').val())",
           ".validate": "newData.hasChildren(['uid', 'nickname', 'provider', 'score', 'updatedAt']) && newData.child('uid').val() === $uid && (newData.child('provider').val() === 'google' || newData.child('provider').val() === 'apple') && newData.child('score').isNumber() && newData.child('score').val() > 0 && newData.child('score').val() < 5000000 && newData.child('nickname').isString() && newData.child('nickname').val().length >= 1 && newData.child('nickname').val().length <= 12 && !newData.child('nickname').val().contains('<') && !newData.child('nickname').val().contains('>') && newData.child('updatedAt').isNumber()",
 
           "email": { ".validate": false },
           "photoURL": { ".validate": false },
           "trophies": {
-            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 50000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 1000)"
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 50000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 200)"
           },
           "wins": {
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
@@ -213,13 +222,13 @@
       "$weekKey": {
         ".read": true,
         "$uid": {
-          ".write": "auth != null && auth.uid === $uid && newData.exists() && (!data.exists() || !data.child('score').isNumber() || newData.child('score').val() >= data.child('score').val())",
+          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || !data.exists() || !data.child('score').isNumber() || newData.child('score').val() >= data.child('score').val())",
           ".validate": "newData.hasChildren(['uid', 'nickname', 'provider', 'score', 'updatedAt']) && newData.child('uid').val() === $uid && (newData.child('provider').val() === 'google' || newData.child('provider').val() === 'apple') && newData.child('score').isNumber() && newData.child('score').val() > 0 && newData.child('score').val() < 5000000 && newData.child('nickname').isString() && newData.child('nickname').val().length >= 1 && newData.child('nickname').val().length <= 12 && !newData.child('nickname').val().contains('<') && !newData.child('nickname').val().contains('>') && newData.child('updatedAt').isNumber()",
 
           "email": { ".validate": false },
           "photoURL": { ".validate": false },
           "trophies": {
-            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 50000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 1000)"
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 50000 && (!data.exists() || !data.isNumber() || newData.val() <= data.val() + 200)"
           },
           "wins": {
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"

@@ -5,10 +5,13 @@
   "private": true,
   "scripts": {
     "prepare:web": "node scripts/prepare-web.mjs",
+    "prepare:web:prod": "node scripts/prepare-web.mjs --prod",
     "cap:sync": "npm run prepare:web && npx cap sync",
-    "android:add": "npm run prepare:web && npx cap add android",
+    "cap:sync:prod": "npm run prepare:web:prod && npx cap sync",
+    "android:add": "npm run prepare:web:prod && npx cap add android && node scripts/harden-android.mjs",
+    "android:harden": "node scripts/harden-android.mjs",
     "android:open": "npx cap open android",
-    "ios:add": "npm run prepare:web && npx cap add ios",
+    "ios:add": "npm run prepare:web:prod && npx cap add ios",
     "ios:open": "npx cap open ios"
   },
   "dependencies": {
@@ -18,6 +21,8 @@
   "devDependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/cli": "^6.2.0",
-    "@capacitor/ios": "^6.2.0"
+    "@capacitor/ios": "^6.2.0",
+    "javascript-obfuscator": "^4.1.1",
+    "terser": "^5.36.0"
   }
 }

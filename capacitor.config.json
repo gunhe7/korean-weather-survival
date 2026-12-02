@@ -8,10 +8,12 @@
   },
   "android": {
     "backgroundColor": "#091324",
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
   },
   "ios": {
     "backgroundColor": "#091324",
-    "contentInset": "never"
+    "contentInset": "never",
+    "webContentsDebuggingEnabled": false
   }
 }

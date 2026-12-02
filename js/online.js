@@ -10,6 +10,7 @@ window.OnlineService = (function () {
 
   // ===================== FIREBASE PROJECT CONFIG (korean-weather-survival) =====================
   const TRUSTED_RTDB_URL = 'https://korean-weather-survival-default-rtdb.asia-southeast1.firebasedatabase.app';
+  const FUNCTIONS_BASE_URL = 'https://asia-southeast1-korean-weather-survival.cloudfunctions.net';
   const FIREBASE_CONFIG = Object.freeze({
     apiKey: 'AIzaSyD7w_0nqhqVcbP5iu4SlAtovLXWumy6h6w',
     authDomain: 'korean-weather-survival.firebaseapp.com',
@@ -19,6 +20,9 @@ window.OnlineService = (function () {
 
   let fbApp = null;
   let fbAuth = null;
+  let fbAppCheck = null;
+  let cachedAppCheckToken = '';
+  let cachedAppCheckAt = 0;
   let authReadyResolved = false;
   let authReadyPromise = null;
   let resolveAuthReady = null;
@@ -633,12 +637,7 @@ window.OnlineService = (function () {
         boost: clampInt(src.boosters.boost, 0, 100000, 0)
       };
     }
-    if (src.pity && typeof src.pity === 'object') {
-      src.pity = {
-        gold: clampInt(src.pity.gold, 0, 1000, 0),
-        diamond: clampInt(src.pity.diamond, 0, 1000, 0)
-      };
-    }
+    delete src.pity;
     if (src.profile && typeof src.profile === 'object') {
       src.profile = {
         ...src.profile,
@@ -2240,15 +2239,239 @@ window.OnlineService = (function () {
     return { friends, incoming, outgoing, mergedMyLinks, remoteRev: remoteSelf ? (remoteSelf.score || 0) : 0 };
   }
 
+  // ===================== APP CHECK & SERVER-AUTHORITATIVE SECURITY FUNCTIONS =====================
+  function ensureWebAppCheck() {
+    if (fbAppCheck) return fbAppCheck;
+    try {
+      const siteKey = typeof window !== 'undefined' && window.KWS_APP_CHECK_SITE_KEY
+        ? String(window.KWS_APP_CHECK_SITE_KEY).trim()
+        : '';
+      if (!siteKey || !window.firebase || typeof window.firebase.appCheck !== 'function') return null;
+      ensureFirebaseAuth();
+      fbAppCheck = window.firebase.appCheck();
+      fbAppCheck.activate(siteKey, true);
+      return fbAppCheck;
+    } catch {
+      return null;
+    }
+  }
+
+  async function getAppCheckToken(forceRefresh = false) {
+    if (!forceRefresh && cachedAppCheckToken && (Date.now() - cachedAppCheckAt) < 20 * 60 * 1000) {
+      return cachedAppCheckToken;
+    }
+    try {
+      // 1) Native Android Play Integrity / iOS App Attest Capacitor bridge
+      if (typeof window !== 'undefined' && window.KWeatherAppCheck && typeof window.KWeatherAppCheck.getToken === 'function') {
+        const res = await window.KWeatherAppCheck.getToken(forceRefresh);
+        const tok = typeof res === 'string' ? res : (res && res.token ? String(res.token) : '');
+        if (tok) {
+          cachedAppCheckToken = tok;
+          cachedAppCheckAt = Date.now();
+          return tok;
+        }
+      }
+      // 2) Web reCAPTCHA Enterprise App Check (activated when window.KWS_APP_CHECK_SITE_KEY is set)
+      const ac = ensureWebAppCheck();
+      if (ac && typeof ac.getToken === 'function') {
+        const res = await ac.getToken(forceRefresh);
+        if (res && res.token) {
+          cachedAppCheckToken = String(res.token);
+          cachedAppCheckAt = Date.now();
+          return cachedAppCheckToken;
+        }
+      }
+    } catch {}
+    return '';
+  }
+
+  async function callSecurityFunction(fnName, payload = {}, timeoutMs = 9000) {
+    if (!fnName) return { ok: false, unavailable: true, error: 'missing_fn' };
+    const auth = ensureFirebaseAuth();
+    if (!auth) return { ok: false, unavailable: true, error: 'no_firebase_auth' };
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const idToken = await getAuthIdToken(attempt === 1, true);
+      if (!idToken) return { ok: false, status: 401, error: 'unauthenticated' };
+
+      const appCheckTok = await getAppCheckToken(attempt === 1);
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${idToken}`
+      };
+      if (appCheckTok) {
+        headers['X-Firebase-AppCheck'] = appCheckTok;
+      }
+
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      try {
+        const res = await fetch(`${FUNCTIONS_BASE_URL}/${encodeURIComponent(fnName)}`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload || {}),
+          signal: controller ? controller.signal : undefined
+        });
+        if (timer) clearTimeout(timer);
+
+        if (res.status === 401 && attempt === 0) {
+          continue;
+        }
+        if (res.status === 404 || res.status === 502 || res.status === 503) {
+          return { ok: false, unavailable: true, status: res.status, error: `service_unavailable_${res.status}` };
+        }
+        let data = {};
+        try { data = await res.json(); } catch {}
+        if (res.ok && data && data.ok) {
+          return { ...data, ok: true, status: res.status };
+        }
+        const isRejected = res.status === 400 || res.status === 402 || res.status === 403 || res.status === 409 || res.status === 422;
+        return {
+          ok: false,
+          rejected: isRejected,
+          status: res.status,
+          error: (data && data.error) || `http_${res.status}`
+        };
+      } catch (err) {
+        if (timer) clearTimeout(timer);
+        return { ok: false, unavailable: true, status: 0, error: (err && err.message) || 'network_error' };
+      }
+    }
+    return { ok: false, status: 401, error: 'auth_retry_failed' };
+  }
+
+  async function verifyPlayPurchase(productId, purchaseToken) {
+    if (!productId || !purchaseToken) {
+      return { ok: false, rejected: true, error: 'missing_receipt_params' };
+    }
+    return callSecurityFunction('verifyPlayPurchase', {
+      productId: String(productId).trim(),
+      purchaseToken: String(purchaseToken).trim()
+    }, 15000);
+  }
+
+  async function startRunSession(mode = 'normal') {
+    const cleanMode = ['normal', 'today_weather', 'competitive'].includes(mode) ? mode : 'normal';
+    return callSecurityFunction('startRunSession', { mode: cleanMode }, 5000);
+  }
+
+  async function submitVerifiedRunScore(sessionId, entry) {
+    if (!sessionId || !entry) {
+      return { ok: false, unavailable: true, error: 'missing_session' };
+    }
+    const plat = detectClientPlatform();
+    const res = await callSecurityFunction('submitVerifiedRunScore', {
+      sessionId: String(sessionId),
+      score: clampInt(entry.score, 0, 4999990, 0),
+      dist: clampInt(entry.dist, 0, 10000000, 0),
+      year: clampInt(entry.year, 1, 999, 1),
+      nickname: sanitizeNickname(entry.nickname, '날씨러너'),
+      provider: entry.provider === 'apple' ? 'apple' : 'google',
+      charId: sanitizeSafeText(entry.charId || 'umbrella_master', 40) || 'umbrella_master',
+      skinId: entry.skinId ? sanitizeSafeText(entry.skinId, 60) : '',
+      profileCharId: sanitizeSafeText(entry.profileCharId || entry.charId || 'umbrella_master', 40) || 'umbrella_master',
+      profileSkinId: entry.profileSkinId ? sanitizeSafeText(entry.profileSkinId, 60) : '',
+      nameColor: sanitizeNameColor(entry.nameColor),
+      nameFrame: sanitizeNameFrame(entry.nameFrame),
+      platform: plat.id,
+      platformLabel: plat.label,
+      cityName: sanitizeSafeText(entry.cityName || '서울', 12) || '서울',
+      weatherTag: sanitizeSafeText(entry.weatherTag || '', 24)
+    }, 8000);
+
+    if (res && res.ok && res.accepted) {
+      if (channel) {
+        try { channel.postMessage({ type: 'board_update', boardKey: res.boardKey, uid: entry.uid }); } catch {}
+      }
+      notifyListeners({ type: 'board_update', boardKey: res.boardKey, uid: entry.uid });
+    }
+    return res;
+  }
+
+  async function deleteAccountAndCloudData(uid) {
+    const cleanUid = String(uid || '').trim();
+    const auth = ensureFirebaseAuth();
+    const curUser = auth && auth.currentUser ? auth.currentUser : (await waitForAuthReady(3000));
+
+    // 1) Try authoritative Cloud Function first (wipes all RTDB paths + Firebase Auth user in one atomic call)
+    if (curUser && (!cleanUid || curUser.uid === cleanUid)) {
+      const fnRes = await callSecurityFunction('deleteUserAccountData', {}, 15000);
+      if (fnRes && fnRes.ok) {
+        await signOutOAuth();
+        return { ok: true, usedServerFunction: true, deletedUid: fnRes.deletedUid || curUser.uid };
+      }
+      // If server explicitly rejected (not unavailable), surface the error unless unavailable
+      if (fnRes && !fnRes.unavailable && fnRes.status && fnRes.status !== 404) {
+        return { ok: false, error: fnRes.error || 'server_delete_failed' };
+      }
+    }
+
+    // 2) Graceful live-web fallback when Cloud Functions are not yet deployed:
+    //    Issue authenticated owner DELETE on RTDB paths, then delete Firebase Auth user.
+    const targetUid = (curUser && curUser.uid) || cleanUid;
+    let cloudWiped = false;
+    if (targetUid && hasRemoteDb() && curUser && curUser.uid === targetUid) {
+      const weekKey = getWeekInfo().weekKey;
+      const dayKey = getKstDayInfo().dateKey;
+      const encUid = encodeURIComponent(targetUid);
+      const paths = [
+        `${RTDB_SAVES_ROOT}/${encUid}.json`,
+        `${RTDB_BOARD_ROOT}/${encodeURIComponent(weekKey)}/${encUid}.json`,
+        `/weekly_boards_v2/${encodeURIComponent(weekKey)}/${encUid}.json`,
+        `${RTDB_BOARD_ROOT}/daily_${encodeURIComponent(dayKey)}/${encUid}.json`,
+        `/weekly_boards_v2/daily_${encodeURIComponent(dayKey)}/${encUid}.json`,
+        `${RTDB_BOARD_ROOT}/${RTDB_TROPHY_BUCKET}/${encUid}.json`,
+        `/weekly_boards_v2/${RTDB_TROPHY_BUCKET}/${encUid}.json`,
+        `${RTDB_BOARD_ROOT}/${RTDB_FRIENDS_BUCKET}/${encUid}.json`,
+        `/weekly_boards_v2/${RTDB_FRIENDS_BUCKET}/${encUid}.json`
+      ];
+      for (const p of paths) {
+        try {
+          const { url, hasToken } = await buildAuthedUrl(p, false, true);
+          if (!hasToken) break;
+          const res = await fetch(url, { method: 'DELETE' });
+          if (res && res.ok && p.startsWith(RTDB_SAVES_ROOT)) {
+            cloudWiped = true;
+          }
+        } catch {}
+      }
+    }
+
+    if (curUser && typeof curUser.delete === 'function') {
+      try {
+        await curUser.delete();
+        cachedIdToken = '';
+        cachedIdTokenUid = '';
+        cachedIdTokenAt = 0;
+        return { ok: true, usedServerFunction: false, cloudWiped, deletedUid: targetUid };
+      } catch (err) {
+        const code = (err && err.code) || '';
+        if (code === 'auth/requires-recent-login') {
+          return { ok: false, needsReauth: true, cloudWiped, error: 'requires_recent_login' };
+        }
+        return { ok: false, cloudWiped, error: code || (err && err.message) || 'auth_delete_failed' };
+      }
+    }
+
+    await signOutOAuth();
+    return { ok: true, usedServerFunction: false, cloudWiped, deletedUid: targetUid };
+  }
+
   return Object.freeze({
     WEEKLY_REWARD_GEMS,
     FIREBASE_CONFIG,
+    FUNCTIONS_BASE_URL,
     hasFirebaseAuth,
     hasRemoteDb,
     isRankedProvider,
     getCloudSyncStatus,
     onCloudSyncStatusChange,
     waitForAuthReady,
+    getAppCheckToken,
+    verifyPlayPurchase,
+    startRunSession,
+    submitVerifiedRunScore,
+    deleteAccountAndCloudData,
     getWeekInfo,
     getKstDayInfo,
     getProviderMeta,

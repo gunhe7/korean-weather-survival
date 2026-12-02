@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>계정 및 데이터 삭제 안내 - 한국 날씨에서 살아남기</title>
+  <style>
+    :root {
+      --bg: #071329;
+      --card: #0f244a;
+      --card-inner: #0b1b38;
+      --border: rgba(120, 186, 255, 0.28);
+      --text: #eef6ff;
+      --muted: #9bc0eb;
+      --accent: #38bdf8;
+      --danger: #e12640;
+      --danger-dark: #9c1327;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 16px 48px;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 50% 0%, #14336b 0%, var(--bg) 68%);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .card {
+      background: linear-gradient(180deg, var(--card) 0%, #0b1b3a 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #8ee0ff;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 25px;
+      line-height: 1.3;
+    }
+    .subtitle {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    h2 {
+      margin: 24px 0 10px;
+      font-size: 17px;
+      color: #ffe26b;
+    }
+    p, li {
+      font-size: 14px;
+      color: #dcebff;
+      word-break: keep-all;
+    }
+    ul, ol {
+      margin: 8px 0 14px;
+      padding-left: 20px;
+    }
+    .panel {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 14px;
+    }
+    .panel.warn {
+      border-color: rgba(255, 102, 120, 0.45);
+      background: rgba(52, 12, 24, 0.55);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 11px;
+      border: 2px solid #061022;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #061022;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #061022; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-google {
+      background: linear-gradient(180deg, #3da9ff 0%, #1d6ee0 100%);
+    }
+    .btn-danger {
+      background: linear-gradient(180deg, #ff5d6d 0%, var(--danger) 58%, var(--danger-dark) 100%);
+    }
+    .btn-ghost {
+      background: #1a3568;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .account-box {
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: rgba(17, 45, 92, 0.85);
+      border: 1px solid rgba(125, 200, 255, 0.35);
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 12px 0;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .check-row input {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #ff4b5c;
+      flex-shrink: 0;
+    }
+    .status {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: none;
+    }
+    .status.show { display: block; }
+    .status.info { background: rgba(24, 64, 128, 0.85); border: 1px solid rgba(114, 198, 255, 0.5); color: #e2f5ff; }
+    .status.error { background: rgba(110, 18, 32, 0.9); border: 1px solid rgba(255, 110, 128, 0.65); color: #ffe1e5; }
+    .status.ok { background: rgba(16, 86, 46, 0.9); border: 1px solid rgba(74, 222, 128, 0.65); color: #dcfce7; }
+    .hidden { display: none !important; }
+    .footer-links {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+    }
+    a { color: #7cd4ff; }
+    .en-note {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card">
+      <span class="badge">YAGUN STUDIO · 계정 및 데이터 삭제</span>
+      <h1>한국 날씨에서 살아남기 계정 삭제 요청</h1>
+      <p class="subtitle">Account &amp; Data Deletion Portal — Korean Weather Survival (com.gunhe7.kweathersurvival)</p>
+
+      <h2>1. 앱 내에서 직접 삭제하기 (권장)</h2>
+      <ol>
+        <li><strong>한국 날씨에서 살아남기</strong> 앱을 실행합니다.</li>
+        <li>홈 화면 우측 상단의 <strong>설정</strong> 버튼을 누릅니다.</li>
+        <li>하단 계정 영역에서 <strong>계정 삭제</strong> 버튼을 누른 뒤 <strong>영구 삭제</strong>를 확인합니다.</li>
+      </ol>
+
+      <h2>2. 웹에서 즉시 계정 및 클라우드 데이터 삭제하기</h2>
+      <div class="panel warn">
+        <p style="margin-top:0;">앱을 이미 삭제한 경우, 아래에서 게임에 연동된 <strong>Google 계정</strong>으로 로그인해 즉시 계정과 모든 클라우드 데이터를 영구 삭제할 수 있습니다.</p>
+
+        <div id="step-signin">
+          <div class="row">
+            <button id="btn-google-signin" class="btn btn-google" type="button">Google 계정으로 로그인하여 본인 확인</button>
+          </div>
+        </div>
+
+        <div id="step-confirm" class="hidden">
+          <div id="account-info" class="account-box"></div>
+          <label class="check-row">
+            <input id="chk-confirm-delete" type="checkbox" />
+            <span>계정 및 모든 게임 세이브·보석·골드·스킨·시즌 패스·랭킹·친구 기록이 즉시 영구 삭제되며 복구할 수 없음을 이해하고 동의합니다.</span>
+          </label>
+          <div class="row">
+            <button id="btn-execute-delete" class="btn btn-danger" type="button" disabled>계정 및 모든 데이터 영구 삭제</button>
+            <button id="btn-signout-cancel" class="btn btn-ghost" type="button">취소 / 로그아웃</button>
+          </div>
+        </div>
+
+        <div id="status-box" class="status" role="alert"></div>
+      </div>
+
+      <h2>3. 삭제되는 데이터 및 보관 예외 안내</h2>
+      <ul>
+        <li><strong>즉시 영구 삭제되는 데이터:</strong> Firebase 인증 계정(UID), 클라우드 세이브(재화·캐릭터·스킨·시즌 패스·업적·미션), 주간/오늘의 날씨/경쟁전 랭킹 기록, 친구 목록 기록, 런 세션 기록.</li>
+        <li><strong>삭제 처리 기간:</strong> 요청 즉시 서버에서 삭제되며 복구되지 않습니다.</li>
+        <li><strong>법정 보관 예외:</strong> Google Play 스토어를 통한 유료 결제 및 환불 기록은 Google Play 결제 시스템 및 관련 전자상거래 법령에 따라 Google에서 별도 보관·관리됩니다.</li>
+      </ul>
+
+      <h2>4. 고객 문의</h2>
+      <p>Apple 계정 삭제 지원 또는 추가 개인정보 삭제 요청은 아래 채널로 문의해 주세요.</p>
+      <ul>
+        <li>개발사: YAGUN STUDIO</li>
+        <li>공식 저장소 이슈 문의: <a href="https://github.com/gunhe7/korean-weather-survival/issues" target="_blank" rel="noopener noreferrer">github.com/gunhe7/korean-weather-survival/issues</a></li>
+      </ul>
+
+      <div class="en-note">
+        <strong>English Summary:</strong> Players of <em>Korean Weather Survival</em> (<code>com.gunhe7.kweathersurvival</code>) can permanently delete their account and all associated cloud saves, currency, skins, season pass progress, leaderboards, and friends data immediately either inside the app (<strong>Settings &gt; Delete Account</strong>) or directly above via Google Sign-In. Billing records processed by Google Play are retained by Google in accordance with statutory requirements.
+      </div>
+
+      <div class="footer-links">
+        <a href="privacy-policy.html">개인정보처리방침 보기</a>
+        <a href="index.html">게임으로 돌아가기</a>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script>
+    (function () {
+      const DB_URL = 'https://korean-weather-survival-default-rtdb.asia-southeast1.firebasedatabase.app';
+      const FUNCTIONS_URL = 'https://asia-southeast1-korean-weather-survival.cloudfunctions.net';
+      const FIREBASE_CONFIG = {
+        apiKey: 'AIzaSyD7w_0nqhqVcbP5iu4SlAtovLXWumy6h6w',
+        authDomain: 'korean-weather-survival.firebaseapp.com',
+        databaseURL: DB_URL,
+        projectId: 'korean-weather-survival'
+      };
+
+      const stepSignIn = document.getElementById('step-signin');
+      const stepConfirm = document.getElementById('step-confirm');
+      const accountInfo = document.getElementById('account-info');
+      const btnGoogleSignIn = document.getElementById('btn-google-signin');
+      const chkConfirm = document.getElementById('chk-confirm-delete');
+      const btnExecute = document.getElementById('btn-execute-delete');
+      const btnCancel = document.getElementById('btn-signout-cancel');
+      const statusBox = document.getElementById('status-box');
+
+      function showStatus(msg, type) {
+        statusBox.textContent = msg;
+        statusBox.className = 'status show ' + (type || 'info');
+      }
+
+      function getKstWeekKey() {
+        const kstNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
+        const tmp = new Date(Date.UTC(kstNow.getUTCFullYear(), kstNow.getUTCMonth(), kstNow.getUTCDate()));
+        const dayNum = tmp.getUTCDay() || 7;
+        tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+        const weekNo = Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+        return tmp.getUTCFullYear() + '-W' + String(weekNo).padStart(2, '0');
+      }
+
+      function getKstDateKey() {
+        const d = new Date(Date.now() + 9 * 60 * 60 * 1000);
+        return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+      }
+
+      if (!window.firebase) {
+        showStatus('Firebase 인증 SDK를 불러오지 못했습니다. 네트워크를 확인한 뒤 새로고침해 주세요.', 'error');
+        btnGoogleSignIn.disabled = true;
+        return;
+      }
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(FIREBASE_CONFIG);
+      }
+      const auth = firebase.auth();
+      auth.languageCode = 'ko';
+
+      function syncUi(user) {
+        if (user) {
+          stepSignIn.classList.add('hidden');
+          stepConfirm.classList.remove('hidden');
+          accountInfo.textContent = '인증된 계정: ' + (user.email || user.displayName || 'Google 사용자') + ' (UID: ' + user.uid + ')';
+          chkConfirm.checked = false;
+          btnExecute.disabled = true;
+        } else {
+          stepConfirm.classList.add('hidden');
+          stepSignIn.classList.remove('hidden');
+        }
+      }
+
+      auth.onAuthStateChanged(syncUi);
+
+      chkConfirm.addEventListener('change', function () {
+        btnExecute.disabled = !chkConfirm.checked;
+      });
+
+      btnGoogleSignIn.addEventListener('click', async function () {
+        btnGoogleSignIn.disabled = true;
+        showStatus('Google 본인 확인 창을 여는 중입니다...', 'info');
+        try {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
+          await auth.signInWithPopup(provider);
+          showStatus('본인 확인이 완료되었습니다. 아래 안내에 동의한 뒤 영구 삭제 버튼을 눌러 주세요.', 'info');
+        } catch (err) {
+          showStatus('Google 로그인에 실패했습니다: ' + ((err && err.code) || (err && err.message) || '취소됨'), 'error');
+        } finally {
+          btnGoogleSignIn.disabled = false;
+        }
+      });
+
+      btnCancel.addEventListener('click', async function () {
+        try { await auth.signOut(); } catch {}
+        showStatus('로그아웃되었습니다. 계정 삭제가 취소되었습니다.', 'info');
+      });
+
+      btnExecute.addEventListener('click', async function () {
+        const user = auth.currentUser;
+        if (!user || !chkConfirm.checked) return;
+
+        btnExecute.disabled = true;
+        btnCancel.disabled = true;
+        showStatus('클라우드 세이브, 랭킹, 친구 기록 및 계정을 영구 삭제하는 중입니다...', 'info');
+
+        try {
+          const idToken = await user.getIdToken(true);
+          let deletedByFunction = false;
+
+          try {
+            const fnRes = await fetch(FUNCTIONS_URL + '/deleteUserAccountData', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + idToken
+              },
+              body: '{}'
+            });
+            if (fnRes.ok) {
+              const body = await fnRes.json();
+              if (body && body.ok) deletedByFunction = true;
+            }
+          } catch {}
+
+          if (!deletedByFunction) {
+            const uid = encodeURIComponent(user.uid);
+            const weekKey = encodeURIComponent(getKstWeekKey());
+            const dayKey = encodeURIComponent(getKstDateKey());
+            const paths = [
+              '/user_saves/' + uid + '.json',
+              '/weekly_boards/' + weekKey + '/' + uid + '.json',
+              '/weekly_boards_v2/' + weekKey + '/' + uid + '.json',
+              '/weekly_boards/daily_' + dayKey + '/' + uid + '.json',
+              '/weekly_boards_v2/daily_' + dayKey + '/' + uid + '.json',
+              '/weekly_boards/trophy_season_v1/' + uid + '.json',
+              '/weekly_boards_v2/trophy_season_v1/' + uid + '.json',
+              '/weekly_boards/friends_v1/' + uid + '.json',
+              '/weekly_boards_v2/friends_v1/' + uid + '.json'
+            ];
+            for (const p of paths) {
+              try {
+                await fetch(DB_URL + p + '?auth=' + encodeURIComponent(idToken), { method: 'DELETE' });
+              } catch {}
+            }
+            await user.delete();
+          } else {
+            try { await auth.signOut(); } catch {}
+          }
+
+          // Clear any local browser saves on this device as well
+          try {
+            const keys = [];
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i);
+              if (k && k.startsWith('kr_weather_')) keys.push(k);
+            }
+            keys.forEach((k) => localStorage.removeItem(k));
+          } catch {}
+
+          showStatus('계정 및 모든 게임 클라우드 데이터가 영구 삭제되었습니다.', 'ok');
+          syncUi(null);
+        } catch (err) {
+          const code = (err && err.code) || '';
+          if (code === 'auth/requires-recent-login') {
+            showStatus('보안을 위해 다시 로그인한 직후 삭제를 진행해 주세요.', 'error');
+            try { await auth.signOut(); } catch {}
+          } else {
+            showStatus('계정 삭제 중 오류가 발생했습니다: ' + (code || (err && err.message) || '알 수 없는 오류'), 'error');
+          }
+        } finally {
+          btnCancel.disabled = false;
+          btnExecute.disabled = !chkConfirm.checked;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
