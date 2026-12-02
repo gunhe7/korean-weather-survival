@@ -55,14 +55,14 @@ jobs:
             if [ -f "$dir/ic_launcher_foreground.png" ]; then cp assets/icons/icon-512.png "$dir/ic_launcher_foreground.png"; fi
           done
 
-      - name: Decode Play Store upload keystore (if GitHub Secrets configured)
-        if: ${{ secrets.PLAY_KEYSTORE_BASE64 != '' }}
+           - name: Decode Play Store upload keystore (if GitHub Secrets configured)
         env:
           PLAY_KEYSTORE_BASE64: ${{ secrets.PLAY_KEYSTORE_BASE64 }}
         run: |
-          echo "$PLAY_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/play-upload-keystore.jks"
-          echo "PLAY_KEYSTORE_PATH=$RUNNER_TEMP/play-upload-keystore.jks" >> "$GITHUB_ENV"
-
+          if [ -n "$PLAY_KEYSTORE_BASE64" ]; then
+            echo "$PLAY_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/play-upload-keystore.jks"
+            echo "PLAY_KEYSTORE_PATH=$RUNNER_TEMP/play-upload-keystore.jks" >> "$GITHUB_ENV"
+          fi
       - name: Build Debug APK (direct install on Android test phones)
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug
