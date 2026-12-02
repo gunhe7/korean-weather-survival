@@ -136,15 +136,16 @@ ${keepMarker}
   console.log('[harden-android] Appended R8 keep rules to proguard-rules.pro');
 }
 
-// 6. Upgrade compileSdkVersion & targetSdkVersion to Android 15 (API 35) for Google Play & androidx.core 1.15+
+// 6. Upgrade minSdkVersion=23 (Play Billing 9+) & compileSdk/targetSdk=35 (Android 15 / Google Play)
 const androidRootDir = path.join(root, 'android');
 const variablesPath = path.join(androidRootDir, 'variables.gradle');
 if (fs.existsSync(variablesPath)) {
   let vars = fs.readFileSync(variablesPath, 'utf8');
+  vars = vars.replace(/minSdkVersion\s*=\s*\d+/, 'minSdkVersion = 23');
   vars = vars.replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 35');
   vars = vars.replace(/targetSdkVersion\s*=\s*\d+/, 'targetSdkVersion = 35');
   fs.writeFileSync(variablesPath, vars, 'utf8');
-  console.log('[harden-android] Updated variables.gradle to compileSdkVersion=35, targetSdkVersion=35');
+  console.log('[harden-android] Updated variables.gradle to minSdkVersion=23, compileSdkVersion=35, targetSdkVersion=35');
 }
 
 const gradlePropsPath = path.join(androidRootDir, 'gradle.properties');
