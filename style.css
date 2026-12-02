@@ -5523,6 +5523,80 @@ input:focus-visible {
   box-shadow: 0 0 14px rgba(87, 235, 255, 0.75);
 }
 
+.bs-qreward-tile.tier-gem {
+  background: linear-gradient(180deg, #163262 0%, #0d2044 100%);
+  border-color: #2f75c9;
+}
+
+.bs-qreward-tile.tier-gem.ready {
+  background: linear-gradient(180deg, #3ef2ff 0%, #168bff 56%, #4c52ff 100%);
+  border-color: #d6fbff;
+  box-shadow: 0 0 16px rgba(62, 232, 255, 0.85);
+  animation: pulseChestReady 1.05s ease-in-out infinite;
+}
+
+.bs-qreward-tile.tier-gem.ready .bs-qchest-lbl {
+  color: #ffffff;
+  text-shadow: 0 1px 2px #071b40;
+}
+
+.bs-qgem-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 2px 4px rgba(0, 16, 48, 0.55));
+}
+
+.bs-quest-card.ach-tier-hard .bs-qtag {
+  background: linear-gradient(180deg, #ff9924, #d95b00);
+  color: #ffffff;
+}
+
+.bs-quest-card.ach-tier-extreme .bs-qtag {
+  background: linear-gradient(180deg, #ff477e, #b81450);
+  color: #ffffff;
+}
+
+.bs-quest-card.ach-tier-mythic .bs-qtag {
+  background: linear-gradient(180deg, #d85cff, #6f24e0);
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(216, 92, 255, 0.55);
+}
+
+.bs-ach-claim-all-btn {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 13px;
+  border: 2.5px solid #d4fbff;
+  background: linear-gradient(180deg, #2ce6ff 0%, #1582f5 58%, #474cff 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  text-shadow: 0 1.5px 0 rgba(7, 22, 56, 0.85);
+  box-shadow: 0 4px 0 #102a68, 0 0 16px rgba(44, 230, 255, 0.55);
+  cursor: pointer;
+}
+
+.bs-ach-claim-all-btn strong {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(6, 20, 52, 0.45);
+  color: #ffe966;
+}
+
+.bs-ach-claim-all-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #102a68;
+}
+
 @keyframes pulseChestReady {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.05); }

@@ -424,6 +424,17 @@
       totalCoinsEver: 0,
       totalAttendanceDays: 0,
       maxDodgeComboEver: 0,
+      bestNoHitDistM: 0,
+      totalCovidBlocksEver: 0,
+      totalHailBlocksEver: 0,
+      totalFeverEver: 0,
+      totalSmashedEver: 0,
+      totalJumpsEver: 0,
+      bestSingleCoins: 0,
+      compWinStreak: 0,
+      bestCompWinStreak: 0,
+      totalChestsOpened: 0,
+      totalGachaPulls: 0,
       playCount: 0,
       attendance: { lastClaimDate: '', streak: 0, consecStreak: 0 },
       dailyMissions: { date: today, progress: { dist: 0, coins: 0, jumps: 0, dodges: 0 }, claimed: {} },
@@ -544,6 +555,20 @@
         clampSaveInt(raw.attendance && raw.attendance.streak, 0, 100000, 0)
       ),
       maxDodgeComboEver: clampSaveInt(raw.maxDodgeComboEver, 0, 1000000, 0),
+      bestNoHitDistM: clampSaveInt(raw.bestNoHitDistM, 0, 10000000, 0),
+      totalCovidBlocksEver: clampSaveInt(raw.totalCovidBlocksEver, 0, 10000000, 0),
+      totalHailBlocksEver: clampSaveInt(raw.totalHailBlocksEver, 0, 10000000, 0),
+      totalFeverEver: clampSaveInt(raw.totalFeverEver, 0, 10000000, 0),
+      totalSmashedEver: clampSaveInt(raw.totalSmashedEver, 0, 100000000, 0),
+      totalJumpsEver: clampSaveInt(raw.totalJumpsEver, 0, 100000000, 0),
+      bestSingleCoins: clampSaveInt(raw.bestSingleCoins, 0, 10000000, 0),
+      compWinStreak: clampSaveInt(raw.compWinStreak, 0, 100000, 0),
+      bestCompWinStreak: Math.max(
+        clampSaveInt(raw.bestCompWinStreak, 0, 100000, 0),
+        clampSaveInt(raw.compWinStreak, 0, 100000, 0)
+      ),
+      totalChestsOpened: clampSaveInt(raw.totalChestsOpened, 0, 10000000, 0),
+      totalGachaPulls: clampSaveInt(raw.totalGachaPulls, 0, 10000000, 0),
       playCount: clampSaveInt(raw.playCount, 0, 1000000, 0),
       attendance: { ...def.attendance, ...(raw.attendance || {}) },
       dailyMissions: {
@@ -2712,6 +2737,7 @@
     for (let i = 0; i < cost.count; i++) {
       results.push(rollOneGachaSkin());
     }
+    save.totalGachaPulls = (save.totalGachaPulls || 0) + cost.count;
     lastGachaPullCount = cost.count;
     persistSave(true);
     refreshAllMenus();
@@ -2858,6 +2884,7 @@
   }
 
   function rollChestReward(tierId) {
+    save.totalChestsOpened = (save.totalChestsOpened || 0) + 1;
     const chest = DATA.CHESTS[tierId] || DATA.CHESTS.wood;
     const pity = save.pity || (save.pity = { gold: 0, diamond: 0 });
     let result = null;
@@ -5186,6 +5213,17 @@
       totalCoinsEver: Math.max(c.totalCoinsEver || 0, l.totalCoinsEver || 0),
       totalAttendanceDays: Math.max(c.totalAttendanceDays || 0, l.totalAttendanceDays || 0),
       maxDodgeComboEver: Math.max(c.maxDodgeComboEver || 0, l.maxDodgeComboEver || 0),
+      bestNoHitDistM: Math.max(c.bestNoHitDistM || 0, l.bestNoHitDistM || 0),
+      totalCovidBlocksEver: Math.max(c.totalCovidBlocksEver || 0, l.totalCovidBlocksEver || 0),
+      totalHailBlocksEver: Math.max(c.totalHailBlocksEver || 0, l.totalHailBlocksEver || 0),
+      totalFeverEver: Math.max(c.totalFeverEver || 0, l.totalFeverEver || 0),
+      totalSmashedEver: Math.max(c.totalSmashedEver || 0, l.totalSmashedEver || 0),
+      totalJumpsEver: Math.max(c.totalJumpsEver || 0, l.totalJumpsEver || 0),
+      bestSingleCoins: Math.max(c.bestSingleCoins || 0, l.bestSingleCoins || 0),
+      compWinStreak: primary.compWinStreak || 0,
+      bestCompWinStreak: Math.max(c.bestCompWinStreak || 0, l.bestCompWinStreak || 0, primary.compWinStreak || 0),
+      totalChestsOpened: Math.max(c.totalChestsOpened || 0, l.totalChestsOpened || 0),
+      totalGachaPulls: Math.max(c.totalGachaPulls || 0, l.totalGachaPulls || 0),
       playCount: Math.max(c.playCount || 0, l.playCount || 0),
       nickChangesUsed: Math.max(c.nickChangesUsed || 0, l.nickChangesUsed || 0),
       nickChangeTickets: Math.max(primary.nickChangeTickets || 0, secondary.nickChangeTickets || 0),
@@ -10459,8 +10497,14 @@
     save.compSeasonId = DATA.getGameSeasonInfo ? DATA.getGameSeasonInfo().seasonId : 's1';
     if (outcome === 'win') {
       save.compWins = (save.compWins || 0) + 1;
+      save.compWinStreak = (save.compWinStreak || 0) + 1;
+      if (save.compWinStreak > (save.bestCompWinStreak || 0)) {
+        save.bestCompWinStreak = save.compWinStreak;
+      }
       ensureTodayMissions();
       save.weeklyMissions.progress.compWins = (save.weeklyMissions.progress.compWins || 0) + 1;
+    } else if (outcome === 'loss') {
+      save.compWinStreak = 0;
     }
     if ((m.myScore || 0) > (save.compBestScore || 0)) save.compBestScore = m.myScore || 0;
     save.gold += totalGold;
@@ -11581,11 +11625,44 @@
     if (metric === 'maxDodgeComboEver') return save.maxDodgeComboEver || 0;
     if (metric === 'totalCoinsEver') return save.totalCoinsEver || 0;
     if (metric === 'compWins') return save.compWins || 0;
+    if (metric === 'compBestScore') return save.compBestScore || 0;
+    if (metric === 'bestCompWinStreak') return Math.max(save.bestCompWinStreak || 0, save.compWinStreak || 0);
     if (metric === 'trophies') return save.trophies || 0;
     if (metric === 'totalAttendanceDays') return Math.max(save.totalAttendanceDays || 0, (save.attendance && save.attendance.streak) || 0);
     if (metric === 'unlockedCount') return save.unlockedChars.length;
     if (metric === 'unlockedSkinCount') return (save.unlockedSkins && save.unlockedSkins.length) || 0;
+    if (metric === 'bestNoHitDistM') return save.bestNoHitDistM || 0;
+    if (metric === 'totalCovidBlocksEver') return save.totalCovidBlocksEver || 0;
+    if (metric === 'totalHailBlocksEver') return save.totalHailBlocksEver || 0;
+    if (metric === 'totalFeverEver') return save.totalFeverEver || 0;
+    if (metric === 'totalSmashedEver') return save.totalSmashedEver || 0;
+    if (metric === 'totalJumpsEver') return save.totalJumpsEver || 0;
+    if (metric === 'bestSingleCoins') return save.bestSingleCoins || 0;
+    if (metric === 'totalChestsOpened') return save.totalChestsOpened || 0;
+    if (metric === 'totalGachaPulls') return save.totalGachaPulls || 0;
+    if (metric === 'maxLevelCharCount') {
+      const maxLv = DATA.MAX_CHAR_LEVEL || 10;
+      const lvMap = save.charLevels || {};
+      return (save.unlockedChars || []).filter((id) => (lvMap[id] || 1) >= maxLv).length;
+    }
+    if (metric === 'mythicSkinCount') {
+      const owned = new Set(save.unlockedSkins || []);
+      return (DATA.SKINS || []).filter((s) => s.rarity === 'mythic' && owned.has(s.id)).length;
+    }
     return 0;
+  }
+
+  function claimAchievementGems(ach) {
+    if (!ach || (save.achievementsClaimed && save.achievementsClaimed[ach.id])) return;
+    if (getAchievementMetricValue(ach.metric) < ach.target) return;
+    save.achievementsClaimed = save.achievementsClaimed || {};
+    save.achievementsClaimed[ach.id] = true;
+    const gemReward = Math.max(1, Number(ach.rewardGems) || 10);
+    save.gems = (save.gems || 0) + gemReward;
+    SFX.reward();
+    persistSave(true);
+    refreshAllMenus();
+    showToast(`${ach.title} 달성! 보석 +${gemReward.toLocaleString('ko-KR')}개 지급!`);
   }
 
   function renderAchievementsUI() {
@@ -11593,21 +11670,26 @@
     let claimableCount = 0;
     if (el.achList) el.achList.innerHTML = '';
 
-    DATA.ACHIEVEMENTS.forEach((ach) => {
+    const ordered = DATA.ACHIEVEMENTS.map((ach, idx) => {
       const val = getAchievementMetricValue(ach.metric);
       const isDone = val >= ach.target;
       const isClaimed = Boolean(save.achievementsClaimed && save.achievementsClaimed[ach.id]);
+      const rank = (isDone && !isClaimed) ? 0 : (!isDone ? 1 : 2);
+      return { ach, idx, val, isDone, isClaimed, rank };
+    }).sort((a, b) => (a.rank - b.rank) || (a.idx - b.idx));
+
+    ordered.forEach(({ ach, val, isDone, isClaimed }) => {
       if (isDone) unlockedCount += 1;
       if (isDone && !isClaimed) claimableCount += 1;
 
       if (!el.achList) return;
       const pct = Math.min(100, (val / ach.target) * 100);
-      const chest = DATA.CHESTS[ach.rewardChest] || DATA.CHESTS.silver;
+      const gemReward = Math.max(1, Number(ach.rewardGems) || 10);
 
       const card = document.createElement('div');
       card.className = `ach-card${isClaimed ? ' claimed' : (isDone ? ' ready' : '')}`;
       card.innerHTML = `
-        <div class="ach-ico">${uiText(ach.icon, 'lg')}</div>
+        <div class="ach-ico">${uiIcon(ach.iconKey || 'crown', 'lg')}</div>
         <div class="ach-meta">
           <div class="ach-title">${ach.title}</div>
           <div class="ach-desc">${ach.desc} (${Math.min(val, ach.target).toLocaleString('ko-KR')} / ${ach.target.toLocaleString('ko-KR')})</div>
@@ -11623,17 +11705,11 @@
         btn.disabled = true;
       } else if (isDone) {
         btn.className = 'mission-claim-btn ready';
-        btn.textContent = `${chest.name} 열기`;
-        btn.onclick = () => {
-          save.achievementsClaimed[ach.id] = true;
-          persistSave();
-          el.achievementsOverlay.classList.add('hidden');
-          refreshAllMenus();
-          openChestModal(ach.rewardChest);
-        };
+        btn.innerHTML = `${uiIcon('gem', 'xs')} +${gemReward}`;
+        btn.onclick = () => claimAchievementGems(ach);
       } else {
         btn.className = 'mission-claim-btn pending';
-        btn.textContent = chest.name;
+        btn.innerHTML = `${uiIcon('gem', 'xs')} ${gemReward}`;
         btn.disabled = true;
       }
       card.appendChild(btn);
@@ -11938,44 +12014,77 @@
         }));
       });
     } else if (currentQuestSubtab === 'ach') {
-      if (el.questResetLabel) el.questResetLabel.textContent = '영구 업적 · 달성 시 실버 / 골드 / 다이아 상자 지급';
-      DATA.ACHIEVEMENTS.forEach((a) => {
+      const tierTagMap = {
+        normal: '영구 업적',
+        hard: '고난도 업적',
+        extreme: '극한 업적',
+        mythic: '신화 업적'
+      };
+      const rows = DATA.ACHIEVEMENTS.map((a, idx) => {
         const cur = Math.min(a.target, getAchievementMetricValue(a.metric));
         const pct = Math.min(100, (cur / a.target) * 100);
         const isDone = cur >= a.target;
         const isClaimed = Boolean(save.achievementsClaimed && save.achievementsClaimed[a.id]);
-        const chest = DATA.CHESTS[a.rewardChest] || DATA.CHESTS.silver;
-        grid.appendChild(createBrawlQuestCard({
-          tierClass: `tier-ach chest-${a.rewardChest}`,
-          tag: '영구 업적',
-          iconKey: a.iconKey || 'crown',
-          title: `${a.title} · ${a.desc}`,
-          progText: `${cur.toLocaleString('ko-KR')} / ${a.target.toLocaleString('ko-KR')}`,
-          pct,
-          chest,
-          isDone,
-          isClaimed,
-          onClaim: () => {
-            save.achievementsClaimed[a.id] = true;
-            persistSave();
-            refreshAllMenus();
-            openChestModal(a.rewardChest);
-          },
-          onStore: () => {
-            save.achievementsClaimed[a.id] = true;
-            save.chestBag = save.chestBag || { wood: 0, silver: 0, gold: 0, diamond: 0 };
-            save.chestBag[a.rewardChest] = (save.chestBag[a.rewardChest] || 0) + 1;
-            SFX.reward();
-            persistSave();
-            refreshAllMenus();
-            showToast(`${chest.name}가 상자 보관함에 저장되었습니다.`);
-          }
-        }));
+        const rank = (isDone && !isClaimed) ? 0 : (!isDone ? 1 : 2);
+        return { a, idx, cur, pct, isDone, isClaimed, rank };
       });
+      const doneTotal = rows.filter((r) => r.isDone).length;
+      const claimableRows = rows.filter((r) => r.isDone && !r.isClaimed);
+      const claimableGemsTotal = claimableRows.reduce((sum, r) => sum + Math.max(1, Number(r.a.rewardGems) || 10), 0);
+
+      if (el.questResetLabel) {
+        el.questResetLabel.textContent = `영구 업적 · 달성 시 보석 지급 (${doneTotal}/${DATA.ACHIEVEMENTS.length} 달성${claimableRows.length > 0 ? ` · 미수령 ${claimableRows.length}개` : ''})`;
+      }
+
+      if (claimableRows.length >= 2) {
+        const batchBar = document.createElement('button');
+        batchBar.type = 'button';
+        batchBar.className = 'bs-ach-claim-all-btn';
+        batchBar.innerHTML = `${uiIcon('gem', 'sm')} <span>미수령 업적 ${claimableRows.length}개 일괄 수령</span> <strong>+${claimableGemsTotal.toLocaleString('ko-KR')} 보석</strong>`;
+        batchBar.onclick = () => {
+          save.achievementsClaimed = save.achievementsClaimed || {};
+          let gained = 0;
+          let count = 0;
+          claimableRows.forEach(({ a }) => {
+            if (!save.achievementsClaimed[a.id] && getAchievementMetricValue(a.metric) >= a.target) {
+              save.achievementsClaimed[a.id] = true;
+              gained += Math.max(1, Number(a.rewardGems) || 10);
+              count += 1;
+            }
+          });
+          if (count > 0) {
+            save.gems = (save.gems || 0) + gained;
+            SFX.reward();
+            persistSave(true);
+            refreshAllMenus();
+            showToast(`업적 ${count}개 일괄 수령 완료! 보석 +${gained.toLocaleString('ko-KR')}개 지급!`);
+          }
+        };
+        grid.appendChild(batchBar);
+      }
+
+      rows
+        .sort((x, y) => (x.rank - y.rank) || (x.idx - y.idx))
+        .forEach(({ a, cur, pct, isDone, isClaimed }) => {
+          const tierId = a.tier || 'hard';
+          const gemReward = Math.max(1, Number(a.rewardGems) || 10);
+          grid.appendChild(createBrawlQuestCard({
+            tierClass: `tier-ach ach-tier-${tierId}`,
+            tag: tierTagMap[tierId] || '영구 업적',
+            iconKey: a.iconKey || 'crown',
+            title: `${a.title} · ${a.desc}`,
+            progText: `${cur.toLocaleString('ko-KR')} / ${a.target.toLocaleString('ko-KR')}`,
+            pct,
+            rewardGems: gemReward,
+            isDone,
+            isClaimed,
+            onClaim: () => claimAchievementGems(a)
+          }));
+        });
     }
   }
 
-  function createBrawlQuestCard({ tierClass, tag, iconKey, title, progText, pct, chest, isDone, isClaimed, onClaim, onStore }) {
+  function createBrawlQuestCard({ tierClass, tag, iconKey, title, progText, pct, chest, rewardGems = 0, isDone, isClaimed, onClaim, onStore }) {
     const card = document.createElement('div');
     card.className = `bs-quest-card ${tierClass}${isClaimed ? ' claimed' : (isDone ? ' ready' : '')}`;
     card.innerHTML = `
@@ -11996,11 +12105,19 @@
 
     const rwBtn = document.createElement('button');
     rwBtn.type = 'button';
-    rwBtn.className = `bs-qreward-tile tier-${chest.id}${isClaimed ? ' done' : (isDone ? ' ready' : ' locked')}`;
-    rwBtn.innerHTML = `
-      <img src="${chest.icon}?v=${ASSET_VER}" alt="${chest.name}" class="bs-qchest-img" />
-      <span class="bs-qchest-lbl">${isClaimed ? '완료' : (isDone ? '열기' : chest.name)}</span>
-    `;
+    if (rewardGems > 0) {
+      rwBtn.className = `bs-qreward-tile tier-gem${isClaimed ? ' done' : (isDone ? ' ready' : ' locked')}`;
+      rwBtn.innerHTML = `
+        <span class="bs-qgem-ico">${uiIcon('gem', 'lg')}</span>
+        <span class="bs-qchest-lbl">${isClaimed ? '완료' : (isDone ? `+${rewardGems} 받기` : `+${rewardGems}`)}</span>
+      `;
+    } else {
+      rwBtn.className = `bs-qreward-tile tier-${chest.id}${isClaimed ? ' done' : (isDone ? ' ready' : ' locked')}`;
+      rwBtn.innerHTML = `
+        <img src="${chest.icon}?v=${ASSET_VER}" alt="${chest.name}" class="bs-qchest-img" />
+        <span class="bs-qchest-lbl">${isClaimed ? '완료' : (isDone ? '열기' : chest.name)}</span>
+      `;
+    }
     if (isDone && !isClaimed) {
       rwBtn.onclick = onClaim;
     } else {
@@ -12008,7 +12125,7 @@
     }
     actionCol.appendChild(rwBtn);
 
-    if (isDone && !isClaimed && typeof onStore === 'function') {
+    if (!rewardGems && isDone && !isClaimed && typeof onStore === 'function') {
       const storeBtn = document.createElement('button');
       storeBtn.type = 'button';
       storeBtn.className = 'bs-qstore-btn';
@@ -13414,6 +13531,16 @@
 
     save.totalDistanceEver = (save.totalDistanceEver || 0) + dist;
     save.totalDodgesEver = (save.totalDodgesEver || 0) + dodges;
+    if (!run.isTutorial) {
+      const noHitDist = Math.floor(run.noHitDistM || 0);
+      if (noHitDist > (save.bestNoHitDistM || 0)) save.bestNoHitDistM = noHitDist;
+      save.totalJumpsEver = (save.totalJumpsEver || 0) + jumps;
+      save.totalFeverEver = (save.totalFeverEver || 0) + (run.feverCount || 0);
+      save.totalCovidBlocksEver = (save.totalCovidBlocksEver || 0) + (run.covidBlocks || 0);
+      save.totalHailBlocksEver = (save.totalHailBlocksEver || 0) + (run.hailBlocks || 0);
+      save.totalSmashedEver = (save.totalSmashedEver || 0) + (run.smashedCount || 0);
+      if (coins > (save.bestSingleCoins || 0)) save.bestSingleCoins = coins;
+    }
 
     save.dailyMissions.progress.dist = (save.dailyMissions.progress.dist || 0) + dist;
     save.dailyMissions.progress.coins = (save.dailyMissions.progress.coins || 0) + coins;
@@ -13440,6 +13567,7 @@
   function activateFeverMode(ch, showBanner = true) {
     if (!run || run.feverTimer > 0) return;
     run.feverTimer = FEVER_DURATION;
+    if (!run.isTutorial) run.feverCount = (run.feverCount || 0) + 1;
     run.winPoseTimer = 0.7;
     SFX.feverStart();
     let canceledWeather = false;
@@ -13634,6 +13762,13 @@
       scoreMult: stats.scoreMult * (twMods ? (twMods.scoreMult || 1) : 1),
       hp: maxHp,
       maxHp,
+      prevHp: maxHp,
+      tookDamage: false,
+      noHitDistM: 0,
+      feverCount: 0,
+      covidBlocks: 0,
+      hailBlocks: 0,
+      smashedCount: 0,
       score: 0,
       distanceM: 0,
       gold: 0,
@@ -15264,6 +15399,7 @@
           atk.checked = true;
           if (run.feverTimer > 0 || run.speedBoostTimer > 0 || isPengiIceSlide) {
             const isFev = run.feverTimer > 0;
+            if (!run.isTutorial) run.covidBlocks = (run.covidBlocks || 0) + 1;
             atk.phase = 'deflected';
             atk.deflectTimer = 0.55;
             atk.vx = 280;
@@ -15274,6 +15410,7 @@
             Renderer.spawnFloater(isFev ? '피버! 코로나 격파 +250' : (isPengiIceSlide ? '빙판 질주! 코로나 격파 +250' : '질주! 코로나 격파 +250'), isFev ? '#ffe866' : '#66f2ff', run.playerX + 14, run.playerY - 50);
           } else if (ch && ch.alwaysMask && !run.isTutorial) {
             const bonusPts = 200;
+            run.covidBlocks = (run.covidBlocks || 0) + 1;
             atk.phase = 'deflected';
             atk.deflectTimer = 0.55;
             atk.vx = 290;
@@ -15293,6 +15430,7 @@
             const isPerfect = run.maskParryTimer >= 1.65;
             const bonusPts = isPerfect ? 350 : 250;
             const feverGain = isPerfect ? 14 : 12;
+            if (!run.isTutorial) run.covidBlocks = (run.covidBlocks || 0) + 1;
             atk.phase = 'deflected';
             atk.deflectTimer = 0.55;
             atk.vx = 300;
@@ -15314,6 +15452,7 @@
             );
           } else if (run.maskOn) {
             // 미리 써둔 오래된 마스크는 체력 피해 대신 마스크가 벗겨지며 방어 (난이도 완화!)
+            if (!run.isTutorial) run.covidBlocks = (run.covidBlocks || 0) + 1;
             run.maskOn = false;
             run.maskActiveTimer = 0;
             run.maskParryTimer = 0;
@@ -15527,6 +15666,7 @@
 
           if (run.feverTimer > 0 || run.speedBoostTimer > 0 || isPengiIceSlide) {
             const isFev = run.feverTimer > 0;
+            if (!run.isTutorial) run.hailBlocks = (run.hailBlocks || 0) + 1;
             run.hailEffects.push({
               phase: 'deflected', x: hitX, y: hitY,
               vx: 250, vy: -260, deflectTimer: 0.52,
@@ -15543,6 +15683,7 @@
             const bonusPts = (isPerfect ? 220 : 160) + comboStepBonus;
             const feverGain = isPerfect ? 8 : 6;
             const twFevMult = (run.todayWeather && run.todayWeather.feverGainMult) ? run.todayWeather.feverGainMult : 1.0;
+            if (!run.isTutorial) run.hailBlocks = (run.hailBlocks || 0) + 1;
             run.umbrellaHailBlockTimer = hasMore ? 0.30 : 0.56;
             run.umbrellaHailAimAngle = aimTilt;
             run.hailEffects.push({
@@ -15568,6 +15709,7 @@
             spawnNextHailInVolley(hAtk, true);
           } else if (run.umbrellaOn) {
             // 미리 펴둔 오래된 우산은 코로나 구마스크와 동일하게 체력 피해 대신 우산이 접히며 방어!
+            if (!run.isTutorial) run.hailBlocks = (run.hailBlocks || 0) + 1;
             run.umbrellaOn = false;
             run.umbrellaActiveTimer = 0;
             run.umbrellaParryTimer = 0;
@@ -15584,6 +15726,7 @@
             Renderer.spawnFloater(`우산 방어${seqTag}! (낙하 시 새로 펼치면 보너스!)`, '#9beeff', hitX, hitY - 16);
             spawnNextHailInVolley(hAtk, true);
           } else if (run.shield) {
+            if (!run.isTutorial) run.hailBlocks = (run.hailBlocks || 0) + 1;
             consumeShieldHit(`보호막 우박 방어${seqTag}! 잠시 무적!`);
             run.hailEffects.push({
               phase: 'deflected', x: hitX, y: hitY,
@@ -15910,6 +16053,7 @@
       if (overlap) {
         if (run.feverTimer > 0 || run.speedBoostTimer > 0 || isPengiIceSlide) {
           run.obstacles.splice(i, 1);
+          if (!run.isTutorial) run.smashedCount = (run.smashedCount || 0) + 1;
           const bonusPts = run.feverTimer > 0 ? 150 : (isPengiIceSlide ? 130 : 120);
           run.score += Math.round(bonusPts * run.scoreMult);
           SFX.guard();
@@ -15972,6 +16116,16 @@
       }
 
       if (ob.x + ob.w < -45) run.obstacles.splice(i, 1);
+    }
+
+    if (!run.isTutorial) {
+      if (run.hp < (run.prevHp !== undefined ? run.prevHp : run.maxHp)) {
+        run.tookDamage = true;
+      }
+      run.prevHp = run.hp;
+      if (!run.tookDamage && (run.distanceM || 0) > (run.noHitDistM || 0)) {
+        run.noHitDistM = run.distanceM || 0;
+      }
     }
 
     if (run.hp <= 0) {
@@ -16054,6 +16208,7 @@
 
     // Every obstacle hit deducts 1 heart (no score deduction!)
     run.hp = Math.max(0, run.hp - 1);
+    run.tookDamage = true;
     run.invulnTimer = 1.5;
     run.hitPoseTimer = 0.45;
     run.hitFlashTimer = 0.3;

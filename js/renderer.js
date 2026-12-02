@@ -1601,14 +1601,16 @@ window.RunRenderer = (function () {
         ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
       }
       ctx.fill();
-    } else if (seasonId === 'summer' && weatherEvent !== 'gust') {
+    } else if (seasonId === 'summer') {
       const leafSpr = getSprite('nat_su_leaf');
+      const isSummerGust = weatherEvent === 'gust';
+      const suVx = isSummerGust ? 215 : 48;
       ctx.fillStyle = 'rgba(255, 245, 175, 0.72)';
       ctx.beginPath();
       for (let idx = 0; idx < len; idx++) {
         const p = particles[idx];
-        p.x -= 48 * dt * p.v;
-        p.y += Math.sin(t * 3 + p.p) * 14 * dt;
+        p.x -= suVx * dt * p.v;
+        p.y += Math.sin(t * 3 + p.p) * (isSummerGust ? 24 : 14) * dt;
         if (p.y > maxY) { p.y = minY - 6; p.x = minX + Math.random() * (spanW + 60); }
         if (p.x < minX - 10) { p.x = maxX + 10; p.y = minY + Math.random() * spanH; }
         if (!leafSpr || (idx % 4) !== 0) {
@@ -1618,25 +1620,26 @@ window.RunRenderer = (function () {
       }
       ctx.fill();
       if (leafSpr) {
-        const sz = 9;
+        const sz = isSummerGust ? 10 : 9;
         for (let idx = 0; idx < len; idx += 4) {
           const p = particles[idx];
           ctx.save();
           ctx.globalAlpha = 0.82;
           ctx.translate(p.x, p.y);
-          ctx.rotate(t * 2.2 + p.p);
+          ctx.rotate(t * (isSummerGust ? 3.8 : 2.2) + p.p);
           ctx.drawImage(leafSpr, -sz * 0.5, -sz * 0.5, sz, sz);
           ctx.restore();
         }
       }
     } else {
-      // Uploaded seasonal petal (spring) / maple leaf (autumn) sprites + lightweight sparkle accent
-      const isAutumnMode = seasonId === 'autumn' || weatherEvent === 'gust';
+      // Uploaded seasonal petal (spring) / maple leaf (autumn ONLY!) sprites + lightweight sparkle accent
+      const isAutumnMode = seasonId === 'autumn';
+      const isGust = weatherEvent === 'gust';
       const sprKey = isAutumnMode ? 'nat_au_leaf' : 'nat_sp_petal';
       const natSpr = getSprite(sprKey);
       const col1 = isAutumnMode ? '#ff7930' : '#ffa8cd';
       const col2 = isAutumnMode ? '#ffcf48' : '#ffe2ef';
-      const vxBase = isAutumnMode ? (weatherEvent === 'gust' ? 235 : 115) : 64;
+      const vxBase = isGust ? 235 : (isAutumnMode ? 115 : 64);
       const vyBase = isAutumnMode ? 34 : 26;
       const rx = isAutumnMode ? 3.4 : 2.9;
       const ry = isAutumnMode ? 1.7 : 1.5;
