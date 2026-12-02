@@ -135,3 +135,25 @@ ${keepMarker}
   fs.writeFileSync(proguardPath, existingProguard + keepRules, 'utf8');
   console.log('[harden-android] Appended R8 keep rules to proguard-rules.pro');
 }
+
+// 6. Upgrade compileSdkVersion & targetSdkVersion to Android 15 (API 35) for Google Play & androidx.core 1.15+
+const androidRootDir = path.join(root, 'android');
+const variablesPath = path.join(androidRootDir, 'variables.gradle');
+if (fs.existsSync(variablesPath)) {
+  let vars = fs.readFileSync(variablesPath, 'utf8');
+  vars = vars.replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 35');
+  vars = vars.replace(/targetSdkVersion\s*=\s*\d+/, 'targetSdkVersion = 35');
+  fs.writeFileSync(variablesPath, vars, 'utf8');
+  console.log('[harden-android] Updated variables.gradle to compileSdkVersion=35, targetSdkVersion=35');
+}
+
+const gradlePropsPath = path.join(androidRootDir, 'gradle.properties');
+if (fs.existsSync(gradlePropsPath)) {
+  let props = fs.readFileSync(gradlePropsPath, 'utf8');
+  if (!props.includes('android.suppressUnsupportedCompileSdk')) {
+    props += '\nandroid.suppressUnsupportedCompileSdk=35\n';
+    fs.writeFileSync(gradlePropsPath, props, 'utf8');
+    console.log('[harden-android] Added android.suppressUnsupportedCompileSdk=35 to gradle.properties');
+  }
+}
+
