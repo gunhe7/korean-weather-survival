@@ -438,7 +438,7 @@
       controlLayout: normalizeControlLayout(null),
       keyBinds: normalizeKeyBinds(null),
       auth: cleanAuth,
-      profile: { avatarCharId: null, avatarSkinId: null, nameColor: '#ffffff', nameFrame: 'none', unlockedFrames: [], frameExpires: {} },
+      profile: { avatarCharId: null, avatarSkinId: null, nameColor: '#ffffff', nameFrame: 'none', unlockedFrames: [], frameExpires: {}, homeBg: 'default', unlockedHomeBgs: ['default'] },
       seasonPass: {
         seasonId: 's1',
         xp: 0,
@@ -590,13 +590,21 @@
           return true;
         });
         const activeFrame = (typeof pr.nameFrame === 'string' && rawFrames.includes(pr.nameFrame)) ? pr.nameFrame : 'none';
+        const validHomeBgIds = new Set((DATA.HOME_BACKGROUNDS || [{ id: 'default' }]).map((b) => b.id));
+        const rawHomeBgs = Array.from(new Set([
+          'default',
+          ...toSafeArray(pr.unlockedHomeBgs).filter((id) => typeof id === 'string' && validHomeBgIds.has(id))
+        ]));
+        const activeHomeBg = (typeof pr.homeBg === 'string' && rawHomeBgs.includes(pr.homeBg)) ? pr.homeBg : 'default';
         return {
           avatarCharId: validAvId,
           avatarSkinId: typeof pr.avatarSkinId === 'string' ? pr.avatarSkinId : null,
           nameColor: sanitizeColorHexOrRainbow(pr.nameColor),
           nameFrame: activeFrame,
           unlockedFrames: rawFrames,
-          frameExpires: cleanExpires
+          frameExpires: cleanExpires,
+          homeBg: activeHomeBg,
+          unlockedHomeBgs: rawHomeBgs
         };
       })(),
       seasonPass: (() => {
@@ -1066,6 +1074,7 @@
     compResBarDelta: document.getElementById('comp-res-bar-delta'),
     compResBarVal: document.getElementById('comp-res-bar-val'),
     homePetalsLayer: document.getElementById('home-petals-layer'),
+    homeRainLayer: document.getElementById('home-rain-layer'),
     compResRankPill: document.getElementById('comp-res-rank-pill'),
     compResTierImg: document.getElementById('comp-res-tier-img'),
     compResTierBadge: document.getElementById('comp-res-tier-badge'),
@@ -3805,12 +3814,28 @@
 
   function ensureSaveProfile() {
     if (!save.profile || typeof save.profile !== 'object') {
-      save.profile = { avatarCharId: null, avatarSkinId: null, nameColor: '#ffffff', nameFrame: 'none', unlockedFrames: [], frameExpires: {} };
+      save.profile = { avatarCharId: null, avatarSkinId: null, nameColor: '#ffffff', nameFrame: 'none', unlockedFrames: [], frameExpires: {}, homeBg: 'default', unlockedHomeBgs: ['default'] };
     }
     if (!Array.isArray(save.profile.unlockedFrames)) save.profile.unlockedFrames = [];
     if (!save.profile.frameExpires || typeof save.profile.frameExpires !== 'object') save.profile.frameExpires = {};
-    const nowMs = Date.now();
+    const validBgIds = new Set((DATA.HOME_BACKGROUNDS || [{ id: 'default' }]).map((b) => b.id));
     let changed = false;
+    if (!Array.isArray(save.profile.unlockedHomeBgs)) {
+      save.profile.unlockedHomeBgs = ['default'];
+      changed = true;
+    } else {
+      const cleanedBgs = Array.from(new Set([
+        'default',
+        ...save.profile.unlockedHomeBgs.filter((id) => typeof id === 'string' && validBgIds.has(id))
+      ]));
+      if (cleanedBgs.length !== save.profile.unlockedHomeBgs.length) changed = true;
+      save.profile.unlockedHomeBgs = cleanedBgs;
+    }
+    if (typeof save.profile.homeBg !== 'string' || !save.profile.unlockedHomeBgs.includes(save.profile.homeBg)) {
+      save.profile.homeBg = 'default';
+      changed = true;
+    }
+    const nowMs = Date.now();
     save.profile.unlockedFrames = save.profile.unlockedFrames.filter((fid) => {
       if (!['rank_1', 'rank_2', 'rank_3'].includes(fid)) {
         changed = true;
@@ -3874,6 +3899,28 @@
       charDef: ch,
       skinDef: sk
     };
+  }
+
+  function getHomeBgMeta(bgId) {
+    const list = DATA.HOME_BACKGROUNDS || [];
+    return list.find((b) => b.id === bgId) || list[0] || { id: 'default', name: '사계절 서울 낮', weatherFx: 'petals', gemPrice: 0, isDefault: true };
+  }
+
+  function applyHomeBackgroundTheme() {
+    const prof = ensureSaveProfile();
+    const bg = getHomeBgMeta(prof.homeBg);
+    const appShell = document.getElementById('mobile-app');
+    if (appShell) {
+      appShell.dataset.homeBg = bg.id;
+    }
+    const isRain = bg.weatherFx === 'rain';
+    if (el.homePetalsLayer) {
+      el.homePetalsLayer.classList.toggle('hidden', isRain);
+    }
+    if (el.homeRainLayer) {
+      if (isRain) initHomeRain();
+      el.homeRainLayer.classList.toggle('hidden', !isRain);
+    }
   }
 
   function getNameFrameMeta(frameId) {
@@ -4004,6 +4051,7 @@
     }
     if (el.btnLoginSync) el.btnLoginSync.classList.toggle('hidden', !auth.loggedIn || !isLinked);
     if (el.btnLoginLogout) el.btnLoginLogout.classList.toggle('hidden', !auth.loggedIn);
+    applyHomeBackgroundTheme();
     renderIntroAuthState();
     if (el.profileEditOverlay && !el.profileEditOverlay.classList.contains('hidden')) {
       renderProfileEditModal();
@@ -4051,7 +4099,10 @@
     });
 
     el.profCustomGrid.innerHTML = '';
-    el.profCustomGrid.className = `prof-custom-grid ${currentProfileTab === 'colors' ? 'colors-mode' : (currentProfileTab === 'frames' ? 'frames-mode' : '')}`;
+    const profGridMode = currentProfileTab === 'colors'
+      ? 'colors-mode'
+      : (currentProfileTab === 'frames' ? 'frames-mode' : (currentProfileTab === 'bgs' ? 'bgs-mode' : ''));
+    el.profCustomGrid.className = `prof-custom-grid ${profGridMode}`;
 
     if (currentProfileTab === 'icons') {
       const makeIconCard = (label, src, filter, equipped, locked, onSelect) => {
@@ -4132,6 +4183,86 @@
           syncProfileOnlineIfLinked();
           showToast(`닉네임 색상 [${col.name}] 적용!`);
         };
+        el.profCustomGrid.appendChild(card);
+      });
+    } else if (currentProfileTab === 'bgs') {
+      const curGems = Math.max(0, Math.floor(save.gems || 0));
+      const petalSvg = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M8 2.2c2.2 1.8 3.6 4.1 2.8 6.6-.7 2.2-2.8 3.6-2.8 3.6s-2.1-1.4-2.8-3.6C4.4 6.3 5.8 4 8 2.2z" fill="#ffb8d9" stroke="#5e1b3c" stroke-width="1.2"/></svg>';
+      const rainSvg = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5.2 3L3.8 7.6M9.2 2.4L7.6 7.8M12.6 4.2L11.2 8.8M6.6 9.2L5.4 13.4M10.4 9.6L9.2 13.6" fill="none" stroke="#8be4ff" stroke-width="1.7" stroke-linecap="round"/></svg>';
+
+      (DATA.HOME_BACKGROUNDS || []).forEach((bg) => {
+        const unlocked = Boolean(bg.isDefault || prof.unlockedHomeBgs.includes(bg.id));
+        const eq = (prof.homeBg || 'default') === bg.id && unlocked;
+        const price = Math.max(0, Math.floor(bg.gemPrice || 0));
+        const canAfford = curGems >= price;
+
+        const card = document.createElement('div');
+        card.className = `prof-bg-card${eq ? ' equipped' : ''}${!unlocked ? ' locked' : ''}`;
+        const fxIcon = bg.weatherFx === 'rain' ? rainSvg : petalSvg;
+        const statusText = eq ? '장착 중' : (unlocked ? '보유 중' : `${price.toLocaleString('ko-KR')} 보석`);
+        const statusCls = eq ? 'eq' : (unlocked ? 'owned' : 'price');
+        const btnHtml = eq
+          ? '<button type="button" class="prof-bg-act-btn is-eq" disabled>적용 중</button>'
+          : (unlocked
+            ? '<button type="button" class="prof-bg-act-btn is-equip">배경 적용</button>'
+            : `<button type="button" class="prof-bg-act-btn is-buy${canAfford ? '' : ' short'}">${uiIcon('gem', 'xs')} <span>${price.toLocaleString('ko-KR')} 보석 구매</span></button>`);
+
+        card.innerHTML = `
+          <div class="prof-bg-thumb-wrap">
+            <img src="${bg.img}" alt="${escapeNickHtml(bg.name)}" class="prof-bg-thumb" />
+            <span class="prof-bg-fx-pill fx-${bg.weatherFx || 'petals'}">${fxIcon}<span>${escapeNickHtml(bg.fxLabel || '')}</span></span>
+            <span class="prof-bg-status-pill ${statusCls}">${statusText}</span>
+          </div>
+          <div class="prof-bg-body">
+            <div class="prof-bg-info">
+              <strong class="prof-bg-title">${escapeNickHtml(bg.name)}</strong>
+              <span class="prof-bg-desc">${escapeNickHtml(bg.desc || '')}</span>
+            </div>
+            ${btnHtml}
+          </div>
+        `;
+
+        const actBtn = card.querySelector('.prof-bg-act-btn');
+        const equipBg = () => {
+          SFX.click();
+          prof.homeBg = bg.id;
+          applyHomeBackgroundTheme();
+          syncProfileOnlineIfLinked();
+          showToast(bg.weatherFx === 'rain'
+            ? `[${bg.name}] 배경 적용 완료! 홈 화면에 비가 내립니다.`
+            : `[${bg.name}] 기본 배경 적용 완료! 벚꽃이 흩날립니다.`);
+        };
+        const purchaseBg = () => {
+          const liveGems = Math.max(0, Math.floor(save.gems || 0));
+          if (liveGems < price) {
+            SFX.error();
+            showToast(`보석이 부족합니다! (보유 ${liveGems.toLocaleString('ko-KR')} / 필요 ${price.toLocaleString('ko-KR')} 보석)`);
+            return;
+          }
+          save.gems = liveGems - price;
+          if (!prof.unlockedHomeBgs.includes(bg.id)) {
+            prof.unlockedHomeBgs.push(bg.id);
+          }
+          prof.homeBg = bg.id;
+          SFX.chestJackpot();
+          haptic(20);
+          applyHomeBackgroundTheme();
+          syncProfileOnlineIfLinked();
+          refreshAllMenus();
+          showToast(`[${bg.name}] 구매 및 홈 배경 적용 완료! 비가 내립니다.`);
+        };
+
+        if (actBtn) {
+          actBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            if (eq) return;
+            if (unlocked) equipBg();
+            else purchaseBg();
+          };
+        }
+        if (unlocked && !eq) {
+          card.onclick = equipBg;
+        }
         el.profCustomGrid.appendChild(card);
       });
     } else {
@@ -4333,8 +4464,25 @@
       }
     };
 
+    const pProf = (primary.profile && typeof primary.profile === 'object') ? primary.profile : {};
+    const sProf = (secondary.profile && typeof secondary.profile === 'object') ? secondary.profile : {};
+    const mergedHomeBgs = Array.from(new Set([
+      'default',
+      ...(Array.isArray(pProf.unlockedHomeBgs) ? pProf.unlockedHomeBgs : []),
+      ...(Array.isArray(sProf.unlockedHomeBgs) ? sProf.unlockedHomeBgs : [])
+    ]));
+    const mergedHomeBg = (typeof pProf.homeBg === 'string' && mergedHomeBgs.includes(pProf.homeBg))
+      ? pProf.homeBg
+      : ((typeof sProf.homeBg === 'string' && mergedHomeBgs.includes(sProf.homeBg)) ? sProf.homeBg : 'default');
+    const mergedProfile = {
+      ...pProf,
+      unlockedHomeBgs: mergedHomeBgs,
+      homeBg: mergedHomeBg
+    };
+
     return {
       ...primary,
+      profile: mergedProfile,
       cloudUpdatedAt: Math.max(cTs, lTs),
       unlockedChars: mergedChars,
       unlockedSkins: mergedSkins,
@@ -5070,7 +5218,8 @@
   function getSaveVisualSig(s) {
     if (!s) return '';
     const cb = s.chestBag || {};
-    return `${s.gold}|${s.gems}|${s.pp || 0}|${s.gachaTickets || 0}|${s.mileage || 0}|${s.bestScore}|${s.playCount}|${(s.unlockedSkins || []).length}|${(s.unlockedChars || []).length}|${cb.wood || 0},${cb.silver || 0},${cb.gold || 0},${cb.diamond || 0}|${s.selectedChar}|${JSON.stringify(s.equippedSkins || {})}|${JSON.stringify(s.charLevels || {})}`;
+    const pr = s.profile || {};
+    return `${s.gold}|${s.gems}|${s.pp || 0}|${s.gachaTickets || 0}|${s.mileage || 0}|${s.bestScore}|${s.playCount}|${(s.unlockedSkins || []).length}|${(s.unlockedChars || []).length}|${cb.wood || 0},${cb.silver || 0},${cb.gold || 0},${cb.diamond || 0}|${s.selectedChar}|${JSON.stringify(s.equippedSkins || {})}|${JSON.stringify(s.charLevels || {})}|${pr.homeBg || 'default'}|${(pr.unlockedHomeBgs || []).length}`;
   }
 
   async function syncAccountWithCloud(profile, opts = {}) {
@@ -17724,6 +17873,59 @@
     layer.appendChild(frag);
   }
 
+  function initHomeRain() {
+    const layer = el.homeRainLayer;
+    if (!layer || layer.dataset.ready === '1') return;
+    layer.dataset.ready = '1';
+    const frag = document.createDocumentFragment();
+
+    // 44 Layered Diagonal Moonlit Rain Streaks (Far / Mid / Near depth planes)
+    const dropCount = 44;
+    for (let i = 0; i < dropCount; i++) {
+      const drop = document.createElement('span');
+      const plane = i % 5 === 0 ? 'near' : (i % 2 === 0 ? 'mid' : 'far');
+      drop.className = `home-rain-drop ${plane}`;
+      const startX = -4 + (i / dropCount) * 116 + (Math.random() - 0.5) * 4;
+      const dur = plane === 'near'
+        ? (0.58 + Math.random() * 0.22)
+        : (plane === 'mid' ? (0.76 + Math.random() * 0.28) : (0.98 + Math.random() * 0.36));
+      const delay = -(Math.random() * dur);
+      const len = plane === 'near'
+        ? (34 + Math.random() * 18)
+        : (plane === 'mid' ? (22 + Math.random() * 14) : (14 + Math.random() * 10));
+      const op = plane === 'near'
+        ? (0.56 + Math.random() * 0.22)
+        : (plane === 'mid' ? (0.36 + Math.random() * 0.18) : (0.2 + Math.random() * 0.14));
+
+      drop.style.setProperty('--rx', `${startX.toFixed(1)}%`);
+      drop.style.setProperty('--rdur', `${dur.toFixed(2)}s`);
+      drop.style.setProperty('--rdelay', `${delay.toFixed(2)}s`);
+      drop.style.setProperty('--rlen', `${len.toFixed(0)}px`);
+      drop.style.setProperty('--rop', op.toFixed(2));
+      frag.appendChild(drop);
+    }
+
+    // 14 Wet Cobblestone Splash Ripples along bottom reflecting plaza
+    const rippleCount = 14;
+    for (let j = 0; j < rippleCount; j++) {
+      const rip = document.createElement('span');
+      rip.className = 'home-rain-ripple';
+      const rx = 5 + (j / rippleCount) * 90 + (Math.random() - 0.5) * 5;
+      const rb = 4 + Math.random() * 17;
+      const dur = 0.85 + Math.random() * 0.85;
+      const delay = -(Math.random() * dur);
+      const sz = 16 + Math.random() * 16;
+      rip.style.setProperty('--px', `${rx.toFixed(1)}%`);
+      rip.style.setProperty('--pb', `${rb.toFixed(1)}%`);
+      rip.style.setProperty('--dur', `${dur.toFixed(2)}s`);
+      rip.style.setProperty('--delay', `${delay.toFixed(2)}s`);
+      rip.style.setProperty('--sz', `${sz.toFixed(0)}px`);
+      frag.appendChild(rip);
+    }
+
+    layer.appendChild(frag);
+  }
+
   // ===================== GLOBAL ERROR GUARD & BOOT =====================
   window.addEventListener('error', (ev) => {
     try {
@@ -17733,6 +17935,7 @@
   capturePendingFriendInviteFromUrl();
   setupEvents();
   initHomePetals();
+  applyHomeBackgroundTheme();
   checkAndAwardCompSeasonReward();
   refreshAllMenus();
   renderIntroAuthState();

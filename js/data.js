@@ -903,6 +903,28 @@ window.RUN_DATA = (function () {
     { id: 'rank_2', name: '2위 닉네임 장식', img: 'assets/ui/rank_frame_2.png', desc: '주간 랭킹 2위 보상 · 30일 기간제 (겨울 눈꽃)' },
     { id: 'rank_3', name: '3위 닉네임 장식', img: 'assets/ui/rank_frame_3.png', desc: '주간 랭킹 3위 보상 · 30일 기간제 (가을 단풍)' }
   ];
+  const HOME_BACKGROUNDS = [
+    {
+      id: 'default',
+      name: '사계절 서울 낮',
+      desc: '벚꽃 잎이 흩날리는 맑은 서울 한강 기본 홈 배경',
+      img: 'assets/home_bg.jpg?v=20261121hd156',
+      weatherFx: 'petals',
+      fxLabel: '벚꽃 흩날림',
+      gemPrice: 0,
+      isDefault: true
+    },
+    {
+      id: 'moonlight_han',
+      name: '달빛 한강 야경',
+      desc: '보름달과 남산 야경 위로 비가 내리는 감성적인 밤 홈 배경',
+      img: 'assets/home_bg_moonlight.jpg?v=20261121hd183',
+      weatherFx: 'rain',
+      fxLabel: '비 내림',
+      gemPrice: 3000,
+      isDefault: false
+    }
+  ];
   const SCORE_ROAD_STEP = 1000;
 
   // 브롤스타즈 트로피 로드 스타일: 1,000점 간격 최고점수 달성 보상 (무한 확장!)
@@ -1093,6 +1115,7 @@ window.RUN_DATA = (function () {
     getCompMatchTrophyDelta,
     PROFILE_NAME_COLORS,
     PROFILE_NAME_FRAMES,
+    HOME_BACKGROUNDS,
     SCORE_ROAD_STEP,
     getScoreRoadMilestone,
     GOLD_PACKS,

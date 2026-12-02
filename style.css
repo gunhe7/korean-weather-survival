@@ -12740,19 +12740,20 @@ input:focus-visible {
 
 .prof-custom-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
 }
 
 .prof-tab-btn {
-  padding: 8px 6px;
+  padding: 7px 4px;
   border-radius: 11px;
   border: 2.2px solid #081226;
   background: linear-gradient(180deg, #24488b, #152d5c);
   color: #cbe3ff;
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 900;
+  white-space: nowrap;
   cursor: pointer;
   box-shadow: 0 3px 0 #081226;
 }
@@ -32638,6 +32639,315 @@ body.is-pc-client .ctrl-key-badge {
 .comp-partner-name {
   color: #b4f2ff !important;
 }
+
+/* =========================================================================
+   CUSTOM HOME BACKGROUNDS (MOONLIGHT HAN RIVER NIGHT + RAIN FX · hd183)
+   ========================================================================= */
+#mobile-app[data-home-bg="moonlight_han"].is-home-bg,
+#mobile-app[data-home-bg="moonlight_han"]:has(#view-home.active) {
+  background-color: #0b1030 !important;
+  background-image: url('assets/home_bg_moonlight.jpg?v=20261121hd183') !important;
+  background-position: center bottom;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+#mobile-app[data-home-bg="moonlight_han"].is-home-bg #app-header,
+#mobile-app[data-home-bg="moonlight_han"]:has(#view-home.active) #app-header {
+  background: linear-gradient(180deg, rgba(6, 10, 32, 0.56) 0%, rgba(6, 10, 32, 0) 100%);
+}
+
+#mobile-app[data-home-bg="moonlight_han"].is-home-bg .bs-home-stage .bs-spotlight,
+#mobile-app[data-home-bg="moonlight_han"]:has(#view-home.active) .bs-home-stage .bs-spotlight {
+  opacity: 0.28;
+  filter: hue-rotate(18deg) saturate(1.1);
+}
+
+.home-petals-layer.hidden,
+.home-rain-layer.hidden {
+  display: none !important;
+}
+
+/* Live Moonlit Rain & Cobblestone Ripples Layer on Home Screen */
+.home-rain-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.home-rain-drop {
+  position: absolute;
+  top: -64px;
+  left: var(--rx, 50%);
+  width: 1.5px;
+  height: var(--rlen, 26px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(164, 224, 255, 0) 0%, rgba(194, 236, 255, 0.72) 55%, rgba(255, 255, 255, 0.96) 100%);
+  opacity: var(--rop, 0.44);
+  will-change: transform;
+  animation: homeRainFall var(--rdur, 0.85s) linear var(--rdelay, 0s) infinite;
+}
+
+.home-rain-drop.near {
+  width: 2px;
+  background: linear-gradient(180deg, rgba(160, 222, 255, 0) 0%, rgba(206, 240, 255, 0.86) 52%, #ffffff 100%);
+  filter: drop-shadow(0 0 3px rgba(132, 212, 255, 0.6));
+}
+
+.home-rain-drop.far {
+  width: 1.1px;
+  background: linear-gradient(180deg, rgba(146, 198, 255, 0) 0%, rgba(182, 222, 255, 0.65) 100%);
+}
+
+.home-rain-ripple {
+  position: absolute;
+  left: var(--px, 50%);
+  bottom: var(--pb, 10%);
+  width: var(--sz, 22px);
+  height: calc(var(--sz, 22px) * 0.36);
+  border-radius: 50%;
+  border: 1.4px solid rgba(196, 236, 255, 0.78);
+  box-shadow: 0 0 6px rgba(126, 206, 255, 0.45);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: homeRainRipple var(--dur, 1.2s) ease-out var(--delay, 0s) infinite;
+}
+
+#view-home:not(.active) .home-rain-drop,
+#view-home:not(.active) .home-rain-ripple,
+.home-rain-layer.hidden .home-rain-drop,
+.home-rain-layer.hidden .home-rain-ripple {
+  animation-play-state: paused;
+}
+
+@keyframes homeRainFall {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(11deg);
+  }
+  100% {
+    transform: translate3d(-118px, calc(100vh + 84px), 0) rotate(11deg);
+  }
+}
+
+@keyframes homeRainRipple {
+  0% {
+    transform: translate(-50%, 0) scale(0.25);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate(-50%, 0) scale(1.38);
+    opacity: 0;
+  }
+}
+
+/* Profile Modal -> Home Background Selector Tab Cards */
+.prof-custom-grid.bgs-mode {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.prof-bg-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2.5px solid var(--mb-ink);
+  background:
+    var(--mb-sheen-card),
+    linear-gradient(180deg, #284184 0%, #192b5e 52%, #101d44 100%);
+  box-shadow:
+    0 4px 0 var(--mb-ink),
+    inset 0 2px 0 rgba(132, 180, 255, 0.36),
+    inset 0 -3px 0 #091230;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+
+.prof-bg-card.equipped {
+  border-color: #ffe24a !important;
+  box-shadow:
+    0 0 0 2px rgba(255, 226, 74, 0.38),
+    0 4px 0 var(--mb-ink),
+    inset 0 2px 0 rgba(255, 242, 168, 0.45);
+}
+
+.prof-bg-card.locked {
+  cursor: default;
+}
+
+.prof-bg-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #081229;
+  border-bottom: 2.2px solid var(--mb-ink);
+}
+
+.prof-bg-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.prof-bg-card.locked .prof-bg-thumb {
+  filter: brightness(0.92);
+}
+
+.prof-bg-fx-pill,
+.prof-bg-status-pill {
+  position: absolute;
+  top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2.5px 7px;
+  border-radius: 999px;
+  border: 1.8px solid var(--mb-ink);
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 var(--mb-ink);
+}
+
+.prof-bg-fx-pill {
+  left: 6px;
+  background: rgba(8, 18, 44, 0.84);
+  color: #e8f5ff;
+}
+
+.prof-bg-fx-pill.fx-rain {
+  color: #a8ebff;
+}
+
+.prof-bg-fx-pill.fx-petals {
+  color: #ffd0e6;
+}
+
+.prof-bg-status-pill {
+  right: 6px;
+}
+
+.prof-bg-status-pill.eq {
+  background: linear-gradient(180deg, #ffe95a 0%, #f09500 100%);
+  color: #241000;
+}
+
+.prof-bg-status-pill.owned {
+  background: linear-gradient(180deg, #27d6ff 0%, #0a63d6 100%);
+  color: #ffffff;
+  text-shadow: 0 1px 0 var(--mb-ink);
+}
+
+.prof-bg-status-pill.price {
+  background: linear-gradient(180deg, #d878ff 0%, #8b22cf 100%);
+  color: #ffffff;
+  text-shadow: 0 1px 0 var(--mb-ink);
+}
+
+.prof-bg-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 9px 9px;
+  flex: 1;
+  justify-content: space-between;
+}
+
+.prof-bg-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.prof-bg-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1.5px 0 var(--mb-ink);
+  line-height: 1.2;
+}
+
+.prof-bg-desc {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #bdd9ff;
+  line-height: 1.3;
+}
+
+.prof-bg-act-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 2.4px solid var(--mb-ink);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1.5px 0 var(--mb-ink);
+  cursor: pointer;
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.prof-bg-act-btn.is-equip {
+  background: var(--mb-sheen-btn), var(--mb-grad-cyan);
+  box-shadow: var(--mb-bevel-cyan);
+}
+
+.prof-bg-act-btn.is-buy {
+  background: var(--mb-sheen-btn), var(--mb-grad-purple);
+  box-shadow: var(--mb-bevel-purple);
+}
+
+.prof-bg-act-btn.is-buy.short {
+  opacity: 0.72;
+}
+
+.prof-bg-act-btn.is-eq {
+  background: var(--mb-sheen-dark), var(--mb-grad-navy);
+  box-shadow: 0 2.5px 0 var(--mb-ink), inset 0 1.5px 0 rgba(128, 178, 255, 0.35);
+  color: #ffe878;
+  cursor: default;
+}
+
+.prof-bg-act-btn:not(:disabled):active {
+  transform: translateY(1.5px);
+  box-shadow: var(--mb-bevel-press);
+}
+
+@media (max-width: 480px) {
+  .prof-custom-grid.bgs-mode {
+    grid-template-columns: 1fr;
+  }
+
+  .prof-tab-btn {
+    font-size: 10.5px;
+    padding: 7px 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-rain-drop,
+  .home-rain-ripple {
+    animation: none !important;
+  }
+}
+
 
 
 

@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#0d2147" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=20261121hd21" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png?v=20261121hd21" />
-  <link rel="manifest" href="manifest.json?v=20261121hd182" />
+  <link rel="manifest" href="manifest.json?v=20261121hd183" />
   <title>한국 날씨에서 살아남기</title>
   <link rel="preload" as="image" href="assets/studio/yagun_left.png?v=20261121hd59" />
   <link rel="preload" as="image" href="assets/studio/yagun_right.png?v=20261121hd59" />
@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Paperlogy-9Black.ttf" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd182" />
+  <link rel="stylesheet" href="style.css?v=20261121hd183" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -172,11 +172,12 @@
             <button id="btn-prof-buy-nick-ticket" class="prof-nt-buy-btn hidden" type="button">상점 구매</button>
           </div>
 
-          <!-- 3 Brawl Stars Profile Tabs -->
+          <!-- 4 Brawl Stars Profile Tabs -->
           <div class="prof-custom-tabs" role="tablist" aria-label="프로필 꾸미기 분류">
             <button class="prof-tab-btn active" data-proftab="icons" type="button">아이콘</button>
             <button class="prof-tab-btn" data-proftab="colors" type="button">닉네임 색상</button>
             <button class="prof-tab-btn" data-proftab="frames" type="button">닉네임 장식</button>
+            <button class="prof-tab-btn" data-proftab="bgs" type="button">홈 배경</button>
           </div>
 
           <div id="prof-custom-grid" class="prof-custom-grid"></div>
@@ -249,8 +250,10 @@
       <!-- 1. BRAWL STARS STYLE HOME SCREEN (OPEN PEDESTAL + RIGHT WEATHER BUTTON BELOW SETTINGS + PLAY) -->
       <section id="view-home" class="tab-view active">
         <div id="home-lobby-pane" class="bs-home-lobby">
-          <!-- Soft Low-Opacity Drifting Cherry Blossom Petals -->
+          <!-- Soft Low-Opacity Drifting Cherry Blossom Petals (Default Home BG) -->
           <div id="home-petals-layer" class="home-petals-layer" aria-hidden="true"></div>
+          <!-- Moonlight Han River Night Rain & Ripple Layer (Moonlight Home BG) -->
+          <div id="home-rain-layer" class="home-rain-layer hidden" aria-hidden="true"></div>
           <!-- Brawl Stars Left-Side Season Pass Button -->
           <div class="bs-home-left-dock">
             <button id="btn-home-season-pass" class="bs-pass-dock-btn" type="button" aria-label="시즌 패스 열기">
@@ -2511,22 +2514,22 @@
   <!-- Official Firebase Auth SDK (Google Real OAuth) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="js/data.js?v=20261121hd175"></script>
+  <script src="js/data.js?v=20261121hd183"></script>
   <script src="js/ui-icons.js?v=20261121hd168"></script>
   <script src="js/weather-live.js?v=20261121hd175"></script>
   <script src="js/audio.js?v=20261121hd159"></script>
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/online.js?v=20261121hd165"></script>
   <script src="js/renderer.js?v=20261121hd175"></script>
-  <script src="js/game.js?v=20261121hd175"></script>
+  <script src="js/game.js?v=20261121hd183"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd182') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd182');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd183') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd183');
         } catch {}
         swReloading = true;
         location.reload();
