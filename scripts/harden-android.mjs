@@ -82,10 +82,11 @@ if (fs.existsSync(gradlePath)) {
   // Inject conditional Play Store release signingConfig driven by environment variables
   if (!gradle.includes('PLAY_KEYSTORE_PATH')) {
     const signingBlock = `
-    signingConfigs {
-        release {
-            def ksPath = System.getenv("PLAY_KEYSTORE_PATH")
-            if (ksPath != null && ksPath.trim().length() > 0 && file(ksPath).exists()) {
+    def ksPath = System.getenv("PLAY_KEYSTORE_PATH")
+    def hasReleaseKeystore = ksPath != null && ksPath.trim().length() > 0 && file(ksPath).exists()
+    if (hasReleaseKeystore) {
+        signingConfigs {
+            release {
                 storeFile file(ksPath)
                 storePassword System.getenv("PLAY_KEYSTORE_PASSWORD")
                 keyAlias System.getenv("PLAY_KEY_ALIAS")
@@ -97,8 +98,8 @@ if (fs.existsSync(gradlePath)) {
     gradle = gradle.replace(/\bbuildTypes\s*\{/, signingBlock);
 
     gradle = gradle.replace(
-      /(release\s*\{[\s\S]*?minifyEnabled\s+true)/,
-      `$1\n            if (signingConfigs.release.storeFile != null) {\n                signingConfig signingConfigs.release\n            }`
+      /minifyEnabled\s+true\s*\r?\n\s*shrinkResources\s+true/,
+      `minifyEnabled true\n            shrinkResources true\n            if (hasReleaseKeystore) {\n                signingConfig signingConfigs.release\n            }`
     );
   }
 
