@@ -9,12 +9,12 @@
   <meta name="theme-color" content="#0d2147" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png?v=20261121hd197" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png?v=20261121hd197" />
-  <link rel="manifest" href="manifest.json?v=20261121hd197" />
+  <link rel="manifest" href="manifest.json?v=20261121hd198" />
   <title>한국 날씨에서 살아남기</title>
   <link rel="preload" as="image" href="assets/studio/yagun_left.png?v=20261121hd59" />
   <link rel="preload" as="image" href="assets/studio/yagun_right.png?v=20261121hd59" />
   <link rel="preload" as="image" href="assets/studio/yagun_text.png?v=20261121hd59" />
-  <link rel="preload" as="image" href="assets/logo.png" />
+  <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Paperlogy-9Black.ttf" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
   <link rel="stylesheet" href="style.css?v=20261121hd194" />
@@ -43,7 +43,7 @@
     <!-- ================= GAME LAUNCH INTRO OVERLAY (LOGO + LOGIN BUTTONS RIGHT BELOW!) ================= -->
     <div id="intro-overlay" role="region" aria-label="한국 날씨에서 살아남기 시작 화면">
       <div class="intro-logo-wrap">
-        <img id="intro-logo-img" src="assets/logo.png" alt="한국 날씨에서 살아남기" class="intro-logo-img" />
+        <img id="intro-logo-img" src="assets/logo.png?v=20261121hd198" alt="한국 날씨에서 살아남기" class="intro-logo-img" />
       </div>
 
       <div class="intro-bottom-dock">
@@ -2568,8 +2568,8 @@
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd197') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd197');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd198') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd198');
         } catch {}
         swReloading = true;
         location.reload();
