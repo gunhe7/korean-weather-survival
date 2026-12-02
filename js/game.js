@@ -1409,6 +1409,23 @@
     gachaWishBanner: document.getElementById('gacha-wish-banner'),
     btnGachaWishSkip: document.getElementById('btn-gacha-wish-skip'),
 
+    gachaRevealOverlay: document.getElementById('gacha-reveal-overlay'),
+    gachaRevealCanvas: document.getElementById('gacha-reveal-canvas'),
+    gachaRevealFlash: document.getElementById('gacha-reveal-flash'),
+    gachaRevealCounter: document.getElementById('gacha-reveal-counter'),
+    btnGachaRevealSkip: document.getElementById('btn-gacha-reveal-skip'),
+    gachaRevealTeaser: document.getElementById('gacha-reveal-teaser'),
+    gachaRevealStage: document.getElementById('gacha-reveal-stage'),
+    gachaRevealAura: document.getElementById('gacha-reveal-aura'),
+    gachaRevealHero: document.getElementById('gacha-reveal-hero'),
+    gachaRevealTier: document.getElementById('gacha-reveal-tier'),
+    gachaRevealStatus: document.getElementById('gacha-reveal-status'),
+    gachaRevealName: document.getElementById('gacha-reveal-name'),
+    gachaRevealOwner: document.getElementById('gacha-reveal-owner'),
+    gachaRevealQuote: document.getElementById('gacha-reveal-quote'),
+    gachaRevealDesc: document.getElementById('gacha-reveal-desc'),
+    gachaRevealHint: document.getElementById('gacha-reveal-hint'),
+
     gachaResultOverlay: document.getElementById('gacha-result-overlay'),
     gachaResTitle: document.getElementById('gacha-res-title'),
     gachaResMileage: document.getElementById('gacha-res-mileage'),
@@ -1565,6 +1582,646 @@
 
   // ===================== GENSHIN IMPACT STYLE SHOOTING STAR WISH ANIMATION =====================
   let activeWishAnim = null;
+  let activeRevealAnim = null;
+
+  const SKIN_REVEAL_QUOTES = {
+    thunder_legendary: {
+      teaser: '황금빛 뇌전이 하늘을 가른다...',
+      quote: '"먹구름을 찢는 단 한 줄기 번개처럼, 폭풍의 끝까지 질주한다!"'
+    },
+    cyber_cyan_legendary: {
+      teaser: '네온 시안 파동이 동기화된다...',
+      quote: '"네온 신호 연결 완료! 빛보다 빠른 속도로 도시의 빗속을 돌파한다."'
+    },
+    cyber_violet_legendary: {
+      teaser: '보랏빛 전류가 시공을 깨운다...',
+      quote: '"바이올렛 전류가 깨어나는 순간, 어떤 한파도 나를 멈출 수 없다!"'
+    },
+    catgirl_hoodie: {
+      teaser: '신화의 별빛이 부드럽게 내려앉는다...',
+      quote: '"빗방울 사이를 사뿐히 뛰어넘는 핑크 냥이의 기적, 지금 시작할게 냥!"'
+    },
+    hades_mythic: {
+      teaser: '명계의 보랏빛 불꽃이 타오른다...',
+      quote: '"어둠과 보랏빛 불꽃이 길을 연다... 명계의 군주가 친히 강림했노라."'
+    },
+    ice_emperor_mythic: {
+      teaser: '절대영도의 서리가 세상을 뒤덮는다...',
+      quote: '"만년설의 냉기가 대지를 얼리리라. 얼음황제의 왕좌 앞에 경배하라!"'
+    }
+  };
+
+  function revealHexToRgba(hex, alpha = 1) {
+    const clean = String(hex || '#ffd43b').replace('#', '').trim();
+    const full = clean.length === 3
+      ? clean.split('').map((c) => c + c).join('')
+      : clean.padEnd(6, '0').slice(0, 6);
+    const num = parseInt(full, 16);
+    if (Number.isNaN(num)) return `rgba(255, 212, 59, ${alpha})`;
+    const r = (num >> 16) & 255;
+    const g = (num >> 8) & 255;
+    const b = num & 255;
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  function finishSkinRevealCinematic(skipped = false) {
+    if (!activeRevealAnim) return;
+    const sess = activeRevealAnim;
+    activeRevealAnim = null;
+    if (sess.rafId) cancelAnimationFrame(sess.rafId);
+    if (el.gachaRevealOverlay) {
+      el.gachaRevealOverlay.classList.add('hidden');
+      el.gachaRevealOverlay.classList.remove('phase-charge', 'phase-reveal', 'rar-legendary', 'rar-mythic');
+    }
+    if (el.gachaRevealStage) {
+      el.gachaRevealStage.classList.remove('impact-shake');
+    }
+    if (el.gachaRevealFlash) {
+      el.gachaRevealFlash.style.opacity = '0';
+    }
+    if (el.gachaRevealHint) {
+      el.gachaRevealHint.classList.add('hidden');
+    }
+    if (skipped) {
+      try { SFX.click(); } catch {}
+    }
+    if (typeof sess.onComplete === 'function') {
+      sess.onComplete();
+    }
+  }
+
+  function playSkinRevealCinematic(items, onComplete) {
+    const queue = (Array.isArray(items) ? items : []).filter((x) => x && x.skin);
+    if (queue.length === 0 || !el.gachaRevealOverlay || !el.gachaRevealCanvas) {
+      if (typeof onComplete === 'function') onComplete();
+      return;
+    }
+    if (activeRevealAnim && activeRevealAnim.rafId) {
+      cancelAnimationFrame(activeRevealAnim.rafId);
+      activeRevealAnim = null;
+    }
+
+    const sess = {
+      queue,
+      index: 0,
+      onComplete,
+      rafId: 0,
+      revealed: false,
+      startMs: 0,
+      revealMs: 0,
+      triggerReveal: null,
+      advance: null
+    };
+    activeRevealAnim = sess;
+
+    const canvas = el.gachaRevealCanvas;
+    const isMob = Boolean(Renderer && Renderer.IS_MOBILE);
+    const dpr = isMob ? Math.min(1.5, window.devicePixelRatio || 1) : Math.min(2, window.devicePixelRatio || 1);
+
+    function drawRevealStar(ctx, x, y, outerR, innerR, color, alpha, rot = 0) {
+      if (alpha <= 0.01) return;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? outerR : innerR;
+        const ang = (i * Math.PI) / 4;
+        const px = Math.cos(ang) * rad;
+        const py = Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawLightningBolt(ctx, x1, y1, x2, y2, color, alpha, width = 3) {
+      if (alpha <= 0.02) return;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      const segs = 6;
+      for (let i = 1; i < segs; i++) {
+        const f = i / segs;
+        const jx = (Math.random() - 0.5) * 34;
+        const jy = (Math.random() - 0.5) * 34;
+        ctx.lineTo(x1 + (x2 - x1) * f + jx, y1 + (y2 - y1) * f + jy);
+      }
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function startItem(idx) {
+      if (activeRevealAnim !== sess) return;
+      if (sess.rafId) {
+        cancelAnimationFrame(sess.rafId);
+        sess.rafId = 0;
+      }
+      if (idx >= sess.queue.length) {
+        finishSkinRevealCinematic(false);
+        return;
+      }
+
+      sess.index = idx;
+      sess.revealed = false;
+      sess.startMs = performance.now();
+      sess.revealMs = 0;
+
+      const entry = sess.queue[idx];
+      const sk = entry.skin;
+      const isMythic = (entry.rarity || sk.rarity) === 'mythic';
+      const ownerChar = getCharDef(sk.charId);
+      const glowHex = sk.glow || (isMythic ? '#c96bff' : '#ffd43b');
+      const trailCols = Array.isArray(sk.trail) && sk.trail.length > 0
+        ? sk.trail
+        : (isMythic ? ['#d97aff', '#ff64c4', '#ffe86b'] : ['#ffe857', '#ff9d14', '#ffffff']);
+      const copyDef = SKIN_REVEAL_QUOTES[sk.id] || {
+        teaser: isMythic ? '신화의 강림이 시작된다...' : '전설의 기운이 깨어난다...',
+        quote: isMythic
+          ? `"시공을 넘어 찬란한 신화의 빛과 함께 ${sk.name} 강림!"`
+          : `"눈부신 황금빛 섬광과 함께 전설의 ${sk.name} 등장!"`
+      };
+
+      // Preload live running frames & custom aura frames
+      const runUrls = sk.customAnimSkin
+        ? Array.from({ length: Math.max(1, sk.customRunFrames || 4) }, (_, f) => `assets/chars/${sk.customAnimSkin}_run_${f}.png?v=${ASSET_VER}`)
+        : [getSkinAvatar(ownerChar, sk)];
+      runUrls.forEach((src) => { const im = new Image(); im.src = src; });
+
+      const auraUrls = sk.customAuraPrefix
+        ? Array.from({ length: Math.max(1, sk.customAuraFrames || 6) }, (_, f) => `assets/chars/${sk.customAuraPrefix}_${f}.png?v=${ASSET_VER}`)
+        : [];
+      auraUrls.forEach((src) => { const im = new Image(); im.src = src; });
+
+      // Configure overlay theme & DOM content
+      el.gachaRevealOverlay.style.setProperty('--grv-glow', glowHex);
+      el.gachaRevealOverlay.style.setProperty('--grv-glow-soft', revealHexToRgba(glowHex, 0.54));
+      el.gachaRevealOverlay.classList.remove('hidden', 'phase-charge', 'phase-reveal', 'rar-legendary', 'rar-mythic');
+      void el.gachaRevealOverlay.offsetWidth;
+      el.gachaRevealOverlay.classList.add(isMythic ? 'rar-mythic' : 'rar-legendary', 'phase-charge');
+
+      if (el.gachaRevealCounter) {
+        if (sess.queue.length > 1) {
+          el.gachaRevealCounter.textContent = `${idx + 1} / ${sess.queue.length}`;
+          el.gachaRevealCounter.classList.remove('hidden');
+        } else {
+          el.gachaRevealCounter.classList.add('hidden');
+        }
+      }
+      if (el.gachaRevealTeaser) {
+        el.gachaRevealTeaser.textContent = copyDef.teaser;
+      }
+      if (el.gachaRevealStage) {
+        el.gachaRevealStage.classList.remove('impact-shake');
+      }
+      if (el.gachaRevealHero) {
+        el.gachaRevealHero.src = runUrls[0];
+        el.gachaRevealHero.alt = sk.name;
+      }
+      if (el.gachaRevealAura) {
+        if (auraUrls.length > 0) {
+          el.gachaRevealAura.src = auraUrls[0];
+          el.gachaRevealAura.classList.remove('hidden');
+        } else {
+          el.gachaRevealAura.classList.add('hidden');
+        }
+      }
+      if (el.gachaRevealTier) {
+        const starSvg = isMythic
+          ? '<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M10 1.2l2.4 5.4 5.8.6-4.4 3.9 1.3 5.7L10 13.8l-5.1 3 1.3-5.7-4.4-3.9 5.8-.6z" fill="#fff6b8" stroke="#360552" stroke-width="1.2"/></svg>'
+          : '<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M10 1.5l2.3 5.7 5.7 2.3-5.7 2.3-2.3 5.7-2.3-5.7-5.7-2.3 5.7-2.3z" fill="#fffbe0" stroke="#472100" stroke-width="1.1"/></svg>';
+        el.gachaRevealTier.innerHTML = `${starSvg}<span>${isMythic ? 'MYTHIC · 신화 스킨' : 'LEGENDARY · 전설 스킨'}</span>`;
+      }
+      if (el.gachaRevealStatus) {
+        const dupMil = typeof entry.dupMileage === 'number' ? entry.dupMileage : 1;
+        if (entry.isNew === false) {
+          el.gachaRevealStatus.textContent = `중복 +${dupMil}M`;
+          el.gachaRevealStatus.className = 'grv-status-pill dup';
+        } else {
+          el.gachaRevealStatus.textContent = 'NEW 획득';
+          el.gachaRevealStatus.className = 'grv-status-pill';
+        }
+      }
+      if (el.gachaRevealName) {
+        el.gachaRevealName.textContent = sk.name;
+      }
+      if (el.gachaRevealOwner) {
+        el.gachaRevealOwner.textContent = `${ownerChar.name} 전용 ${isMythic ? '신화' : '전설'} 스킨`;
+      }
+      if (el.gachaRevealQuote) {
+        el.gachaRevealQuote.textContent = copyDef.quote;
+      }
+      if (el.gachaRevealDesc) {
+        el.gachaRevealDesc.textContent = sk.desc || '';
+      }
+      if (el.gachaRevealHint) {
+        el.gachaRevealHint.textContent = idx + 1 < sess.queue.length
+          ? `화면을 터치하여 다음 스킨 보기 (${idx + 1}/${sess.queue.length})`
+          : '화면을 터치하여 계속';
+        el.gachaRevealHint.classList.add('hidden');
+      }
+      if (el.gachaRevealFlash) {
+        el.gachaRevealFlash.style.background = isMythic
+          ? 'radial-gradient(circle at center, #ffffff 0%, #f8c7ff 48%, #c94aff 100%)'
+          : 'radial-gradient(circle at center, #ffffff 0%, #fff4b8 54%, #ffc832 100%)';
+        el.gachaRevealFlash.style.opacity = '0';
+      }
+
+      let W = Math.max(320, el.gachaRevealOverlay.clientWidth || window.innerWidth || 960);
+      let H = Math.max(240, el.gachaRevealOverlay.clientHeight || window.innerHeight || 540);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      const ctx = canvas.getContext('2d', { alpha: false }) || canvas.getContext('2d');
+
+      const bgStars = Array.from({ length: isMob ? 55 : 95 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 0.7 + Math.random() * 2.0,
+        phase: Math.random() * Math.PI * 2,
+        spd: 2.0 + Math.random() * 3.8,
+        cross: Math.random() < 0.2
+      }));
+
+      // Inward-converging charge particles
+      const chargeMotes = Array.from({ length: isMob ? 34 : 52 }, () => ({
+        ang: Math.random() * Math.PI * 2,
+        dist: 0.45 + Math.random() * 0.72,
+        spd: 0.75 + Math.random() * 1.15,
+        len: 14 + Math.random() * 28,
+        color: trailCols[Math.floor(Math.random() * trailCols.length)]
+      }));
+
+      // Continuous rising mystical embers during showcase
+      const embers = Array.from({ length: isMob ? 26 : 44 }, () => ({
+        x: Math.random() * W,
+        y: H + Math.random() * H * 0.45,
+        vx: (Math.random() - 0.5) * 44,
+        vy: -(70 + Math.random() * 145),
+        size: 2.2 + Math.random() * 4.4,
+        phase: Math.random() * Math.PI * 2,
+        color: Math.random() < 0.35 ? '#ffffff' : trailCols[Math.floor(Math.random() * trailCols.length)]
+      }));
+
+      const burstParts = [];
+      let lightningTargets = [];
+      let hintShown = false;
+      let lastRunIdx = 0;
+      let lastAuraIdx = 0;
+      const CHARGE_T = 0.88;
+
+      function getFocusCenter(revealedNow) {
+        const isPortrait = H > W && W < 740;
+        if (!revealedNow) return { x: W * 0.5, y: H * 0.5 };
+        if (isPortrait) return { x: W * 0.5, y: H * 0.32 };
+        return { x: W * 0.33, y: H * 0.5 };
+      }
+
+      function triggerReveal(nowMs) {
+        if (sess.revealed || activeRevealAnim !== sess) return;
+        sess.revealed = true;
+        sess.revealMs = nowMs;
+
+        el.gachaRevealOverlay.classList.remove('phase-charge');
+        el.gachaRevealOverlay.classList.add('phase-reveal');
+        if (el.gachaRevealStage) {
+          el.gachaRevealStage.classList.remove('impact-shake');
+          void el.gachaRevealStage.offsetWidth;
+          el.gachaRevealStage.classList.add('impact-shake');
+        }
+
+        try { SFX.skinRevealDrop(isMythic); } catch {}
+        try {
+          if (navigator.vibrate) navigator.vibrate(isMythic ? [45, 30, 80] : [35, 25, 55]);
+        } catch {}
+
+        const fc = getFocusCenter(true);
+        const burstCount = isMob ? 56 : 92;
+        for (let i = 0; i < burstCount; i++) {
+          const ang = (Math.PI * 2 * i) / burstCount + (Math.random() - 0.5) * 0.24;
+          const spd = 160 + Math.random() * (isMythic ? 640 : 540);
+          burstParts.push({
+            x: fc.x,
+            y: fc.y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            size: 3 + Math.random() * 8.5,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 7,
+            isStar: Math.random() < 0.55,
+            color: i % 4 === 0 ? '#ffffff' : trailCols[i % trailCols.length]
+          });
+        }
+        if (isMythic) {
+          const maxR = Math.hypot(W, H) * 0.58;
+          lightningTargets = Array.from({ length: 8 }, (_, li) => {
+            const ang = (Math.PI * 2 * li) / 8 + (Math.random() - 0.5) * 0.35;
+            const len = maxR * (0.55 + Math.random() * 0.42);
+            return { x: fc.x + Math.cos(ang) * len, y: fc.y + Math.sin(ang) * len, col: li % 2 === 0 ? '#f6b8ff' : glowHex };
+          });
+        }
+      }
+
+      sess.triggerReveal = () => triggerReveal(performance.now());
+      sess.advance = () => startItem(idx + 1);
+
+      try { SFX.skinRevealCharge(isMythic); } catch {}
+
+      function frame(nowMs) {
+        if (activeRevealAnim !== sess || sess.index !== idx) return;
+        const t = (nowMs - sess.startMs) / 1000;
+
+        if (!sess.revealed && t >= CHARGE_T) {
+          triggerReveal(nowMs);
+        }
+
+        const dtRev = sess.revealed ? (nowMs - sess.revealMs) / 1000 : 0;
+
+        // Live animated sprite & custom aura frames after reveal
+        if (sess.revealed) {
+          if (runUrls.length > 1 && el.gachaRevealHero) {
+            const nextRunIdx = Math.floor(dtRev * 10.5) % runUrls.length;
+            if (nextRunIdx !== lastRunIdx) {
+              lastRunIdx = nextRunIdx;
+              el.gachaRevealHero.src = runUrls[nextRunIdx];
+            }
+          }
+          if (auraUrls.length > 1 && el.gachaRevealAura) {
+            const nextAuraIdx = Math.floor(dtRev * 9.5) % auraUrls.length;
+            if (nextAuraIdx !== lastAuraIdx) {
+              lastAuraIdx = nextAuraIdx;
+              el.gachaRevealAura.src = auraUrls[nextAuraIdx];
+            }
+          }
+          if (!hintShown && dtRev >= 0.48 && el.gachaRevealHint) {
+            hintShown = true;
+            el.gachaRevealHint.classList.remove('hidden');
+          }
+        }
+
+        // Flash envelope
+        if (el.gachaRevealFlash) {
+          if (sess.revealed && dtRev < 0.46) {
+            const fAlpha = Math.pow(Math.max(0, 1 - dtRev / 0.46), 1.65) * 0.96;
+            el.gachaRevealFlash.style.opacity = fAlpha.toFixed(3);
+          } else {
+            el.gachaRevealFlash.style.opacity = '0';
+          }
+        }
+
+        const curW = Math.max(320, el.gachaRevealOverlay.clientWidth || window.innerWidth || 960);
+        const curH = Math.max(240, el.gachaRevealOverlay.clientHeight || window.innerHeight || 540);
+        if (curW !== W || curH !== H) {
+          W = curW;
+          H = curH;
+          canvas.width = Math.round(W * dpr);
+          canvas.height = Math.round(H * dpr);
+        }
+
+        const fc = getFocusCenter(sess.revealed);
+        const maxRad = Math.hypot(W, H) * 0.72;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        // 1. Dramatic Celestial Backdrop
+        const bgGrad = ctx.createRadialGradient(fc.x, fc.y, 12, fc.x, fc.y, maxRad);
+        if (isMythic) {
+          bgGrad.addColorStop(0, sess.revealed ? '#4b118a' : '#26084a');
+          bgGrad.addColorStop(0.38, sess.revealed ? '#230647' : '#120329');
+          bgGrad.addColorStop(0.76, '#0b021c');
+          bgGrad.addColorStop(1, '#04010c');
+        } else {
+          bgGrad.addColorStop(0, sess.revealed ? '#6e3806' : '#331904');
+          bgGrad.addColorStop(0.38, sess.revealed ? '#2f1404' : '#170a04');
+          bgGrad.addColorStop(0.76, '#0d0618');
+          bgGrad.addColorStop(1, '#04020a');
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Twinkling ambient cosmos stars
+        for (let i = 0; i < bgStars.length; i++) {
+          const st = bgStars[i];
+          const tw = 0.28 + 0.72 * Math.abs(Math.sin(t * st.spd + st.phase));
+          if (st.cross) {
+            drawRevealStar(ctx, st.x, st.y, st.r * 3.1, st.r * 0.7, '#ffffff', tw * 0.78, t * 0.5);
+          } else {
+            ctx.fillStyle = `rgba(255, 248, 255, ${(tw * 0.65).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        if (!sess.revealed) {
+          // 2A. Charge Phase: converging energy streaks & tightening magic rings
+          const cp = Math.min(1, t / CHARGE_T);
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+
+          const coreR = 70 + cp * 135;
+          const coreGrad = ctx.createRadialGradient(fc.x, fc.y, 4, fc.x, fc.y, coreR);
+          coreGrad.addColorStop(0, revealHexToRgba(glowHex, 0.72 * (0.4 + 0.6 * cp)));
+          coreGrad.addColorStop(0.5, revealHexToRgba(trailCols[0], 0.34 * cp));
+          coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = coreGrad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Converging speed streaks
+          for (let i = 0; i < chargeMotes.length; i++) {
+            const cm = chargeMotes[i];
+            const distFrac = Math.max(0.02, ((cm.dist - t * cm.spd * 0.85) % 1 + 1) % 1);
+            const rOuter = distFrac * maxRad * 0.78;
+            const rInner = Math.max(12, rOuter - cm.len * (0.7 + cp));
+            const x1 = fc.x + Math.cos(cm.ang + t * 0.65) * rOuter;
+            const y1 = fc.y + Math.sin(cm.ang + t * 0.65) * rOuter;
+            const x2 = fc.x + Math.cos(cm.ang + t * 0.65) * rInner;
+            const y2 = fc.y + Math.sin(cm.ang + t * 0.65) * rInner;
+            ctx.strokeStyle = cm.color;
+            ctx.globalAlpha = (1 - distFrac) * 0.86;
+            ctx.lineWidth = 1.6 + (1 - distFrac) * 2.8;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+          }
+
+          // Tightening magic halo ring
+          const ringR = (1 - cp * 0.42) * Math.min(W, H) * 0.38;
+          ctx.strokeStyle = glowHex;
+          ctx.globalAlpha = 0.55 + cp * 0.4;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(fc.x, fc.y, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          // 2B. Cookie Run Reveal Showcase: Spinning Sunburst God-Rays + Diagonal Speed Ribbons + Aurora + Embers!
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+
+          // Iconic rotating Cookie Run sunburst god-rays
+          const rayCount = isMythic ? 20 : 16;
+          const rayRot = dtRev * (isMythic ? 0.24 : 0.19);
+          for (let i = 0; i < rayCount; i++) {
+            const a0 = rayRot + (i * Math.PI * 2) / rayCount;
+            const spread = (Math.PI / rayCount) * (i % 2 === 0 ? 0.58 : 0.34);
+            const rGrad = ctx.createRadialGradient(fc.x, fc.y, 8, fc.x, fc.y, maxRad);
+            const colA = i % 2 === 0 ? glowHex : trailCols[i % trailCols.length];
+            rGrad.addColorStop(0, revealHexToRgba('#ffffff', 0.42));
+            rGrad.addColorStop(0.24, revealHexToRgba(colA, isMythic ? 0.32 : 0.28));
+            rGrad.addColorStop(0.72, revealHexToRgba(colA, 0.06));
+            rGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = rGrad;
+            ctx.beginPath();
+            ctx.moveTo(fc.x, fc.y);
+            ctx.arc(fc.x, fc.y, maxRad, a0 - spread, a0 + spread);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Dynamic diagonal comic speed ribbons across backdrop
+          ctx.save();
+          ctx.translate(W * 0.5, H * 0.5);
+          ctx.rotate(-0.24);
+          for (let ri = 0; ri < 4; ri++) {
+            const ry = (ri - 1.5) * (H * 0.22);
+            const rxOff = ((dtRev * (160 + ri * 45) + ri * 240) % (W * 1.6)) - W * 0.8;
+            const ribGrad = ctx.createLinearGradient(rxOff - 240, ry, rxOff + 240, ry);
+            const ribCol = trailCols[ri % trailCols.length];
+            ribGrad.addColorStop(0, 'rgba(0,0,0,0)');
+            ribGrad.addColorStop(0.5, revealHexToRgba(ribCol, isMythic ? 0.18 : 0.15));
+            ribGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = ribGrad;
+            ctx.fillRect(rxOff - 240, ry - (10 + ri * 4), 480, 20 + ri * 8);
+          }
+          ctx.restore();
+
+          // Luminous aura bloom behind hero
+          const bloomR = Math.min(W, H) * (0.44 + Math.sin(dtRev * 3.2) * 0.03);
+          const bloom = ctx.createRadialGradient(fc.x, fc.y, 6, fc.x, fc.y, bloomR);
+          bloom.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+          bloom.addColorStop(0.28, revealHexToRgba(glowHex, 0.58));
+          bloom.addColorStop(0.65, revealHexToRgba(trailCols[0], 0.18));
+          bloom.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = bloom;
+          ctx.fillRect(0, 0, W, H);
+
+          // Mythic iridescent aurora halo ring
+          if (isMythic) {
+            const auraR = Math.min(W, H) * 0.30 + Math.sin(dtRev * 2.8) * 6;
+            const ringGrad = ctx.createLinearGradient(fc.x - auraR, fc.y - auraR, fc.x + auraR, fc.y + auraR);
+            ringGrad.addColorStop(0, '#ff62cc');
+            ringGrad.addColorStop(0.35, '#ffe46b');
+            ringGrad.addColorStop(0.7, '#75ebff');
+            ringGrad.addColorStop(1, '#c55bff');
+            ctx.strokeStyle = ringGrad;
+            ctx.globalAlpha = 0.44;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(fc.x, fc.y, auraR, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Staggered impact shockwave rings (first 0.9s after slam)
+          if (dtRev < 0.95) {
+            const ringCols = isMythic ? [glowHex, '#ff7ae2', '#ffe975'] : [glowHex, '#fff4b8', '#ff9b1c'];
+            for (let ri = 0; ri < 3; ri++) {
+              const rp = (dtRev - ri * 0.08) / 0.72;
+              if (rp <= 0 || rp >= 1) continue;
+              const rad = 26 + Math.pow(rp, 0.68) * maxRad * 0.85;
+              ctx.strokeStyle = ringCols[ri];
+              ctx.globalAlpha = (1 - rp) * 0.88;
+              ctx.lineWidth = (1 - rp) * 12 + 1.5;
+              ctx.beginPath();
+              ctx.arc(fc.x, fc.y, rad, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+
+          // Mythic impact crackling lightning arcs (first 0.48s)
+          if (isMythic && dtRev < 0.48 && lightningTargets.length > 0) {
+            const lAlpha = Math.max(0, 1 - dtRev / 0.48) * 0.85;
+            for (let li = 0; li < lightningTargets.length; li++) {
+              const lt = lightningTargets[li];
+              drawLightningBolt(ctx, fc.x, fc.y, lt.x, lt.y, lt.col, lAlpha, 2.6);
+            }
+          }
+
+          // Explosive radial burst particles
+          if (dtRev < 1.35) {
+            const damp = Math.pow(0.90, dtRev * 18);
+            const alphaBase = Math.max(0, 1 - dtRev / 1.32);
+            for (let i = 0; i < burstParts.length; i++) {
+              const bp = burstParts[i];
+              const px = bp.x + bp.vx * dtRev * (0.48 + 0.52 * damp);
+              const py = bp.y + bp.vy * dtRev * (0.48 + 0.52 * damp);
+              if (bp.isStar) {
+                drawRevealStar(ctx, px, py, bp.size * (0.9 + alphaBase), bp.size * 0.34, bp.color, alphaBase, bp.rot + dtRev * bp.vr);
+              } else {
+                ctx.globalAlpha = alphaBase * 0.92;
+                ctx.fillStyle = bp.color;
+                ctx.beginPath();
+                ctx.arc(px, py, bp.size * 0.48, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+
+          // Continuous rising violet/gold mystical embers along the bottom
+          for (let i = 0; i < embers.length; i++) {
+            const em = embers[i];
+            em.y += em.vy * 0.016;
+            em.x += (em.vx + Math.sin(t * 2.5 + em.phase) * 28) * 0.016;
+            if (em.y < -20) {
+              em.y = H + 12 + Math.random() * 40;
+              em.x = Math.random() * W;
+            }
+            const yFrac = Math.max(0, Math.min(1, em.y / H));
+            const eAlpha = Math.sin(yFrac * Math.PI) * 0.85;
+            drawRevealStar(ctx, em.x, em.y, em.size * 1.9, em.size * 0.52, em.color, eAlpha, t * 2 + em.phase);
+          }
+
+          ctx.restore();
+        }
+
+        ctx.restore();
+        sess.rafId = requestAnimationFrame(frame);
+      }
+
+      sess.rafId = requestAnimationFrame(frame);
+    }
+
+    startItem(0);
+  }
+
+  function handleSkinRevealTap() {
+    if (!activeRevealAnim) return;
+    const sess = activeRevealAnim;
+    const nowMs = performance.now();
+    if (!sess.revealed) {
+      if ((nowMs - sess.startMs) >= 200 && typeof sess.triggerReveal === 'function') {
+        sess.triggerReveal();
+      }
+      return;
+    }
+    if ((nowMs - sess.revealMs) >= 450 && typeof sess.advance === 'function') {
+      try { SFX.click(); } catch {}
+      sess.advance();
+    }
+  }
 
   function finishActiveWishAnimation(skipped = false) {
     if (!activeWishAnim) return;
@@ -1584,6 +2241,16 @@
       const hasBig = sess.results.some((x) => x.rarity === 'mythic' || x.rarity === 'legendary' || x.isNew);
       if (hasBig) SFX.chestJackpot();
       else SFX.chestOpen();
+      showGachaResultModal(sess.results, sess.count);
+      return;
+    }
+    const rarOrder = { legendary: 1, mythic: 2 };
+    const showcasePulls = sess.results
+      .filter((x) => x && (x.rarity === 'legendary' || x.rarity === 'mythic'))
+      .sort((a, b) => (rarOrder[a.rarity] || 0) - (rarOrder[b.rarity] || 0));
+    if (showcasePulls.length > 0 && el.gachaRevealOverlay && el.gachaRevealCanvas) {
+      playSkinRevealCinematic(showcasePulls, () => showGachaResultModal(sess.results, sess.count));
+      return;
     }
     showGachaResultModal(sess.results, sess.count);
   }
@@ -2025,7 +2692,7 @@
 
   let lastGachaPullCount = 1;
   function performSkinGacha(count = 1) {
-    if (activeWishAnim) return;
+    if (activeWishAnim || activeRevealAnim) return;
     const cost = computeGachaCost(count);
     if (!cost.canAfford) {
       SFX.click();
@@ -2351,8 +3018,18 @@
       if (!activeChestSession) return;
       activeChestSession.animating = false;
       activeChestSession.opened = true;
-      showChestRewardCard(reward);
-      refreshAllMenus();
+      if (reward && reward.kind === 'skin' && (reward.rarity === 'legendary' || reward.rarity === 'mythic') && el.gachaRevealOverlay && el.gachaRevealCanvas) {
+        playSkinRevealCinematic(
+          [{ skin: reward.skin, rarity: reward.rarity, isNew: true, dupMileage: 0 }],
+          () => {
+            showChestRewardCard(reward);
+            refreshAllMenus();
+          }
+        );
+      } else {
+        showChestRewardCard(reward);
+        refreshAllMenus();
+      }
     }, 860);
     activeChestSession.timers.push(revealTid);
   }
@@ -12206,6 +12883,61 @@
         <div class="gacha-main-stage">
           <div class="gacha-weather-clouds" aria-hidden="true"></div>
           <div class="gacha-weather-sunbeam" aria-hidden="true"></div>
+          <div class="gacha-violet-fire-layer" aria-hidden="true">
+            <div class="gc-vfire-floor"></div>
+            <svg class="gc-vfire-wave back" viewBox="0 0 1200 180" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="gcVioletFlameBack" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#360570" stop-opacity="0.96"/>
+                  <stop offset="46%" stop-color="#8b22f0" stop-opacity="0.72"/>
+                  <stop offset="78%" stop-color="#d45cff" stop-opacity="0.34"/>
+                  <stop offset="100%" stop-color="#ff9cf5" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path fill="url(#gcVioletFlameBack)" d="M0,180 L0,124 Q34,74 68,116 Q104,36 146,104 Q188,52 224,114 Q266,26 312,98 Q356,56 398,112 Q444,22 492,94 Q538,48 584,108 Q634,18 686,96 Q734,44 778,108 Q828,24 876,94 Q926,50 968,110 Q1018,28 1068,100 Q1114,58 1154,112 Q1180,82 1200,118 L1200,180 Z"/>
+            </svg>
+            <svg class="gc-vfire-wave front" viewBox="0 0 1200 150" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="gcVioletFlameFront" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#5d10c9" stop-opacity="0.95"/>
+                  <stop offset="42%" stop-color="#c33dff" stop-opacity="0.78"/>
+                  <stop offset="76%" stop-color="#ff78ee" stop-opacity="0.44"/>
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path fill="url(#gcVioletFlameFront)" d="M0,150 L0,108 Q42,60 84,102 Q130,30 176,94 Q216,58 260,104 Q308,24 358,92 Q408,52 454,102 Q502,22 552,90 Q602,54 648,100 Q700,18 750,88 Q798,48 846,98 Q896,24 946,92 Q996,52 1042,100 Q1094,30 1142,96 Q1174,70 1200,104 L1200,150 Z"/>
+            </svg>
+            <span class="gc-vfire-wisp w1"></span>
+            <span class="gc-vfire-wisp w2"></span>
+            <span class="gc-vfire-wisp w3"></span>
+            <span class="gc-vfire-wisp w4"></span>
+            <span class="gc-vfire-wisp w5"></span>
+            <span class="gc-vfire-wisp w6"></span>
+            <span class="gc-vfire-spark s1"></span>
+            <span class="gc-vfire-spark s2"></span>
+            <span class="gc-vfire-spark s3"></span>
+            <span class="gc-vfire-spark s4"></span>
+            <span class="gc-vfire-spark s5"></span>
+            <span class="gc-vfire-spark s6"></span>
+            <span class="gc-vfire-spark s7"></span>
+            <span class="gc-vfire-spark s8"></span>
+            <span class="gc-vfire-spark s9"></span>
+            <span class="gc-vfire-spark s10"></span>
+            <span class="gc-vfire-spark s11"></span>
+            <span class="gc-vfire-spark s12"></span>
+            <span class="gc-vfire-spark s13"></span>
+            <span class="gc-vfire-spark s14"></span>
+            <span class="gc-vfire-spark s15"></span>
+            <span class="gc-vfire-spark s16"></span>
+          </div>
+          <div class="gacha-violet-fire-front" aria-hidden="true">
+            <span class="gc-vfire-spark fg f1"></span>
+            <span class="gc-vfire-spark fg f2"></span>
+            <span class="gc-vfire-spark fg f3"></span>
+            <span class="gc-vfire-spark fg f4"></span>
+            <span class="gc-vfire-spark fg f5"></span>
+            <span class="gc-vfire-spark fg f6"></span>
+          </div>
 
           <div class="gacha-top-row">
             <button type="button" class="gacha-pill-btn" data-gaction="history">소환 내역</button>
@@ -16754,6 +17486,20 @@
       el.btnGachaWishSkip.addEventListener('click', (e) => {
         e.stopPropagation();
         finishActiveWishAnimation(true);
+      });
+    }
+
+    // Cookie Run Style Legendary & Mythic Skin Reveal Cinematic Controls
+    if (el.btnGachaRevealSkip) {
+      el.btnGachaRevealSkip.addEventListener('click', (e) => {
+        e.stopPropagation();
+        finishSkinRevealCinematic(true);
+      });
+    }
+    if (el.gachaRevealOverlay) {
+      el.gachaRevealOverlay.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('#btn-gacha-reveal-skip')) return;
+        handleSkinRevealTap();
       });
     }
 

@@ -1202,6 +1202,73 @@ window.SFX = (function () {
       slideTone(420, 1680, 0.26, 'triangle', 0.085);
       [523, 659, 784, 1046, 1318, 1568, 2093].forEach((f, i) => tone(f, 0.16, 'triangle', 0.085, i * 0.055 + 0.1));
     },
+    skinRevealCharge(isMythic = false) {
+      // Cookie Run style mystic silhouette charge-up swell + ascending celestial chimes
+      playNoiseBurst({
+        bufType: 'pink',
+        dur: 0.82,
+        filterType: 'bandpass',
+        startFreq: isMythic ? 320 : 420,
+        midFreq: isMythic ? 1450 : 1200,
+        endFreq: isMythic ? 3400 : 2500,
+        Q: 1.5,
+        gainVal: isMythic ? 0.16 : 0.13,
+        attack: 0.45
+      });
+      slideTone(isMythic ? 82 : 110, isMythic ? 246 : 220, 0.80, 'sine', 0.11, 0);
+      const shimmer = isMythic
+        ? [392.0, 493.88, 587.33, 739.99, 880.0, 1174.66, 1479.98]
+        : [440.0, 554.37, 659.25, 880.0, 1108.73, 1318.51];
+      shimmer.forEach((f, i) => {
+        tone(f, 0.24, 'sine', 0.048, 0.08 + i * 0.095);
+        tone(f * 2, 0.14, 'triangle', 0.022, 0.10 + i * 0.095);
+      });
+    },
+    skinRevealDrop(isMythic = false) {
+      // Dramatic impact burst + triumphant royal fanfare (Gold for Legendary, Celestial Prism for Mythic)
+      slideTone(isMythic ? 175 : 155, 42, 0.42, 'sine', 0.20, 0);
+      playNoiseBurst({
+        bufType: 'white',
+        dur: 0.34,
+        filterType: 'highpass',
+        startFreq: 1800,
+        endFreq: 5400,
+        Q: 0.9,
+        gainVal: isMythic ? 0.16 : 0.13,
+        attack: 0.008
+      });
+      if (isMythic) {
+        const mythicFanfare = [
+          [261.63, 0.00, 0.56, 'sawtooth', 0.042],
+          [392.00, 0.00, 0.56, 'triangle', 0.072],
+          [523.25, 0.02, 0.42, 'triangle', 0.092],
+          [659.25, 0.09, 0.38, 'triangle', 0.092],
+          [783.99, 0.16, 0.40, 'triangle', 0.095],
+          [987.77, 0.23, 0.42, 'triangle', 0.092],
+          [1046.5, 0.31, 0.68, 'triangle', 0.11],
+          [523.25, 0.31, 0.68, 'sine',     0.078],
+          [783.99, 0.31, 0.68, 'sine',     0.07],
+          [1318.5, 0.38, 0.55, 'sine',     0.072],
+          [1567.9, 0.46, 0.50, 'triangle', 0.064],
+          [2093.0, 0.54, 0.48, 'sine',     0.056]
+        ];
+        mythicFanfare.forEach(([f, d, dur, t, g]) => tone(f, dur, t, g, d));
+      } else {
+        const legFanfare = [
+          [293.66, 0.00, 0.48, 'sawtooth', 0.04],
+          [440.00, 0.00, 0.48, 'triangle', 0.072],
+          [587.33, 0.02, 0.32, 'triangle', 0.088],
+          [739.99, 0.10, 0.32, 'triangle', 0.09],
+          [880.00, 0.18, 0.36, 'triangle', 0.094],
+          [1174.66, 0.28, 0.58, 'triangle', 0.105],
+          [587.33, 0.28, 0.58, 'sine',     0.072],
+          [880.00, 0.28, 0.58, 'sine',     0.064],
+          [1479.98, 0.36, 0.44, 'sine',    0.062],
+          [1760.00, 0.44, 0.38, 'triangle', 0.05]
+        ];
+        legFanfare.forEach(([f, d, dur, t, g]) => tone(f, dur, t, g, d));
+      }
+    },
     compVsIntro() {
       // Brawl-style diagonal curtain whoosh + heavy VS impact slam + comic brass power fifth
       playNoiseBurst({ bufType: 'pink', dur: 0.34, filterType: 'bandpass', startFreq: 340, midFreq: 1650, endFreq: 900, Q: 1.4, gainVal: 0.18, attack: 0.12 });

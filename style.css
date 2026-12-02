@@ -33081,6 +33081,928 @@ body.is-pc-client .ctrl-key-badge {
   }
 }
 
+/* =========================================================================
+   SKIN GACHA STAGE — MYSTICAL VIOLET FLAMES & FLYING PURPLE SPARKS (v186)
+   ========================================================================= */
+#view-shop .bs-gacha-screen.gacha-screen {
+  border-color: #14082c;
+  background: #120628;
+  box-shadow:
+    0 6px 0 #071022,
+    0 0 26px rgba(176, 68, 255, 0.34);
+}
+
+#view-shop .bs-gacha-screen .gacha-sidebar {
+  background: linear-gradient(180deg, #21114d 0%, #11082e 100%);
+  border-right-color: #0e0622;
+}
+
+#view-shop .bs-gacha-screen .gacha-side-title {
+  background: linear-gradient(180deg, #431d8a 0%, #200d4c 100%);
+  color: #ffe96e;
+}
+
+#view-shop .bs-gacha-screen .gacha-main-stage {
+  background:
+    radial-gradient(ellipse 72% 66% at 70% 48%, rgba(206, 92, 255, 0.56) 0%, rgba(124, 34, 224, 0.42) 38%, transparent 72%),
+    radial-gradient(ellipse 96% 52% at 50% 104%, rgba(232, 74, 255, 0.72) 0%, rgba(132, 26, 228, 0.46) 44%, transparent 78%),
+    radial-gradient(ellipse 58% 48% at 18% 22%, rgba(92, 54, 214, 0.42) 0%, transparent 70%),
+    linear-gradient(160deg, #0d0424 0%, #1f0948 38%, #340f6e 72%, #18053a 100%);
+}
+
+#view-shop .bs-gacha-screen .gacha-weather-clouds {
+  opacity: 0.38;
+  background:
+    radial-gradient(ellipse 160px 38px at 18% 84%, rgba(212, 114, 255, 0.34) 0%, transparent 72%),
+    radial-gradient(ellipse 200px 44px at 58% 92%, rgba(180, 82, 255, 0.36) 0%, transparent 72%),
+    radial-gradient(ellipse 170px 40px at 88% 80%, rgba(235, 118, 255, 0.32) 0%, transparent 72%),
+    radial-gradient(ellipse 130px 30px at 30% 18%, rgba(154, 110, 255, 0.22) 0%, transparent 70%);
+}
+
+#view-shop .bs-gacha-screen .gacha-weather-sunbeam {
+  opacity: 0.32;
+  transform-origin: 72% 48%;
+  background: repeating-conic-gradient(
+    from -8deg at 72% 48%,
+    rgba(232, 152, 255, 0.56) 0deg 10deg,
+    transparent 10deg 22deg
+  );
+  -webkit-mask-image: radial-gradient(circle at 72% 48%, #000 12%, transparent 70%);
+  mask-image: radial-gradient(circle at 72% 48%, #000 12%, transparent 70%);
+  animation: gcVioletBeamSpin 24s linear infinite;
+}
+
+#view-shop .bs-gacha-screen .gacha-main-title {
+  text-shadow:
+    0 3px 0 #160530,
+    -1.6px 0 0 #160530,
+    1.6px 0 0 #160530,
+    0 -1.6px 0 #160530,
+    0 0 22px rgba(216, 116, 255, 0.72);
+}
+
+#view-shop .bs-gacha-screen .gc-art-aura {
+  opacity: 0.82;
+  filter: drop-shadow(0 0 28px rgba(206, 98, 255, 0.96)) drop-shadow(0 0 12px rgba(255, 134, 245, 0.72));
+}
+
+.gacha-violet-fire-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.gacha-violet-fire-front {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+
+.gc-vfire-floor {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: -24px;
+  height: 112px;
+  background: radial-gradient(ellipse 68% 72% at 52% 95%, rgba(235, 102, 255, 0.74) 0%, rgba(146, 36, 242, 0.44) 48%, rgba(72, 12, 148, 0) 82%);
+  filter: blur(8px);
+  animation: gcVioletFloorPulse 2.4s ease-in-out infinite alternate;
+}
+
+.gc-vfire-wave {
+  position: absolute;
+  left: -5%;
+  bottom: -8px;
+  width: 110%;
+  transform-origin: center bottom;
+  will-change: transform, opacity;
+}
+
+.gc-vfire-wave.back {
+  height: 138px;
+  opacity: 0.78;
+  filter: drop-shadow(0 -8px 18px rgba(176, 54, 255, 0.58));
+  animation: gcVioletWaveBack 2.6s ease-in-out infinite;
+}
+
+.gc-vfire-wave.front {
+  height: 108px;
+  opacity: 0.86;
+  filter: drop-shadow(0 -6px 14px rgba(236, 102, 255, 0.68));
+  animation: gcVioletWaveFront 1.95s ease-in-out infinite;
+}
+
+/* Rising tapered violet flame wisps soaring upward across the summon stage */
+.gc-vfire-wisp {
+  position: absolute;
+  bottom: -18px;
+  width: 16px;
+  height: 26px;
+  border-radius: 50% 0 58% 46% / 58% 12% 52% 48%;
+  background: radial-gradient(circle at 46% 62%, #ffffff 0%, #f5b8ff 28%, #c242ff 64%, rgba(114, 18, 224, 0) 100%);
+  box-shadow:
+    0 0 12px rgba(224, 114, 255, 0.92),
+    0 0 24px rgba(146, 36, 255, 0.65);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: gcVioletWispRise var(--wdur, 3.6s) ease-out var(--wdel, 0s) infinite;
+}
+
+.gc-vfire-wisp.w1 { left: 9%;  width: 14px; height: 24px; --wx1: 18px;  --wx2: -14px; --wy: -310px; --wdur: 3.4s; --wdel: 0.0s; }
+.gc-vfire-wisp.w2 { left: 26%; width: 18px; height: 30px; --wx1: -22px; --wx2: 16px;  --wy: -360px; --wdur: 3.9s; --wdel: 1.1s; }
+.gc-vfire-wisp.w3 { left: 48%; width: 15px; height: 26px; --wx1: 24px;  --wx2: -12px; --wy: -330px; --wdur: 3.2s; --wdel: 0.55s; }
+.gc-vfire-wisp.w4 { left: 66%; width: 20px; height: 34px; --wx1: -18px; --wx2: 26px;  --wy: -380px; --wdur: 3.7s; --wdel: 1.75s; }
+.gc-vfire-wisp.w5 { left: 82%; width: 16px; height: 28px; --wx1: 14px;  --wx2: -24px; --wy: -340px; --wdur: 3.3s; --wdel: 0.85s; }
+.gc-vfire-wisp.w6 { left: 92%; width: 13px; height: 22px; --wx1: -26px; --wx2: -8px;  --wy: -300px; --wdur: 3.5s; --wdel: 2.2s; }
+
+/* Flying glowing purple/magenta flame sparks */
+.gc-vfire-spark {
+  position: absolute;
+  bottom: -12px;
+  border-radius: 50% 45% 55% 45%;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f8c7ff 34%, #cc4cff 72%, rgba(128, 26, 255, 0) 100%);
+  box-shadow:
+    0 0 8px rgba(235, 134, 255, 0.96),
+    0 0 18px rgba(154, 42, 255, 0.78);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: gcVioletSparkFly var(--sdur, 2.9s) linear var(--sdel, 0s) infinite;
+}
+
+.gc-vfire-spark.fg {
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #ffd2fc 36%, #e15aff 74%, rgba(164, 42, 255, 0) 100%);
+  box-shadow:
+    0 0 10px rgba(248, 152, 255, 0.96),
+    0 0 22px rgba(186, 56, 255, 0.75);
+}
+
+.gc-vfire-spark.s1  { left: 4%;  width: 5px;   height: 9px;   --sx1: 24px;  --sx2: 52px;  --sy: -360px; --sdur: 2.7s; --sdel: 0.0s; }
+.gc-vfire-spark.s2  { left: 11%; width: 4px;   height: 7px;   --sx1: -18px; --sx2: 14px;  --sy: -420px; --sdur: 3.3s; --sdel: 0.6s; }
+.gc-vfire-spark.s3  { left: 18%; width: 6px;   height: 11px;  --sx1: 30px;  --sx2: -10px; --sy: -390px; --sdur: 2.5s; --sdel: 1.3s; }
+.gc-vfire-spark.s4  { left: 25%; width: 4px;   height: 8px;   --sx1: -24px; --sx2: -46px; --sy: -440px; --sdur: 3.1s; --sdel: 0.35s; }
+.gc-vfire-spark.s5  { left: 33%; width: 5.5px; height: 10px;  --sx1: 26px;  --sx2: 64px;  --sy: -380px; --sdur: 2.8s; --sdel: 1.9s; }
+.gc-vfire-spark.s6  { left: 41%; width: 3.5px; height: 7px;   --sx1: -28px; --sx2: 12px;  --sy: -430px; --sdur: 3.5s; --sdel: 0.95s; }
+.gc-vfire-spark.s7  { left: 49%; width: 6.5px; height: 11px;  --sx1: 22px;  --sx2: -24px; --sy: -400px; --sdur: 2.6s; --sdel: 1.65s; }
+.gc-vfire-spark.s8  { left: 56%; width: 4.5px; height: 8px;   --sx1: -16px; --sx2: 34px;  --sy: -445px; --sdur: 3.2s; --sdel: 0.45s; }
+.gc-vfire-spark.s9  { left: 63%; width: 5.5px; height: 10px;  --sx1: 32px;  --sx2: 58px;  --sy: -385px; --sdur: 2.85s;--sdel: 2.15s; }
+.gc-vfire-spark.s10 { left: 70%; width: 4px;   height: 7.5px; --sx1: -22px; --sx2: -48px; --sy: -450px; --sdur: 3.15s;--sdel: 1.15s; }
+.gc-vfire-spark.s11 { left: 76%; width: 6px;   height: 11px;  --sx1: 28px;  --sx2: -14px; --sy: -410px; --sdur: 2.55s;--sdel: 0.2s; }
+.gc-vfire-spark.s12 { left: 83%; width: 5px;   height: 9px;   --sx1: -26px; --sx2: 18px;  --sy: -395px; --sdur: 3.0s; --sdel: 1.75s; }
+.gc-vfire-spark.s13 { left: 89%; width: 4px;   height: 7px;   --sx1: 20px;  --sx2: -32px; --sy: -435px; --sdur: 3.45s;--sdel: 0.8s; }
+.gc-vfire-spark.s14 { left: 95%; width: 5.5px; height: 9.5px; --sx1: -34px; --sx2: -62px; --sy: -375px; --sdur: 2.75s;--sdel: 2.35s; }
+.gc-vfire-spark.s15 { left: 37%; width: 4px;   height: 7px;   --sx1: 42px;  --sx2: 78px;  --sy: -460px; --sdur: 3.6s; --sdel: 1.45s; }
+.gc-vfire-spark.s16 { left: 73%; width: 4px;   height: 7px;   --sx1: -38px; --sx2: -72px; --sy: -455px; --sdur: 3.55s;--sdel: 2.55s; }
+
+.gc-vfire-spark.f1  { left: 16%; width: 5px;   height: 8.5px; --sx1: 36px;  --sx2: 72px;  --sy: -370px; --sdur: 3.1s; --sdel: 0.4s; }
+.gc-vfire-spark.f2  { left: 38%; width: 4px;   height: 7px;   --sx1: -28px; --sx2: 24px;  --sy: -410px; --sdur: 3.6s; --sdel: 1.5s; }
+.gc-vfire-spark.f3  { left: 59%; width: 6px;   height: 10px;  --sx1: 34px;  --sx2: -18px; --sy: -390px; --sdur: 2.8s; --sdel: 0.9s; }
+.gc-vfire-spark.f4  { left: 74%; width: 5px;   height: 9px;   --sx1: -32px; --sx2: 28px;  --sy: -420px; --sdur: 3.3s; --sdel: 2.0s; }
+.gc-vfire-spark.f5  { left: 86%; width: 4.5px; height: 8px;   --sx1: 22px;  --sx2: -40px; --sy: -385px; --sdur: 2.95s;--sdel: 1.2s; }
+.gc-vfire-spark.f6  { left: 64%; width: 3.5px; height: 6.5px; --sx1: -44px; --sx2: -84px; --sy: -440px; --sdur: 3.7s; --sdel: 2.65s; }
+
+@keyframes gcVioletBeamSpin {
+  0%   { transform: rotate(0deg) scale(1); }
+  50%  { transform: rotate(180deg) scale(1.06); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes gcVioletFloorPulse {
+  0%   { opacity: 0.72; transform: scaleY(0.92); }
+  100% { opacity: 1;    transform: scaleY(1.12); }
+}
+
+@keyframes gcVioletWaveBack {
+  0%, 100% { transform: translateX(-1.5%) scaleY(0.94); opacity: 0.72; }
+  50%      { transform: translateX(1.5%) scaleY(1.12);  opacity: 0.88; }
+}
+
+@keyframes gcVioletWaveFront {
+  0%, 100% { transform: translateX(1.6%) scaleY(0.92);  opacity: 0.80; }
+  50%      { transform: translateX(-1.6%) scaleY(1.16); opacity: 0.96; }
+}
+
+@keyframes gcVioletWispRise {
+  0%   { transform: translate3d(0, 0, 0) rotate(-38deg) scale(0.55); opacity: 0; }
+  14%  { opacity: 0.92; }
+  55%  { transform: translate3d(var(--wx1, 18px), calc(var(--wy, -340px) * 0.55), 0) rotate(-26deg) scale(1.05); opacity: 0.76; }
+  100% { transform: translate3d(var(--wx2, -16px), var(--wy, -340px), 0) rotate(-52deg) scale(0.22); opacity: 0; }
+}
+
+@keyframes gcVioletSparkFly {
+  0%   { transform: translate3d(0, 0, 0) scale(0.5) rotate(0deg); opacity: 0; }
+  12%  { opacity: 1; }
+  55%  { transform: translate3d(var(--sx1, 24px), calc(var(--sy, -400px) * 0.55), 0) scale(1.12) rotate(16deg); opacity: 0.92; }
+  84%  { opacity: 0.58; }
+  100% { transform: translate3d(var(--sx2, 48px), var(--sy, -400px), 0) scale(0.2) rotate(-22deg); opacity: 0; }
+}
+
+/* Pause gacha flame animations cleanly whenever the Shop tab is hidden */
+#view-shop:not(.active) .gacha-weather-sunbeam,
+#view-shop:not(.active) .gc-vfire-floor,
+#view-shop:not(.active) .gc-vfire-wave,
+#view-shop:not(.active) .gc-vfire-wisp,
+#view-shop:not(.active) .gc-vfire-spark {
+  animation-play-state: paused !important;
+}
+
+/* =========================================================================
+   COOKIE RUN STYLE LEGENDARY & MYTHIC SKIN REVEAL CINEMATIC (v186)
+   ========================================================================= */
+.gacha-reveal-overlay {
+  --grv-glow: #ffd43b;
+  --grv-glow-soft: rgba(255, 212, 59, 0.52);
+  position: fixed;
+  inset: 0;
+  z-index: 82;
+  padding: 0 !important;
+  background: #050210;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+.gacha-reveal-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+.gacha-reveal-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  opacity: 0;
+  pointer-events: none;
+  background: #ffffff;
+}
+
+/* Cinema letterbox bars */
+.grv-letterbox {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 11vh;
+  max-height: 76px;
+  min-height: 28px;
+  background: linear-gradient(180deg, #030109 0%, #090316 100%);
+  z-index: 3;
+  pointer-events: none;
+  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+}
+
+.grv-letterbox.top {
+  top: 0;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.14);
+  transform: translateY(-100%);
+}
+
+.grv-letterbox.bottom {
+  bottom: 0;
+  border-top: 2px solid rgba(255, 255, 255, 0.14);
+  transform: translateY(100%);
+}
+
+.gacha-reveal-overlay.phase-charge .grv-letterbox.top,
+.gacha-reveal-overlay.phase-charge .grv-letterbox.bottom {
+  transform: translateY(0);
+}
+
+.gacha-reveal-overlay.phase-reveal .grv-letterbox.top {
+  transform: translateY(-54%);
+}
+
+.gacha-reveal-overlay.phase-reveal .grv-letterbox.bottom {
+  transform: translateY(54%);
+}
+
+.gacha-reveal-overlay.rar-legendary .grv-letterbox.top {
+  border-bottom-color: rgba(255, 224, 102, 0.55);
+}
+
+.gacha-reveal-overlay.rar-legendary .grv-letterbox.bottom {
+  border-top-color: rgba(255, 224, 102, 0.55);
+}
+
+.gacha-reveal-overlay.rar-mythic .grv-letterbox.top {
+  border-bottom-color: rgba(226, 118, 255, 0.68);
+}
+
+.gacha-reveal-overlay.rar-mythic .grv-letterbox.bottom {
+  border-top-color: rgba(226, 118, 255, 0.68);
+}
+
+/* Top bar: multi-pull counter & skip button */
+.grv-top-bar {
+  position: absolute;
+  top: calc(max(12px, var(--safe-top)) + 2px);
+  left: calc(max(14px, var(--safe-left)) + 4px);
+  right: calc(max(14px, var(--safe-right)) + 4px);
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.grv-counter {
+  pointer-events: none;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.42);
+  background: rgba(8, 10, 28, 0.82);
+  color: #fff6c9;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.55);
+}
+
+.grv-skip-btn {
+  margin-left: auto;
+  pointer-events: auto;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.58);
+  background: rgba(10, 14, 38, 0.86);
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.grv-skip-btn:active {
+  transform: scale(0.94);
+}
+
+/* Charge-phase dramatic teaser callout */
+.grv-teaser {
+  position: absolute;
+  left: 50%;
+  top: 16%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 7px 22px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.58);
+  background: rgba(10, 5, 28, 0.78);
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: clamp(14px, 2.5vw, 22px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease, transform 0.34s ease;
+}
+
+.gacha-reveal-overlay.phase-charge .grv-teaser {
+  opacity: 1;
+  animation: grvTeaserPulse 0.75s ease-in-out infinite alternate;
+}
+
+.gacha-reveal-overlay.phase-reveal .grv-teaser {
+  opacity: 0;
+  transform: translateX(-50%) scale(1.18);
+}
+
+.gacha-reveal-overlay.rar-legendary .grv-teaser {
+  border-color: #ffe76b;
+  color: #fff2a6;
+  text-shadow: 0 2px 0 #3a1a00, 0 0 18px rgba(255, 212, 59, 0.92);
+  box-shadow: 0 0 28px rgba(255, 198, 36, 0.65);
+}
+
+.gacha-reveal-overlay.rar-mythic .grv-teaser {
+  border-color: #f4a8ff;
+  color: #ffe8ff;
+  text-shadow: 0 2px 0 #2e0442, 0 0 22px rgba(226, 98, 255, 0.96);
+  box-shadow: 0 0 34px rgba(204, 68, 255, 0.78);
+}
+
+/* Main centered Cookie Run showcase stage */
+.grv-stage {
+  position: relative;
+  z-index: 4;
+  width: min(94vw, 940px);
+  height: 100%;
+  margin: 0 auto;
+  padding: 52px 18px 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 4vw, 44px);
+  pointer-events: none;
+}
+
+.gacha-reveal-overlay.phase-charge .grv-stage {
+  justify-content: center;
+}
+
+.gacha-reveal-overlay.phase-reveal .grv-stage.impact-shake {
+  animation: grvImpactShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Hero Column: pedestal + magic crest + custom aura + live running sprite */
+.grv-hero-col {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(178px, 32vw, 310px);
+  height: clamp(178px, 48vh, 310px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gacha-reveal-overlay.phase-charge .grv-hero-col {
+  transform: scale(1.06);
+}
+
+.grv-hero-pedestal {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  width: 82%;
+  height: 24%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, var(--grv-glow) 0%, var(--grv-glow-soft) 42%, transparent 74%);
+  opacity: 0.48;
+  filter: blur(4px);
+  transition: opacity 0.36s ease, transform 0.4s ease;
+}
+
+.gacha-reveal-overlay.phase-reveal .grv-hero-pedestal {
+  opacity: 0.88;
+  animation: grvPedestalPulse 2.1s ease-in-out infinite alternate;
+}
+
+.grv-hero-sigil {
+  position: absolute;
+  width: 92%;
+  height: 92%;
+  border-radius: 50%;
+  border: 3px dashed rgba(255, 255, 255, 0.44);
+  box-shadow:
+    0 0 28px var(--grv-glow-soft),
+    inset 0 0 26px var(--grv-glow-soft);
+  opacity: 0.56;
+  animation: grvSigilSpin 12s linear infinite;
+  transition: opacity 0.35s ease, transform 0.4s ease;
+}
+
+.gacha-reveal-overlay.phase-charge .grv-hero-sigil {
+  opacity: 0.92;
+  animation: grvSigilSpinFast 2.2s linear infinite;
+}
+
+.gacha-reveal-overlay.rar-legendary .grv-hero-sigil {
+  border-color: rgba(255, 232, 118, 0.72);
+}
+
+.gacha-reveal-overlay.rar-mythic .grv-hero-sigil {
+  border-color: rgba(240, 146, 255, 0.82);
+}
+
+.grv-hero-aura {
+  position: absolute;
+  width: 112%;
+  height: 112%;
+  object-fit: contain;
+  z-index: 2;
+  opacity: 0;
+  filter: drop-shadow(0 0 26px var(--grv-glow));
+  transition: opacity 0.3s ease;
+}
+
+.gacha-reveal-overlay.phase-reveal .grv-hero-aura:not(.hidden) {
+  opacity: 0.92;
+  animation: grvAuraPulse 2.2s ease-in-out infinite alternate;
+}
+
+.grv-hero-sprite {
+  position: relative;
+  z-index: 3;
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  transform-origin: center center;
+}
+
+/* Phase 1: Dramatic Glowing Silhouette Buildup */
+.gacha-reveal-overlay.phase-charge .grv-hero-sprite {
+  filter:
+    brightness(0)
+    contrast(1.4)
+    drop-shadow(0 0 12px var(--grv-glow))
+    drop-shadow(0 0 30px var(--grv-glow));
+  animation: grvSilhouetteCharge 0.88s cubic-bezier(0.55, 0.05, 0.85, 0.25) forwards;
+}
+
+/* Phase 2/3: Explosive Full-Color Slam Reveal + Heroic Hover */
+.gacha-reveal-overlay.phase-reveal .grv-hero-sprite {
+  filter:
+    drop-shadow(0 12px 20px rgba(0, 0, 0, 0.72))
+    drop-shadow(0 0 22px var(--grv-glow))
+    drop-shadow(0 0 42px var(--grv-glow-soft));
+  animation:
+    grvHeroSlam 0.56s cubic-bezier(0.18, 1.38, 0.34, 1) forwards,
+    grvHeroFloat 2.4s ease-in-out 0.58s infinite;
+}
+
+/* Cookie Run Angled Nameplate & Quote Column */
+.grv-info-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 470px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  opacity: 0;
+  transform: translateX(48px) scale(0.94);
+  transition: opacity 0.34s ease, transform 0.48s cubic-bezier(0.22, 1.24, 0.36, 1);
+}
+
+.gacha-reveal-overlay.phase-charge .grv-info-col {
+  display: none;
+}
+
+.gacha-reveal-overlay.phase-reveal .grv-info-col {
+  display: flex;
+  opacity: 1;
+  transform: translateX(0) scale(1);
+}
+
+.grv-ribbon-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  opacity: 0;
+  transform: translateX(28px);
+}
+
+.gacha-reveal-overlay.phase-reveal .grv-ribbon-row {
+  animation: grvSlideIn 0.42s cubic-bezier(0.22, 1.26, 0.36, 1) 0.08s forwards;
+}
+
+.grv-tier-ribbon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 16px;
+  border-radius: 8px;
+  border: 2.5px solid #140724;
+  font-family: var(--font-ui);
+  font-size: clamp(12px, 1.7vw, 15px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  transform: skewX(-10deg);
+  overflow: hidden;
+  box-shadow: 0 4px 0 #090414, 0 0 22px var(--grv-glow-soft);
+}
+
+.grv-tier-ribbon svg {
+  flex-shrink: 0;
+  transform: skewX(10deg);
+}
+
+.grv-tier-ribbon span {
+  transform: skewX(10deg);
+}
+
+.gacha-reveal-overlay.rar-legendary .grv-tier-ribbon {
+  background: linear-gradient(105deg, #b85c00 0%, #ffbf1f 36%, #fff18a 52%, #f59400 72%, #b54e00 100%);
+  color: #2b1000;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.gacha-reveal-overlay.rar-mythic .grv-tier-ribbon {
+  background: linear-gradient(110deg, #ff2e88 0%, #a52dff 35%, #ff9cf8 52%, #57d6ff 74%, #ff3b9a 100%);
+  background-size: 220% 100%;
+  color: #ffffff;
+  text-shadow: 0 2px 0 #26033b;
+  animation: grvPrismFlow 2.4s linear infinite;
+}
+
+.grv-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 7px;
+  border: 2px solid #090e20;
+  background: linear-gradient(180deg, #6cff84 0%, #15b83c 100%);
+  color: #06290d;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  transform: skewX(-10deg);
+  box-shadow: 0 3px 0 #090e20;
+}
+
+.grv-status-pill.dup {
+  background: linear-gradient(180deg, #e280ff 0%, #8b20e0 100%);
+  color: #ffffff;
+  text-shadow: 0 1.4px 0 #260542;
+}
+
+.grv-skin-name {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: clamp(26px, 5vw, 48px);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  opacity: 0;
+  transform: translateX(34px) scale(0.92);
+}
+
+.gacha-reveal-overlay.phase-reveal .grv-skin-name {
+  animation: grvTitleSlam 0.48s cubic-bezier(0.2, 1.32, 0.34, 1) 0.16s forwards;
+}
+
+.gacha-reveal-overlay.rar-legendary .grv-skin-name {
+  color: #fff6c9;
+  text-shadow:
+    -2px -2px 0 #301400,
+     2px -2px 0 #301400,
+    -2px  2px 0 #301400,
+     2px  2px 0 #301400,
+     0px  5px 0 #1f0a00,
+     0px  0px 26px rgba(255, 206, 48, 0.92);
+}
+
+.gacha-reveal-overlay.rar-mythic .grv-skin-name {
+  color: #ffffff;
+  text-shadow:
+    -2px -2px 0 #24043d,
+     2px -2px 0 #24043d,
+    -2px  2px 0 #24043d,
+     2px  2px 0 #24043d,
+     0px  5px 0 #150226,
+     0px  0px 30px var(--grv-glow),
+     0px  0px 14px rgba(255, 168, 255, 0.85);
+}
+
+.grv-owner-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1.8px solid rgba(255, 255, 255, 0.32);
+  background: rgba(11, 12, 34, 0.78);
+  color: #d6ecff;
+  font-family: var(--font-ui);
+  font-size: clamp(11px, 1.6vw, 13.5px);
+  font-weight: 800;
+  opacity: 0;
+  transform: translateX(26px);
+}
+
+.gacha-reveal-overlay.phase-reveal .grv-owner-tag {
+  animation: grvSlideIn 0.42s cubic-bezier(0.22, 1.2, 0.36, 1) 0.26s forwards;
+}
+
+/* Cookie Run Entrance Quote Speech Box */
+.grv-quote-card {
+  position: relative;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 2.5px solid rgba(255, 255, 255, 0.34);
+  background: linear-gradient(135deg, rgba(16, 12, 42, 0.88) 0%, rgba(28, 12, 58, 0.78) 100%);
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.56),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.22);
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.gacha-reveal-overlay.phase-reveal .grv-quote-card {
+  animation: grvFadeUp 0.44s cubic-bezier(0.22, 1.18, 0.36, 1) 0.36s forwards;
+}
+
+.gacha-reveal-overlay.rar-legendary .grv-quote-card {
+  border-color: rgba(255, 214, 72, 0.74);
+  background: linear-gradient(135deg, rgba(44, 24, 4, 0.88) 0%, rgba(24, 12, 4, 0.84) 100%);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.58),
+    0 0 20px rgba(255, 198, 42, 0.28),
+    inset 0 1.5px 0 rgba(255, 240, 168, 0.32);
+}
+
+.gacha-reveal-overlay.rar-mythic .grv-quote-card {
+  border-color: rgba(232, 126, 255, 0.82);
+  background: linear-gradient(135deg, rgba(42, 10, 74, 0.90) 0%, rgba(18, 8, 44, 0.86) 100%);
+  box-shadow:
+    0 8px 26px rgba(0, 0, 0, 0.62),
+    0 0 26px rgba(202, 74, 255, 0.38),
+    inset 0 1.5px 0 rgba(255, 206, 255, 0.34);
+}
+
+.grv-quote-txt {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: clamp(13px, 1.9vw, 17px);
+  font-weight: 800;
+  line-height: 1.46;
+  color: #ffffff;
+  text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.72);
+  word-break: keep-all;
+}
+
+.grv-desc-txt {
+  font-family: var(--font-ui);
+  font-size: clamp(10.5px, 1.35vw, 12.5px);
+  font-weight: 700;
+  line-height: 1.38;
+  color: rgba(226, 238, 255, 0.86);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  word-break: keep-all;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.gacha-reveal-overlay.phase-reveal .grv-desc-txt {
+  animation: grvFadeUp 0.4s ease 0.48s forwards;
+}
+
+/* Bottom tap-to-continue prompt */
+.grv-tap-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(14px, var(--safe-bottom)) + 4px);
+  transform: translateX(-50%);
+  z-index: 7;
+  padding: 6px 18px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.36);
+  background: rgba(8, 8, 26, 0.76);
+  color: #fff6d2;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  animation: grvHintBlink 1.35s ease-in-out infinite alternate;
+}
+
+@keyframes grvTeaserPulse {
+  0%   { transform: translateX(-50%) scale(0.96); opacity: 0.84; }
+  100% { transform: translateX(-50%) scale(1.04); opacity: 1; }
+}
+
+@keyframes grvSigilSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes grvSigilSpinFast {
+  0%   { transform: rotate(0deg) scale(1.25); }
+  100% { transform: rotate(360deg) scale(0.86); }
+}
+
+@keyframes grvPedestalPulse {
+  0%   { transform: translateX(-50%) scale(0.94); opacity: 0.74; }
+  100% { transform: translateX(-50%) scale(1.08); opacity: 0.96; }
+}
+
+@keyframes grvAuraPulse {
+  0%   { transform: scale(0.96) rotate(-3deg); opacity: 0.78; }
+  100% { transform: scale(1.06) rotate(3deg); opacity: 0.98; }
+}
+
+@keyframes grvSilhouetteCharge {
+  0%   { transform: scale(0.74); opacity: 0; }
+  22%  { opacity: 1; }
+  62%  { transform: scale(1.00) translateX(-2px); }
+  74%  { transform: scale(1.04) translateX(2.5px); }
+  86%  { transform: scale(1.08) translateX(-2px); }
+  100% { transform: scale(1.16); opacity: 1; }
+}
+
+@keyframes grvHeroSlam {
+  0%   { transform: scale(1.66); opacity: 0.88; }
+  52%  { transform: scale(0.94); opacity: 1; }
+  78%  { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+@keyframes grvHeroFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-9px) scale(1.03); }
+}
+
+@keyframes grvImpactShake {
+  0%   { transform: translate3d(0, 0, 0); }
+  18%  { transform: translate3d(-7px, 5px, 0); }
+  36%  { transform: translate3d(6px, -5px, 0); }
+  54%  { transform: translate3d(-4px, 3px, 0); }
+  76%  { transform: translate3d(3px, -2px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes grvSlideIn {
+  0%   { opacity: 0; transform: translateX(30px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes grvTitleSlam {
+  0%   { opacity: 0; transform: translateX(38px) scale(1.16); }
+  65%  { opacity: 1; transform: translateX(-3px) scale(0.98); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes grvFadeUp {
+  0%   { opacity: 0; transform: translateY(16px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes grvPrismFlow {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 220% 50%; }
+}
+
+@keyframes grvHintBlink {
+  0%   { opacity: 0.52; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 1;    transform: translateX(-50%) translateY(-2px); }
+}
+
+/* Mobile landscape compact tuning (e.g. 844x390) */
+@media (max-height: 460px) {
+  .grv-stage {
+    padding: 34px 16px 36px;
+    gap: 20px;
+  }
+  .grv-hero-col {
+    width: 174px;
+    height: 174px;
+  }
+  .grv-info-col {
+    gap: 6px;
+  }
+  .grv-skin-name {
+    font-size: clamp(22px, 4vw, 32px);
+  }
+  .grv-quote-card {
+    padding: 8px 12px;
+    border-radius: 11px;
+  }
+  .grv-quote-txt {
+    font-size: 13px;
+    line-height: 1.34;
+  }
+  .grv-desc-txt {
+    font-size: 10px;
+  }
+  .grv-tap-hint {
+    font-size: 11px;
+    padding: 4px 14px;
+  }
+}
+
+/* Portrait phone layout */
+@media (orientation: portrait) and (max-width: 739px) {
+  .grv-stage {
+    flex-direction: column;
+    padding: 64px 18px 66px;
+    gap: 16px;
+  }
+  .grv-hero-col {
+    width: min(56vw, 236px);
+    height: min(56vw, 236px);
+  }
+  .grv-info-col {
+    align-items: center;
+    text-align: center;
+    max-width: 92vw;
+  }
+  .grv-ribbon-row {
+    justify-content: center;
+  }
+}
+
 
 
 
