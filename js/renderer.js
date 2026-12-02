@@ -41,7 +41,8 @@ window.RunRenderer = (function () {
     { id: 'catgirl', frames: 4, runFrames: 8, ver: '20261121hd156' },
     { id: 'hades', frames: 3, runFrames: 4, ver: '20261121hd156' },
     { id: 'maskman', frames: 4, runFrames: 8, ver: '20261121hd160' },
-    { id: 'puppy', frames: 4, runFrames: 4, ver: '20261121hd175' }
+    { id: 'puppy', frames: 4, runFrames: 4, ver: '20261121hd175' },
+    { id: 'pengi', frames: 4, runFrames: 4, ver: '20261121hd190' }
   ];
   const CHAR_ANIM_STATES = ['idle', 'run', 'jump', 'fall', 'slide', 'hurt', 'die'];
   const CHAR_VFX_SPRITES = [
@@ -2644,6 +2645,7 @@ window.RunRenderer = (function () {
       hailAimActive = false,
       hailAimAngle = 0.74,
       hailBlockRecoil = 0,
+      pengiIceSlide = false,
       scaleHeight = 52,
       ghostAlpha = 1,
       teamOutlineColor = ''
@@ -2681,7 +2683,7 @@ window.RunRenderer = (function () {
     ctx.restore();
 
     // Default 6-frame Flipped Blue Comic Jet Booster (all non-Mythic chars/skins + Hoodie Catgirl; same for FEVER!) OR Custom Mythic Booster Jet
-    if (!dead && (feverTimer > 0 || speedBoostTimer > 0)) {
+    if (!dead && (feverTimer > 0 || speedBoostTimer > 0 || pengiIceSlide)) {
       let dashSpr = null;
       const isCustomBooster = Boolean(skinDef && skinDef.customBoosterPrefix && skinDef.id !== 'catgirl_hoodie');
       if (isCustomBooster) {
@@ -2971,6 +2973,13 @@ window.RunRenderer = (function () {
           ctx.fillStyle = k % 2 === 0 ? '#ffd06b' : '#ff6f61';
           ctx.fillRect(Math.floor(cx - 14 - ox), Math.floor(cy - scaleHeight * 0.36 + oy), 3, 3);
         }
+      } else if (aura === 'pengi') {
+        for (let k = 0; k < 4; k++) {
+          const ox = ((t * 58 + k * 11) % 36);
+          const oy = Math.sin(t * 9 + k * 2.0) * 8;
+          ctx.fillStyle = k % 2 === 0 ? '#8ef4ff' : '#ffffff';
+          ctx.fillRect(Math.floor(cx - 14 - ox), Math.floor(cy - scaleHeight * 0.34 + oy), 3, 3);
+        }
       }
     }
 
@@ -3042,6 +3051,48 @@ window.RunRenderer = (function () {
     } else {
       ctx.fillStyle = col.top || '#f5b82e';
       ctx.fillRect(cx - 10, cy - (isProne ? 18 : 36), 20, isProne ? 18 : 36);
+    }
+
+    // Pengi Turbo Ice-Slide Frost Plow Shockwave Cone (visible while smashing obstacles on icy roads!)
+    if (!dead && pengiIceSlide && !isGhost) {
+      ctx.save();
+      const coneX = cx + 22;
+      const coneY = cy - 16;
+      const glowPulse = 0.72 + Math.sin(t * 24) * 0.22;
+      const frostGrad = ctx.createRadialGradient(coneX - 6, coneY, 4, coneX - 6, coneY, 34);
+      frostGrad.addColorStop(0, 'rgba(255, 255, 255, 0.75)');
+      frostGrad.addColorStop(0.45, 'rgba(116, 238, 255, 0.52)');
+      frostGrad.addColorStop(1, 'rgba(62, 184, 255, 0)');
+      ctx.fillStyle = frostGrad;
+      ctx.beginPath();
+      ctx.arc(coneX - 6, coneY, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = `rgba(220, 252, 255, ${glowPulse.toFixed(2)})`;
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(coneX - 10, coneY - 19);
+      ctx.quadraticCurveTo(coneX + 12, coneY, coneX - 10, coneY + 15);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(98, 224, 255, 0.82)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(coneX - 2, coneY - 14);
+      ctx.quadraticCurveTo(coneX + 17, coneY, coneX - 2, coneY + 12);
+      ctx.stroke();
+
+      for (let si = 0; si < 5; si++) {
+        const sp = ((t * 3.8 + si * 0.2) % 1);
+        const sx = cx - 12 - sp * 46;
+        const sy = cy - 4 - Math.sin(sp * Math.PI) * (10 + si * 3);
+        ctx.fillStyle = si % 2 === 0 ? '#ffffff' : '#8ef4ff';
+        ctx.globalAlpha = (1 - sp) * 0.9;
+        ctx.fillRect(Math.floor(sx), Math.floor(sy), 4, 3);
+      }
+      ctx.restore();
     }
 
     // Default Iridescent Glossy Bubble Shield rendered OVER the character (crystal-clear center encloses runner!)
@@ -3851,6 +3902,7 @@ window.RunRenderer = (function () {
         shield: run.shield,
         feverTimer: run.feverTimer,
         speedBoostTimer: run.speedBoostTimer || 0,
+        pengiIceSlide: Boolean(run.pengiIceSlideActive),
         dead: Boolean(run.dead),
         deathProgress: run.dying ? (1 - Math.max(0, run.deathAnimTimer || 0) / 0.58) : 1,
         umbrellaOn: run.umbrellaOn,
@@ -3925,9 +3977,9 @@ window.RunRenderer = (function () {
 
     // Dynamic High-Speed Wind Momentum Streaks (ramps smoothly as speed climbs past 220 px/s!)
     const speedRatio = (run.speed || 196) / 196;
-    if ((speedRatio >= 1.14 || run.speedBoostTimer > 0) && run.feverTimer <= 0 && !run.dead) {
+    if ((speedRatio >= 1.14 || run.speedBoostTimer > 0 || run.pengiIceSlideActive) && run.feverTimer <= 0 && !run.dead) {
       ctx.save();
-      const boostMode = run.speedBoostTimer > 0;
+      const boostMode = run.speedBoostTimer > 0 || Boolean(run.pengiIceSlideActive);
       const intensity = Math.min(1, Math.max(0.18, (speedRatio - 1.1) / 1.2));
       const streakCnt = boostMode ? 8 : Math.min(8, Math.max(2, Math.floor(2 + intensity * 6)));
       ctx.fillStyle = boostMode

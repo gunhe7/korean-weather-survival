@@ -271,6 +271,29 @@ window.RUN_DATA = (function () {
       desc: '빨간 스카프를 두른 활기찬 강아지 러너! 비가 내릴 때마다 5초간 신나게 무적 질주로 구간을 돌파합니다.',
       tag: '비가 내릴 때마다 5초 무적 질주',
       colors: { top: '#fff6eb', outer: '#c97b42', pants: '#e53935', shoes: '#b06430', hat: null }
+    },
+    {
+      id: 'pengi',
+      name: '펭이',
+      tier: '빙판 질주 · 파괴',
+      icon: '',
+      spriteKey: 'pengi_idle_0',
+      animSkin: 'pengi',
+      animFrames: 4,
+      runFrames: 4,
+      avatar: 'assets/chars/port_pengi.png?v=20261121hd190',
+      auraType: 'pengi',
+      price: 20000,
+      gemPrice: 300,
+      baseHp: 5,
+      goldMult: 1.16,
+      scoreMult: 1.24,
+      iceSlideSmash: true,
+      passiveName: '빙판 배 슬라이드',
+      passiveDesc: '빙판길에서 슬라이드를 누르면 모든 날씨 효과를 무시하고 빠른 속도로 장애물을 파괴합니다!',
+      desc: '파란 털모자와 목도리를 두른 씩씩한 꼬마 펭귄! 빙판길에서 슬라이드를 유지하면 날씨 영향을 받지 않고 초고속으로 장애물을 통쾌하게 부숩니다.',
+      tag: '빙판길 슬라이드 시 날씨 면역 · 고속 질주 · 장애물 파괴',
+      colors: { top: '#eaf8ff', outer: '#329dff', pants: '#272a45', shoes: '#ffa724', hat: null }
     }
   ];
 

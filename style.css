@@ -3243,6 +3243,7 @@ input:focus-visible {
 .tier-santa { background: linear-gradient(155deg, #ffbe3b 0%, #d95226 100%); }
 .tier-maskman { background: linear-gradient(155deg, #b87dff 0%, #5b28c9 100%); }
 .tier-puppy { background: linear-gradient(155deg, #ffd47a 0%, #e07638 100%); }
+.tier-pengi { background: linear-gradient(155deg, #82edff 0%, #1d7ff0 100%); }
 
 .brawl-card.locked .brawl-card-stage {
   filter: saturate(0.45) brightness(0.74);
@@ -3759,6 +3760,9 @@ input:focus-visible {
 }
 .bs-home-stage.tier-puppy .bs-spotlight {
   background: radial-gradient(circle, rgba(255, 212, 128, 0.5) 0%, rgba(235, 118, 62, 0.2) 48%, transparent 72%);
+}
+.bs-home-stage.tier-pengi .bs-spotlight {
+  background: radial-gradient(circle, rgba(138, 240, 255, 0.54) 0%, rgba(42, 152, 255, 0.22) 48%, transparent 72%);
 }
 
 @keyframes bsGlowPulse {
@@ -19620,7 +19624,8 @@ body.is-pc-client .ctrl-key-badge {
 .bs-rcard-main.tier-skier,
 .bs-rcard-main.tier-santa,
 .bs-rcard-main.tier-maskman,
-.bs-rcard-main.tier-puppy {
+.bs-rcard-main.tier-puppy,
+.bs-rcard-main.tier-pengi {
   background: radial-gradient(circle at 50% 35%, #5ad6ff 0%, #1994f5 58%, #0e63cf 100%) !important;
 }
 
@@ -19643,7 +19648,8 @@ body.is-pc-client .ctrl-key-badge {
 .bs-char-arena.tier-skier,
 .bs-char-arena.tier-santa,
 .bs-char-arena.tier-maskman,
-.bs-char-arena.tier-puppy {
+.bs-char-arena.tier-puppy,
+.bs-char-arena.tier-pengi {
   background: radial-gradient(ellipse 68% 72% at 50% 48%, #ffd859 0%, #eb7a10 42%, #852b06 80%, #360f03 100%) !important;
 }
 
@@ -19654,7 +19660,8 @@ body.is-pc-client .ctrl-key-badge {
 .bs-char-arena.tier-skier .bs-char-ribbon,
 .bs-char-arena.tier-santa .bs-char-ribbon,
 .bs-char-arena.tier-maskman .bs-char-ribbon,
-.bs-char-arena.tier-puppy .bs-char-ribbon {
+.bs-char-arena.tier-puppy .bs-char-ribbon,
+.bs-char-arena.tier-pengi .bs-char-ribbon {
   background: linear-gradient(180deg, #48ccff 0%, #157de8 100%) !important;
 }
 
@@ -19873,7 +19880,8 @@ body.is-pc-client .ctrl-key-badge {
 .bs-rcard-main.tier-skier,
 .bs-rcard-main.tier-santa,
 .bs-rcard-main.tier-maskman,
-.bs-rcard-main.tier-puppy {
+.bs-rcard-main.tier-puppy,
+.bs-rcard-main.tier-pengi {
   background:
     radial-gradient(ellipse 82% 68% at 50% 42%, #72e0ff 0%, #2496f5 46%, #0e4db5 84%, #082d73 100%) !important;
 }

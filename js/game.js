@@ -12029,7 +12029,8 @@
     iced_americano: '3단·스톰프',
     fashionista: '회피 실드',
     mask_master: '상시 마스크',
-    puppy: '우천 5초 질주'
+    puppy: '우천 5초 질주',
+    pengi: '빙판 슬라이드 파괴'
   };
 
   function getCharShortSkill(ch) {
@@ -12039,6 +12040,7 @@
   function getCharSpriteVer(animSkin) {
     if (animSkin === 'maskman') return '20261121hd160';
     if (animSkin === 'puppy') return '20261121hd175';
+    if (animSkin === 'pengi') return '20261121hd190';
     return '20261121hd156';
   }
 
@@ -12376,6 +12378,9 @@
     }
     if (charId === 'puppy') {
       return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="7.2" cy="8.5" r="2.1" fill="#fff5c0" stroke="#2a1400" stroke-width="1.8"/><circle cx="12" cy="6.6" r="2.1" fill="#fff5c0" stroke="#2a1400" stroke-width="1.8"/><circle cx="16.8" cy="8.5" r="2.1" fill="#fff5c0" stroke="#2a1400" stroke-width="1.8"/><path d="M7.4 15.2c0-2.4 2-4.2 4.6-4.2s4.6 1.8 4.6 4.2c0 1.9-1.4 3.2-3.2 3.2-.6 0-1-.2-1.4-.2s-.8.2-1.4.2c-1.8 0-3.2-1.3-3.2-3.2z" fill="#fff5c0" stroke="#2a1400" stroke-width="2" stroke-linejoin="round"/></svg>';
+    }
+    if (charId === 'pengi') {
+      return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2L3.8 16.8" stroke="#c8f6ff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="3.4" fill="#ffffff" stroke="#0c3c78" stroke-width="1.8"/></svg>';
     }
     return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.6-3 8.1-7 9.5-4-1.4-7-4.9-7-9.5V6l7-3z" fill="#fff5c0" stroke="#2a1400" stroke-width="2.2" stroke-linejoin="round"/></svg>';
   }
@@ -14196,9 +14201,12 @@
     if (run.isTutorial && run.tut && run.tut.autoSlideTimer > 0) {
       return; // Smoothly finish gliding underneath the tutorial cloud even after a quick mobile tap!
     }
-    if (run.weatherEvent === 'ice_road') {
-      // Ice inertia keeps sliding slightly longer!
-      run.iceSlideInertia = 0.24;
+    const twHazEnd = (run.todayWeather && run.todayWeather.hazards && !(run.clearSkyTimer > 0)) ? run.todayWeather.hazards : null;
+    const isIceNowEnd = run.weatherEvent === 'ice_road' || Boolean(twHazEnd && (twHazEnd.iceActive || twHazEnd.snowActive));
+    if (isIceNowEnd) {
+      const chEnd = getCharDef(run.charId);
+      // Pengi keeps crisp controlled ice-glide inertia; normal runners slide further on ice!
+      run.iceSlideInertia = (chEnd && chEnd.iceSlideSmash) ? 0.16 : 0.24;
     } else {
       run.sliding = false;
     }
@@ -14876,19 +14884,46 @@
     }
 
     // ---- MECHANIC 1: WEATHER-DRIVEN MOVEMENT SPEED & CHARACTER PASSIVES ----
+    const twHazEarly = (run.todayWeather && run.todayWeather.hazards && !(run.clearSkyTimer > 0)) ? run.todayWeather.hazards : null;
+    const isIceRoadNow = run.weatherEvent === 'ice_road' || Boolean(twHazEarly && (twHazEarly.iceActive || twHazEarly.snowActive));
+    const isPengiIceSlide = Boolean(
+      ch && ch.iceSlideSmash &&
+      isIceRoadNow &&
+      run.sliding &&
+      !run.dead && !run.dying
+    );
+    if (run.pengiSlideSfxCd > 0) run.pengiSlideSfxCd = Math.max(0, run.pengiSlideSfxCd - dt);
+    if (isPengiIceSlide && !run.pengiIceSlideActive) {
+      run.iceSlipTimer = 0;
+      if (!(run.pengiSlideSfxCd > 0)) {
+        run.pengiSlideSfxCd = 1.25;
+        SFX.speedBoost();
+        haptic(12);
+        Renderer.spawnPickupEffect(run.playerX + 14, run.playerY - 14, '#7cf2ff', true);
+        Renderer.spawnFloater('빙판 질주! (날씨 면역 · 파괴)', '#8cf4ff', run.playerX + 16, run.playerY - 46);
+      }
+    }
+    run.pengiIceSlideActive = isPengiIceSlide;
+
     const feverBoost = run.feverTimer > 0 ? 1.36 : (run.speedBoostTimer > 0 ? 1.32 : 1.0);
-    const boostScoreMult = run.speedBoostTimer > 0 ? 1.5 : 1.0;
+    const boostScoreMult = run.speedBoostTimer > 0 ? 1.5 : (isPengiIceSlide ? 1.35 : 1.0);
     let weatherSpeedMult = (run.todayWeather && run.todayWeather.speedMult) ? run.todayWeather.speedMult : 1.0;
     let iceScoreBonus = 1.0;
-    if (run.umbrellaOn) weatherSpeedMult *= 0.84; // Umbrella air drag slows runner!
-    if (run.weatherEvent === 'flood' && !run.onPlatform && run.playerY >= Renderer.GROUND_Y - 2 && run.feverTimer <= 0 && run.speedBoostTimer <= 0) {
-      weatherSpeedMult *= ch.floodResist ? 0.92 : 0.72; // 우비 소년 mitigates flood drag!
-    }
-    if (run.weatherEvent === 'ice_road' && run.sliding) {
-      weatherSpeedMult *= 1.38; // Fast slippery ice slide!
-    }
-    if (run.weatherEvent === 'gust' && run.sliding) {
-      weatherSpeedMult *= 1.12; // Aerodynamic crouch cuts headwind!
+    if (isPengiIceSlide) {
+      // Pengi ignores all weather slowdowns/drags and rockets forward on icy roads!
+      weatherSpeedMult = Math.max(1.0, weatherSpeedMult) * 1.62;
+      run.iceSlipTimer = 0;
+    } else {
+      if (run.umbrellaOn) weatherSpeedMult *= 0.84; // Umbrella air drag slows runner!
+      if (run.weatherEvent === 'flood' && !run.onPlatform && run.playerY >= Renderer.GROUND_Y - 2 && run.feverTimer <= 0 && run.speedBoostTimer <= 0) {
+        weatherSpeedMult *= ch.floodResist ? 0.92 : 0.72; // 우비 소년 mitigates flood drag!
+      }
+      if (run.weatherEvent === 'ice_road' && run.sliding) {
+        weatherSpeedMult *= 1.38; // Fast slippery ice slide!
+      }
+      if (run.weatherEvent === 'gust' && run.sliding) {
+        weatherSpeedMult *= 1.12; // Aerodynamic crouch cuts headwind!
+      }
     }
 
     run.speed = run.baseSpeed * diff.speedMult * feverBoost * weatherSpeedMult;
@@ -14897,7 +14932,7 @@
     run.score += run.speed * dt * 0.16 * run.scoreMult * diff.scoreMult * boostScoreMult;
 
     // Gust Headwind Horizontal Push-Back vs Slide Push-Forward!
-    if (run.weatherEvent === 'gust' && run.feverTimer <= 0 && run.speedBoostTimer <= 0) {
+    if (run.weatherEvent === 'gust' && run.feverTimer <= 0 && run.speedBoostTimer <= 0 && !isPengiIceSlide) {
       if (run.sliding) {
         run.playerX = Math.min(run.basePlayerX + 10, run.playerX + 72 * dt);
       } else if (run.playerY < run.currentFloorY - 2) {
@@ -14958,7 +14993,7 @@
         run.squashY = 0.84;
         Renderer.spawnLandDust(run.playerX, floorY);
         SFX.land();
-        if (run.weatherEvent === 'ice_road' && !landedPlatform) {
+        if (run.weatherEvent === 'ice_road' && !landedPlatform && !isPengiIceSlide) {
           run.iceSlipTimer = 0.28; // Slippery landing on winter ice!
         }
         // Consume 130ms Jump Input Buffer on exact frame-1 landing!
@@ -15048,7 +15083,7 @@
       }
     }
 
-    if (run.feverTimer <= 0 && run.speedBoostTimer <= 0 && !run.isTutorial) {
+    if (run.feverTimer <= 0 && run.speedBoostTimer <= 0 && !isPengiIceSlide && !run.isTutorial) {
       // 1. Rain without Umbrella for set duration -> -1 Heart!
       if (isRainingNow && !run.umbrellaOn) {
         run.rainExposeTimer += dt;
@@ -15172,7 +15207,7 @@
         car.x -= (run.speed + 250) * dt;
         if (!car.checked && car.x <= run.playerX + 18 && car.x + 70 >= run.playerX) {
           car.checked = true;
-          if (run.playerY < Renderer.GROUND_Y - 18 || run.feverTimer > 0 || run.speedBoostTimer > 0 || run.invulnTimer > 0) {
+          if (run.playerY < Renderer.GROUND_Y - 18 || run.feverTimer > 0 || run.speedBoostTimer > 0 || isPengiIceSlide || run.invulnTimer > 0) {
             if (run.invulnTimer <= 0) {
               run.score += 130;
               SFX.guard();
@@ -15221,7 +15256,7 @@
         atk.y += (targetY - atk.y) * Math.min(1, dt * 7);
         if (!atk.checked && atk.x <= run.playerX + 26) {
           atk.checked = true;
-          if (run.feverTimer > 0 || run.speedBoostTimer > 0) {
+          if (run.feverTimer > 0 || run.speedBoostTimer > 0 || isPengiIceSlide) {
             const isFev = run.feverTimer > 0;
             atk.phase = 'deflected';
             atk.deflectTimer = 0.55;
@@ -15230,7 +15265,7 @@
             run.score += Math.round(250 * run.scoreMult);
             SFX.guard();
             Renderer.spawnPickupEffect(run.playerX + 14, run.playerY - 30, isFev ? '#ffe866' : '#66f2ff', true);
-            Renderer.spawnFloater(isFev ? '피버! 코로나 격파 +250' : '질주! 코로나 격파 +250', isFev ? '#ffe866' : '#66f2ff', run.playerX + 14, run.playerY - 50);
+            Renderer.spawnFloater(isFev ? '피버! 코로나 격파 +250' : (isPengiIceSlide ? '빙판 질주! 코로나 격파 +250' : '질주! 코로나 격파 +250'), isFev ? '#ffe866' : '#66f2ff', run.playerX + 14, run.playerY - 50);
           } else if (ch && ch.alwaysMask && !run.isTutorial) {
             const bonusPts = 200;
             atk.phase = 'deflected';
@@ -15484,7 +15519,7 @@
           const hasMore = curIdx < totalCnt;
           run.hailEffects = run.hailEffects || [];
 
-          if (run.feverTimer > 0 || run.speedBoostTimer > 0) {
+          if (run.feverTimer > 0 || run.speedBoostTimer > 0 || isPengiIceSlide) {
             const isFev = run.feverTimer > 0;
             run.hailEffects.push({
               phase: 'deflected', x: hitX, y: hitY,
@@ -15494,7 +15529,7 @@
             run.score += Math.round(200 * run.scoreMult);
             SFX.hailBlock();
             Renderer.spawnPickupEffect(hitX, hitY, isFev ? '#ffe866' : '#66f2ff', true);
-            Renderer.spawnFloater(isFev ? `피버! 우박 격파${seqTag} +200` : `질주! 우박 격파${seqTag} +200`, isFev ? '#ffe866' : '#66f2ff', hitX, hitY - 16);
+            Renderer.spawnFloater(isFev ? `피버! 우박 격파${seqTag} +200` : (isPengiIceSlide ? `빙판 질주! 우박 격파${seqTag} +200` : `질주! 우박 격파${seqTag} +200`), isFev ? '#ffe866' : '#66f2ff', hitX, hitY - 16);
             spawnNextHailInVolley(hAtk, true);
           } else if (run.umbrellaOn && run.umbrellaParryTimer > 0) {
             const isPerfect = run.umbrellaParryTimer >= 1.1;
@@ -15856,7 +15891,9 @@
       // For higher slide-under aerial obstacles, standing upper-body hitbox still catches non-sliding players cleanly while sliding clears effortlessly!
       const hitPBox = (!run.sliding && ob.lane === 'air')
         ? { x: pBox.x, y: run.playerY - 44, w: pBox.w, h: 40 }
-        : pBox;
+        : ((isPengiIceSlide && ob.lane !== 'air')
+          ? { x: run.playerX - 6, y: run.playerY - 22, w: 22, h: 20 }
+          : pBox);
       const overlap =
         !isHarmlessTelegraph &&
         hitPBox.x < oBox.x + oBox.w &&
@@ -15865,13 +15902,27 @@
         hitPBox.y + hitPBox.h > oBox.y;
 
       if (overlap) {
-        if (run.feverTimer > 0 || run.speedBoostTimer > 0) {
+        if (run.feverTimer > 0 || run.speedBoostTimer > 0 || isPengiIceSlide) {
           run.obstacles.splice(i, 1);
-          const bonusPts = run.feverTimer > 0 ? 150 : 120;
+          const bonusPts = run.feverTimer > 0 ? 150 : (isPengiIceSlide ? 130 : 120);
           run.score += Math.round(bonusPts * run.scoreMult);
           SFX.guard();
-          Renderer.spawnPickupEffect(ob.x + ob.w / 2, ob.y + ob.h / 2, run.feverTimer > 0 ? '#ffe866' : '#59e8ff', false);
-          Renderer.spawnFloater(run.feverTimer > 0 ? '돌파 +150!' : '스피드 돌파 +120!', run.feverTimer > 0 ? '#ffe866' : '#6ef2ff', ob.x, ob.y);
+          if (isPengiIceSlide && run.feverTimer <= 0) {
+            triggerCameraShake(3.2, 0.11);
+            haptic(10);
+          }
+          Renderer.spawnPickupEffect(
+            ob.x + ob.w / 2,
+            ob.y + ob.h / 2,
+            run.feverTimer > 0 ? '#ffe866' : (isPengiIceSlide ? '#8cf4ff' : '#59e8ff'),
+            isPengiIceSlide
+          );
+          Renderer.spawnFloater(
+            run.feverTimer > 0 ? '돌파 +150!' : (isPengiIceSlide ? '빙판 파괴 +130!' : '스피드 돌파 +120!'),
+            run.feverTimer > 0 ? '#ffe866' : (isPengiIceSlide ? '#8cf4ff' : '#6ef2ff'),
+            ob.x,
+            ob.y
+          );
           continue;
         } else if (run.invulnTimer <= 0) {
           handleObstacleHit(ob, ch);
