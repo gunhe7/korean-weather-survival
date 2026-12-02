@@ -1598,8 +1598,8 @@
       quote: '"네온 신호 연결 완료! 빛보다 빠른 속도로 도시의 빗속을 돌파한다."'
     },
     cyber_violet_legendary: {
-      teaser: '보랏빛 전류가 시공을 깨운다...',
-      quote: '"바이올렛 전류가 깨어나는 순간, 어떤 한파도 나를 멈출 수 없다!"'
+      teaser: '보랏빛 수정의 빛이 미지의 길을 밝힌다...',
+      quote: '"크리스탈의 빛을 따라 어떤 악천후도 돌파하는 전설의 헌터가 나타났다!"'
     },
     catgirl_hoodie: {
       teaser: '신화의 별빛이 부드럽게 내려앉는다...',
@@ -12039,6 +12039,7 @@
   }
 
   function getCharSpriteVer(animSkin) {
+    if (animSkin === 'hades' || animSkin === 'cyber_violet') return '20261121hd195';
     if (animSkin === 'catgirl') return '20261121hd194';
     if (animSkin === 'blue' || animSkin === 'skier' || animSkin === 'santa') return '20261121hd193';
     if (animSkin === 'yellow' || animSkin === 'maskman' || animSkin === 'hanbok') return '20261121hd192';
@@ -12934,7 +12935,7 @@
           <div class="gacha-side-title">기상 소환</div>
           <button type="button" class="gacha-banner-thumb active" data-gaction="stay">
             <span class="gacha-pickup-tag">기상특보</span>
-            <img src="assets/chars/port_hades.png?v=${ASSET_VER}" alt="사계절 기상 소환" class="gacha-thumb-art" />
+            <img src="assets/chars/port_hades.png?v=${getCharSpriteVer('hades')}" alt="사계절 기상 소환" class="gacha-thumb-art" />
             <div class="gacha-thumb-txt">
               <strong>사계절 스킨 뽑기</strong>
               <span>봄·여름·가을·겨울</span>
@@ -13049,9 +13050,9 @@
               <img src="assets/chars/hades_aura_0.png?v=${ASSET_VER}" alt="" class="gc-art-aura" />
               <img src="assets/chars/port_thunder.png?v=${ASSET_VER}" alt="" class="gc-art-side left-far" />
               <img src="assets/chars/port_catgirl.png?v=${getCharSpriteVer('catgirl')}" alt="" class="gc-art-side left" />
-              <img src="assets/chars/port_hades.png?v=${ASSET_VER}" alt="" class="gc-art-center" />
+              <img src="assets/chars/port_hades.png?v=${getCharSpriteVer('hades')}" alt="" class="gc-art-center" />
               <img src="assets/chars/port_cyber_cyan.png?v=${ASSET_VER}" alt="" class="gc-art-side right" />
-              <img src="assets/chars/port_cyber_violet.png?v=${ASSET_VER}" alt="" class="gc-art-side right-far" />
+              <img src="assets/chars/port_cyber_violet.png?v=${getCharSpriteVer('cyber_violet')}" alt="" class="gc-art-side right-far" />
             </div>
           </div>
 

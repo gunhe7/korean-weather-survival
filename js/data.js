@@ -351,7 +351,7 @@ window.RUN_DATA = (function () {
     runChestDropWeights: { wood: 56, silver: 27, gold: 13, diamond: 4 }
   };
 
-  // 26종 수집형 스킨 (희귀 20종 · 전설 3종: 썬더, 사이버 시안, 사이버 바이올렛 · 신화 3종: 화이트 냥이 후드, 명계의 군주 하데스, 얼음황제!)
+  // 26종 수집형 스킨 (희귀 20종 · 전설 3종: 썬더, 사이버 시안, 크리스탈 헌터 · 신화 3종: 화이트 냥이 후드, 명계의 군주 하데스, 얼음황제!)
   const SKINS = [
     // 희귀 (20) — 의상 색상만 변경(피부·눈·머리색 원본 유지!)
     { id: 'mint_rain',        name: '민트 우비',       rarity: 'rare', charId: 'umbrella_master', filter: 'none', customAvatar: 'assets/chars/skin_port_mint_rain.png?v=20261121hd192',        outfitColor: { mode: 'yellow',  h: 158, s: 0.76, lm: 1.02 }, glow: '#5ef5c8', trail: ['#5ef5c8', '#ffffff'] },
@@ -405,17 +405,17 @@ window.RUN_DATA = (function () {
     },
     {
       id: 'cyber_violet_legendary',
-      name: '사이버 바이올렛',
+      name: '크리스탈 헌터',
       rarity: 'legendary',
       charId: 'long_padding',
       filter: 'none',
       customAnimSkin: 'cyber_violet',
       customAnimFrames: 4,
-      customRunFrames: 8,
-      customAvatar: 'assets/chars/port_cyber_violet.png?v=20261121hd156',
+      customRunFrames: 4,
+      customAvatar: 'assets/chars/port_cyber_violet.png?v=20261121hd195',
       glow: '#c975ff',
       trail: ['#d98cff', '#8e38ff', '#ffffff'],
-      desc: '8프레임 전용 풀애니메이션(달리기·점프·슬라이드) & 사이버 바이올렛 망토 전설 스킨!'
+      desc: '전용 4프레임 풀애니메이션(달리기·점프·슬라이드) & 보랏빛 수정 고글·망토 전설 스킨!'
     },
     // 신화 스페셜 스킨 (스킨 뽑기 · 마일리지 300 교환!)
     {
@@ -447,9 +447,9 @@ window.RUN_DATA = (function () {
       charId: 'umbrella_master',
       filter: 'none',
       customAnimSkin: 'hades',
-      customAnimFrames: 3,
+      customAnimFrames: 4,
       customRunFrames: 4,
-      customAvatar: 'assets/chars/port_hades.png?v=20261121hd156',
+      customAvatar: 'assets/chars/port_hades.png?v=20261121hd195',
       customUmbrella: 'hades_umbrella',
       customMask: 'hades_mask',
       customShieldPrefix: 'hades_shield',
