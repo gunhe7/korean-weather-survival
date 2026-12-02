@@ -29,9 +29,9 @@ window.RunRenderer = (function () {
   // Stable static sprite version keeps unchanged PNGs 100% cached across code deploys!
   const SPRITE_VER = '20261121hd56';
   const CHAR_SHEET_SKINS = [
-    { id: 'yellow', frames: 4, runFrames: 4, ver: '20261121hd191' },
+    { id: 'yellow', frames: 4, runFrames: 4, ver: '20261121hd192' },
     { id: 'blue', frames: 3, runFrames: 8, ver: '20261121hd156' },
-    { id: 'hanbok', frames: 3, runFrames: 8, ver: '20261121hd156' },
+    { id: 'hanbok', frames: 4, runFrames: 4, ver: '20261121hd192' },
     { id: 'skier', frames: 4, runFrames: 8, ver: '20261121hd156' },
     { id: 'santa', frames: 4, runFrames: 8, ver: '20261121hd156' },
     { id: 'ice_emperor', frames: 4, runFrames: 8, ver: '20261121hd156' },
@@ -40,7 +40,7 @@ window.RunRenderer = (function () {
     { id: 'cyber_violet', frames: 4, runFrames: 8, ver: '20261121hd156' },
     { id: 'catgirl', frames: 4, runFrames: 8, ver: '20261121hd156' },
     { id: 'hades', frames: 3, runFrames: 4, ver: '20261121hd156' },
-    { id: 'maskman', frames: 4, runFrames: 4, ver: '20261121hd191' },
+    { id: 'maskman', frames: 4, runFrames: 4, ver: '20261121hd192' },
     { id: 'puppy', frames: 4, runFrames: 4, ver: '20261121hd175' },
     { id: 'pengi', frames: 4, runFrames: 4, ver: '20261121hd190' }
   ];
