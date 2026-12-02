@@ -36408,6 +36408,104 @@ body.is-pc-client .ctrl-key-badge {
   }
 }
 
+/* =========================================================================
+   SEASON PASS MISSION CARDS FULL-TEXT READABILITY FIX (v20261121hd208)
+   Spacious 2-column grid + zero title ellipsis truncation on desktop/mobile
+   ========================================================================= */
+.sp-missions-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 9px !important;
+}
+
+.sp-mission-card {
+  padding: 9px 11px !important;
+  gap: 9px !important;
+  border: 2.6px solid #050a17 !important;
+  box-shadow: 0 3.5px 0 #050a17 !important;
+}
+
+.sp-mission-top {
+  align-items: center;
+  gap: 6px;
+}
+
+.sp-mission-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.sp-mission-title {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  word-break: keep-all;
+  line-height: 1.24;
+  font-size: 12.5px;
+}
+
+.sp-mission-gold-tag {
+  padding: 1.5px 5px;
+  font-size: 9px;
+}
+
+.sp-mission-xp {
+  font-size: 10px;
+  padding: 2px 7px;
+  align-self: flex-start;
+}
+
+.sp-mission-btn {
+  padding: 6px 10px;
+  font-size: 11px;
+  min-width: 74px;
+}
+
+@media (max-height: 540px), (max-width: 900px) {
+  .sp-missions-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .sp-mission-card {
+    padding: 7px 8px !important;
+    gap: 7px !important;
+  }
+  .sp-mission-ico {
+    width: 32px !important;
+    height: 32px !important;
+  }
+  .sp-mission-ico .ui-ico,
+  .sp-mission-ico img {
+    width: 21px !important;
+    height: 21px !important;
+  }
+  .sp-mission-title {
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+  }
+  .sp-mission-xp {
+    font-size: 9.5px !important;
+    padding: 1.5px 6px !important;
+  }
+  .sp-mission-prog {
+    font-size: 9.5px !important;
+  }
+  .sp-mission-btn {
+    padding: 5px 8px !important;
+    font-size: 10px !important;
+    min-width: 64px !important;
+  }
+}
+
+@media (max-width: 580px) {
+  .sp-missions-list {
+    grid-template-columns: 1fr !important;
+  }
+}
+
 
 
 
