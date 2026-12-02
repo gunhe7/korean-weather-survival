@@ -457,7 +457,9 @@
         claimedFree: {},
         claimedGold: {},
         bonusClaimed: 0,
-        dailyMissions: { date: today, progress: { runs: 0, dist: 0, coins: 0, jumps: 0, dodges: 0 }, claimed: {} }
+        dailyMissions: { date: today, progress: { runs: 0, dist: 0, coins: 0, jumps: 0, dodges: 0 }, claimed: {} },
+        weeklyMissions: { week, progress: { runs: 0, dist: 0, coins: 0, dodges: 0, year2Runs: 0, compWins: 0 }, claimed: {} },
+        goldMissions: { week, progress: { dist: 0, dodges: 0, fevers: 0, smashed: 0, compWins: 0, bestScoreWeek: 0 }, claimed: {} }
       },
       weeklyRank: { weekKey: week, bestScore: 0, bestDist: 0, bestYear: 1, history: {}, claimedWeeks: [] },
       dailyWeatherRank: { dateKey: getKstDateKey(), bestScore: 0, bestDist: 0, bestYear: 1, cityName: '서울', weatherTag: '' },
@@ -635,6 +637,8 @@
       seasonPass: (() => {
         const sp = raw.seasonPass && typeof raw.seasonPass === 'object' ? raw.seasonPass : {};
         const spDm = sp.dailyMissions && sp.dailyMissions.date === today ? sp.dailyMissions : def.seasonPass.dailyMissions;
+        const spWm = sp.weeklyMissions && sp.weeklyMissions.week === week ? sp.weeklyMissions : def.seasonPass.weeklyMissions;
+        const spGm = sp.goldMissions && sp.goldMissions.week === week ? sp.goldMissions : def.seasonPass.goldMissions;
         return {
           seasonId: 's1',
           xp: clampSaveInt(sp.xp, 0, 1000000, 0),
@@ -646,6 +650,16 @@
             date: today,
             progress: { runs: 0, dist: 0, coins: 0, jumps: 0, dodges: 0, ...(spDm.progress || {}) },
             claimed: { ...(spDm.claimed || {}) }
+          },
+          weeklyMissions: {
+            week,
+            progress: { runs: 0, dist: 0, coins: 0, dodges: 0, year2Runs: 0, compWins: 0, ...(spWm.progress || {}) },
+            claimed: { ...(spWm.claimed || {}) }
+          },
+          goldMissions: {
+            week,
+            progress: { dist: 0, dodges: 0, fevers: 0, smashed: 0, compWins: 0, bestScoreWeek: 0, ...(spGm.progress || {}) },
+            claimed: { ...(spGm.claimed || {}) }
           }
         };
       })(),
@@ -1405,6 +1419,18 @@
     spMissionDot: document.getElementById('sp-mission-dot'),
     spRewardsPane: document.getElementById('sp-rewards-pane'),
     spMissionsPane: document.getElementById('sp-missions-pane'),
+    btnSpMsubDaily: document.getElementById('btn-sp-msub-daily'),
+    btnSpMsubWeekly: document.getElementById('btn-sp-msub-weekly'),
+    btnSpMsubGold: document.getElementById('btn-sp-msub-gold'),
+    spMsubDotDaily: document.getElementById('sp-msub-dot-daily'),
+    spMsubDotWeekly: document.getElementById('sp-msub-dot-weekly'),
+    spMsubDotGold: document.getElementById('sp-msub-dot-gold'),
+    btnSpMissionClaimAll: document.getElementById('btn-sp-mission-claim-all'),
+    spMissionsBanner: document.getElementById('sp-missions-banner'),
+    spGoldMissionUpsell: document.getElementById('sp-gold-mission-upsell'),
+    spGoldUpsellTitle: document.getElementById('sp-gold-upsell-title'),
+    spGoldUpsellSub: document.getElementById('sp-gold-upsell-sub'),
+    btnSpGoldUpsellBuy: document.getElementById('btn-sp-gold-upsell-buy'),
     spMissionsList: document.getElementById('sp-missions-list'),
     spTrack: document.getElementById('sp-track'),
     spSkipOverlay: document.getElementById('sp-skip-overlay'),
@@ -3647,11 +3673,13 @@
 
   // ===================== BRAWL STARS STYLE SEASON PASS ENGINE =====================
   let currentSpTab = 'rewards';
+  let currentSpMissionSubtab = 'daily';
 
   function ensureSeasonPass() {
     const sInfo = DATA.getGameSeasonInfo ? DATA.getGameSeasonInfo() : { seasonId: 's1' };
     const activeSeasonId = sInfo.seasonId || 's1';
     const today = getTodayKey();
+    const curWeek = getWeekKey();
     if (!save.seasonPass || typeof save.seasonPass !== 'object' || save.seasonPass.seasonId !== activeSeasonId) {
       save.seasonPass = {
         seasonId: activeSeasonId,
@@ -3660,7 +3688,9 @@
         claimedFree: {},
         claimedGold: {},
         bonusClaimed: 0,
-        dailyMissions: { date: today, progress: { runs: 0, dist: 0, coins: 0, jumps: 0, dodges: 0 }, claimed: {} }
+        dailyMissions: { date: today, progress: { runs: 0, dist: 0, coins: 0, jumps: 0, dodges: 0 }, claimed: {} },
+        weeklyMissions: { week: curWeek, progress: { runs: 0, dist: 0, coins: 0, dodges: 0, year2Runs: 0, compWins: 0 }, claimed: {} },
+        goldMissions: { week: curWeek, progress: { dist: 0, dodges: 0, fevers: 0, smashed: 0, compWins: 0, bestScoreWeek: 0 }, claimed: {} }
       };
     }
     const sp = save.seasonPass;
@@ -3676,10 +3706,42 @@
       sp.dailyMissions.progress = { runs: 0, dist: 0, coins: 0, jumps: 0, dodges: 0, ...(sp.dailyMissions.progress || {}) };
       if (!sp.dailyMissions.claimed || typeof sp.dailyMissions.claimed !== 'object') sp.dailyMissions.claimed = {};
     }
+    if (!sp.weeklyMissions || typeof sp.weeklyMissions !== 'object' || sp.weeklyMissions.week !== curWeek) {
+      sp.weeklyMissions = {
+        week: curWeek,
+        progress: { runs: 0, dist: 0, coins: 0, dodges: 0, year2Runs: 0, compWins: 0 },
+        claimed: {}
+      };
+    } else {
+      sp.weeklyMissions.progress = { runs: 0, dist: 0, coins: 0, dodges: 0, year2Runs: 0, compWins: 0, ...(sp.weeklyMissions.progress || {}) };
+      if (!sp.weeklyMissions.claimed || typeof sp.weeklyMissions.claimed !== 'object') sp.weeklyMissions.claimed = {};
+    }
+    if (!sp.goldMissions || typeof sp.goldMissions !== 'object' || sp.goldMissions.week !== curWeek) {
+      sp.goldMissions = {
+        week: curWeek,
+        progress: { dist: 0, dodges: 0, fevers: 0, smashed: 0, compWins: 0, bestScoreWeek: 0 },
+        claimed: {}
+      };
+    } else {
+      sp.goldMissions.progress = { dist: 0, dodges: 0, fevers: 0, smashed: 0, compWins: 0, bestScoreWeek: 0, ...(sp.goldMissions.progress || {}) };
+      if (!sp.goldMissions.claimed || typeof sp.goldMissions.claimed !== 'object') sp.goldMissions.claimed = {};
+    }
     sp.xp = Math.max(0, Math.floor(Number(sp.xp) || 0));
     sp.bonusClaimed = Math.max(0, Math.floor(Number(sp.bonusClaimed) || 0));
     sp.goldUnlocked = Boolean(sp.goldUnlocked);
     return sp;
+  }
+
+  function getPassMissionBucket(sp, scope) {
+    if (scope === 'weekly') return sp.weeklyMissions;
+    if (scope === 'gold') return sp.goldMissions;
+    return sp.dailyMissions;
+  }
+
+  function getPassMissionList(scope) {
+    if (scope === 'weekly') return DATA.PASS_WEEKLY_MISSIONS || [];
+    if (scope === 'gold') return DATA.PASS_GOLD_MISSIONS || [];
+    return DATA.PASS_DAILY_MISSIONS || [];
   }
 
   function getClaimablePassDailyMissions() {
@@ -3689,29 +3751,95 @@
     return (DATA.PASS_DAILY_MISSIONS || []).filter((m) => Math.floor(prog[m.metric] || 0) >= m.target && !claimed[m.id]);
   }
 
+  function getClaimablePassWeeklyMissions() {
+    const sp = ensureSeasonPass();
+    const prog = (sp.weeklyMissions && sp.weeklyMissions.progress) || {};
+    const claimed = (sp.weeklyMissions && sp.weeklyMissions.claimed) || {};
+    return (DATA.PASS_WEEKLY_MISSIONS || []).filter((m) => Math.floor(prog[m.metric] || 0) >= m.target && !claimed[m.id]);
+  }
+
+  function getClaimablePassGoldMissions(ignoreLock = false) {
+    const sp = ensureSeasonPass();
+    if (!ignoreLock && !sp.goldUnlocked) return [];
+    const prog = (sp.goldMissions && sp.goldMissions.progress) || {};
+    const claimed = (sp.goldMissions && sp.goldMissions.claimed) || {};
+    return (DATA.PASS_GOLD_MISSIONS || []).filter((m) => Math.floor(prog[m.metric] || 0) >= m.target && !claimed[m.id]);
+  }
+
+  function getAllClaimablePassMissions() {
+    return [
+      ...getClaimablePassDailyMissions(),
+      ...getClaimablePassWeeklyMissions(),
+      ...getClaimablePassGoldMissions(false)
+    ];
+  }
+
   let pendingSpSkip = null;
 
-  function claimPassDailyMission(mission) {
+  function claimPassMission(scope, mission) {
     if (!mission) return;
     const sp = ensureSeasonPass();
-    const prog = (sp.dailyMissions && sp.dailyMissions.progress) || {};
-    const claimed = (sp.dailyMissions && sp.dailyMissions.claimed) || {};
+    if (scope === 'gold' && !sp.goldUnlocked) {
+      openGoldPassPurchase();
+      return;
+    }
+    const bucket = getPassMissionBucket(sp, scope);
+    if (!bucket) return;
+    const prog = bucket.progress || {};
+    const claimed = bucket.claimed || {};
     if (claimed[mission.id]) return;
     if (Math.floor(prog[mission.metric] || 0) < mission.target) return;
     const prevBonus = getSeasonPassProgress().bonusEarned;
-    sp.dailyMissions.claimed[mission.id] = true;
+    bucket.claimed[mission.id] = true;
     const xpGain = addSeasonPassXp(mission.xp || 100);
     const afterProg = getSeasonPassProgress();
+    const scopeLabel = scope === 'gold' ? '골드 전용 미션' : (scope === 'weekly' ? '주간 패스 미션' : '일일 패스 미션');
     SFX.reward();
     persistSave(true);
     refreshAllMenus();
     if (afterProg.bonusEarned > prevBonus) {
-      showToast(`패스 미션 완료! +${xpGain} XP (보너스 다이아 상자 달성!)`);
+      showToast(`${scopeLabel} 완료! +${xpGain} XP (보너스 다이아 상자 달성!)`);
     } else if (afterProg.isMax) {
-      showToast(`패스 미션 완료! 보너스 +${xpGain} XP (${afterProg.bonusCurXp}/${afterProg.bonusXpStep})`);
+      showToast(`${scopeLabel} 완료! 보너스 +${xpGain} XP (${afterProg.bonusCurXp}/${afterProg.bonusXpStep})`);
     } else {
-      showToast(`패스 미션 완료! 시즌 패스 +${xpGain} XP 획득`);
+      showToast(`${scopeLabel} 완료! 시즌 패스 +${xpGain} XP 획득`);
     }
+  }
+
+  function claimAllPassMissions(scope) {
+    const sp = ensureSeasonPass();
+    if (scope === 'gold' && !sp.goldUnlocked) {
+      openGoldPassPurchase();
+      return;
+    }
+    const readyList = scope === 'weekly'
+      ? getClaimablePassWeeklyMissions()
+      : (scope === 'gold' ? getClaimablePassGoldMissions(false) : getClaimablePassDailyMissions());
+    if (!readyList.length) return;
+    const bucket = getPassMissionBucket(sp, scope);
+    const prevBonus = getSeasonPassProgress().bonusEarned;
+    let totalXp = 0;
+    readyList.forEach((m) => {
+      if (!bucket.claimed[m.id]) {
+        bucket.claimed[m.id] = true;
+        totalXp += addSeasonPassXp(m.xp || 100);
+      }
+    });
+    if (totalXp <= 0) return;
+    const afterProg = getSeasonPassProgress();
+    const scopeLabel = scope === 'gold' ? '골드 전용 미션' : (scope === 'weekly' ? '주간 패스 미션' : '일일 패스 미션');
+    SFX.reward();
+    persistSave(true);
+    refreshAllMenus();
+    if (afterProg.bonusEarned > prevBonus) {
+      showToast(`${scopeLabel} ${readyList.length}개 수령! +${totalXp.toLocaleString('ko-KR')} XP (보너스 다이아 상자 달성!)`);
+    } else {
+      showToast(`${scopeLabel} ${readyList.length}개 일괄 수령! 시즌 패스 +${totalXp.toLocaleString('ko-KR')} XP`);
+    }
+  }
+
+  function claimPassDailyMission(mission) {
+    claimPassMission('daily', mission);
   }
 
   function getSeasonPassProgress() {
@@ -3981,7 +4109,7 @@
     const sp = ensureSeasonPass();
     const prog = getSeasonPassProgress();
     const unclaimed = getUnclaimedSeasonPassRewards();
-    const readyMissions = getClaimablePassDailyMissions();
+    const readyMissions = getAllClaimablePassMissions();
     const totalReady = unclaimed.length + prog.bonusClaimable + readyMissions.length;
     if (el.homePassFill) el.homePassFill.style.width = `${prog.pct.toFixed(1)}%`;
     if (el.homePassLv) {
@@ -4004,9 +4132,16 @@
     const sp = ensureSeasonPass();
     const prog = getSeasonPassProgress();
     const unclaimed = getUnclaimedSeasonPassRewards();
-    const readyMissions = getClaimablePassDailyMissions();
+    const readyDaily = getClaimablePassDailyMissions();
+    const readyWeekly = getClaimablePassWeeklyMissions();
+    const readyGold = getClaimablePassGoldMissions(false);
+    const completedLockedGold = sp.goldUnlocked ? [] : getClaimablePassGoldMissions(true);
+    const readyMissions = [...readyDaily, ...readyWeekly, ...readyGold];
     const totalClaimable = unclaimed.length + prog.bonusClaimable;
     currentSpTab = currentSpTab === 'missions' ? 'missions' : 'rewards';
+    if (currentSpMissionSubtab !== 'daily' && currentSpMissionSubtab !== 'weekly' && currentSpMissionSubtab !== 'gold') {
+      currentSpMissionSubtab = 'daily';
+    }
 
     if (el.btnSpTabRewards) {
       el.btnSpTabRewards.classList.toggle('active', currentSpTab === 'rewards');
@@ -4051,24 +4186,101 @@
     if (el.btnBuyGoldPass) el.btnBuyGoldPass.classList.toggle('hidden', sp.goldUnlocked);
     if (el.spGoldActivePill) el.spGoldActivePill.classList.toggle('hidden', !sp.goldUnlocked);
 
+    const subtabButtons = [
+      { key: 'daily', btn: el.btnSpMsubDaily, dot: el.spMsubDotDaily, count: readyDaily.length },
+      { key: 'weekly', btn: el.btnSpMsubWeekly, dot: el.spMsubDotWeekly, count: readyWeekly.length },
+      { key: 'gold', btn: el.btnSpMsubGold, dot: el.spMsubDotGold, count: readyGold.length }
+    ];
+    subtabButtons.forEach(({ key, btn, dot, count }) => {
+      if (btn) {
+        const isAct = currentSpMissionSubtab === key;
+        btn.classList.toggle('active', isAct);
+        btn.setAttribute('aria-selected', String(isAct));
+      }
+      if (dot) {
+        dot.classList.toggle('hidden', count <= 0);
+        dot.textContent = count > 9 ? '9+' : String(count);
+      }
+    });
+
+    const activeScope = currentSpMissionSubtab;
+    const isGoldScope = activeScope === 'gold';
+    const isWeeklyScope = activeScope === 'weekly';
+    const activeReadyList = isWeeklyScope ? readyWeekly : (isGoldScope ? readyGold : readyDaily);
+
+    if (el.btnSpMissionClaimAll) {
+      const canBatch = activeReadyList.length >= 2;
+      el.btnSpMissionClaimAll.classList.toggle('hidden', !canBatch);
+      if (canBatch) {
+        const batchXp = activeReadyList.reduce((acc, m) => acc + (m.xp || 0), 0);
+        el.btnSpMissionClaimAll.textContent = `모두 받기 (+${batchXp.toLocaleString('ko-KR')} XP)`;
+      }
+    }
+
+    if (el.spMissionsBanner) {
+      el.spMissionsBanner.classList.toggle('weekly-mode', isWeeklyScope);
+      el.spMissionsBanner.classList.toggle('gold-mode', isGoldScope);
+      if (isGoldScope) {
+        el.spMissionsBanner.textContent = '매주 월요일 00시 초기화 · 골드 패스 전용 주간 미션 6종 완료 시 주간 최대 +2,400 XP 추가 획득!';
+      } else if (isWeeklyScope) {
+        el.spMissionsBanner.textContent = '매주 월요일 00시 초기화 · 주간 미션 6종 완료 시 주간 최대 +1,550 XP 획득 (무료·골드 모두 수령 가능)';
+      } else {
+        el.spMissionsBanner.textContent = '매일 00시 초기화 · 일일 미션 5종 완료 시 하루 최대 +550 XP 획득 (80티어 완료 후 500 XP마다 다이아 상자)';
+      }
+    }
+
+    if (el.spGoldMissionUpsell) {
+      const showUpsell = isGoldScope && !sp.goldUnlocked;
+      el.spGoldMissionUpsell.classList.toggle('hidden', !showUpsell);
+      if (showUpsell) {
+        const lockedCount = completedLockedGold.length;
+        if (lockedCount > 0) {
+          const lockedXp = completedLockedGold.reduce((acc, m) => acc + (m.xp || 0), 0);
+          if (el.spGoldUpsellTitle) {
+            el.spGoldUpsellTitle.textContent = `완료된 골드 미션 ${lockedCount}개 대기 중 (+${lockedXp.toLocaleString('ko-KR')} XP)`;
+          }
+          if (el.spGoldUpsellSub) {
+            el.spGoldUpsellSub.textContent = '골드 패스를 활성화하면 완료한 전용 미션 XP를 지금 바로 수령할 수 있습니다.';
+          }
+        } else {
+          if (el.spGoldUpsellTitle) el.spGoldUpsellTitle.textContent = '골드 패스 전용 주간 미션';
+          if (el.spGoldUpsellSub) {
+            el.spGoldUpsellSub.textContent = '진행도는 지금도 누적되며, 골드 패스 활성화 시 주간 최대 +2,400 XP를 즉시 수령할 수 있습니다.';
+          }
+        }
+      }
+    }
+
     if (el.spMissionsList) {
       el.spMissionsList.innerHTML = '';
-      const dm = (sp && sp.dailyMissions) || { progress: {}, claimed: {} };
-      const mProg = dm.progress || {};
-      const mClaimed = dm.claimed || {};
-      (DATA.PASS_DAILY_MISSIONS || []).forEach((m) => {
-        const cur = Math.min(m.target, Math.floor(mProg[m.metric] || 0));
-        const pct = Math.min(100, (cur / m.target) * 100);
-        const isDone = cur >= m.target;
-        const isClaimed = Boolean(mClaimed[m.id]);
+      const bucket = getPassMissionBucket(sp, activeScope) || { progress: {}, claimed: {} };
+      const mProg = bucket.progress || {};
+      const mClaimed = bucket.claimed || {};
+      const goldLocked = isGoldScope && !sp.goldUnlocked;
+      const orderedMissions = getPassMissionList(activeScope)
+        .map((m, idx) => {
+          const cur = Math.min(m.target, Math.floor(mProg[m.metric] || 0));
+          const isDone = cur >= m.target;
+          const isClaimed = Boolean(mClaimed[m.id]);
+          const rank = isClaimed ? 2 : (isDone ? 0 : 1);
+          return { m, idx, cur, isDone, isClaimed, rank };
+        })
+        .sort((a, b) => (a.rank - b.rank) || (a.idx - b.idx));
 
+      orderedMissions.forEach(({ m, cur, isDone, isClaimed }) => {
+        const pct = Math.min(100, (cur / m.target) * 100);
         const card = document.createElement('div');
-        card.className = `sp-mission-card${isClaimed ? ' claimed' : (isDone ? ' ready' : '')}`;
+        const scopeCls = isGoldScope ? ' gold-exclusive' : (isWeeklyScope ? ' weekly-mission' : '');
+        const stateCls = isClaimed ? ' claimed' : (isDone ? (goldLocked ? ' gold-locked-done' : ' ready') : '');
+        card.className = `sp-mission-card${scopeCls}${stateCls}`;
+        const goldTagHtml = isGoldScope
+          ? `<span class="sp-mission-gold-tag">${uiIcon('crown', 'xs', 'sp-gold-tag-ico')}<span>GOLD</span></span>`
+          : '';
         card.innerHTML = `
           <div class="sp-mission-ico" aria-hidden="true">${uiIcon(m.iconKey || 'm_play', 'md')}</div>
           <div class="sp-mission-body">
             <div class="sp-mission-top">
-              <span class="sp-mission-title">${m.title}</span>
+              <span class="sp-mission-title-wrap">${goldTagHtml}<span class="sp-mission-title">${m.title}</span></span>
               <span class="sp-mission-xp">+${m.xp} XP</span>
             </div>
             <div class="sp-mission-bar-row">
@@ -4083,10 +4295,18 @@
           btn.className = 'sp-mission-btn done';
           btn.innerHTML = `${uiIcon('check', 'xs', 'sp-btn-ico')}<span>수령 완료</span>`;
           btn.disabled = true;
-        } else if (isDone) {
+        } else if (isDone && !goldLocked) {
           btn.className = 'sp-mission-btn ready';
           btn.textContent = `+${m.xp} XP 받기`;
-          btn.onclick = () => claimPassDailyMission(m);
+          btn.onclick = () => claimPassMission(activeScope, m);
+        } else if (isDone && goldLocked) {
+          btn.className = 'sp-mission-btn gold-lock-ready';
+          btn.innerHTML = `${uiIcon('crown', 'xs', 'sp-btn-ico')}<span>골드 활성화</span>`;
+          btn.onclick = () => openGoldPassPurchase();
+        } else if (goldLocked) {
+          btn.className = 'sp-mission-btn gold-lock';
+          btn.innerHTML = `${uiIcon('crown', 'xs', 'sp-btn-ico')}<span>골드 전용</span>`;
+          btn.onclick = () => openGoldPassPurchase();
         } else {
           btn.className = 'sp-mission-btn locked';
           btn.textContent = '진행 중';
@@ -5168,6 +5388,18 @@
     ['runs', 'dist', 'coins', 'jumps', 'dodges'].forEach((k) => {
       mergedSpProgress[k] = Math.max(Number((cSpDm.progress && cSpDm.progress[k]) || 0), Number((lSpDm.progress && lSpDm.progress[k]) || 0));
     });
+    const cSpWm = (cSp.weeklyMissions && cSp.weeklyMissions.week === curWk) ? cSp.weeklyMissions : { week: curWk, progress: {}, claimed: {} };
+    const lSpWm = (lSp.weeklyMissions && lSp.weeklyMissions.week === curWk) ? lSp.weeklyMissions : { week: curWk, progress: {}, claimed: {} };
+    const mergedSpWkProgress = { runs: 0, dist: 0, coins: 0, dodges: 0, year2Runs: 0, compWins: 0 };
+    ['runs', 'dist', 'coins', 'dodges', 'year2Runs', 'compWins'].forEach((k) => {
+      mergedSpWkProgress[k] = Math.max(Number((cSpWm.progress && cSpWm.progress[k]) || 0), Number((lSpWm.progress && lSpWm.progress[k]) || 0));
+    });
+    const cSpGm = (cSp.goldMissions && cSp.goldMissions.week === curWk) ? cSp.goldMissions : { week: curWk, progress: {}, claimed: {} };
+    const lSpGm = (lSp.goldMissions && lSp.goldMissions.week === curWk) ? lSp.goldMissions : { week: curWk, progress: {}, claimed: {} };
+    const mergedSpGoldProgress = { dist: 0, dodges: 0, fevers: 0, smashed: 0, compWins: 0, bestScoreWeek: 0 };
+    ['dist', 'dodges', 'fevers', 'smashed', 'compWins', 'bestScoreWeek'].forEach((k) => {
+      mergedSpGoldProgress[k] = Math.max(Number((cSpGm.progress && cSpGm.progress[k]) || 0), Number((lSpGm.progress && lSpGm.progress[k]) || 0));
+    });
     const mergedSeasonPass = {
       seasonId: 's1',
       xp: Math.max(Number(cSp.xp) || 0, Number(lSp.xp) || 0),
@@ -5179,6 +5411,16 @@
         date: todayKey,
         progress: mergedSpProgress,
         claimed: { ...(cSpDm.claimed || {}), ...(lSpDm.claimed || {}) }
+      },
+      weeklyMissions: {
+        week: curWk,
+        progress: mergedSpWkProgress,
+        claimed: { ...(cSpWm.claimed || {}), ...(lSpWm.claimed || {}) }
+      },
+      goldMissions: {
+        week: curWk,
+        progress: mergedSpGoldProgress,
+        claimed: { ...(cSpGm.claimed || {}), ...(lSpGm.claimed || {}) }
       }
     };
 
@@ -6255,7 +6497,7 @@
     if (el.iapPackName) el.iapPackName.textContent = pack.name;
     if (el.iapPackGems) {
       el.iapPackGems.innerHTML = pack.isGoldPass
-        ? `${uiIcon('crown', 'sm')} 골드 패스 활성화 + 즉시 3티어(300 XP) · 무지개 프리즘 닉네임 · 최종 신화 스킨 [얼음황제]`
+        ? `${uiIcon('crown', 'sm')} 골드 패스 활성화 + 즉시 3티어(300 XP) · 골드 전용 주간 미션 · 무지개 프리즘 닉네임 · 최종 신화 스킨 [얼음황제]`
         : `+${pack.gems.toLocaleString('ko-KR')} ${uiIcon('gem', 'sm')} 즉시 지급`;
     }
     if (el.iapPackPrice) el.iapPackPrice.textContent = `₩${pack.krwPrice.toLocaleString('ko-KR')}`;
@@ -6301,7 +6543,7 @@
     if (el.iapOverlay) el.iapOverlay.classList.add('hidden');
     refreshAllMenus();
     if (pack.isGoldPass) {
-      showToast('시즌 1 골드 패스 활성화 완료 (+300 XP · 무지개 프리즘 닉네임 해금)');
+      showToast('시즌 1 골드 패스 활성화 완료 (+300 XP · 골드 전용 미션 · 무지개 닉네임 해금)');
     } else {
       showToast(`${pack.name} (₩${pack.krwPrice.toLocaleString('ko-KR')}) 결제 완료 (+${pack.gems.toLocaleString('ko-KR')} 보석 지급)`);
     }
@@ -10503,8 +10745,16 @@
       }
       ensureTodayMissions();
       save.weeklyMissions.progress.compWins = (save.weeklyMissions.progress.compWins || 0) + 1;
+      const spComp = ensureSeasonPass();
+      spComp.weeklyMissions.progress.compWins = (spComp.weeklyMissions.progress.compWins || 0) + 1;
+      spComp.goldMissions.progress.compWins = (spComp.goldMissions.progress.compWins || 0) + 1;
     } else if (outcome === 'loss') {
       save.compWinStreak = 0;
+    }
+    const spScoreRef = ensureSeasonPass();
+    const matchScoreInt = Math.max(0, Math.floor(m.myScore || 0));
+    if (matchScoreInt > (spScoreRef.goldMissions.progress.bestScoreWeek || 0)) {
+      spScoreRef.goldMissions.progress.bestScoreWeek = matchScoreInt;
     }
     if ((m.myScore || 0) > (save.compBestScore || 0)) save.compBestScore = m.myScore || 0;
     save.gold += totalGold;
@@ -13564,6 +13814,25 @@
     dmProg.coins = (dmProg.coins || 0) + coins;
     dmProg.jumps = (dmProg.jumps || 0) + jumps;
     dmProg.dodges = (dmProg.dodges || 0) + dodges;
+    if (!run.isTutorial) {
+      const wmProg = sp.weeklyMissions.progress;
+      wmProg.runs = (wmProg.runs || 0) + 1;
+      wmProg.dist = (wmProg.dist || 0) + dist;
+      wmProg.coins = (wmProg.coins || 0) + coins;
+      wmProg.dodges = (wmProg.dodges || 0) + dodges;
+      if ((run.year || 1) >= 2) {
+        wmProg.year2Runs = (wmProg.year2Runs || 0) + 1;
+      }
+      const gmProg = sp.goldMissions.progress;
+      gmProg.dist = (gmProg.dist || 0) + dist;
+      gmProg.dodges = (gmProg.dodges || 0) + dodges;
+      gmProg.fevers = (gmProg.fevers || 0) + (run.feverCount || 0);
+      gmProg.smashed = (gmProg.smashed || 0) + (run.smashedCount || 0);
+      const runScoreInt = Math.max(0, Math.floor(run.score || 0));
+      if (runScoreInt > (gmProg.bestScoreWeek || 0)) {
+        gmProg.bestScoreWeek = runScoreInt;
+      }
+    }
     persistSave();
   }
 
@@ -17114,8 +17383,36 @@
         if (currentSpTab === 'missions') return;
         SFX.click();
         currentSpTab = 'missions';
+        const curReady = currentSpMissionSubtab === 'weekly'
+          ? getClaimablePassWeeklyMissions().length
+          : (currentSpMissionSubtab === 'gold' ? getClaimablePassGoldMissions(false).length : getClaimablePassDailyMissions().length);
+        if (curReady === 0) {
+          if (getClaimablePassDailyMissions().length > 0) currentSpMissionSubtab = 'daily';
+          else if (getClaimablePassWeeklyMissions().length > 0) currentSpMissionSubtab = 'weekly';
+          else if (getClaimablePassGoldMissions(false).length > 0) currentSpMissionSubtab = 'gold';
+        }
         renderSeasonPassModal();
       });
+    }
+    const bindSpMissionSubtab = (btnEl, subKey) => {
+      if (!btnEl) return;
+      btnEl.addEventListener('click', () => {
+        if (currentSpMissionSubtab === subKey) return;
+        SFX.click();
+        currentSpMissionSubtab = subKey;
+        renderSeasonPassModal();
+      });
+    };
+    bindSpMissionSubtab(el.btnSpMsubDaily, 'daily');
+    bindSpMissionSubtab(el.btnSpMsubWeekly, 'weekly');
+    bindSpMissionSubtab(el.btnSpMsubGold, 'gold');
+    if (el.btnSpMissionClaimAll) {
+      el.btnSpMissionClaimAll.addEventListener('click', () => {
+        claimAllPassMissions(currentSpMissionSubtab);
+      });
+    }
+    if (el.btnSpGoldUpsellBuy) {
+      el.btnSpGoldUpsellBuy.addEventListener('click', openGoldPassPurchase);
     }
     if (el.btnBuyGoldPass) {
       el.btnBuyGoldPass.addEventListener('click', openGoldPassPurchase);

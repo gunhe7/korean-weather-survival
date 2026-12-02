@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd202" />
+  <link rel="stylesheet" href="style.css?v=20261121hd203" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -1963,7 +1963,7 @@
           <div class="sp-subtabs" role="tablist" aria-label="시즌 패스 보기">
             <button id="btn-sp-tab-rewards" class="sp-subtab active" type="button" role="tab" aria-selected="true">패스 보상</button>
             <button id="btn-sp-tab-missions" class="sp-subtab" type="button" role="tab" aria-selected="false">
-              <span>일일 미션</span>
+              <span>패스 미션</span>
               <span id="sp-mission-dot" class="sp-tab-dot hidden" aria-hidden="true">!</span>
             </button>
           </div>
@@ -2019,7 +2019,35 @@
         </div>
 
         <div id="sp-missions-pane" class="sp-missions-pane hidden">
-          <div class="sp-missions-banner">매일 00시 초기화 · 미션 완료 후 버튼을 눌러 패스 XP를 획득하세요. (80티어 완료 후 500 XP마다 다이아 상자 지급)</div>
+          <div class="sp-missions-toolbar">
+            <div class="sp-mission-subtabs" role="tablist" aria-label="시즌 패스 미션 분류">
+              <button id="btn-sp-msub-daily" class="sp-msub-btn active" type="button" role="tab" aria-selected="true">
+                <span>일일 미션</span>
+                <span id="sp-msub-dot-daily" class="sp-tab-dot hidden" aria-hidden="true">0</span>
+              </button>
+              <button id="btn-sp-msub-weekly" class="sp-msub-btn" type="button" role="tab" aria-selected="false">
+                <span>주간 미션</span>
+                <span id="sp-msub-dot-weekly" class="sp-tab-dot hidden" aria-hidden="true">0</span>
+              </button>
+              <button id="btn-sp-msub-gold" class="sp-msub-btn gold" type="button" role="tab" aria-selected="false">
+                <img src="assets/icons/ico_crown.svg?v=20261121hd156" alt="" class="sp-msub-ico" />
+                <span>골드 전용</span>
+                <span id="sp-msub-dot-gold" class="sp-tab-dot hidden" aria-hidden="true">0</span>
+              </button>
+            </div>
+            <button id="btn-sp-mission-claim-all" class="sp-mission-claim-all hidden" type="button">모두 받기</button>
+          </div>
+          <div id="sp-missions-banner" class="sp-missions-banner">매일 00시 초기화 · 미션 완료 후 버튼을 눌러 패스 XP를 획득하세요. (80티어 완료 후 500 XP마다 다이아 상자 지급)</div>
+          <div id="sp-gold-mission-upsell" class="sp-gold-upsell hidden">
+            <div class="sp-gold-upsell-copy">
+              <img src="assets/icons/ico_crown.svg?v=20261121hd156" alt="" class="sp-gold-upsell-ico" />
+              <div class="sp-gold-upsell-txt">
+                <strong id="sp-gold-upsell-title">골드 패스 전용 주간 미션</strong>
+                <span id="sp-gold-upsell-sub">진행도는 지금도 누적되며, 골드 패스 활성화 시 주간 최대 +2,400 XP를 즉시 수령할 수 있습니다.</span>
+              </div>
+            </div>
+            <button id="btn-sp-gold-upsell-buy" class="sp-gold-upsell-btn" type="button">골드 패스 활성화</button>
+          </div>
           <div id="sp-missions-list" class="sp-missions-list"></div>
         </div>
       </div>
@@ -2554,22 +2582,22 @@
   <!-- Official Firebase Auth SDK (Google Real OAuth) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="js/data.js?v=20261121hd200"></script>
+  <script src="js/data.js?v=20261121hd203"></script>
   <script src="js/ui-icons.js?v=20261121hd168"></script>
   <script src="js/weather-live.js?v=20261121hd175"></script>
   <script src="js/audio.js?v=20261121hd186"></script>
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/online.js?v=20261121hd200"></script>
   <script src="js/renderer.js?v=20261121hd202"></script>
-  <script src="js/game.js?v=20261121hd201"></script>
+  <script src="js/game.js?v=20261121hd203"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd202') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd202');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd203') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd203');
         } catch {}
         swReloading = true;
         location.reload();

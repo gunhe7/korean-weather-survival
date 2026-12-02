@@ -1170,6 +1170,26 @@ window.RUN_DATA = (function () {
     { id: 'pm_dodges_15', metric: 'dodges', title: '장애물 15회 회피', iconKey: 'm_dodge', target: 15, unit: '회', xp: 150 }
   ];
 
+  // 시즌 패스 전용 주간 미션 (매주 월요일 00시 초기화 · 무료/골드 패스 모두 수령 가능 · 총 +1,550 XP/주)
+  const PASS_WEEKLY_MISSIONS = [
+    { id: 'pw_runs_12', metric: 'runs', title: '주간 생존 도전 12회 플레이', iconKey: 'm_play', target: 12, unit: '회', xp: 200 },
+    { id: 'pw_dist_5000', metric: 'dist', title: '주간 누적 5,000m 달리기', iconKey: 'm_dist', target: 5000, unit: 'm', xp: 250 },
+    { id: 'pw_coins_250', metric: 'coins', title: '주간 코인 250개 모으기', iconKey: 'coin', target: 250, unit: '개', xp: 200 },
+    { id: 'pw_dodges_120', metric: 'dodges', title: '주간 장애물 120회 회피', iconKey: 'm_dodge', target: 120, unit: '회', xp: 250 },
+    { id: 'pw_year2_3', metric: 'year2Runs', title: '2년차 이상 생존 3회 달성', iconKey: 'umbrella', target: 3, unit: '회', xp: 300 },
+    { id: 'pw_comp_3', metric: 'compWins', title: '주간 경쟁전 3승 달성', iconKey: 'trophy', target: 3, unit: '승', xp: 350 }
+  ];
+
+  // 골드 패스 전용 주간 미션 (매주 월요일 00시 초기화 · 진행도는 상시 누적, 골드 패스 보유 시 수령 가능 · 총 +2,400 XP/주)
+  const PASS_GOLD_MISSIONS = [
+    { id: 'pg_dist_8000', metric: 'dist', title: '주간 누적 8,000m 질주', iconKey: 'm_dist', target: 8000, unit: 'm', xp: 350, goldOnly: true },
+    { id: 'pg_dodges_220', metric: 'dodges', title: '주간 장애물 220회 완벽 회피', iconKey: 'm_dodge', target: 220, unit: '회', xp: 350, goldOnly: true },
+    { id: 'pg_fevers_8', metric: 'fevers', title: '피버 모드 8회 발동', iconKey: 'crown', target: 8, unit: '회', xp: 400, goldOnly: true },
+    { id: 'pg_smashed_25', metric: 'smashed', title: '피버로 장애물 25개 격파', iconKey: 'm_jump', target: 25, unit: '개', xp: 400, goldOnly: true },
+    { id: 'pg_comp_5', metric: 'compWins', title: '주간 경쟁전 5승 달성', iconKey: 'trophy', target: 5, unit: '승', xp: 450, goldOnly: true },
+    { id: 'pg_score_30k', metric: 'bestScoreWeek', title: '단일 최고 점수 30,000점 돌파', iconKey: 'gem', target: 30000, unit: '점', xp: 450, goldOnly: true }
+  ];
+
   function isPassSkinReleased(sk, nowMs = Date.now()) {
     if (!sk || !sk.seasonExclusive) return true;
     const curS = getGameSeasonInfo(nowMs);
@@ -1223,6 +1243,8 @@ window.RUN_DATA = (function () {
     GEM_PACKS,
     SEASON_PASS,
     PASS_DAILY_MISSIONS,
+    PASS_WEEKLY_MISSIONS,
+    PASS_GOLD_MISSIONS,
     isPassSkinReleased,
     SEASONS,
     CHARACTERS,

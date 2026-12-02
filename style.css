@@ -34281,6 +34281,342 @@ body.is-pc-client .ctrl-key-badge {
   }
 }
 
+/* =========================================================================
+   SEASON PASS WEEKLY & GOLD PASS EXCLUSIVE MISSIONS UI (v20261121hd203)
+   Smooth glossy Brawl Stars pills, crown badges, and Gold upsell banner
+   ========================================================================= */
+.sp-missions-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.sp-mission-subtabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sp-msub-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 13px;
+  border-radius: 10px;
+  border: 2.5px solid var(--mb-ink);
+  background: var(--mb-sheen-dark), var(--mb-grad-navy);
+  box-shadow: var(--mb-bevel-navy);
+  color: #dbeaff;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+
+.sp-msub-btn:active {
+  transform: translateY(2px);
+  box-shadow: var(--mb-bevel-press);
+}
+
+.sp-msub-btn.active {
+  background: var(--mb-sheen-btn), var(--mb-grad-cyan);
+  box-shadow: var(--mb-bevel-cyan);
+  color: #ffffff;
+  text-shadow: 0 1.5px 0 #071936;
+}
+
+.sp-msub-btn.gold {
+  border-color: var(--mb-ink);
+  color: #ffe48a;
+}
+
+.sp-msub-btn.gold.active {
+  background: var(--mb-sheen-btn), var(--mb-grad-gold);
+  box-shadow: var(--mb-bevel-gold);
+  color: #241000;
+  text-shadow: none;
+}
+
+.sp-msub-ico {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
+.sp-msub-btn .sp-tab-dot {
+  margin-left: 2px;
+}
+
+.sp-mission-claim-all {
+  padding: 6px 13px;
+  border-radius: 10px;
+  border: 2.5px solid var(--mb-ink);
+  background: var(--mb-sheen-btn), var(--mb-grad-green);
+  box-shadow: var(--mb-bevel-green);
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 900;
+  text-shadow: 0 1.5px 0 #083316;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.1s ease;
+}
+
+.sp-mission-claim-all:active {
+  transform: translateY(2px);
+  box-shadow: var(--mb-bevel-press);
+}
+
+.sp-mission-claim-all.hidden {
+  display: none !important;
+}
+
+.sp-missions-banner.weekly-mode {
+  color: #dcd6ff;
+  background: rgba(34, 38, 102, 0.82);
+  border-color: rgba(154, 140, 255, 0.42);
+}
+
+.sp-missions-banner.gold-mode {
+  color: #ffe99c;
+  background: rgba(68, 44, 10, 0.86);
+  border-color: rgba(255, 206, 72, 0.48);
+}
+
+.sp-gold-upsell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 2.5px solid #ffd54a;
+  background: linear-gradient(180deg, rgba(84, 52, 10, 0.94) 0%, rgba(46, 28, 6, 0.96) 100%);
+  box-shadow: 0 3px 0 #071022, inset 0 2px 0 rgba(255, 232, 148, 0.25);
+  flex-shrink: 0;
+}
+
+.sp-gold-upsell.hidden {
+  display: none !important;
+}
+
+.sp-gold-upsell-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.sp-gold-upsell-ico {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.sp-gold-upsell-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sp-gold-upsell-txt strong {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #ffe57a;
+  line-height: 1.25;
+}
+
+.sp-gold-upsell-txt span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f6e4b8;
+  line-height: 1.3;
+}
+
+.sp-gold-upsell-btn {
+  padding: 7px 13px;
+  border-radius: 10px;
+  border: 2.5px solid var(--mb-ink);
+  background: var(--mb-sheen-btn), var(--mb-grad-gold);
+  box-shadow: var(--mb-bevel-gold);
+  color: #241000;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.1s ease;
+}
+
+.sp-gold-upsell-btn:active {
+  transform: translateY(2px);
+  box-shadow: var(--mb-bevel-press);
+}
+
+.sp-mission-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.sp-mission-gold-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1.5px 5px;
+  border-radius: 6px;
+  border: 1.5px solid #071022;
+  background: linear-gradient(180deg, #ffe25a, #f09c00);
+  color: #241000;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.sp-mission-gold-tag .sp-gold-tag-ico {
+  width: 10px !important;
+  height: 10px !important;
+  display: block;
+}
+
+.sp-mission-card.weekly-mission {
+  border-color: #192b5e;
+  background: linear-gradient(180deg, #1b2d69, #101d47);
+}
+
+.sp-mission-card.weekly-mission .sp-mission-xp {
+  background: linear-gradient(180deg, #7be2ff, #2690f5);
+  color: #041833;
+}
+
+.sp-mission-card.weekly-mission .sp-mission-fill {
+  background: linear-gradient(90deg, #5ec4ff, #9b80ff);
+}
+
+.sp-mission-card.weekly-mission.ready {
+  border-color: #5ef89d;
+  background: linear-gradient(180deg, #164940, #0d2b2b);
+}
+
+.sp-mission-card.gold-exclusive {
+  border-color: #d4961a;
+  background: linear-gradient(180deg, #3b2a0e, #241807);
+}
+
+.sp-mission-card.gold-exclusive .sp-mission-ico {
+  background: rgba(54, 34, 6, 0.85);
+  border-color: rgba(255, 206, 74, 0.48);
+}
+
+.sp-mission-card.gold-exclusive .sp-mission-xp {
+  background: linear-gradient(180deg, #ffe359, #f29a00);
+  color: #241000;
+}
+
+.sp-mission-card.gold-exclusive .sp-mission-fill {
+  background: linear-gradient(90deg, #ffba1a, #ffe875);
+}
+
+.sp-mission-card.gold-exclusive .sp-mission-prog {
+  color: #f7d98c;
+}
+
+.sp-mission-card.gold-exclusive.ready {
+  border-color: #ffe055;
+  background: linear-gradient(180deg, #543a0c, #2f1f06);
+  box-shadow: 0 3px 0 #071022, inset 0 2px 0 rgba(255, 232, 138, 0.35);
+}
+
+.sp-mission-card.gold-locked-done {
+  border-color: #ffd147;
+  background: linear-gradient(180deg, #4b340d, #2b1d07);
+}
+
+.sp-mission-btn.ready {
+  border: 2px solid var(--mb-ink);
+  background: var(--mb-sheen-btn), var(--mb-grad-gold);
+  box-shadow: 0 2.5px 0 #050a17, inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -2.5px 0 #c26e00;
+  color: #241000;
+}
+
+.sp-mission-btn.gold-lock-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 2px solid var(--mb-ink);
+  background: var(--mb-sheen-btn), var(--mb-grad-gold);
+  box-shadow: 0 2.5px 0 #050a17, inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -2.5px 0 #c26e00;
+  color: #241000;
+}
+
+.sp-mission-btn.gold-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 2px solid var(--mb-ink);
+  background: linear-gradient(180deg, #523b12, #332308);
+  box-shadow: 0 2px 0 #050a17, inset 0 1.5px 0 rgba(255, 224, 128, 0.25);
+  color: #ffe285;
+}
+
+.sp-mission-btn .sp-btn-ico {
+  width: 12px !important;
+  height: 12px !important;
+  display: block;
+}
+
+@media (max-height: 540px), (max-width: 900px) {
+  .sp-missions-toolbar {
+    gap: 5px;
+  }
+  .sp-msub-btn {
+    padding: 5px 9px;
+    font-size: 11px;
+    border-radius: 8px;
+  }
+  .sp-mission-claim-all {
+    padding: 5px 10px;
+    font-size: 11px;
+    border-radius: 8px;
+  }
+  .sp-gold-upsell {
+    padding: 7px 10px;
+    gap: 8px;
+  }
+  .sp-gold-upsell-ico {
+    width: 22px;
+    height: 22px;
+  }
+  .sp-gold-upsell-txt strong {
+    font-size: 11.5px;
+  }
+  .sp-gold-upsell-txt span {
+    font-size: 10px;
+  }
+  .sp-gold-upsell-btn {
+    padding: 5px 10px;
+    font-size: 10.5px;
+  }
+}
+
 
 
 
