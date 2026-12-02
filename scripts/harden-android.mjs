@@ -157,3 +157,18 @@ if (fs.existsSync(gradlePropsPath)) {
   }
 }
 
+// 7. Add Google's official Maven Central mirror ahead of mavenCentral() to eliminate CI 429 rate limits
+const rootGradlePath = path.join(androidRootDir, 'build.gradle');
+if (fs.existsSync(rootGradlePath)) {
+  let rootGradle = fs.readFileSync(rootGradlePath, 'utf8');
+  const mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/';
+  if (!rootGradle.includes(mirrorUrl)) {
+    rootGradle = rootGradle.replace(
+      /mavenCentral\(\)/g,
+      `maven { url "${mirrorUrl}" }\n        mavenCentral()`
+    );
+    fs.writeFileSync(rootGradlePath, rootGradle, 'utf8');
+    console.log('[harden-android] Added Google Maven Central mirror to android/build.gradle');
+  }
+}
+
