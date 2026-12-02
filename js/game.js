@@ -1380,6 +1380,7 @@
     iapOverlay: document.getElementById('iap-overlay'),
     btnCloseIap: document.getElementById('btn-close-iap'),
     iapBarTitle: document.getElementById('iap-bar-title'),
+    iapGoldTicket: document.getElementById('iap-gold-ticket'),
     iapHeroImg: document.getElementById('iap-hero-img'),
     iapPackName: document.getElementById('iap-pack-name'),
     iapPackGems: document.getElementById('iap-pack-gems'),
@@ -4512,11 +4513,11 @@
       const goldIcon = (DATA.CHESTS && DATA.CHESTS.gold && DATA.CHESTS.gold.icon) || 'assets/ui/chest_gold.png';
       el.spScLootGrid.innerHTML = `
         <div class="sp-sc-loot-pill gem">${uiIcon('gem', 'xs')}<span>보석 <strong>${tot.gems.toLocaleString('ko-KR')}</strong></span></div>
-        <div class="sp-sc-loot-pill ticket">${uiIcon('ticket', 'xs')}<span>뽑기권 <strong>${tot.tickets.toLocaleString('ko-KR')}장</strong></span></div>
-        <div class="sp-sc-loot-pill dia"><img src="${diaIcon}?v=${ASSET_VER}" alt="" class="sp-sc-mini-art" /><span>다이아 상자 <strong>${tot.diamondChests}개</strong></span></div>
-        <div class="sp-sc-loot-pill gchest"><img src="${goldIcon}?v=${ASSET_VER}" alt="" class="sp-sc-mini-art" /><span>골드 상자 <strong>${tot.goldChests}개</strong></span></div>
-        <div class="sp-sc-loot-pill coin">${uiIcon('coin', 'xs')}<span>골드 <strong>${tot.gold.toLocaleString('ko-KR')} G</strong></span></div>
-        <div class="sp-sc-loot-pill skin">${uiIcon('crown', 'xs')}<span>신화 스킨 <strong>얼음황제</strong></span></div>
+        <div class="sp-sc-loot-pill ticket">${uiIcon('ticket', 'xs')}<span>뽑기권 <strong>${tot.tickets.toLocaleString('ko-KR')}</strong></span></div>
+        <div class="sp-sc-loot-pill dia"><img src="${diaIcon}?v=${ASSET_VER}" alt="" class="sp-sc-mini-art" /><span>다이아 <strong>${tot.diamondChests}</strong></span></div>
+        <div class="sp-sc-loot-pill gchest"><img src="${goldIcon}?v=${ASSET_VER}" alt="" class="sp-sc-mini-art" /><span>골드상자 <strong>${tot.goldChests}</strong></span></div>
+        <div class="sp-sc-loot-pill coin">${uiIcon('coin', 'xs')}<span><strong>${tot.gold.toLocaleString('ko-KR')}G</strong></span></div>
+        <div class="sp-sc-loot-pill skin">${uiIcon('crown', 'xs')}<span><strong>얼음황제</strong></span></div>
       `;
       spLootSummaryBuilt = true;
     }
@@ -7016,6 +7017,9 @@
         ? `${uiIcon('crown', 'sm')} 시즌 1 골드 패스 활성화`
         : `${uiIcon('gem', 'sm')} 보석 스토어 결제`;
     }
+    if (el.iapGoldTicket) {
+      el.iapGoldTicket.classList.toggle('hidden', !isGoldPass);
+    }
     if (el.iapHeroImg) {
       el.iapHeroImg.src = isGoldPass
         ? 'assets/chars/port_ice_emperor.png?v=20261121hd196'
@@ -7025,17 +7029,18 @@
     if (el.iapPackName) el.iapPackName.textContent = pack.name;
     if (el.iapPackGems) {
       el.iapPackGems.innerHTML = isGoldPass
-        ? `${uiIcon('crown', 'sm')} <span>80티어 신화 스킨 [얼음황제] &amp; 골드 보상 트랙 전체 해금</span>`
+        ? `${uiIcon('crown', 'sm')} <span>80티어 신화 얼음황제 &amp; 골드 보상 트랙 전체 해금</span>`
         : `+${pack.gems.toLocaleString('ko-KR')} ${uiIcon('gem', 'sm')} 즉시 지급`;
     }
     if (el.iapGoldPerks) {
       el.iapGoldPerks.classList.toggle('hidden', !isGoldPass);
       if (isGoldPass) {
+        const tot = computeGoldPassTotals();
         el.iapGoldPerks.innerHTML = `
           <div class="iap-perk-row">${uiIcon('check', 'xs')}<span>구매 즉시 <strong>+300 XP (3티어 바로 상승)</strong></span></div>
-          <div class="iap-perk-row">${uiIcon('check', 'xs')}<span>골드 패스 전용 주간 미션 <strong>매주 +2,400 XP</strong></span></div>
+          <div class="iap-perk-row">${uiIcon('check', 'xs')}<span>골드 전용 주간 미션 <strong>매주 +2,400 XP</strong></span></div>
           <div class="iap-perk-row">${uiIcon('check', 'xs')}<span>프로필 <strong class="nick-rainbow">무지개 프리즘 닉네임</strong> 해금</span></div>
-          <div class="iap-perk-row">${uiIcon('check', 'xs')}<span>80티어 <strong>신화 스킨 얼음황제</strong> + 보석·다이아 상자 대량 획득</span></div>
+          <div class="iap-perk-row">${uiIcon('check', 'xs')}<span>보석 <strong>${tot.gems.toLocaleString('ko-KR')}</strong> · 뽑기권 <strong>${tot.tickets}장</strong> · 다이아 상자 <strong>${tot.diamondChests}개</strong></span></div>
         `;
       } else {
         el.iapGoldPerks.innerHTML = '';

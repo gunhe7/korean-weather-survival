@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd205" />
+  <link rel="stylesheet" href="style.css?v=20261121hd207" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -1891,16 +1891,21 @@
         </div>
         <div class="modal-body iap-body">
           <div class="iap-showcase">
-            <div class="iap-gem-glow"><img id="iap-hero-img" src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="ui-ico ui-ico-xl" /></div>
+            <div class="iap-hero-visual">
+              <img id="iap-gold-ticket" src="assets/ui/pass_ticket_gold.png?v=20261121hd156" alt="골드 패스 티켓" class="iap-gold-ticket hidden" />
+              <div class="iap-gem-glow"><img id="iap-hero-img" src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="ui-ico ui-ico-xl" /></div>
+            </div>
             <div id="iap-pack-name" class="iap-pack-name">보석 100개</div>
-            <div id="iap-pack-gems" class="iap-pack-gems">+100 <img src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 즉시 지급</div>
-            <div id="iap-gold-perks" class="iap-gold-perks hidden"></div>
             <div id="iap-pack-price" class="iap-pack-price">₩1,000</div>
           </div>
-          <p id="iap-pay-note" class="iap-pay-note">Google Play / App Store 인앱 결제 (100 보석 = ₩1,000)</p>
-          <div class="iap-actions">
-            <button id="btn-iap-cancel" class="item-action-btn locked-chest" type="button">취소</button>
-            <button id="btn-iap-confirm" class="cr-gold-btn iap-buy-btn" type="button">₩1,000 결제하기</button>
+          <div class="iap-details-col">
+            <div id="iap-pack-gems" class="iap-pack-gems">+100 <img src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 즉시 지급</div>
+            <div id="iap-gold-perks" class="iap-gold-perks hidden"></div>
+            <p id="iap-pay-note" class="iap-pay-note">Google Play / App Store 인앱 결제 (100 보석 = ₩1,000)</p>
+            <div class="iap-actions">
+              <button id="btn-iap-cancel" class="item-action-btn locked-chest" type="button">취소</button>
+              <button id="btn-iap-confirm" class="cr-gold-btn iap-buy-btn sp-cta-shine" type="button">₩1,000 결제하기</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1983,15 +1988,18 @@
               <div class="sp-rail-head">
                 <img src="assets/icons/ico_crown.svg?v=20261121hd156" alt="" class="sp-rail-ico" />
                 <span class="sp-rail-label gold">골드 패스</span>
-                <span class="sp-rail-val-badge">10배+ 가치</span>
+                <span class="sp-rail-val-badge">10배+</span>
               </div>
-              <button id="btn-sp-rail-preview" class="sp-rail-hero-btn" type="button" aria-label="신화 스킨 얼음황제 미리보기">
+              <button id="btn-sp-rail-preview" class="sp-rail-hero-btn" type="button" aria-label="골드 패스 티켓 및 신화 얼음황제 미리보기">
                 <span class="sp-rail-hero-glow" aria-hidden="true"></span>
-                <img id="sp-rail-hero-aura" src="assets/chars/ice_emperor_aura_0.png?v=20261121hd196" alt="" class="sp-rail-hero-aura" draggable="false" />
-                <img id="sp-rail-hero-sprite" src="assets/chars/ice_emperor_run_0.png?v=20261121hd196" alt="신화 스킨 얼음황제" class="sp-rail-hero-sprite" draggable="false" />
-                <span class="sp-rail-preview-pill">80티어 미리보기</span>
+                <img src="assets/ui/pass_ticket_gold.png?v=20261121hd156" alt="골드 패스 티켓" class="sp-rail-ticket gold-ticket-hero" draggable="false" />
+                <span class="sp-rail-mini-emperor" aria-hidden="true">
+                  <img id="sp-rail-hero-aura" src="assets/chars/ice_emperor_aura_0.png?v=20261121hd196" alt="" class="sp-rail-hero-aura" draggable="false" />
+                  <img id="sp-rail-hero-sprite" src="assets/chars/ice_emperor_run_0.png?v=20261121hd196" alt="" class="sp-rail-hero-sprite" draggable="false" />
+                </span>
+                <span class="sp-rail-preview-pill">미리보기</span>
               </button>
-              <div class="sp-rail-sub gold">신화 얼음황제 · 전용 주간 미션</div>
+              <div class="sp-rail-sub gold">80티어 신화 얼음황제</div>
               <button id="btn-buy-gold-pass" class="sp-btn-gold sp-cta-shine" type="button">₩9,900 활성화</button>
               <span id="sp-gold-active-pill" class="sp-gold-active-pill hidden">활성화 완료</span>
             </div>
@@ -2063,80 +2071,88 @@
           <div class="sp-sc-stage-col">
             <div class="sp-sc-canvas-card">
               <div class="sp-sc-stage-top">
-                <span class="sp-sc-mythic-pill">MYTHIC · 80티어 최종 보상</span>
+                <span class="sp-sc-mythic-pill">MYTHIC · 80티어</span>
                 <button id="btn-sp-sc-cinematic" class="sp-sc-cinematic-btn" type="button">등장 연출 보기</button>
               </div>
               <canvas id="sp-showcase-canvas" class="sp-showcase-canvas" width="480" height="320"></canvas>
               <div id="sp-sc-mode-caption" class="sp-sc-mode-caption">얼음황제 전용 4프레임 질주 &amp; 절대영도 오라</div>
             </div>
             <div class="sp-sc-controls" role="group" aria-label="신화 스킨 동작 미리보기">
-              <button class="sp-sc-act-btn active" type="button" data-sc-mode="run">질주</button>
-              <button class="sp-sc-act-btn" type="button" data-sc-mode="jump">점프</button>
-              <button class="sp-sc-act-btn" type="button" data-sc-mode="slide">슬라이드</button>
-              <button class="sp-sc-act-btn vfx" type="button" data-sc-mode="umbrella">눈꽃 우산</button>
-              <button class="sp-sc-act-btn vfx" type="button" data-sc-mode="mask">빙결 마스크</button>
-              <button class="sp-sc-act-btn vfx" type="button" data-sc-mode="shield">빙결 보호막</button>
-              <button class="sp-sc-act-btn vfx" type="button" data-sc-mode="booster">혜성 부스터</button>
+              <div class="sp-sc-ctrl-row motion">
+                <button class="sp-sc-act-btn active" type="button" data-sc-mode="run">질주</button>
+                <button class="sp-sc-act-btn" type="button" data-sc-mode="jump">점프</button>
+                <button class="sp-sc-act-btn" type="button" data-sc-mode="slide">슬라이드</button>
+              </div>
+              <div class="sp-sc-ctrl-row vfx">
+                <button class="sp-sc-act-btn vfx" type="button" data-sc-mode="umbrella">눈꽃 우산</button>
+                <button class="sp-sc-act-btn vfx" type="button" data-sc-mode="mask">빙결 마스크</button>
+                <button class="sp-sc-act-btn vfx" type="button" data-sc-mode="shield">빙결 보호막</button>
+                <button class="sp-sc-act-btn vfx" type="button" data-sc-mode="booster">혜성 부스터</button>
+              </div>
             </div>
           </div>
 
           <div class="sp-sc-info-col">
-            <div class="sp-sc-title-block">
-              <div class="sp-sc-eyebrow">시즌 1 골드 패스 한정 · 산타복 전용 신화 스킨</div>
-              <div class="sp-sc-name-row">
-                <h3 class="sp-sc-skin-name">얼음황제</h3>
-                <span class="sp-sc-tier-badge">80티어 확정 지급</span>
-              </div>
-              <p class="sp-sc-quote">"만년설의 냉기가 대지를 얼리리라. 얼음황제의 왕좌 앞에 경배하라!"</p>
-            </div>
-
-            <div class="sp-sc-vfx-strip">
-              <button class="sp-sc-vfx-card" type="button" data-sc-mode="umbrella">
-                <img src="assets/chars/ice_emperor_umbrella.png?v=20261121hd196" alt="눈꽃 우산" />
-                <span>눈꽃 우산</span>
-              </button>
-              <button class="sp-sc-vfx-card" type="button" data-sc-mode="mask">
-                <img src="assets/chars/ice_emperor_mask.png?v=20261121hd196" alt="빙결 마스크" />
-                <span>빙결 마스크</span>
-              </button>
-              <button class="sp-sc-vfx-card" type="button" data-sc-mode="shield">
-                <img src="assets/chars/ice_emperor_shield.png?v=20261121hd196" alt="빙결 보호막" />
-                <span>빙결 보호막</span>
-              </button>
-              <button class="sp-sc-vfx-card" type="button" data-sc-mode="booster">
-                <img src="assets/chars/ice_emperor_booster_0.png?v=20261121hd196" alt="혜성 부스터" />
-                <span>혜성 부스터</span>
-              </button>
-            </div>
-
-            <div class="sp-sc-value-box">
-              <div class="sp-sc-value-head">
-                <span class="sp-sc-value-title">
-                  <img src="assets/icons/ico_crown.svg?v=20261121hd156" alt="" class="sp-sc-crown-ico" />
-                  <span>골드 패스 전체 혜택</span>
-                </span>
-                <span class="sp-sc-value-badge">총 10배+ 가치</span>
-              </div>
-              <div id="sp-sc-loot-grid" class="sp-sc-loot-grid"></div>
-              <div class="sp-sc-perks-list">
-                <div class="sp-sc-perk-item">
-                  <span class="sp-sc-perk-dot"></span>
-                  <span>구매 즉시 <strong>+300 XP (3티어 바로 상승)</strong></span>
+            <div class="sp-sc-info-scroll">
+              <div class="sp-sc-title-block">
+                <div class="sp-sc-name-row">
+                  <div class="sp-sc-name-left">
+                    <h3 class="sp-sc-skin-name">얼음황제</h3>
+                    <span class="sp-sc-char-tag">산타복 신화</span>
+                  </div>
+                  <span class="sp-sc-tier-badge">80티어 확정</span>
                 </div>
-                <div class="sp-sc-perk-item">
-                  <span class="sp-sc-perk-dot"></span>
-                  <span>골드 패스 전용 주간 미션 <strong>매주 +2,400 XP</strong></span>
+                <p class="sp-sc-quote">"만년설의 냉기가 대지를 얼리리라. 얼음황제의 왕좌 앞에 경배하라!"</p>
+              </div>
+
+              <div class="sp-sc-vfx-strip">
+                <button class="sp-sc-vfx-card" type="button" data-sc-mode="umbrella">
+                  <img src="assets/chars/ice_emperor_umbrella.png?v=20261121hd196" alt="눈꽃 우산" />
+                  <span>눈꽃 우산</span>
+                </button>
+                <button class="sp-sc-vfx-card" type="button" data-sc-mode="mask">
+                  <img src="assets/chars/ice_emperor_mask.png?v=20261121hd196" alt="빙결 마스크" />
+                  <span>빙결 마스크</span>
+                </button>
+                <button class="sp-sc-vfx-card" type="button" data-sc-mode="shield">
+                  <img src="assets/chars/ice_emperor_shield.png?v=20261121hd196" alt="빙결 보호막" />
+                  <span>빙결 보호막</span>
+                </button>
+                <button class="sp-sc-vfx-card" type="button" data-sc-mode="booster">
+                  <img src="assets/chars/ice_emperor_booster_0.png?v=20261121hd196" alt="혜성 부스터" />
+                  <span>혜성 부스터</span>
+                </button>
+              </div>
+
+              <div class="sp-sc-value-box">
+                <div class="sp-sc-value-head">
+                  <span class="sp-sc-value-title">
+                    <img src="assets/ui/pass_ticket_gold.png?v=20261121hd156" alt="" class="sp-sc-ticket-ico" />
+                    <span>골드 패스 전체 혜택</span>
+                  </span>
+                  <span class="sp-sc-value-badge">10배+ 가치</span>
                 </div>
-                <div class="sp-sc-perk-item">
-                  <span class="sp-sc-perk-dot"></span>
-                  <span><strong class="nick-rainbow">무지개 프리즘 닉네임</strong> 프로필 해금</span>
+                <div id="sp-sc-loot-grid" class="sp-sc-loot-grid"></div>
+                <div class="sp-sc-perks-list">
+                  <div class="sp-sc-perk-item">
+                    <span class="sp-sc-perk-dot"></span>
+                    <span>구매 즉시 <strong>+300 XP (3티어 상승)</strong></span>
+                  </div>
+                  <div class="sp-sc-perk-item">
+                    <span class="sp-sc-perk-dot"></span>
+                    <span>골드 전용 주간 미션 <strong>매주 +2,400 XP</strong></span>
+                  </div>
+                  <div class="sp-sc-perk-item">
+                    <span class="sp-sc-perk-dot"></span>
+                    <span><strong class="nick-rainbow">무지개 프리즘 닉네임</strong> 해금</span>
+                  </div>
                 </div>
               </div>
             </div>
 
             <div class="sp-sc-cta-bar">
               <button id="btn-sp-sc-buy-gold" class="sp-sc-buy-btn sp-cta-shine" type="button">
-                <img src="assets/icons/ico_crown.svg?v=20261121hd156" alt="" class="sp-sc-btn-ico" />
+                <img src="assets/ui/pass_ticket_gold.png?v=20261121hd156" alt="" class="sp-sc-btn-ticket" />
                 <span>₩9,900 골드 패스 즉시 활성화</span>
               </button>
               <div id="sp-sc-owned-bar" class="sp-sc-owned-bar hidden">
@@ -2688,15 +2704,15 @@
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/online.js?v=20261121hd200"></script>
   <script src="js/renderer.js?v=20261121hd206"></script>
-  <script src="js/game.js?v=20261121hd206"></script>
+  <script src="js/game.js?v=20261121hd207"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd206') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd206');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd207') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd207');
         } catch {}
         swReloading = true;
         location.reload();

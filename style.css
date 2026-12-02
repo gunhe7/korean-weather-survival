@@ -35668,6 +35668,746 @@ body.is-pc-client .ctrl-key-badge {
 .podium-sparkle.sp3 { width: 11px; height: 11px; bottom: 10px; left: -11px; }
 .podium-sparkle.sp4 { width: 12px; height: 12px; bottom: 8px; right: -8px; }
 
+/* =========================================================================
+   BRAWL STARS SEASON PASS REDESIGN & MOBILE ZERO-CLIP FIX (v20261121hd207)
+   Vivid cobalt/gold sunbursts, chunky #050a17 comic outlines, skewed ribbons,
+   restored Gold Pass ticket, 3+4 control grid, and 2-col Gold IAP modal
+   ========================================================================= */
+
+/* 1. Vibrant Brawl Stars Cobalt Sunburst Season Pass Frame */
+#season-pass-overlay .sp-modal {
+  border: 3.2px solid #050a17 !important;
+  background:
+    repeating-conic-gradient(from -10deg at 50% 42%, rgba(255, 255, 255, 0.055) 0deg 15deg, transparent 15deg 30deg),
+    linear-gradient(180deg, #1b56cf 0%, #123c99 58%, #0b276e 100%) !important;
+  box-shadow: 0 22px 54px rgba(3, 9, 26, 0.85), 0 6px 0 #050a17, inset 0 2px 0 rgba(160, 224, 255, 0.35) !important;
+}
+
+.sp-rewards-pane,
+.sp-missions-pane {
+  background:
+    repeating-conic-gradient(from 0deg at 50% 48%, rgba(255, 255, 255, 0.045) 0deg 15deg, transparent 15deg 30deg),
+    linear-gradient(180deg, #1951c4 0%, #0e3282 100%) !important;
+}
+
+.sp-left-rail {
+  flex: 0 0 208px;
+  background: linear-gradient(180deg, #133c96 0%, #0b2460 100%) !important;
+  border-right: 3px solid #050a17 !important;
+}
+
+/* Restored Gold Pass Ticket + Live Ice Emperor Medallion in Brawl Sunburst Card */
+.sp-rail-gold-box {
+  background:
+    repeating-conic-gradient(from 0deg at 50% 45%, rgba(255, 246, 178, 0.14) 0deg 18deg, transparent 18deg 36deg),
+    linear-gradient(180deg, #f09e00 0%, #c96f00 58%, #994a00 100%) !important;
+  border: 3px solid #050a17 !important;
+  box-shadow: 0 4px 0 #050a17, inset 0 2.5px 0 rgba(255, 246, 186, 0.56), inset 0 -3px 0 #6e3100 !important;
+  padding: 6px 8px 7px !important;
+  gap: 3px !important;
+}
+
+.sp-rail-label.gold {
+  color: #ffffff !important;
+  text-shadow: 0 2px 0 #050a17, 0 0 2px #050a17 !important;
+}
+
+.sp-rail-val-badge {
+  transform: skewX(-8deg);
+  background: linear-gradient(180deg, #ff4769, #cc1439) !important;
+  border: 1.8px solid #050a17 !important;
+  padding: 1.5px 6px;
+}
+
+.sp-rail-hero-btn {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 70px;
+  border-radius: 10px;
+  border: 2.5px solid #050a17 !important;
+  background:
+    radial-gradient(circle at 46% 50%, rgba(255, 244, 166, 0.44) 0%, rgba(214, 118, 0, 0.55) 56%, rgba(112, 48, 0, 0.85) 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 245, 190, 0.45), 0 2px 0 #050a17;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 2px 4px;
+}
+
+.sp-rail-ticket.gold-ticket-hero {
+  position: relative;
+  z-index: 2;
+  width: 96px !important;
+  max-width: 78%;
+  height: auto !important;
+  max-height: 62px !important;
+  object-fit: contain;
+  transform: rotate(-5deg) translateX(-10px);
+  filter: drop-shadow(0 4px 4px rgba(5, 10, 23, 0.65));
+  transition: transform 0.16s ease;
+}
+
+.sp-rail-hero-btn:hover .sp-rail-ticket.gold-ticket-hero {
+  transform: rotate(-2deg) translateX(-8px) scale(1.06);
+}
+
+.sp-rail-mini-emperor {
+  position: absolute;
+  right: 5px;
+  bottom: 4px;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2.2px solid #050a17;
+  background: radial-gradient(circle, #5cd8ff 0%, #1d5ed4 68%, #0e2e7a 100%);
+  box-shadow: 0 2px 0 #050a17, inset 0 1.5px 0 rgba(255, 255, 255, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sp-rail-mini-emperor .sp-rail-hero-aura {
+  width: 52px;
+  height: 52px;
+  opacity: 0.85;
+}
+
+.sp-rail-mini-emperor .sp-rail-hero-sprite {
+  width: 38px;
+  height: 38px;
+  margin-bottom: 0;
+  animation: none;
+}
+
+.sp-rail-preview-pill {
+  left: 6px !important;
+  bottom: 4px !important;
+  transform: skewX(-8deg) !important;
+  padding: 1.5px 7px !important;
+  border: 1.8px solid #050a17 !important;
+  background: linear-gradient(180deg, #42baff, #1476e0) !important;
+  font-size: 9px !important;
+  box-shadow: 0 1.5px 0 #050a17;
+}
+
+.sp-rail-sub.gold {
+  color: #fff6c2 !important;
+  text-shadow: 0 1.5px 0 #050a17;
+}
+
+.sp-rail-free-box {
+  background:
+    repeating-conic-gradient(from 0deg at 50% 45%, rgba(255, 255, 255, 0.08) 0deg 18deg, transparent 18deg 36deg),
+    linear-gradient(180deg, #246ee6 0%, #1545ab 100%) !important;
+  border: 3px solid #050a17 !important;
+  box-shadow: 0 4px 0 #050a17, inset 0 2.5px 0 rgba(190, 232, 255, 0.42), inset 0 -3px 0 #0c2b75 !important;
+}
+
+/* Authentic High-Contrast Brawl Pass Gold vs Free Track Cards */
+.sp-card.gold-track {
+  background:
+    linear-gradient(180deg, rgba(255, 240, 166, 0.22) 0%, rgba(255, 240, 166, 0) 38%),
+    linear-gradient(180deg, #b86a00 0%, #7d4100 100%) !important;
+  border: 2.6px solid #050a17 !important;
+  box-shadow: 0 3.5px 0 #050a17, inset 0 2px 0 rgba(255, 234, 146, 0.42), inset 0 -3px 0 #592b00 !important;
+}
+
+.sp-card.free-track {
+  background:
+    linear-gradient(180deg, rgba(168, 224, 255, 0.16) 0%, rgba(168, 224, 255, 0) 36%),
+    linear-gradient(180deg, #245cc4 0%, #153c8c 100%) !important;
+  border: 2.6px solid #050a17 !important;
+  box-shadow: 0 3.5px 0 #050a17, inset 0 2px 0 rgba(166, 222, 255, 0.34), inset 0 -3px 0 #0d2763 !important;
+}
+
+.sp-card.tier-final.gold-track {
+  background:
+    repeating-conic-gradient(from 0deg at 50% 42%, rgba(255, 242, 168, 0.14) 0deg 18deg, transparent 18deg 36deg),
+    linear-gradient(180deg, #e08c00 0%, #7c2aa8 64%, #3c1669 100%) !important;
+  border: 3px solid #ffe45e !important;
+  box-shadow: 0 4px 0 #050a17, inset 0 2px 0 rgba(255, 248, 198, 0.52) !important;
+}
+
+/* 2. Brawl Stars Showcase Tab (#sp-showcase-pane) — Zero Clipping on Mobile */
+.sp-showcase-pane {
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 12px;
+  background:
+    repeating-conic-gradient(from -8deg at 32% 46%, rgba(255, 255, 255, 0.055) 0deg 15deg, transparent 15deg 30deg),
+    linear-gradient(180deg, #1a54cc 0%, #103891 64%, #0b2669 100%) !important;
+}
+
+.sp-sc-stage-col {
+  gap: 6px;
+}
+
+.sp-sc-canvas-card {
+  border: 3px solid #050a17 !important;
+  border-radius: 14px;
+  box-shadow: 0 5px 0 #050a17, inset 0 2px 0 rgba(168, 236, 255, 0.38) !important;
+}
+
+.sp-sc-mythic-pill {
+  transform: skewX(-8deg);
+  border: 2.2px solid #050a17 !important;
+  background: linear-gradient(180deg, #ff4588 0%, #d4165c 100%) !important;
+  box-shadow: 0 2.5px 0 #050a17 !important;
+  padding: 3px 10px;
+}
+
+.sp-sc-cinematic-btn {
+  border: 2.2px solid #050a17 !important;
+  box-shadow: 0 2.5px 0 #050a17, inset 0 2px 0 rgba(255, 255, 255, 0.38) !important;
+}
+
+/* Uniform 3 + 4 Brawl Action Button Grid (Fixes Stretched 7th Button Bug!) */
+.sp-sc-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.sp-sc-ctrl-row {
+  display: grid;
+  gap: 5px;
+}
+
+.sp-sc-ctrl-row.motion {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sp-sc-ctrl-row.vfx {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.sp-sc-act-btn {
+  width: 100%;
+  padding: 6px 4px;
+  border: 2.4px solid #050a17 !important;
+  border-radius: 9px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Right Info Column — Scroll-Safe Inner Wrapper + Pinned Brawl Gold CTA */
+.sp-sc-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 0;
+  overflow: hidden;
+  padding-right: 0;
+}
+
+.sp-sc-info-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #ffd94a rgba(5, 10, 23, 0.35);
+}
+
+.sp-sc-title-block {
+  flex-shrink: 0;
+  padding: 8px 11px;
+  border-radius: 13px;
+  border: 2.8px solid #050a17 !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 42%),
+    linear-gradient(180deg, #2467e0 0%, #1543a3 100%) !important;
+  box-shadow: 0 3.5px 0 #050a17, inset 0 2px 0 rgba(176, 228, 255, 0.42) !important;
+}
+
+.sp-sc-name-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.sp-sc-skin-name {
+  font-size: 20px;
+  color: #ffffff !important;
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  text-shadow: 0 2.5px 0 #050a17, -1px -1px 0 #050a17, 1px -1px 0 #050a17, -1px 1px 0 #050a17, 1px 1px 0 #050a17;
+  filter: none !important;
+}
+
+.sp-sc-char-tag {
+  padding: 2px 7px;
+  border-radius: 7px;
+  border: 1.8px solid #050a17;
+  background: #0d265c;
+  color: #8eeeff;
+  font-size: 10px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.sp-sc-tier-badge {
+  transform: skewX(-8deg);
+  border: 2px solid #050a17 !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-gold) !important;
+  box-shadow: 0 2px 0 #050a17;
+}
+
+.sp-sc-quote {
+  margin-top: 4px;
+  color: #e4f3ff;
+  text-shadow: 0 1px 0 #050a17;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sp-sc-vfx-strip {
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.sp-sc-vfx-card {
+  border: 2.5px solid #050a17 !important;
+  background:
+    var(--mb-sheen-dark),
+    linear-gradient(180deg, #275ecc 0%, #173d94 100%) !important;
+  box-shadow: 0 3px 0 #050a17, inset 0 2px 0 rgba(176, 226, 255, 0.30) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1.2px 0 #050a17;
+}
+
+.sp-sc-vfx-card.active {
+  border-color: #050a17 !important;
+  background: var(--mb-sheen-btn), var(--mb-grad-gold) !important;
+  box-shadow: 0 3px 0 #050a17, inset 0 2px 0 rgba(255, 255, 255, 0.48), inset 0 -3px 0 #c26e00 !important;
+  color: #241000 !important;
+  text-shadow: none !important;
+}
+
+.sp-sc-value-box {
+  flex: 0 0 auto !important;
+  padding: 8px 10px;
+  border-radius: 13px;
+  border: 2.8px solid #050a17 !important;
+  background:
+    repeating-conic-gradient(from 0deg at 88% 18%, rgba(255, 240, 162, 0.10) 0deg 18deg, transparent 18deg 36deg),
+    linear-gradient(180deg, #b86c00 0%, #804400 100%) !important;
+  box-shadow: 0 3.5px 0 #050a17, inset 0 2px 0 rgba(255, 238, 158, 0.46), inset 0 -3px 0 #592c00 !important;
+  gap: 6px;
+}
+
+.sp-sc-value-title {
+  color: #ffffff !important;
+  text-shadow: 0 1.8px 0 #050a17;
+}
+
+.sp-sc-ticket-ico {
+  width: 24px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 2px 2px rgba(5, 10, 23, 0.6));
+}
+
+.sp-sc-value-badge {
+  transform: skewX(-8deg);
+  border: 1.8px solid #050a17 !important;
+  box-shadow: 0 2px 0 #050a17;
+}
+
+/* 3-Column Compact Loot Grid = 2 Clean Rows, Zero Clipping! */
+.sp-sc-loot-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+}
+
+.sp-sc-loot-pill {
+  padding: 4px 5px;
+  border-radius: 8px;
+  border: 1.8px solid #050a17 !important;
+  background: rgba(12, 26, 62, 0.86) !important;
+  color: #e4f2ff;
+  font-size: 10px;
+  gap: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.sp-sc-loot-pill.skin {
+  background: linear-gradient(180deg, #7c24c9, #4f128a) !important;
+  color: #ffe87a !important;
+}
+
+.sp-sc-perks-list {
+  gap: 3px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  border: 1.8px solid #050a17;
+  background: rgba(10, 22, 54, 0.78);
+}
+
+.sp-sc-perk-item {
+  font-size: 10.5px;
+  color: #eef6ff;
+}
+
+.sp-sc-btn-ticket {
+  width: 28px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  transform: rotate(-6deg);
+  filter: drop-shadow(0 2px 2px rgba(5, 10, 23, 0.55));
+}
+
+/* 3. Horizontal 2-Column Brawl Stars Gold Pass Activation Modal (#iap-overlay) */
+#iap-overlay .iap-modal {
+  max-height: 92dvh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+#iap-overlay .iap-body {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+#iap-overlay .iap-details-col {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+#iap-overlay .iap-hero-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+#iap-overlay .iap-gold-ticket.hidden {
+  display: none !important;
+}
+
+#iap-overlay.gold-pass-mode .iap-modal {
+  width: min(670px, 94vw) !important;
+  max-width: 94vw !important;
+  border: 3.2px solid #050a17 !important;
+  background:
+    repeating-conic-gradient(from -8deg at 24% 48%, rgba(255, 255, 255, 0.055) 0deg 16deg, transparent 16deg 32deg),
+    linear-gradient(180deg, #1c58d4 0%, #10378f 100%) !important;
+  box-shadow: 0 20px 50px rgba(3, 9, 26, 0.85), 0 6px 0 #050a17 !important;
+}
+
+#iap-overlay.gold-pass-mode .iap-body {
+  display: grid !important;
+  grid-template-columns: 215px minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+  padding: 12px 14px 14px !important;
+  text-align: left;
+}
+
+#iap-overlay.gold-pass-mode .iap-showcase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 10px;
+  border-radius: 15px;
+  border: 3px solid #050a17 !important;
+  background:
+    repeating-conic-gradient(from 0deg at 50% 44%, rgba(255, 246, 178, 0.18) 0deg 18deg, transparent 18deg 36deg),
+    linear-gradient(180deg, #ffb914 0%, #e07b00 62%, #a85000 100%) !important;
+  box-shadow: 0 4px 0 #050a17, inset 0 2.5px 0 rgba(255, 248, 200, 0.62) !important;
+  text-align: center;
+}
+
+#iap-overlay.gold-pass-mode .iap-hero-visual {
+  position: relative;
+  width: 100%;
+  min-height: 82px;
+  justify-content: center;
+}
+
+#iap-overlay.gold-pass-mode .iap-gold-ticket {
+  width: 104px;
+  height: auto;
+  object-fit: contain;
+  transform: rotate(-8deg) translateX(6px);
+  filter: drop-shadow(0 5px 5px rgba(5, 10, 23, 0.68));
+  z-index: 2;
+}
+
+#iap-overlay.gold-pass-mode .iap-gem-glow {
+  width: 76px;
+  height: 76px;
+  margin: 0 0 0 -16px;
+  border: 2.8px solid #050a17 !important;
+  background: radial-gradient(circle, #6ee2ff 0%, #1c62d6 68%, #0d2b73 100%) !important;
+  box-shadow: 0 3px 0 #050a17, inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  z-index: 3;
+}
+
+#iap-overlay.gold-pass-mode .iap-gold-hero-portrait {
+  width: 66px !important;
+  height: 66px !important;
+}
+
+#iap-overlay.gold-pass-mode .iap-pack-name {
+  margin-top: 2px;
+  font-size: 16.5px;
+  color: #ffffff;
+  text-shadow: 0 2px 0 #050a17;
+}
+
+#iap-overlay.gold-pass-mode .iap-pack-price {
+  margin-top: 2px;
+  padding: 2px 14px;
+  border-radius: 999px;
+  border: 2.2px solid #050a17;
+  background: linear-gradient(180deg, #4df072, #18ab3d);
+  color: #ffffff;
+  font-size: 18px;
+  text-shadow: 0 2px 0 #050a17;
+  box-shadow: 0 2.5px 0 #050a17;
+}
+
+#iap-overlay.gold-pass-mode .iap-details-col {
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 7px;
+}
+
+#iap-overlay.gold-pass-mode .iap-pack-gems {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 0;
+  font-size: 12.5px;
+  color: #ffe878;
+  text-shadow: 0 1.5px 0 #050a17;
+}
+
+#iap-overlay.gold-pass-mode .iap-gold-perks {
+  margin: 0;
+  padding: 8px 10px;
+  border: 2.4px solid #050a17 !important;
+  background: rgba(8, 22, 58, 0.86) !important;
+  box-shadow: 0 3px 0 #050a17;
+  gap: 5px;
+}
+
+#iap-overlay.gold-pass-mode .iap-pay-note {
+  font-size: 10px;
+  color: #cfe6ff;
+  line-height: 1.3;
+}
+
+#iap-overlay.gold-pass-mode .iap-actions {
+  margin-top: 2px;
+}
+
+/* 4. Mobile Landscape Compact Overrides — Guaranteed Zero Clipping at 360px~430px Height! */
+@media (max-height: 540px), (max-width: 900px) {
+  .sp-left-rail {
+    flex: 0 0 156px;
+  }
+  .sp-rail-hero-btn {
+    min-height: 50px;
+  }
+  .sp-rail-ticket.gold-ticket-hero {
+    width: 76px !important;
+    max-height: 46px !important;
+    transform: rotate(-5deg) translateX(-10px);
+  }
+  .sp-rail-mini-emperor {
+    width: 34px;
+    height: 34px;
+    right: 3px;
+    bottom: 3px;
+  }
+  .sp-rail-mini-emperor .sp-rail-hero-aura {
+    width: 40px;
+    height: 40px;
+  }
+  .sp-rail-mini-emperor .sp-rail-hero-sprite {
+    width: 30px;
+    height: 30px;
+  }
+  .sp-showcase-pane {
+    gap: 8px;
+    padding: 6px 10px 8px;
+  }
+  .sp-sc-controls {
+    gap: 4px;
+  }
+  .sp-sc-ctrl-row {
+    gap: 4px;
+  }
+  .sp-sc-act-btn {
+    padding: 4px 2px;
+    font-size: 9.5px;
+    border-radius: 7px;
+  }
+  .sp-sc-info-col {
+    gap: 5px;
+  }
+  .sp-sc-info-scroll {
+    gap: 5px;
+  }
+  .sp-sc-title-block {
+    padding: 5px 8px;
+  }
+  .sp-sc-skin-name {
+    font-size: 15.5px;
+  }
+  .sp-sc-char-tag {
+    font-size: 8.5px;
+    padding: 1.5px 5px;
+  }
+  .sp-sc-tier-badge {
+    font-size: 8.5px;
+    padding: 1.5px 6px;
+  }
+  .sp-sc-quote {
+    font-size: 9px;
+    margin-top: 2px;
+  }
+  .sp-sc-vfx-strip {
+    gap: 4px;
+  }
+  .sp-sc-vfx-card {
+    padding: 3px 2px;
+    gap: 2px;
+    font-size: 8.5px;
+    border-radius: 9px;
+  }
+  .sp-sc-vfx-card img {
+    width: 22px;
+    height: 22px;
+  }
+  .sp-sc-value-box {
+    padding: 5px 7px;
+    gap: 4px;
+    border-radius: 10px;
+  }
+  .sp-sc-value-title {
+    font-size: 10.5px;
+  }
+  .sp-sc-ticket-ico {
+    width: 19px;
+  }
+  .sp-sc-value-badge {
+    font-size: 8.5px;
+    padding: 1.5px 6px;
+  }
+  .sp-sc-loot-grid {
+    gap: 3px !important;
+  }
+  .sp-sc-loot-pill {
+    padding: 2.5px 4px;
+    font-size: 8.8px;
+    gap: 3px;
+    border-radius: 6px;
+  }
+  .sp-sc-mini-art {
+    width: 13px;
+    height: 13px;
+  }
+  .sp-sc-perks-list {
+    padding: 4px 6px;
+    gap: 2px;
+  }
+  .sp-sc-perk-item {
+    font-size: 9px;
+    gap: 4px;
+  }
+  .sp-sc-buy-btn {
+    height: 34px;
+    font-size: 12px;
+  }
+  .sp-sc-btn-ticket {
+    width: 22px;
+  }
+
+  /* Compact Horizontal Gold Pass IAP Modal for Mobile Landscape */
+  #iap-overlay.gold-pass-mode .iap-modal {
+    width: min(620px, 95vw) !important;
+  }
+  #iap-overlay.gold-pass-mode .iap-body {
+    grid-template-columns: 176px minmax(0, 1fr);
+    gap: 10px;
+    padding: 9px 11px 11px !important;
+  }
+  #iap-overlay.gold-pass-mode .iap-showcase {
+    padding: 8px 7px;
+    gap: 4px;
+  }
+  #iap-overlay.gold-pass-mode .iap-hero-visual {
+    min-height: 64px;
+  }
+  #iap-overlay.gold-pass-mode .iap-gold-ticket {
+    width: 82px;
+  }
+  #iap-overlay.gold-pass-mode .iap-gem-glow {
+    width: 58px;
+    height: 58px;
+    margin-left: -14px;
+  }
+  #iap-overlay.gold-pass-mode .iap-gold-hero-portrait {
+    width: 50px !important;
+    height: 50px !important;
+  }
+  #iap-overlay.gold-pass-mode .iap-pack-name {
+    font-size: 14px;
+  }
+  #iap-overlay.gold-pass-mode .iap-pack-price {
+    font-size: 15px;
+    padding: 1.5px 11px;
+  }
+  #iap-overlay.gold-pass-mode .iap-pack-gems {
+    font-size: 11px;
+  }
+  #iap-overlay.gold-pass-mode .iap-gold-perks {
+    padding: 6px 8px;
+    gap: 3.5px;
+  }
+  #iap-overlay.gold-pass-mode .iap-perk-row {
+    font-size: 10px;
+  }
+  #iap-overlay.gold-pass-mode .iap-pay-note {
+    font-size: 9px;
+  }
+  #iap-overlay.gold-pass-mode .iap-buy-btn,
+  #iap-overlay.gold-pass-mode .item-action-btn {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  #iap-overlay.gold-pass-mode .iap-body {
+    grid-template-columns: 1fr;
+  }
+}
+
 
 
 
