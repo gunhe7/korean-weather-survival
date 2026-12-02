@@ -8258,9 +8258,479 @@
     return `${path}?v=${TIER_IMG_VER}`;
   }
 
+  // ===================== RANKING PODIUM 60FPS CELEBRATION FX ENGINE =====================
+  let rankPodiumFxRaf = 0;
+  let rankPodiumFxState = null;
+  let rankPodiumTapBound = false;
+
+  const PODIUM_SPARKLE_SVG = '<svg viewBox="0 0 16 16" width="100%" height="100%" aria-hidden="true"><path d="M8 0.6L9.9 6.1L15.4 8L9.9 9.9L8 15.4L6.1 9.9L0.6 8L6.1 6.1Z" fill="currentColor"/></svg>';
+
+  function initRankPodiumFxState() {
+    if (rankPodiumFxState) return rankPodiumFxState;
+    const confettiPalette = ['#ffe45e', '#4ce0ff', '#ff647c', '#ffffff', '#ffae42', '#c084ff'];
+    const confetti = Array.from({ length: 34 }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      w: 5.5 + (i % 4) * 2.2,
+      h: 2.8 + (i % 3) * 1.1,
+      vy: 0.08 + Math.random() * 0.11,
+      vx: (Math.random() - 0.5) * 0.04,
+      swayAmp: 0.014 + Math.random() * 0.022,
+      swaySpd: 1.4 + Math.random() * 1.8,
+      rot: Math.random() * Math.PI * 2,
+      rotSpd: (Math.random() - 0.5) * 4.5,
+      flip: Math.random() * Math.PI * 2,
+      flipSpd: 3.2 + Math.random() * 4.2,
+      color: confettiPalette[i % confettiPalette.length]
+    }));
+
+    // Theme-matched rising particles for 1st (Gold), 2nd (Ice), 3rd (Autumn Bronze)
+    const risers = Array.from({ length: 30 }, (_, i) => {
+      const slot = i < 14 ? 1 : (i < 22 ? 2 : 3);
+      return {
+        slot,
+        xOff: (Math.random() - 0.5) * (slot === 1 ? 0.24 : 0.18),
+        y: Math.random(),
+        vy: 0.12 + Math.random() * 0.16,
+        size: slot === 1 ? (2.8 + Math.random() * 3.4) : (2.4 + Math.random() * 2.8),
+        phase: Math.random() * Math.PI * 2,
+        rotSpd: (Math.random() - 0.5) * 2.4,
+        kind: slot === 1 ? (i % 2 === 0 ? 'star' : 'orb') : (slot === 2 ? (i % 2 === 0 ? 'flake' : 'star') : (i % 2 === 0 ? 'leaf' : 'orb'))
+      };
+    });
+
+    rankPodiumFxState = {
+      lastMs: 0,
+      nextFireworkIn: 0.65,
+      nextStreakIn: 2.2,
+      confetti,
+      risers,
+      bursts: [],
+      streaks: []
+    };
+    return rankPodiumFxState;
+  }
+
+  function spawnRankPodiumFirework(xNorm, yNorm, paletteChoice = -1, count = 18) {
+    const st = initRankPodiumFxState();
+    const palettes = [
+      ['#fff4a3', '#ffd23f', '#ff9d2e'],
+      ['#d6f8ff', '#5be0ff', '#7d9bff'],
+      ['#ffe0f2', '#ff6e9c', '#ffd45e'],
+      ['#f2dcff', '#be78ff', '#62e0ff']
+    ];
+    const pal = palettes[paletteChoice >= 0 ? (paletteChoice % palettes.length) : Math.floor(Math.random() * palettes.length)];
+    for (let i = 0; i < count; i++) {
+      const ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.24;
+      const spd = 48 + Math.random() * 68;
+      st.bursts.push({
+        xNorm,
+        yNorm,
+        dx: 0,
+        dy: 0,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 12,
+        life: 0,
+        maxLife: 0.72 + Math.random() * 0.42,
+        size: 2.4 + Math.random() * 2.8,
+        color: pal[i % pal.length],
+        star: i % 2 === 0
+      });
+    }
+    if (st.bursts.length > 140) st.bursts.splice(0, st.bursts.length - 140);
+  }
+
+  function drawPodiumStar4(ctx, x, y, r, color, alpha, rot) {
+    if (alpha <= 0.02) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot || 0);
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const rad = i % 2 === 0 ? r : r * 0.32;
+      const a = (i * Math.PI) / 4;
+      const px = Math.cos(a) * rad;
+      const py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPodiumSnowflake(ctx, x, y, r, color, alpha, rot) {
+    if (alpha <= 0.02) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot || 0);
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.1, r * 0.24);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < 3; i++) {
+      const a = (i * Math.PI) / 3;
+      const c = Math.cos(a) * r;
+      const s = Math.sin(a) * r;
+      ctx.moveTo(-c, -s);
+      ctx.lineTo(c, s);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPodiumLeaf(ctx, x, y, r, color, alpha, rot) {
+    if (alpha <= 0.02) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot || 0);
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 1.2);
+    ctx.quadraticCurveTo(r * 0.95, -r * 0.2, 0, r * 1.15);
+    ctx.quadraticCurveTo(-r * 0.95, -r * 0.2, 0, -r * 1.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function stopRankPodiumFx() {
+    if (rankPodiumFxRaf) {
+      cancelAnimationFrame(rankPodiumFxRaf);
+      rankPodiumFxRaf = 0;
+    }
+  }
+
+  function renderRankPodiumFxFrame(nowMs) {
+    if (
+      currentTab !== 'rank' ||
+      document.hidden ||
+      !el.rankPodiumStage ||
+      el.rankPodiumStage.classList.contains('hidden')
+    ) {
+      rankPodiumFxRaf = 0;
+      return;
+    }
+    const bgCanvas = el.rankPodiumStage.querySelector('.rank-podium-fx-bg');
+    const fgCanvas = el.rankPodiumStage.querySelector('.rank-podium-fx-fg');
+    if (!bgCanvas || !fgCanvas) {
+      rankPodiumFxRaf = 0;
+      return;
+    }
+
+    const st = initRankPodiumFxState();
+    const dt = st.lastMs ? Math.min(0.05, Math.max(0.001, (nowMs - st.lastMs) * 0.001)) : 0.016;
+    st.lastMs = nowMs;
+    const t = nowMs * 0.001;
+    const mode = el.rankPodiumStage.dataset.podiumMode || 'comp';
+
+    const rect = el.rankPodiumStage.getBoundingClientRect();
+    const cw = Math.max(240, Math.round(rect.width || 420));
+    const ch = Math.max(160, Math.round(rect.height || 260));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const rw = Math.round(cw * dpr);
+    const rh = Math.round(ch * dpr);
+    if (bgCanvas.width !== rw || bgCanvas.height !== rh) {
+      bgCanvas.width = rw;
+      bgCanvas.height = rh;
+    }
+    if (fgCanvas.width !== rw || fgCanvas.height !== rh) {
+      fgCanvas.width = rw;
+      fgCanvas.height = rh;
+    }
+
+    // Spawn periodic celebratory sky fireworks
+    st.nextFireworkIn -= dt;
+    if (st.nextFireworkIn <= 0) {
+      st.nextFireworkIn = 1.65 + Math.random() * 1.25;
+      const fxX = 0.16 + Math.random() * 0.68;
+      const fxY = 0.14 + Math.random() * 0.24;
+      spawnRankPodiumFirework(fxX, fxY, -1, 14);
+    }
+
+    // Spawn occasional shooting star light streaks
+    st.nextStreakIn -= dt;
+    if (st.nextStreakIn <= 0) {
+      st.nextStreakIn = 2.4 + Math.random() * 2.2;
+      const fromLeft = Math.random() > 0.5;
+      st.streaks.push({
+        x: fromLeft ? -0.05 : 1.05,
+        y: 0.08 + Math.random() * 0.26,
+        vx: (fromLeft ? 1 : -1) * (0.65 + Math.random() * 0.4),
+        vy: 0.14 + Math.random() * 0.12,
+        life: 0,
+        maxLife: 0.78,
+        color: mode === 'today' ? '#8ef0ff' : '#ffe882'
+      });
+    }
+
+    // -------- 1. BACKGROUND CANVAS: SPOTLIGHTS, SUNBURST & FIREWORKS --------
+    const bgCtx = bgCanvas.getContext('2d');
+    if (bgCtx) {
+      bgCtx.save();
+      bgCtx.scale(dpr, dpr);
+      bgCtx.clearRect(0, 0, cw, ch);
+
+      const cx = cw * 0.5;
+      const heroY = ch * 0.34;
+
+      // Sweeping left & right championship searchlight beams
+      const beamColorA = mode === 'today'
+        ? 'rgba(92, 232, 255, 0.20)'
+        : (mode === 'comp' ? 'rgba(255, 198, 66, 0.22)' : 'rgba(116, 212, 255, 0.20)');
+      const beamColorB = mode === 'today'
+        ? 'rgba(130, 146, 255, 0.18)'
+        : (mode === 'comp' ? 'rgba(255, 118, 84, 0.18)' : 'rgba(255, 220, 96, 0.20)');
+
+      [
+        { ox: cw * 0.12, ang: 0.36 + Math.sin(t * 0.85) * 0.20, col: beamColorA, w: 68 },
+        { ox: cw * 0.88, ang: -0.36 + Math.cos(t * 0.78) * 0.20, col: beamColorB, w: 68 }
+      ].forEach((b) => {
+        bgCtx.save();
+        bgCtx.translate(b.ox, -10);
+        bgCtx.rotate(b.ang);
+        const g = bgCtx.createLinearGradient(0, 0, 0, ch * 1.15);
+        g.addColorStop(0, b.col);
+        g.addColorStop(0.7, b.col.replace(/[\d.]+\)$/, '0.06)'));
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        bgCtx.fillStyle = g;
+        bgCtx.beginPath();
+        bgCtx.moveTo(-14, 0);
+        bgCtx.lineTo(14, 0);
+        bgCtx.lineTo(b.w, ch * 1.15);
+        bgCtx.lineTo(-b.w, ch * 1.15);
+        bgCtx.closePath();
+        bgCtx.fill();
+        bgCtx.restore();
+      });
+
+      // Central 1st-place vertical golden glory spotlight
+      const centerBeam = bgCtx.createLinearGradient(cx, 0, cx, ch * 0.88);
+      centerBeam.addColorStop(0, 'rgba(255, 230, 110, 0.24)');
+      centerBeam.addColorStop(0.55, 'rgba(255, 208, 72, 0.11)');
+      centerBeam.addColorStop(1, 'rgba(255, 208, 72, 0)');
+      bgCtx.fillStyle = centerBeam;
+      bgCtx.beginPath();
+      bgCtx.moveTo(cx - 28, 0);
+      bgCtx.lineTo(cx + 28, 0);
+      bgCtx.lineTo(cx + 92, ch * 0.88);
+      bgCtx.lineTo(cx - 92, ch * 0.88);
+      bgCtx.closePath();
+      bgCtx.fill();
+
+      // Rotating soft golden sunburst behind 1st place
+      bgCtx.save();
+      bgCtx.translate(cx, heroY);
+      bgCtx.rotate(t * 0.22);
+      const rayR = Math.min(cw * 0.36, ch * 0.62);
+      const rayCount = 12;
+      for (let i = 0; i < rayCount; i++) {
+        const a0 = (i / rayCount) * Math.PI * 2;
+        const a1 = a0 + (Math.PI / rayCount) * 0.52;
+        const rg = bgCtx.createRadialGradient(0, 0, 8, 0, 0, rayR);
+        rg.addColorStop(0, 'rgba(255, 232, 118, 0.24)');
+        rg.addColorStop(0.55, 'rgba(255, 202, 72, 0.08)');
+        rg.addColorStop(1, 'rgba(255, 202, 72, 0)');
+        bgCtx.fillStyle = rg;
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, 0);
+        bgCtx.arc(0, 0, rayR, a0, a1);
+        bgCtx.closePath();
+        bgCtx.fill();
+      }
+      bgCtx.restore();
+
+      // Celebratory fireworks bursts
+      for (let i = st.bursts.length - 1; i >= 0; i--) {
+        const p = st.bursts[i];
+        p.life += dt;
+        if (p.life >= p.maxLife) {
+          st.bursts.splice(i, 1);
+          continue;
+        }
+        p.vy += 84 * dt;
+        p.vx *= (1 - 1.15 * dt);
+        p.vy *= (1 - 0.85 * dt);
+        p.dx += p.vx * dt;
+        p.dy += p.vy * dt;
+        const prog = p.life / p.maxLife;
+        const alpha = Math.pow(1 - prog, 1.35);
+        const px = p.xNorm * cw + p.dx;
+        const py = p.yNorm * ch + p.dy;
+
+        // Subtle spark trail
+        bgCtx.save();
+        bgCtx.globalAlpha = alpha * 0.55;
+        bgCtx.strokeStyle = p.color;
+        bgCtx.lineWidth = Math.max(1.1, p.size * 0.45);
+        bgCtx.lineCap = 'round';
+        bgCtx.beginPath();
+        bgCtx.moveTo(px, py);
+        bgCtx.lineTo(px - p.vx * 0.055, py - p.vy * 0.055);
+        bgCtx.stroke();
+        bgCtx.restore();
+
+        if (p.star) {
+          drawPodiumStar4(bgCtx, px, py, p.size * (1.2 - prog * 0.45), p.color, alpha, prog * 4);
+        } else {
+          bgCtx.save();
+          bgCtx.globalAlpha = alpha;
+          bgCtx.fillStyle = p.color;
+          bgCtx.beginPath();
+          bgCtx.arc(px, py, Math.max(1, p.size * (1 - prog * 0.5)), 0, Math.PI * 2);
+          bgCtx.fill();
+          bgCtx.restore();
+        }
+      }
+
+      bgCtx.restore();
+    }
+
+    // -------- 2. FOREGROUND CANVAS: FLYING CONFETTI, PEDESTAL PARTICLES & STREAKS --------
+    const fgCtx = fgCanvas.getContext('2d');
+    if (fgCtx) {
+      fgCtx.save();
+      fgCtx.scale(dpr, dpr);
+      fgCtx.clearRect(0, 0, cw, ch);
+
+      // Rising signature particles from 1st (Gold), 2nd (Ice), 3rd (Autumn Bronze) pedestals
+      const innerW = Math.min(cw - 16, cw >= 740 ? 480 : 420);
+      const innerLeft = (cw - innerW) * 0.5;
+      st.risers.forEach((r) => {
+        r.y -= r.vy * dt;
+        if (r.y < 0.05) {
+          r.y = 0.88 + Math.random() * 0.12;
+          r.xOff = (Math.random() - 0.5) * (r.slot === 1 ? 0.24 : 0.18);
+        }
+        const anchorPct = r.slot === 1 ? 0.50 : (r.slot === 2 ? 0.20 : 0.80);
+        const rx = innerLeft + innerW * (anchorPct + r.xOff) + Math.sin(t * 2.2 + r.phase) * 9;
+        const ry = r.y * ch;
+        const fadeIn = Math.min(1, (0.98 - r.y) * 5.5);
+        const fadeOut = Math.min(1, (r.y - 0.05) * 4.2);
+        const tw = 0.55 + 0.45 * Math.sin(t * 4.5 + r.phase);
+        const alpha = Math.max(0, Math.min(1, fadeIn * fadeOut * tw * 0.9));
+
+        if (r.slot === 1) {
+          if (r.kind === 'star') {
+            drawPodiumStar4(fgCtx, rx, ry, r.size * 1.4, '#ffe97a', alpha, t * r.rotSpd + r.phase);
+          } else {
+            fgCtx.save();
+            fgCtx.globalAlpha = alpha * 0.85;
+            fgCtx.fillStyle = '#fff5b8';
+            fgCtx.beginPath();
+            fgCtx.arc(rx, ry, r.size * 0.68, 0, Math.PI * 2);
+            fgCtx.fill();
+            fgCtx.restore();
+          }
+        } else if (r.slot === 2) {
+          if (r.kind === 'flake') {
+            drawPodiumSnowflake(fgCtx, rx, ry, r.size * 1.35, '#a8f2ff', alpha, t * r.rotSpd + r.phase);
+          } else {
+            drawPodiumStar4(fgCtx, rx, ry, r.size * 1.25, '#8ee8ff', alpha, t * r.rotSpd);
+          }
+        } else {
+          if (r.kind === 'leaf') {
+            drawPodiumLeaf(fgCtx, rx, ry, r.size * 1.25, '#ff8838', alpha * 0.92, t * r.rotSpd + r.phase);
+          } else {
+            drawPodiumStar4(fgCtx, rx, ry, r.size * 1.2, '#ffcb6b', alpha, t * r.rotSpd);
+          }
+        }
+      });
+
+      // Tumbling 3D celebratory confetti ribbons
+      st.confetti.forEach((c) => {
+        c.y += c.vy * dt;
+        c.x += c.vx * dt;
+        c.rot += c.rotSpd * dt;
+        c.flip += c.flipSpd * dt;
+        if (c.y > 1.06) {
+          c.y = -0.06;
+          c.x = Math.random();
+        }
+        if (c.x < -0.05) c.x = 1.05;
+        if (c.x > 1.05) c.x = -0.05;
+
+        const px = (c.x + Math.sin(t * c.swaySpd + c.flip) * c.swayAmp) * cw;
+        const py = c.y * ch;
+        const flipScale = 0.25 + 0.75 * Math.abs(Math.cos(c.flip));
+        const edgeFade = Math.min(1, Math.min(py / 18, (ch - py) / 22));
+        fgCtx.save();
+        fgCtx.translate(px, py);
+        fgCtx.rotate(c.rot);
+        fgCtx.scale(1, flipScale);
+        fgCtx.globalAlpha = Math.max(0, Math.min(0.86, edgeFade * 0.86));
+        fgCtx.fillStyle = c.color;
+        fgCtx.fillRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h);
+        fgCtx.restore();
+      });
+
+      // Diagonal shooting star light streaks
+      for (let i = st.streaks.length - 1; i >= 0; i--) {
+        const s = st.streaks[i];
+        s.life += dt;
+        if (s.life >= s.maxLife) {
+          st.streaks.splice(i, 1);
+          continue;
+        }
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        const prog = s.life / s.maxLife;
+        const alpha = Math.sin(prog * Math.PI) * 0.85;
+        const sx = s.x * cw;
+        const sy = s.y * ch;
+        const tailX = sx - s.vx * 36;
+        const tailY = sy - s.vy * 36;
+        const sg = fgCtx.createLinearGradient(sx, sy, tailX, tailY);
+        sg.addColorStop(0, s.color);
+        sg.addColorStop(1, 'rgba(255,255,255,0)');
+        fgCtx.save();
+        fgCtx.globalAlpha = alpha;
+        fgCtx.strokeStyle = sg;
+        fgCtx.lineWidth = 2.2;
+        fgCtx.lineCap = 'round';
+        fgCtx.beginPath();
+        fgCtx.moveTo(sx, sy);
+        fgCtx.lineTo(tailX, tailY);
+        fgCtx.stroke();
+        fgCtx.restore();
+        drawPodiumStar4(fgCtx, sx, sy, 5.2, '#ffffff', alpha, prog * 6);
+      }
+
+      fgCtx.restore();
+    }
+
+    rankPodiumFxRaf = requestAnimationFrame(renderRankPodiumFxFrame);
+  }
+
+  function startRankPodiumFx() {
+    if (currentTab !== 'rank' || !el.rankPodiumStage || el.rankPodiumStage.classList.contains('hidden')) return;
+    initRankPodiumFxState();
+    if (!rankPodiumTapBound) {
+      rankPodiumTapBound = true;
+      el.rankPodiumStage.addEventListener('click', (e) => {
+        const r = el.rankPodiumStage.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const xn = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width));
+        const yn = Math.max(0.08, Math.min(0.85, (e.clientY - r.top) / r.height));
+        spawnRankPodiumFirework(xn, yn, -1, 22);
+        try { SFX.click(); } catch {}
+      });
+    }
+    if (!rankPodiumFxRaf) {
+      rankPodiumFxState.lastMs = 0;
+      rankPodiumFxRaf = requestAnimationFrame(renderRankPodiumFxFrame);
+    }
+  }
+
   function renderRankPodium(board, isTrophyMode = false) {
     if (!el.rankPodiumStage) return;
     el.rankPodiumStage.classList.remove('hidden');
+    const modeKey = isTrophyMode ? 'comp' : (rankModeTab === 'today_weather' ? 'today' : 'normal');
+    el.rankPodiumStage.dataset.podiumMode = modeKey;
     const slotsHtml = [2, 1, 3].map((posRank) => {
       const entry = board[posRank - 1];
       if (!entry) {
@@ -8291,11 +8761,12 @@
             ${chipHtml}
           </div>
           <div class="podium-char-wrap">
+            ${posRank === 1 ? '<span class="podium-champ-ring" aria-hidden="true"></span>' : ''}
             <span class="podium-char-aura" aria-hidden="true"></span>
-            <span class="podium-sparkle sp1" aria-hidden="true"></span>
-            <span class="podium-sparkle sp2" aria-hidden="true"></span>
-            <span class="podium-sparkle sp3" aria-hidden="true"></span>
-            <span class="podium-sparkle sp4" aria-hidden="true"></span>
+            <span class="podium-sparkle sp1" aria-hidden="true">${PODIUM_SPARKLE_SVG}</span>
+            <span class="podium-sparkle sp2" aria-hidden="true">${PODIUM_SPARKLE_SVG}</span>
+            <span class="podium-sparkle sp3" aria-hidden="true">${PODIUM_SPARKLE_SVG}</span>
+            <span class="podium-sparkle sp4" aria-hidden="true">${PODIUM_SPARKLE_SVG}</span>
             <img src="${avInfo.src}" alt="${escapeNickHtml(entry.nickname)}" class="podium-char-img" style="${avInfo.filter ? `filter:${avInfo.filter};` : ''}" />
           </div>
         </div>
@@ -8303,11 +8774,18 @@
     }).join('');
 
     el.rankPodiumStage.innerHTML = `
+      <div class="rank-podium-fx-clip bg" aria-hidden="true">
+        <canvas class="rank-podium-fx-bg"></canvas>
+      </div>
       <div class="rank-podium-inner">
         <img src="assets/ui/rank_podium.png?v=${RANK_ART_VER}" alt="명예의 시상대" class="rank-podium-img" />
         ${slotsHtml}
       </div>
+      <div class="rank-podium-fx-clip fg" aria-hidden="true">
+        <canvas class="rank-podium-fx-fg"></canvas>
+      </div>
     `;
+    startRankPodiumFx();
   }
 
   function getActiveCompPendingMatch() {
@@ -14339,7 +14817,9 @@
       lastTabScrollTop = 0;
     }
     setDynamicDockCollapsed(false);
+    if (tab !== 'rank') stopRankPodiumFx();
     refreshAllMenus();
+    if (tab === 'rank') startRankPodiumFx();
     if (!run || !run.active) {
       try {
         SFX.startBgm();
