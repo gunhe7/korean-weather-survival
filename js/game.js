@@ -4407,12 +4407,14 @@
     (spCfg.tiers || []).forEach((row) => {
       const reached = prog.tier >= row.tier;
       const isNext = !reached && row.tier === prog.tier + 1;
+      const isFinalTier = row.tier === spCfg.maxTier;
+      const rightReached = isFinalTier ? Boolean(prog.isMax) : (prog.tier >= row.tier + 1);
       const col = document.createElement('div');
-      col.className = `sp-col sp-v3-col${row.tier === spCfg.maxTier ? ' tier-final' : ''}${reached ? ' col-reached' : ''}`;
+      col.className = `sp-col sp-v3-col${isFinalTier ? ' tier-final' : ''}${reached ? ' col-reached' : ''}`;
       col.appendChild(buildCard(row.tier, 'gold', row.gold, reached));
 
       const tierCell = document.createElement('div');
-      tierCell.className = `sp-tier-cell sp-v3-rail-cell${reached ? ' reached' : (isNext ? ' next-tier' : '')}`;
+      tierCell.className = `sp-tier-cell sp-v3-rail-cell${reached ? ' reached rail-left-on' : (isNext ? ' next-tier' : '')}${rightReached ? ' rail-right-on' : ''}`;
       if (isNext) {
         const skipNode = document.createElement('button');
         skipNode.type = 'button';
