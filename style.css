@@ -38600,12 +38600,16 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 /* ==========================================================================
-   KARTRIDER RUSH+ STYLE 7-DAY ATTENDANCE CHECK-IN MODAL (v20261121hd216)
+   BRAWL STARS STYLE 7-DAY ATTENDANCE CHECK-IN MODAL (v20261121hd218)
    ========================================================================== */
 #attendance-overlay.krr-att-overlay {
-  background: rgba(6, 16, 42, 0.72) !important;
+  background: rgba(5, 10, 28, 0.78) !important;
   backdrop-filter: blur(6px) !important;
-  padding: 12px !important;
+  padding:
+    max(8px, env(safe-area-inset-top, 0px))
+    max(12px, env(safe-area-inset-right, 0px))
+    max(8px, env(safe-area-inset-bottom, 0px))
+    max(12px, env(safe-area-inset-left, 0px)) !important;
 }
 
 #attendance-overlay.krr-att-overlay.hidden {
@@ -38615,19 +38619,19 @@ body.is-pc-client .ctrl-key-badge {
 #attendance-overlay.krr-att-overlay .krr-att-modal {
   width: min(812px, 94vw) !important;
   max-width: 812px !important;
-  max-height: min(510px, 92vh) !important;
+  max-height: min(516px, 92vh) !important;
   padding: 0 !important;
-  border-radius: 22px !important;
-  border: 3px solid #ffffff !important;
-  background: #edf6ff !important;
+  border-radius: 20px !important;
+  border: 3.5px solid #071022 !important;
+  background: #102a78 !important;
   box-shadow:
-    0 24px 60px rgba(3, 14, 46, 0.65),
-    0 0 0 2px rgba(20, 122, 255, 0.45),
-    0 8px 0 rgba(10, 42, 118, 0.85) !important;
+    0 24px 60px rgba(2, 6, 22, 0.78),
+    0 7px 0 #060d1f,
+    0 0 0 2.5px rgba(102, 206, 255, 0.42) !important;
   display: flex !important;
   flex-direction: column !important;
   overflow: hidden !important;
-  animation: krrModalPop 0.26s cubic-bezier(0.22, 1.24, 0.36, 1);
+  animation: krrModalPop 0.24s cubic-bezier(0.22, 1.24, 0.36, 1);
 }
 
 @keyframes krrModalPop {
@@ -38635,20 +38639,20 @@ body.is-pc-client .ctrl-key-badge {
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-/* 1. Sporty Electric-Blue Racing Header with Speed Stripes & Checkered Flag */
+/* 1. Brawl Stars Glossy Royal-Blue Comic Header Bar */
 .krr-att-header {
   position: relative;
   flex: 0 0 auto;
   height: 54px;
   padding: 0 14px 0 18px;
-  background: linear-gradient(104deg, #00a8ff 0%, #1065f5 52%, #0c39b8 100%);
-  border-bottom: 3px solid #0b2d8a;
+  background: linear-gradient(180deg, #2fb5ff 0%, #1676eb 54%, #0f4fc2 100%);
+  border-bottom: 3.5px solid #071022;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   overflow: hidden;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 2.5px 0 rgba(255, 255, 255, 0.52);
 }
 
 .krr-att-hdr-stripes {
@@ -38656,32 +38660,16 @@ body.is-pc-client .ctrl-key-badge {
   inset: 0;
   pointer-events: none;
   background: repeating-linear-gradient(
-    -26deg,
-    rgba(255, 255, 255, 0.11) 0px,
-    rgba(255, 255, 255, 0.11) 16px,
-    transparent 16px,
-    transparent 38px
+    -28deg,
+    rgba(255, 255, 255, 0.13) 0px,
+    rgba(255, 255, 255, 0.13) 18px,
+    transparent 18px,
+    transparent 42px
   );
 }
 
 .krr-att-hdr-checkers {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 44px;
-  width: 150px;
-  pointer-events: none;
-  opacity: 0.16;
-  transform: skewX(-18deg);
-  background-image:
-    linear-gradient(45deg, #ffffff 25%, transparent 25%),
-    linear-gradient(-45deg, #ffffff 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #ffffff 75%),
-    linear-gradient(-45deg, transparent 75%, #ffffff 75%);
-  background-size: 16px 16px;
-  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 45%, #000 85%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%, #000 85%, transparent 100%);
+  display: none;
 }
 
 .krr-att-hdr-left {
@@ -38694,99 +38682,108 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 .krr-att-tag {
-  padding: 3px 9px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #fff052 0%, #ffad0a 100%);
-  color: #211000;
+  padding: 3px 10px;
+  border-radius: 7px;
+  border: 2.2px solid #071022;
+  background: linear-gradient(180deg, #fff159 0%, #ffb40d 100%);
+  color: #241000;
   font-size: 11px;
   font-weight: 900;
-  letter-spacing: 0.04em;
-  transform: skewX(-10deg);
-  box-shadow: 0 2.5px 0 rgba(12, 34, 96, 0.55);
+  letter-spacing: 0.03em;
+  transform: skewX(-8deg);
+  box-shadow: 0 2.5px 0 #071022, inset 0 1.5px 0 rgba(255, 255, 255, 0.65);
   white-space: nowrap;
 }
 
 .krr-att-title {
   margin: 0;
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 900;
   color: #ffffff;
   letter-spacing: -0.02em;
-  text-shadow: 0 2.5px 0 rgba(8, 30, 96, 0.72);
+  text-shadow:
+    -1.6px -1.6px 0 #071022,
+     1.6px -1.6px 0 #071022,
+    -1.6px  1.6px 0 #071022,
+     1.6px  1.6px 0 #071022,
+     0px    3px   0 #071022;
   white-space: nowrap;
 }
 
 .krr-att-streak-pill {
-  padding: 3px 10px;
+  padding: 3px 11px;
   border-radius: 999px;
-  background: rgba(7, 27, 88, 0.52);
-  border: 1.5px solid rgba(164, 226, 255, 0.55);
-  color: #e4f7ff;
+  background: rgba(7, 16, 40, 0.65);
+  border: 2px solid #071022;
+  box-shadow: inset 0 1px 0 rgba(164, 224, 255, 0.32);
+  color: #ffe863;
   font-size: 11.5px;
   font-weight: 900;
+  text-shadow: 0 1.5px 0 #071022;
   white-space: nowrap;
 }
 
 .krr-att-close-btn {
   position: relative;
   z-index: 3;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 2.5px solid #ffffff;
-  background: linear-gradient(180deg, #ff5e6c 0%, #dc243c 100%);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 2.5px solid #071022;
+  background: linear-gradient(180deg, #ff6370 0%, #e11d38 62%, #ad1126 100%);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  box-shadow: 0 3px 0 rgba(10, 24, 72, 0.55), 0 4px 10px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 3.5px 0 #071022, inset 0 2px 0 rgba(255, 255, 255, 0.45);
   transition: transform 0.12s ease, filter 0.12s ease;
 }
 
 .krr-att-close-btn:hover {
   filter: brightness(1.08);
-  transform: scale(1.05);
 }
 
 .krr-att-close-btn:active {
-  transform: scale(0.95);
+  transform: translateY(2px);
+  box-shadow: 0 1.5px 0 #071022;
 }
 
-/* 2. Bright Ice-White Racing Canvas Body */
+/* 2. Brawl Stars Cobalt Sunburst Event Stage */
 .krr-att-body {
   flex: 1 1 auto;
   min-height: 0;
   padding: 12px 16px 14px;
   background:
-    radial-gradient(circle at 86% 42%, rgba(56, 189, 248, 0.22) 0%, transparent 48%),
-    linear-gradient(180deg, #f5faff 0%, #dceeff 100%);
+    repeating-conic-gradient(from -8deg at 50% 45%, rgba(114, 198, 255, 0.085) 0deg 14deg, transparent 14deg 28deg),
+    radial-gradient(circle at 50% 0%, #245cd4 0%, #123387 58%, #0a1c52 100%);
   display: flex;
   flex-direction: column;
   gap: 10px;
   overflow: hidden;
 }
 
-/* Status & 7-Day Connected Racing Dots */
+/* Dark-Ink Brawl Status Strip & 7-Day Milestone Orbs */
 .krr-att-status-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 6px 12px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1.5px solid #c2ddfa;
-  box-shadow: 0 2px 6px rgba(24, 82, 168, 0.08);
+  border-radius: 11px;
+  background: rgba(7, 16, 44, 0.68);
+  border: 2.2px solid #071022;
+  box-shadow: 0 3px 0 rgba(5, 10, 28, 0.65), inset 0 1px 0 rgba(146, 212, 255, 0.22);
 }
 
 .krr-att-desc {
   margin: 0;
   font-size: 13px;
   font-weight: 900;
-  color: #12316b;
+  color: #eaf5ff;
   letter-spacing: -0.01em;
+  text-shadow: 0 1.5px 0 #071022;
   word-break: keep-all;
 }
 
@@ -38798,40 +38795,39 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 .krr-dot {
-  width: 22px;
-  height: 22px;
+  width: 23px;
+  height: 23px;
   border-radius: 50%;
-  background: #dce9f8;
-  border: 2px solid #b1cef0;
-  color: #5b7aa8;
-  font-size: 10.5px;
+  background: #172d63;
+  border: 2.2px solid #071022;
+  color: #8cb2e6;
+  font-size: 11px;
   font-weight: 900;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   position: relative;
+  box-shadow: 0 2px 0 #071022;
 }
 
 .krr-dot.done {
-  background: linear-gradient(180deg, #2cb2ff 0%, #106cf0 100%);
-  border-color: #0b4db8;
+  background: linear-gradient(180deg, #42d4ff 0%, #1479f2 100%);
   color: #ffffff;
+  text-shadow: 0 1.2px 0 #071022;
 }
 
 .krr-dot.cur {
-  background: linear-gradient(180deg, #ffae24 0%, #ff5a14 100%);
-  border-color: #c23900;
-  color: #ffffff;
-  box-shadow: 0 0 0 3px rgba(255, 138, 0, 0.28);
+  background: linear-gradient(180deg, #fff057 0%, #ff9d0a 100%);
+  color: #291000;
+  box-shadow: 0 2px 0 #071022, 0 0 10px rgba(255, 214, 68, 0.72);
 }
 
 .krr-dot.final:not(.done):not(.cur) {
-  background: linear-gradient(180deg, #fff1a6 0%, #ffd24c 100%);
-  border-color: #d98a00;
-  color: #522800;
+  background: linear-gradient(180deg, #b85cff 0%, #6d1ee0 100%);
+  color: #fff2a6;
 }
 
-/* 3. Iconic KartRider Rush+ Asymmetric 3x2 + Tall Day 7 Grid */
+/* 3. Asymmetric 3x2 + Tall Day 7 Brawl Stars Card Grid */
 #attendance-overlay.krr-att-overlay .krr-att-grid {
   flex: 1 1 auto !important;
   min-height: 0 !important;
@@ -38843,15 +38839,20 @@ body.is-pc-client .ctrl-key-badge {
   padding: 0 !important;
 }
 
-/* Days 1-6 Crisp Ice-White Glossy Cards */
+/* Days 1-6 Brawl Stars Vivid Sky-Cobalt Glossy Cards */
 #attendance-overlay.krr-att-overlay .krr-att-card {
   position: relative !important;
   min-height: 112px !important;
   padding: 0 !important;
-  border-radius: 14px !important;
-  border: 2px solid #bedbfa !important;
-  background: linear-gradient(180deg, #ffffff 0%, #edf6ff 100%) !important;
-  box-shadow: 0 4px 0 #bad4f2, 0 6px 14px rgba(18, 68, 152, 0.10), inset 0 1.5px 0 #ffffff !important;
+  border-radius: 13px !important;
+  border: 2.8px solid #071022 !important;
+  background:
+    repeating-linear-gradient(-30deg, rgba(255, 255, 255, 0.10) 0px, rgba(255, 255, 255, 0.10) 14px, transparent 14px, transparent 34px),
+    linear-gradient(168deg, #2ba2ff 0%, #1562db 58%, #0e3d9e 100%) !important;
+  box-shadow:
+    0 4.5px 0 #060d1f,
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 0 rgba(7, 16, 44, 0.35) !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
@@ -38860,37 +38861,46 @@ body.is-pc-client .ctrl-key-badge {
   grid-column: auto !important;
 }
 
-/* Today's Active Highlight — KartRider Nitro Orange-Gold Glow! */
+/* Today's Active Highlight — Iconic Brawl Stars Bright Golden-Yellow Card! */
 #attendance-overlay.krr-att-overlay .krr-att-card.today {
-  border: 2.5px solid #ff8c00 !important;
-  background: linear-gradient(180deg, #fffdf4 0%, #fff2d1 100%) !important;
+  border: 3px solid #071022 !important;
+  background:
+    repeating-linear-gradient(-30deg, rgba(255, 255, 255, 0.18) 0px, rgba(255, 255, 255, 0.18) 14px, transparent 14px, transparent 34px),
+    linear-gradient(165deg, #fff35c 0%, #ffc40a 56%, #e88900 100%) !important;
   box-shadow:
-    0 4px 0 #d96b00,
-    0 0 0 3px rgba(255, 166, 0, 0.25),
-    0 8px 18px rgba(255, 136, 0, 0.24) !important;
+    0 4.5px 0 #060d1f,
+    0 0 0 2.5px #fff59d,
+    0 0 20px rgba(255, 214, 52, 0.55),
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.72) !important;
 }
 
-/* Day 7 Full-Height Grand Hero Spotlight Card */
+#attendance-overlay.krr-att-overlay .krr-att-card.claimed:not(.today):not(.day7) {
+  background:
+    linear-gradient(168deg, #1a4796 0%, #102b68 65%, #0a1d4a 100%) !important;
+}
+
+/* Day 7 Full-Height Grand Hero Spotlight Card — Brawl Royal Purple & Gold Mythic Starburst */
 #attendance-overlay.krr-att-overlay .krr-att-card.day7 {
   grid-column: 4 !important;
   grid-row: 1 / 3 !important;
-  border: 2.5px solid #ffe46b !important;
+  border: 3px solid #ffe45e !important;
+  outline: 2.5px solid #071022;
   background:
-    radial-gradient(circle at 50% 44%, rgba(92, 224, 255, 0.34) 0%, transparent 58%),
-    linear-gradient(156deg, #1b8cff 0%, #1049db 52%, #192178 100%) !important;
+    radial-gradient(circle at 50% 42%, rgba(124, 232, 255, 0.32) 0%, transparent 56%),
+    linear-gradient(160deg, #8624ff 0%, #4e12b8 50%, #230963 100%) !important;
   box-shadow:
-    0 5px 0 #0a1a66,
-    0 12px 28px rgba(16, 73, 219, 0.36),
-    inset 0 2px 0 rgba(255, 255, 255, 0.5) !important;
+    0 5px 0 #070d20,
+    0 0 24px rgba(170, 76, 255, 0.45),
+    inset 0 2.5px 0 rgba(255, 240, 178, 0.55) !important;
 }
 
 .krr-hero-rays {
   position: absolute;
-  inset: -40%;
+  inset: -42%;
   pointer-events: none;
   background: repeating-conic-gradient(
     from 0deg at 50% 48%,
-    rgba(255, 232, 138, 0.14) 0deg 14deg,
+    rgba(255, 228, 108, 0.17) 0deg 14deg,
     transparent 14deg 30deg
   );
   animation: krrHeroSpin 24s linear infinite;
@@ -38918,47 +38928,52 @@ body.is-pc-client .ctrl-key-badge {
 
 .krr-day-pill {
   padding: 2px 8px;
-  border-radius: 5px;
-  background: linear-gradient(90deg, #5277ad 0%, #3d5d8f 100%);
+  border-radius: 6px;
+  border: 1.8px solid #071022;
+  background: linear-gradient(180deg, #1b346e 0%, #0d1d45 100%);
   color: #ffffff;
   font-size: 10.5px;
   font-weight: 900;
   letter-spacing: 0.03em;
-  transform: skewX(-10deg);
+  transform: skewX(-8deg);
   display: inline-block;
+  box-shadow: 0 2px 0 #071022;
 }
 
 #attendance-overlay.krr-att-overlay .krr-att-card.claimed .krr-day-pill {
-  background: linear-gradient(90deg, #28a4f7 0%, #1673e0 100%);
+  background: linear-gradient(180deg, #2596f5 0%, #1158bf 100%);
 }
 
 #attendance-overlay.krr-att-overlay .krr-att-card.today .krr-day-pill {
-  background: linear-gradient(90deg, #ff9900 0%, #ff4d1a 100%);
+  background: linear-gradient(180deg, #ff5d47 0%, #d41c2f 100%);
+  color: #ffffff;
 }
 
 .krr-day-pill.hero {
   padding: 3px 10px;
   font-size: 11.5px;
-  background: linear-gradient(90deg, #ffe94d 0%, #ff9d00 100%) !important;
-  color: #291100 !important;
-  box-shadow: 0 2px 0 rgba(10, 20, 74, 0.45);
+  background: linear-gradient(180deg, #fff159 0%, #ffaa0a 100%) !important;
+  color: #291000 !important;
+  box-shadow: 0 2.5px 0 #071022;
 }
 
 .krr-today-pill {
-  padding: 2px 6px;
+  padding: 2px 7px;
   border-radius: 999px;
-  background: #ff5514;
+  border: 1.8px solid #071022;
+  background: #ff3b4e;
   color: #ffffff;
   font-size: 9.5px;
   font-weight: 900;
   letter-spacing: 0.04em;
+  box-shadow: 0 2px 0 #071022;
 }
 
 .krr-grand-tag {
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(8, 22, 74, 0.62);
-  border: 1px solid rgba(255, 228, 107, 0.72);
+  background: rgba(14, 6, 44, 0.72);
+  border: 1.6px solid #ffe463;
   color: #ffe975;
   font-size: 10px;
   font-weight: 900;
@@ -38977,40 +38992,40 @@ body.is-pc-client .ctrl-key-badge {
 
 .krr-card-pad {
   position: absolute;
-  width: 58px;
+  width: 62px;
   height: 18px;
   bottom: 4px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(22, 114, 232, 0.22) 0%, transparent 72%);
+  background: radial-gradient(ellipse at center, rgba(6, 14, 38, 0.44) 0%, transparent 72%);
   pointer-events: none;
 }
 
 #attendance-overlay.krr-att-overlay .krr-att-card.day7 .krr-card-pad {
-  width: 96px;
+  width: 98px;
   height: 24px;
   bottom: 14px;
-  background: radial-gradient(ellipse at center, rgba(114, 234, 255, 0.42) 0%, transparent 72%);
+  background: radial-gradient(ellipse at center, rgba(124, 232, 255, 0.45) 0%, transparent 72%);
 }
 
 .krr-card-art {
   position: relative;
   z-index: 2;
-  width: 52px;
-  height: 52px;
+  width: 54px;
+  height: 54px;
   object-fit: contain;
-  filter: drop-shadow(0 5px 7px rgba(14, 46, 108, 0.28));
+  filter: drop-shadow(0 5px 8px rgba(5, 12, 34, 0.52));
   transition: transform 0.16s ease;
 }
 
 #attendance-overlay.krr-att-overlay .krr-att-card.today .krr-card-art {
-  transform: scale(1.06);
-  filter: drop-shadow(0 6px 10px rgba(255, 128, 0, 0.35));
+  transform: scale(1.07);
+  filter: drop-shadow(0 6px 10px rgba(72, 28, 0, 0.48));
 }
 
 .krr-card-art.hero {
-  width: 92px;
-  height: 92px;
-  filter: drop-shadow(0 10px 18px rgba(4, 14, 58, 0.55)) drop-shadow(0 0 14px rgba(102, 232, 255, 0.55));
+  width: 94px;
+  height: 94px;
+  filter: drop-shadow(0 10px 18px rgba(8, 4, 34, 0.65)) drop-shadow(0 0 18px rgba(108, 232, 255, 0.65));
   animation: krrHeroChestBob 2.6s ease-in-out infinite;
 }
 
@@ -39020,44 +39035,45 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 #attendance-overlay.krr-att-overlay .krr-att-card.claimed .krr-card-art {
-  opacity: 0.54;
-  filter: saturate(0.75) drop-shadow(0 3px 4px rgba(14, 46, 108, 0.18));
+  opacity: 0.62;
+  filter: saturate(0.78) drop-shadow(0 4px 6px rgba(5, 12, 34, 0.42));
 }
 
 /* Floating Bonus Gold / Gem Chip */
 .krr-bonus-chip {
   position: absolute;
-  right: 8px;
+  right: 7px;
   bottom: 4px;
   z-index: 3;
-  padding: 2px 6px;
+  padding: 2px 7px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   gap: 2px;
   font-size: 10.5px;
   font-weight: 900;
-  border: 1.5px solid #ffffff;
-  box-shadow: 0 2px 6px rgba(10, 32, 82, 0.28);
+  border: 2px solid #071022;
+  box-shadow: 0 2px 0 #071022;
 }
 
 .krr-bonus-chip.gem {
-  background: linear-gradient(180deg, #32c5ff 0%, #0d74eb 100%);
+  background: linear-gradient(180deg, #42d4ff 0%, #0d74eb 100%);
   color: #ffffff;
+  text-shadow: 0 1px 0 #071022;
 }
 
 .krr-bonus-chip.gold {
-  background: linear-gradient(180deg, #ffe24a 0%, #f59e0b 100%);
-  color: #291100;
+  background: linear-gradient(180deg, #fff059 0%, #f59e0b 100%);
+  color: #291000;
 }
 
-/* Card Footer Label */
+/* Card Footer Label — Crisp Brawl Stars Bold Outlined White Text */
 .krr-card-foot {
   position: relative;
   z-index: 2;
   padding: 4px 6px 6px;
-  background: rgba(214, 234, 255, 0.58);
-  border-top: 1px solid rgba(154, 198, 246, 0.45);
+  background: rgba(7, 16, 44, 0.46);
+  border-top: 1.5px solid rgba(7, 16, 38, 0.55);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -39066,47 +39082,61 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 #attendance-overlay.krr-att-overlay .krr-att-card.today .krr-card-foot {
-  background: rgba(255, 224, 150, 0.55);
-  border-top-color: rgba(255, 168, 38, 0.45);
+  background: rgba(68, 28, 0, 0.42);
+  border-top-color: rgba(68, 28, 0, 0.45);
 }
 
 #attendance-overlay.krr-att-overlay .krr-att-card.day7 .krr-card-foot {
   padding: 10px 10px 12px;
-  background: linear-gradient(180deg, rgba(10, 22, 74, 0.35) 0%, rgba(8, 16, 58, 0.78) 100%);
-  border-top: 1.5px solid rgba(132, 222, 255, 0.35);
+  background: linear-gradient(180deg, rgba(16, 6, 52, 0.42) 0%, rgba(10, 4, 34, 0.85) 100%);
+  border-top: 1.5px solid rgba(255, 224, 102, 0.45);
   gap: 3px;
 }
 
 .krr-card-name {
   font-size: 12.5px;
   font-weight: 900;
-  color: #102a5c;
+  color: #ffffff;
   white-space: nowrap;
+  text-shadow:
+    -1.2px -1.2px 0 #071022,
+     1.2px -1.2px 0 #071022,
+    -1.2px  1.2px 0 #071022,
+     1.2px  1.2px 0 #071022,
+     0px    2px   0 #071022;
 }
 
 #attendance-overlay.krr-att-overlay .krr-att-card.day7 .krr-card-name {
-  font-size: 16.5px;
+  font-size: 17px;
   color: #ffffff;
-  text-shadow: 0 2px 0 #091547, 0 0 12px rgba(102, 228, 255, 0.6);
+  text-shadow:
+    -1.5px -1.5px 0 #0c0426,
+     1.5px -1.5px 0 #0c0426,
+    -1.5px  1.5px 0 #0c0426,
+     1.5px  1.5px 0 #0c0426,
+     0px    3px   0 #0c0426,
+     0px    0px  14px rgba(114, 232, 255, 0.72);
 }
 
 .krr-card-sub {
   font-size: 10.5px;
-  font-weight: 800;
-  color: #1668d6;
+  font-weight: 900;
+  color: #ffe866;
+  text-shadow: 0 1.2px 0 #071022;
 }
 
 #attendance-overlay.krr-att-overlay .krr-att-card.today .krr-card-sub {
-  color: #c74f00;
+  color: #fff6c2;
 }
 
 .krr-hero-sub {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 900;
   color: #ffe67a;
+  text-shadow: 0 1.5px 0 #0b0422;
 }
 
-/* Authentic KartRider Rush+ Diagonal "출석 완료" Stamp Seal! */
+/* Brawl Stars Bold Emerald Comic "출석 완료" Stamp */
 .krr-stamp {
   position: absolute;
   inset: 0;
@@ -39115,35 +39145,33 @@ body.is-pc-client .ctrl-key-badge {
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  background: rgba(235, 246, 255, 0.16);
+  background: rgba(7, 16, 44, 0.22);
 }
 
 .krr-stamp-inner {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
-  border: 2.5px solid #0ea568;
-  outline: 2px solid rgba(255, 255, 255, 0.92);
-  background: rgba(236, 253, 245, 0.94);
-  color: #047857;
+  border: 2.4px solid #071022;
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+  color: #ffffff;
   font-size: 11.5px;
   font-weight: 900;
   letter-spacing: -0.02em;
-  transform: rotate(-11deg);
-  box-shadow: 0 4px 10px rgba(4, 120, 87, 0.25);
+  text-shadow: 0 1.5px 0 #052e16;
+  transform: rotate(-10deg);
+  box-shadow: 0 3.5px 0 #071022, inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
 }
 
 #attendance-overlay.krr-att-overlay .krr-att-card.day7 .krr-stamp-inner {
   padding: 6px 14px;
   font-size: 13px;
   border-color: #ffe463;
-  background: rgba(16, 118, 66, 0.94);
-  color: #ffffff;
 }
 
-/* 4. Sporty Bottom Footer & Skewed Nitro CTA Button */
+/* 4. Brawl Stars Bottom Footer & Glossy Golden CTA Button */
 .krr-att-footer {
   flex: 0 0 auto;
   display: flex;
@@ -39156,28 +39184,29 @@ body.is-pc-client .ctrl-key-badge {
 .krr-att-note {
   font-size: 11.5px;
   font-weight: 800;
-  color: #4b6d9e;
+  color: #a8ccf7;
+  text-shadow: 0 1.2px 0 #071022;
   word-break: keep-all;
 }
 
 .krr-att-cta-btn {
   position: relative;
-  min-width: 228px;
+  min-width: 232px;
   height: 44px;
   padding: 0 24px;
   border-radius: 11px;
-  border: 2.5px solid #ffffff;
-  background: linear-gradient(180deg, #ffe94a 0%, #ffad0a 56%, #f07b00 100%);
+  border: 2.8px solid #071022;
+  background: linear-gradient(180deg, #fff159 0%, #ffb612 56%, #e68600 100%);
   box-shadow:
-    0 4px 0 #a84900,
-    0 8px 20px rgba(240, 123, 0, 0.36),
-    inset 0 2px 0 rgba(255, 255, 255, 0.78);
-  color: #291100;
+    0 4.5px 0 #071022,
+    0 8px 20px rgba(255, 178, 22, 0.34),
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.78);
+  color: #291000;
   font-family: var(--font-ui);
   font-size: 15px;
   font-weight: 900;
   cursor: pointer;
-  transform: skewX(-9deg);
+  transform: skewX(-6deg);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -39186,37 +39215,42 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 .krr-att-cta-txt {
-  transform: skewX(9deg);
+  transform: skewX(6deg);
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
   white-space: nowrap;
 }
 
 .krr-att-cta-btn:hover {
-  filter: brightness(1.05);
+  filter: brightness(1.06);
 }
 
 .krr-att-cta-btn:active {
-  transform: skewX(-9deg) translateY(2px);
-  box-shadow: 0 2px 0 #a84900;
+  transform: skewX(-6deg) translateY(2px);
+  box-shadow: 0 2px 0 #071022;
 }
 
 /* 5. Mobile Landscape Compact Zero-Clip Fit */
 @media (max-height: 460px), (max-width: 860px) {
   #attendance-overlay.krr-att-overlay {
-    padding: 6px !important;
+    padding:
+      max(6px, env(safe-area-inset-top, 0px))
+      max(10px, env(safe-area-inset-right, 0px))
+      max(6px, env(safe-area-inset-bottom, 0px))
+      max(10px, env(safe-area-inset-left, 0px)) !important;
   }
   #attendance-overlay.krr-att-overlay .krr-att-modal {
-    width: min(760px, 96vw) !important;
+    width: min(760px, 100%) !important;
+    max-width: 100% !important;
     max-height: 96vh !important;
     border-radius: 16px !important;
-    border-width: 2.5px !important;
+    border-width: 3px !important;
   }
   .krr-att-header {
     height: 42px;
     padding: 0 10px 0 14px;
   }
   .krr-att-title {
-    font-size: 15.5px;
+    font-size: 16px;
   }
   .krr-att-tag {
     font-size: 9.5px;
@@ -39227,8 +39261,9 @@ body.is-pc-client .ctrl-key-badge {
     padding: 2px 8px;
   }
   .krr-att-close-btn {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
   }
   .krr-att-body {
     padding: 8px 12px 10px;
@@ -39254,12 +39289,12 @@ body.is-pc-client .ctrl-key-badge {
     border-radius: 11px !important;
   }
   .krr-card-art {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
   }
   .krr-card-art.hero {
-    width: 72px;
-    height: 72px;
+    width: 74px;
+    height: 74px;
   }
   .krr-card-name {
     font-size: 11px;
@@ -39273,7 +39308,7 @@ body.is-pc-client .ctrl-key-badge {
   }
   .krr-stamp-inner {
     font-size: 10px;
-    padding: 3px 7px;
+    padding: 3px 8px;
   }
   .krr-att-note {
     font-size: 10.5px;
