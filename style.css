@@ -36892,6 +36892,10 @@ body.is-pc-client .ctrl-key-badge {
   backdrop-filter: none !important;
 }
 
+#season-pass-overlay.sp-v3-fullscreen .hidden {
+  display: none !important;
+}
+
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-shell {
   width: 100% !important;
   height: 100% !important;
@@ -37133,14 +37137,18 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-skip-pill {
+  width: auto !important;
+  min-width: 0 !important;
+  flex: 0 0 auto !important;
   height: 26px !important;
-  padding: 0 9px !important;
+  padding: 0 10px !important;
   border-radius: 7px !important;
   border: 2px solid #0b0620 !important;
   background: linear-gradient(180deg, #3264e6 0%, #1d3ea6 100%) !important;
   color: #ffffff !important;
   font-size: 11px !important;
   font-weight: 900 !important;
+  white-space: nowrap !important;
   display: inline-flex !important;
   align-items: center !important;
   gap: 3px !important;
@@ -37269,12 +37277,12 @@ body.is-pc-client .ctrl-key-badge {
 
 .sp-v3-star-crest {
   position: absolute;
-  width: min(176px, 96%);
-  height: min(176px, 96%);
+  width: min(198px, 106%);
+  height: min(198px, 106%);
   left: 50%;
   top: 50%;
   transform: translate(-52%, -52%) rotate(-8deg);
-  filter: drop-shadow(0 10px 22px rgba(255, 178, 22, 0.45));
+  filter: drop-shadow(0 10px 26px rgba(255, 190, 32, 0.58));
   pointer-events: none;
   animation: spStarFloat 3.6s ease-in-out infinite;
 }
@@ -37385,19 +37393,18 @@ body.is-pc-client .ctrl-key-badge {
   gap: 10px !important;
   overflow-x: auto !important;
   overflow-y: hidden !important;
-  padding: 12px 30px 14px 10px !important;
+  padding: 12px 48px 14px 16px !important;
   background: transparent !important;
   border: none !important;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+  scrollbar-width: none;
 }
 
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-track::-webkit-scrollbar {
-  height: 6px;
+  height: 4px;
 }
 
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-track::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.22);
   border-radius: 999px;
 }
 
@@ -37620,9 +37627,15 @@ body.is-pc-client .ctrl-key-badge {
   filter: drop-shadow(0 5px 8px rgba(7, 14, 42, 0.52));
 }
 
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card.gold-track.tier-final .sp-v3-card-inner,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card.ready .sp-v3-card-inner {
+  padding-bottom: 26px;
+  gap: 3px;
+}
+
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-card.gold-track.tier-final .sp-rw-art.skin {
-  width: 78px !important;
-  height: 78px !important;
+  width: 62px !important;
+  height: 62px !important;
   border-radius: 50%;
   border: 2.5px solid #ffe463;
   box-shadow: 0 0 18px rgba(255, 86, 128, 0.65);
@@ -37744,12 +37757,12 @@ body.is-pc-client .ctrl-key-badge {
 
 /* End-of-Track Brawl Stars Bonus Panel */
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-col.tier-bonus {
-  flex: 0 0 330px !important;
-  width: 330px !important;
+  flex: 0 0 368px !important;
+  width: 368px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  padding-left: 14px !important;
+  padding: 0 22px 0 16px !important;
 }
 
 .sp-v3-bonus-wrap {
@@ -38022,16 +38035,25 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-hero-title {
-  margin: 0 !important;
-  font-size: clamp(28px, 4.4vw, 44px) !important;
+  margin: 2px 0 0 !important;
+  font-size: clamp(30px, 4.5vw, 46px) !important;
   line-height: 1.06 !important;
   font-weight: 900 !important;
   letter-spacing: -0.02em !important;
-  background: linear-gradient(180deg, #ffffff 18%, #d2f3ff 64%, #7fd0ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent !important;
-  filter: drop-shadow(0 3px 0 #071130) drop-shadow(0 0 18px rgba(102, 224, 255, 0.55));
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow:
+    -2px -2px 0 #071232,
+     2px -2px 0 #071232,
+    -2px  2px 0 #071232,
+     2px  2px 0 #071232,
+     0px  4.5px 0 #04091e,
+     0px  0px 24px rgba(102, 232, 255, 0.92),
+     0px  0px 10px rgba(255, 255, 255, 0.55) !important;
+  filter: none !important;
 }
 
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-hero-quote {
@@ -38094,14 +38116,20 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-motions .sp-sc-act-btn {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
   height: 34px !important;
-  padding: 0 12px !important;
+  padding: 0 13px !important;
   border-radius: 10px !important;
   border: 1.5px solid rgba(164, 206, 255, 0.25) !important;
   background: rgba(24, 34, 84, 0.75) !important;
   color: #cde4ff !important;
   font-size: 12px !important;
   font-weight: 900 !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
   box-shadow: none !important;
   transform: none !important;
   cursor: pointer;
@@ -38322,7 +38350,7 @@ body.is-pc-client .ctrl-key-badge {
   box-shadow: 0 2px 0 #703900 !important;
 }
 
-#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-owned {
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-owned:not(.hidden) {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -38440,8 +38468,8 @@ body.is-pc-client .ctrl-key-badge {
     padding: 4px 6px 8px 10px;
   }
   .sp-v3-star-crest {
-    width: 130px;
-    height: 130px;
+    width: 152px;
+    height: 152px;
   }
   .sp-v3-hero-aura {
     width: 126px;
@@ -38477,8 +38505,9 @@ body.is-pc-client .ctrl-key-badge {
     font-size: 10.5px !important;
   }
   #season-pass-overlay.sp-v3-fullscreen .sp-v3-col.tier-bonus {
-    flex: 0 0 280px !important;
-    width: 280px !important;
+    flex: 0 0 318px !important;
+    width: 318px !important;
+    padding: 0 20px 0 12px !important;
   }
   .sp-v3-bonus-card {
     width: 106px;
@@ -38514,9 +38543,12 @@ body.is-pc-client .ctrl-key-badge {
     border-radius: 12px;
   }
   #season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-motions .sp-sc-act-btn {
+    flex: 0 0 auto !important;
+    width: auto !important;
     height: 28px !important;
-    padding: 0 8px !important;
+    padding: 0 9px !important;
     font-size: 10.5px !important;
+    white-space: nowrap !important;
   }
   #season-pass-overlay.sp-v3-fullscreen .sp-v3-vfx-orb {
     width: 44px !important;
@@ -38560,6 +38592,11 @@ body.is-pc-client .ctrl-key-badge {
   #season-pass-overlay.sp-v3-fullscreen .sp-v3-navtab {
     font-size: 12px !important;
   }
+}
+
+#season-pass-overlay.sp-v3-fullscreen .hidden,
+#season-pass-overlay.sp-v3-fullscreen [class*="sp-"].hidden {
+  display: none !important;
 }
 
 
