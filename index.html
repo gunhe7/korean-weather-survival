@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd212" />
+  <link rel="stylesheet" href="style.css?v=20261121hd214" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -1992,86 +1992,87 @@
     </div>
 
     <!-- ================= BRAWL STARS STYLE SEASON PASS MODAL (FREE + GOLD PASS ₩9,900!) ================= -->
-    <div id="season-pass-overlay" class="modal-overlay sp-overlay hidden" role="dialog" aria-modal="true" aria-label="시즌 패스">
-      <div class="cr-modal sp-modal">
-        <div class="cr-modal-bar settings-arcade-bar sp-header-bar">
-          <div class="sp-hdr-left">
-            <img src="assets/ui/season_pass_ticket.png?v=20261121hd156" alt="" class="sp-bar-ticket-ico" />
-            <span class="sp-bar-title">시즌 1 · 얼음황제</span>
-            <span id="sp-tier-pill" class="score-road-best-pill sp-tier-pill">Lv.0 / 80</span>
-            <span id="sp-season-timer" class="sp-timer-pill">종료 D-67</span>
-          </div>
-
-          <div class="sp-subtabs" role="tablist" aria-label="시즌 패스 보기">
-            <button id="btn-sp-tab-rewards" class="sp-subtab active" type="button" role="tab" aria-selected="true">패스 보상</button>
-            <button id="btn-sp-tab-missions" class="sp-subtab" type="button" role="tab" aria-selected="false">
-              <span>패스 미션</span>
-              <span id="sp-mission-dot" class="sp-tab-dot hidden" aria-hidden="true">!</span>
+    <div id="season-pass-overlay" class="modal-overlay sp-overlay sp-v3-fullscreen hidden" role="dialog" aria-modal="true" aria-label="시즌 패스">
+      <div class="cr-modal sp-modal sp-v3-shell">
+        <!-- Sleek Brawl Stars Top HUD Bar -->
+        <header class="sp-header-bar sp-v3-topbar">
+          <div class="sp-v3-top-left">
+            <button id="btn-sp-back" class="sp-v3-nav-btn back" type="button" aria-label="뒤로 가기">
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12.8 4.2L6.8 10l6 5.8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
-            <button id="btn-sp-tab-showcase" class="sp-subtab mythic-tab" type="button" role="tab" aria-selected="false">
-              <img src="assets/icons/ico_crown.svg?v=20261121hd156" alt="" class="sp-subtab-ico" />
-              <span>신화 미리보기</span>
-            </button>
-          </div>
-
-          <div class="sp-hdr-right">
-            <button id="btn-sp-claim-all" class="sp-btn-claim-all hidden" type="button">모두 받기</button>
-            <button id="btn-close-season-pass" class="modal-x-btn settings-x-btn" type="button" aria-label="닫기">
-              <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <div id="sp-rewards-pane" class="sp-rewards-pane">
-          <div class="sp-left-rail">
-            <div class="sp-rail-gold-box">
-              <div class="sp-rail-head">
-                <img src="assets/icons/ico_crown.svg?v=20261121hd156" alt="" class="sp-rail-ico" />
-                <span class="sp-rail-label gold">골드 패스</span>
-                <span class="sp-rail-val-badge">10배+</span>
+            <div class="sp-v3-season-badge">
+              <img src="assets/ui/pass_ticket_gold.png?v=20261121hd156" alt="" class="sp-v3-ticket-ico" />
+              <div class="sp-v3-season-meta">
+                <span class="sp-v3-season-num">시즌 1</span>
+                <span id="sp-season-timer" class="sp-v3-season-days">종료 D-67</span>
               </div>
-              <button id="btn-sp-rail-preview" class="sp-rail-hero-btn" type="button" aria-label="골드 패스 티켓 및 신화 얼음황제 미리보기">
-                <span class="sp-rail-hero-glow" aria-hidden="true"></span>
-                <img src="assets/ui/pass_ticket_gold.png?v=20261121hd156" alt="골드 패스 티켓" class="sp-rail-ticket gold-ticket-hero" draggable="false" />
-                <span class="sp-rail-mini-emperor" aria-hidden="true">
-                  <img id="sp-rail-hero-aura" src="assets/chars/ice_emperor_aura_0.png?v=20261121hd196" alt="" class="sp-rail-hero-aura" draggable="false" />
-                  <img id="sp-rail-hero-sprite" src="assets/chars/ice_emperor_run_0.png?v=20261121hd196" alt="" class="sp-rail-hero-sprite" draggable="false" />
-                </span>
-                <span class="sp-rail-preview-pill">미리보기</span>
-              </button>
-              <div class="sp-rail-sub gold">80티어 신화 얼음황제</div>
-              <button id="btn-buy-gold-pass" class="sp-btn-gold sp-cta-shine" type="button">₩9,900 활성화</button>
-              <span id="sp-gold-active-pill" class="sp-gold-active-pill hidden">활성화 완료</span>
             </div>
+          </div>
 
-            <div class="sp-rail-xp-cell">
-              <div class="sp-xp-bar-track">
+          <div class="sp-v3-top-center">
+            <div class="sp-v3-xp-group">
+              <span class="sp-v3-xp-tag">XP</span>
+              <div class="sp-xp-bar-track sp-v3-xp-track">
                 <div id="sp-xp-fill" class="sp-xp-bar-fill" style="width: 0%"></div>
-                <span id="sp-xp-text" class="sp-xp-bar-txt">0 / 100 XP</span>
+                <span id="sp-xp-text" class="sp-xp-bar-txt">0 / 100</span>
               </div>
+              <span class="sp-v3-xp-arrow" aria-hidden="true"></span>
+              <span id="sp-tier-pill" class="sp-v3-tier-orb">0</span>
             </div>
-
-            <div class="sp-rail-free-box">
-              <div class="sp-rail-head">
-                <span class="sp-rail-label free">무료 패스</span>
-              </div>
-              <div class="sp-rail-art-wrap">
-                <img src="assets/ui/pass_ticket_free.png?v=20261121hd156" alt="무료 패스 티켓" class="sp-rail-ticket" />
-              </div>
-              <div class="sp-rail-sub">완료 후 500 XP마다 다이아 상자</div>
-              <button id="btn-sp-skip-tier" class="sp-btn-skip" type="button">
-                <img src="assets/icons/ico_skip.svg?v=20261121hd156" alt="" class="sp-btn-ico" />
-                <span>1티어</span>
-                <img src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="sp-btn-ico" />
-                <span>100</span>
-              </button>
-            </div>
+            <button id="btn-sp-skip-tier" class="sp-btn-skip sp-v3-skip-pill" type="button" title="보석으로 1티어 건너뛰기">
+              <img src="assets/icons/ico_skip.svg?v=20261121hd156" alt="" class="sp-btn-ico" />
+              <span>1티어</span>
+              <img src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="sp-btn-ico" />
+              <span>100</span>
+            </button>
           </div>
 
-          <div id="sp-track" class="sp-track"></div>
+          <div class="sp-v3-top-right">
+            <button id="btn-sp-claim-all" class="sp-btn-claim-all sp-v3-claim-all hidden" type="button">모두 받기</button>
+            <div class="sp-v3-gem-pill" aria-label="보유 보석">
+              <img src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="sp-v3-gem-ico" />
+              <span id="sp-hud-gems" class="sp-v3-gem-val">0</span>
+            </div>
+            <button id="btn-close-season-pass" class="sp-v3-nav-btn home" type="button" aria-label="홈으로">
+              <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 11.2L12 4.5l8 6.7V19a1.2 1.2 0 0 1-1.2 1.2H14.5v-5.2h-5v5.2H5.2A1.2 1.2 0 0 1 4 19v-7.8z" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- TAB 1: BRAWL STARS REWARD TRACK -->
+        <div id="sp-rewards-pane" class="sp-rewards-pane sp-v3-rewards">
+          <!-- Floating Left Hero Pedestal (No Clunky Stacked Boxes!) -->
+          <aside class="sp-v3-hero-dock">
+            <button id="btn-sp-rail-preview" class="sp-v3-hero-stage" type="button" aria-label="신화 스킨 얼음황제 미리보기">
+              <span class="sp-v3-star-crest" aria-hidden="true">
+                <svg viewBox="0 0 180 180" width="100%" height="100%">
+                  <defs>
+                    <linearGradient id="spGoldStarGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#fff48f"/>
+                      <stop offset="48%" stop-color="#ffc928"/>
+                      <stop offset="100%" stop-color="#d97a00"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M90 10 L114 58 L168 66 L129 104 L138 158 L90 132 L42 158 L51 104 L12 66 L66 58 Z" fill="url(#spGoldStarGrad)" stroke="#3b1600" stroke-width="6" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="sp-v3-hero-ring" aria-hidden="true"></span>
+              <img id="sp-rail-hero-aura" src="assets/chars/ice_emperor_aura_0.png?v=20261121hd196" alt="" class="sp-v3-hero-aura" draggable="false" />
+              <img id="sp-rail-hero-sprite" src="assets/chars/ice_emperor_run_0.png?v=20261121hd196" alt="신화 스킨 얼음황제" class="sp-v3-hero-sprite" draggable="false" />
+              <span class="sp-v3-hero-tag">MYTHIC · 미리보기</span>
+            </button>
+            <div class="sp-v3-hero-cta-wrap">
+              <button id="btn-buy-gold-pass" class="sp-btn-gold sp-v3-buy-btn sp-cta-shine" type="button">구매하기 · ₩9,900</button>
+              <span id="sp-gold-active-pill" class="sp-gold-active-pill sp-v3-active-pill hidden">골드 패스 활성</span>
+            </div>
+          </aside>
+
+          <!-- Horizontal Skewed Brawl Stars Track -->
+          <div id="sp-track" class="sp-track sp-v3-track"></div>
         </div>
 
-        <div id="sp-missions-pane" class="sp-missions-pane hidden">
+        <!-- TAB 2: SLEEK MISSIONS PANE -->
+        <div id="sp-missions-pane" class="sp-missions-pane sp-v3-missions hidden">
           <div class="sp-missions-toolbar">
             <div class="sp-mission-subtabs" role="tablist" aria-label="시즌 패스 미션 분류">
               <button id="btn-sp-msub-daily" class="sp-msub-btn active" type="button" role="tab" aria-selected="true">
@@ -2104,98 +2105,105 @@
           <div id="sp-missions-list" class="sp-missions-list"></div>
         </div>
 
-        <div id="sp-showcase-pane" class="sp-showcase-pane hidden">
-          <div class="sp-sc-stage-col">
-            <div class="sp-sc-canvas-card">
-              <div class="sp-sc-stage-top">
-                <span class="sp-sc-mythic-pill">MYTHIC · 80티어</span>
-                <button id="btn-sp-sc-cinematic" class="sp-sc-cinematic-btn" type="button">등장 연출 보기</button>
-              </div>
-              <canvas id="sp-showcase-canvas" class="sp-showcase-canvas" width="480" height="320"></canvas>
-              <div id="sp-sc-mode-caption" class="sp-sc-mode-caption">얼음황제 전용 4프레임 질주 &amp; 절대영도 오라</div>
+        <!-- TAB 3: FULL-BLEED CINEMATIC MYTHIC SKIN SHOWCASE -->
+        <div id="sp-showcase-pane" class="sp-showcase-pane sp-v3-showcase hidden">
+          <!-- Full-Screen Edge-to-Edge 60fps Stage Canvas -->
+          <canvas id="sp-showcase-canvas" class="sp-showcase-canvas sp-v3-sc-canvas" width="960" height="540"></canvas>
+          <div class="sp-v3-sc-vignette" aria-hidden="true"></div>
+
+          <!-- Floating Top-Left Mythic Identity Crest (Zero Clunky Boxes!) -->
+          <div class="sp-v3-sc-header">
+            <div class="sp-v3-sc-badges">
+              <span class="sp-sc-mythic-pill sp-v3-mythic-ribbon">MYTHIC · 시즌 1 한정</span>
+              <span class="sp-v3-char-sub">산타복 전용 신화 · 80티어 확정</span>
+              <button id="btn-sp-sc-cinematic" class="sp-sc-cinematic-btn sp-v3-cine-pill" type="button">등장 연출</button>
             </div>
-            <div class="sp-sc-controls" role="group" aria-label="신화 스킨 동작 미리보기">
-              <div class="sp-sc-ctrl-row motion">
+            <h3 class="sp-sc-skin-name sp-v3-hero-title">얼음황제</h3>
+            <p class="sp-sc-quote sp-v3-hero-quote">"만년설의 냉기가 대지를 얼리리라. 얼음황제의 왕좌 앞에 경배하라!"</p>
+          </div>
+
+          <!-- Floating Bottom-Left Interactive Motion + Mythic VFX Dock -->
+          <div class="sp-v3-sc-dock-wrap">
+            <div id="sp-sc-mode-caption" class="sp-sc-mode-caption sp-v3-sc-caption">얼음황제 전용 4프레임 질주 &amp; 절대영도 오라</div>
+            <div class="sp-v3-sc-dock" role="group" aria-label="신화 스킨 동작 및 이펙트 미리보기">
+              <div class="sp-v3-sc-motions">
                 <button class="sp-sc-act-btn active" type="button" data-sc-mode="run">질주</button>
                 <button class="sp-sc-act-btn" type="button" data-sc-mode="jump">점프</button>
                 <button class="sp-sc-act-btn" type="button" data-sc-mode="slide">슬라이드</button>
               </div>
+              <span class="sp-v3-sc-sep" aria-hidden="true"></span>
+              <div class="sp-v3-sc-orbs">
+                <button class="sp-sc-vfx-card sp-v3-vfx-orb" type="button" data-sc-mode="umbrella">
+                  <img src="assets/chars/ice_emperor_umbrella.png?v=20261121hd196" alt="눈꽃 우산" />
+                  <span>우산</span>
+                </button>
+                <button class="sp-sc-vfx-card sp-v3-vfx-orb" type="button" data-sc-mode="mask">
+                  <img src="assets/chars/ice_emperor_mask.png?v=20261121hd196" alt="빙결 마스크" />
+                  <span>마스크</span>
+                </button>
+                <button class="sp-sc-vfx-card sp-v3-vfx-orb" type="button" data-sc-mode="shield">
+                  <img src="assets/chars/ice_emperor_shield.png?v=20261121hd196" alt="빙결 보호막" />
+                  <span>보호막</span>
+                </button>
+                <button class="sp-sc-vfx-card sp-v3-vfx-orb" type="button" data-sc-mode="booster">
+                  <img src="assets/chars/ice_emperor_booster_0.png?v=20261121hd196" alt="혜성 부스터" />
+                  <span>부스터</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          <div class="sp-sc-info-col">
-            <div class="sp-sc-info-scroll">
-              <div class="sp-sc-title-block">
-                <div class="sp-sc-name-row">
-                  <div class="sp-sc-name-left">
-                    <h3 class="sp-sc-skin-name">얼음황제</h3>
-                    <span class="sp-sc-char-tag">산타복 신화</span>
-                  </div>
-                  <span class="sp-sc-tier-badge">80티어 확정</span>
-                </div>
-                <p class="sp-sc-quote">"만년설의 냉기가 대지를 얼리리라. 얼음황제의 왕좌 앞에 경배하라!"</p>
-              </div>
-
-              <div class="sp-sc-vfx-strip">
-                <button class="sp-sc-vfx-card" type="button" data-sc-mode="umbrella">
-                  <img src="assets/chars/ice_emperor_umbrella.png?v=20261121hd196" alt="눈꽃 우산" />
-                  <span>눈꽃 우산</span>
-                </button>
-                <button class="sp-sc-vfx-card" type="button" data-sc-mode="mask">
-                  <img src="assets/chars/ice_emperor_mask.png?v=20261121hd196" alt="빙결 마스크" />
-                  <span>빙결 마스크</span>
-                </button>
-                <button class="sp-sc-vfx-card" type="button" data-sc-mode="shield">
-                  <img src="assets/chars/ice_emperor_shield.png?v=20261121hd196" alt="빙결 보호막" />
-                  <span>빙결 보호막</span>
-                </button>
-                <button class="sp-sc-vfx-card" type="button" data-sc-mode="booster">
-                  <img src="assets/chars/ice_emperor_booster_0.png?v=20261121hd196" alt="혜성 부스터" />
-                  <span>혜성 부스터</span>
-                </button>
-              </div>
-
-              <div class="sp-sc-value-box">
-                <div class="sp-sc-value-head">
-                  <span class="sp-sc-value-title">
-                    <img src="assets/ui/pass_ticket_gold.png?v=20261121hd156" alt="" class="sp-sc-ticket-ico" />
-                    <span>골드 패스 전체 혜택</span>
-                  </span>
-                  <span class="sp-sc-value-badge">10배+ 가치</span>
-                </div>
-                <div id="sp-sc-loot-grid" class="sp-sc-loot-grid"></div>
-                <div class="sp-sc-perks-list">
-                  <div class="sp-sc-perk-item">
-                    <span class="sp-sc-perk-dot"></span>
-                    <span>구매 즉시 <strong>+300 XP (3티어 상승)</strong></span>
-                  </div>
-                  <div class="sp-sc-perk-item">
-                    <span class="sp-sc-perk-dot"></span>
-                    <span>골드 전용 주간 미션 <strong>매주 +2,400 XP</strong></span>
-                  </div>
-                  <div class="sp-sc-perk-item">
-                    <span class="sp-sc-perk-dot"></span>
-                    <span><strong class="nick-rainbow">무지개 프리즘 닉네임</strong> 해금</span>
-                  </div>
+          <!-- Floating Right Luxury Glass Purchase Card -->
+          <aside class="sp-v3-sc-offer">
+            <div class="sp-v3-offer-head">
+              <div class="sp-v3-offer-title-wrap">
+                <img src="assets/ui/pass_ticket_gold.png?v=20261121hd156" alt="" class="sp-v3-offer-ticket" />
+                <div>
+                  <div class="sp-v3-offer-kicker">SEASON 1 GOLD PASS</div>
+                  <div class="sp-v3-offer-title">골드 패스 풀 패키지</div>
                 </div>
               </div>
+              <span class="sp-v3-offer-mult">10배+ 가치</span>
             </div>
 
-            <div class="sp-sc-cta-bar">
-              <button id="btn-sp-sc-buy-gold" class="sp-sc-buy-btn sp-cta-shine" type="button">
+            <div id="sp-sc-loot-grid" class="sp-sc-loot-grid sp-v3-offer-loot"></div>
+
+            <div class="sp-v3-offer-perks">
+              <div class="sp-v3-perk-line"><span class="sp-v3-perk-gem"></span><span>구매 즉시 <strong>+300 XP (3티어 바로 상승)</strong></span></div>
+              <div class="sp-v3-perk-line"><span class="sp-v3-perk-gem"></span><span>골드 전용 주간 미션 <strong>매주 +2,400 XP</strong></span></div>
+              <div class="sp-v3-perk-line"><span class="sp-v3-perk-gem"></span><span>프로필 <strong class="nick-rainbow">무지개 프리즘 닉네임</strong> 해금</span></div>
+            </div>
+
+            <div class="sp-v3-offer-cta">
+              <button id="btn-sp-sc-buy-gold" class="sp-sc-buy-btn sp-v3-offer-buy sp-cta-shine" type="button">
                 <img src="assets/ui/pass_ticket_gold.png?v=20261121hd156" alt="" class="sp-sc-btn-ticket" />
-                <span>₩9,900 골드 패스 즉시 활성화</span>
+                <span>₩9,900 골드 패스 구매</span>
               </button>
-              <div id="sp-sc-owned-bar" class="sp-sc-owned-bar hidden">
+              <div id="sp-sc-owned-bar" class="sp-sc-owned-bar sp-v3-offer-owned hidden">
                 <span class="sp-sc-owned-pill">
                   <img src="assets/icons/ico_crown.svg?v=20261121hd156" alt="" class="sp-sc-btn-ico" />
                   <span id="sp-sc-owned-txt">골드 패스 활성화 완료</span>
                 </span>
-                <button id="btn-sp-sc-go-rewards" class="sp-sc-go-btn" type="button">보상 트랙 보기</button>
+                <button id="btn-sp-sc-go-rewards" class="sp-sc-go-btn" type="button">보상 받기</button>
               </div>
             </div>
-          </div>
+          </aside>
         </div>
+
+        <!-- Sleek Brawl Stars Bottom Navigation Bar -->
+        <nav class="sp-subtabs sp-v3-bottomnav" role="tablist" aria-label="시즌 패스 보기">
+          <button id="btn-sp-tab-missions" class="sp-subtab sp-v3-navtab" type="button" role="tab" aria-selected="false">
+            <span>미션</span>
+            <span id="sp-mission-dot" class="sp-tab-dot hidden" aria-hidden="true">!</span>
+          </button>
+          <button id="btn-sp-tab-rewards" class="sp-subtab sp-v3-navtab active" type="button" role="tab" aria-selected="true">
+            <span>보상</span>
+          </button>
+          <button id="btn-sp-tab-showcase" class="sp-subtab sp-v3-navtab mythic-tab" type="button" role="tab" aria-selected="false">
+            <img src="assets/icons/ico_crown.svg?v=20261121hd156" alt="" class="sp-subtab-ico" />
+            <span>신화 얼음황제</span>
+          </button>
+        </nav>
       </div>
     </div>
 
@@ -2736,15 +2744,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd206"></script>
-  <script src="js/game.js?v=20261121hd213"></script>
+  <script src="js/game.js?v=20261121hd214"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd213') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd213');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd214') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd214');
         } catch {}
         swReloading = true;
         location.reload();

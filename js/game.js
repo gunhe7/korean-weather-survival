@@ -1416,7 +1416,9 @@
     homePassLv: document.getElementById('home-pass-lv'),
     homePassDot: document.getElementById('home-pass-dot'),
     seasonPassOverlay: document.getElementById('season-pass-overlay'),
+    btnSpBack: document.getElementById('btn-sp-back'),
     btnCloseSeasonPass: document.getElementById('btn-close-season-pass'),
+    spHudGems: document.getElementById('sp-hud-gems'),
     spTierPill: document.getElementById('sp-tier-pill'),
     btnSpClaimAll: document.getElementById('btn-sp-claim-all'),
     spXpFill: document.getElementById('sp-xp-fill'),
@@ -4141,8 +4143,12 @@
     }
     renderSeasonPassShowcaseInfo(sp, prog);
 
+    if (el.spHudGems) {
+      el.spHudGems.textContent = (save.gems || 0).toLocaleString('ko-KR');
+    }
     if (el.spTierPill) {
-      el.spTierPill.textContent = prog.isMax ? `Lv.${prog.maxTier} MAX` : `Lv.${prog.tier} / ${prog.maxTier}`;
+      el.spTierPill.textContent = prog.isMax ? `${prog.maxTier}` : `${prog.tier}`;
+      el.spTierPill.classList.toggle('is-max', Boolean(prog.isMax));
     }
     if (el.btnSpClaimAll) {
       el.btnSpClaimAll.classList.toggle('hidden', totalClaimable === 0);
@@ -4151,8 +4157,8 @@
     if (el.spXpFill) el.spXpFill.style.width = `${prog.pct.toFixed(1)}%`;
     if (el.spXpText) {
       el.spXpText.textContent = prog.isMax
-        ? `보너스 ${prog.bonusCurXp} / ${prog.bonusXpStep} XP`
-        : `${prog.curXp} / ${prog.xpPerTier} XP`;
+        ? `보너스 ${prog.bonusCurXp}/${prog.bonusXpStep}`
+        : `${prog.curXp}/${prog.xpPerTier}`;
     }
     if (el.btnSpSkipTier) {
       const skipCost = spCfg.skipGemCost || 100;
@@ -4311,51 +4317,87 @@
       const needsPass = reached && isGold && !sp.goldUnlocked;
       const isFinal = tierNum === spCfg.maxTier;
       const isDiamondMilestone = isGold && !isFinal && rw && rw.kind === 'chest' && rw.chest === 'diamond';
+      const isFreeStar = !isGold && (isFinal || (rw && rw.kind === 'chest' && (rw.chest === 'diamond' || rw.chest === 'gold')) || (rw && rw.kind === 'ticket'));
+      const showPadlock = !isClaimed && !canClaim && (isGold ? (!sp.goldUnlocked || !reached) : !reached);
 
       const card = document.createElement('div');
-      card.className = `sp-card ${isGold ? 'gold-track' : 'free-track'}${isFinal ? ' tier-final' : ''}${isDiamondMilestone ? ' tier-milestone' : ''}${isClaimed ? ' claimed' : (canClaim ? ' ready' : ' locked')}`;
+      card.className = `sp-card sp-v3-card ${isGold ? 'gold-track' : 'free-track'}${isFinal ? ' tier-final' : ''}${isDiamondMilestone ? ' tier-milestone' : ''}${isFreeStar ? ' free-star' : ''}${isClaimed ? ' claimed' : (canClaim ? ' ready' : ' locked')}`;
+      card.setAttribute('role', 'button');
+      card.tabIndex = 0;
+
+      const lockBadgeHtml = showPadlock
+        ? `<span class="sp-v3-lock-badge${needsPass ? ' needs-pass' : ''}" aria-hidden="true"><svg viewBox="0 0 18 18" width="13" height="13"><rect x="3.5" y="8" width="11" height="7.5" rx="2" fill="currentColor"/><path d="M6 8V5.8a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>`
+        : '';
+      const claimedBadgeHtml = isClaimed
+        ? `<span class="sp-v3-done-badge" aria-label="수령 완료">${uiIcon('check', 'xs', 'sp-btn-ico')}</span>`
+        : '';
+
       card.innerHTML = `
-        ${isGold && isFinal ? '<span class="sp-final-tag">80티어 최종</span>' : ''}
-        ${isGold && isFinal ? '<span class="sp-final-aura-bg" aria-hidden="true"></span>' : ''}
-        ${formatSeasonPassIconHtml(rw)}
-        <div class="sp-rw-lbl">${rw.label}</div>
+        <span class="sp-v3-card-sheen" aria-hidden="true"></span>
+        ${lockBadgeHtml}
+        ${claimedBadgeHtml}
+        <div class="sp-v3-card-inner">
+          ${isGold && isFinal ? '<span class="sp-final-tag">MYTHIC · 80</span>' : ''}
+          ${isGold && isFinal ? '<span class="sp-final-aura-bg" aria-hidden="true"></span>' : ''}
+          ${formatSeasonPassIconHtml(rw)}
+          <div class="sp-rw-lbl">${rw.label}</div>
+        </div>
       `;
-      if (isGold && isFinal) {
-        const artBox = card.querySelector('.sp-rw-box');
-        if (artBox) {
-          artBox.classList.add('sp-final-previewable');
-          artBox.title = '신화 스킨 얼음황제 미리보기';
-          artBox.addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            openSeasonPassShowcase();
-          });
+
+      const handleAction = () => {
+        if (canClaim) {
+          grantSeasonPassReward(tierNum, track, rw, false);
+        } else if (isClaimed) {
+          if (isGold && isFinal) openSeasonPassShowcase();
+        } else if (isGold && isFinal) {
+          openSeasonPassShowcase();
+        } else if (needsPass) {
+          openGoldPassPurchase();
+        } else {
+          skipSeasonPassTier(tierNum);
         }
-      }
-      const btn = document.createElement('button');
-      btn.type = 'button';
+      };
+
+      card.addEventListener('click', handleAction);
+      card.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          handleAction();
+        }
+      });
+
       if (canClaim) {
-        btn.className = 'sp-claim-btn ready';
-        btn.textContent = '받기';
-        btn.onclick = () => grantSeasonPassReward(tierNum, track, rw, false);
-      } else if (isClaimed) {
-        btn.className = 'sp-claim-btn done';
-        btn.innerHTML = `${uiIcon('check', 'xs', 'sp-btn-ico')}<span>완료</span>`;
-        btn.disabled = true;
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'sp-claim-btn sp-v3-claim-pill ready';
+        pill.textContent = '받기';
+        pill.onclick = (ev) => {
+          ev.stopPropagation();
+          grantSeasonPassReward(tierNum, track, rw, false);
+        };
+        card.appendChild(pill);
       } else if (needsPass) {
-        btn.className = 'sp-claim-btn locked';
-        btn.innerHTML = `${uiIcon('crown', 'xs', 'sp-btn-ico')}<span>골드 필요</span>`;
-        btn.onclick = () => openGoldPassPurchase();
-      } else if (isGold && isFinal) {
-        btn.className = 'sp-claim-btn preview-mythic';
-        btn.innerHTML = `${uiIcon('crown', 'xs', 'sp-btn-ico')}<span>미리보기</span>`;
-        btn.onclick = () => openSeasonPassShowcase();
-      } else {
-        btn.className = 'sp-claim-btn locked-clean';
-        btn.innerHTML = `<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Lv.${tierNum}</span>`;
-        btn.title = `Lv.${tierNum}까지 건너뛰기`;
-        btn.onclick = () => skipSeasonPassTier(tierNum);
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'sp-claim-btn sp-v3-claim-pill gold-need';
+        pill.innerHTML = `${uiIcon('crown', 'xs', 'sp-btn-ico')}<span>골드</span>`;
+        pill.onclick = (ev) => {
+          ev.stopPropagation();
+          openGoldPassPurchase();
+        };
+        card.appendChild(pill);
+      } else if (isGold && isFinal && !isClaimed) {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'sp-claim-btn sp-v3-claim-pill preview-mythic';
+        pill.textContent = '미리보기';
+        pill.onclick = (ev) => {
+          ev.stopPropagation();
+          openSeasonPassShowcase();
+        };
+        card.appendChild(pill);
       }
-      card.appendChild(btn);
+
       return card;
     };
 
@@ -4364,22 +4406,22 @@
       const reached = prog.tier >= row.tier;
       const isNext = !reached && row.tier === prog.tier + 1;
       const col = document.createElement('div');
-      col.className = `sp-col${row.tier === spCfg.maxTier ? ' tier-final' : ''}`;
+      col.className = `sp-col sp-v3-col${row.tier === spCfg.maxTier ? ' tier-final' : ''}${reached ? ' col-reached' : ''}`;
       col.appendChild(buildCard(row.tier, 'gold', row.gold, reached));
 
       const tierCell = document.createElement('div');
-      tierCell.className = `sp-tier-cell${reached ? ' reached' : (isNext ? ' next-tier' : '')}`;
+      tierCell.className = `sp-tier-cell sp-v3-rail-cell${reached ? ' reached' : (isNext ? ' next-tier' : '')}`;
       if (isNext) {
         const skipNode = document.createElement('button');
         skipNode.type = 'button';
-        skipNode.className = 'sp-tier-node next-tier next-skip-btn';
+        skipNode.className = 'sp-tier-node sp-v3-node next-tier next-skip-btn';
         skipNode.title = `1티어 건너뛰기 (보석 ${skipUnitCost.toLocaleString('ko-KR')}개)`;
-        skipNode.innerHTML = `<span class="sp-node-num">${row.tier}</span>${uiIcon('gem', 'xs', 'sp-btn-ico')}<span>${skipUnitCost.toLocaleString('ko-KR')}</span>`;
+        skipNode.innerHTML = `<span class="sp-node-num">${row.tier}</span><span class="sp-node-skip-cost">${uiIcon('gem', 'xs', 'sp-btn-ico')}${skipUnitCost.toLocaleString('ko-KR')}</span>`;
         skipNode.onclick = () => skipSeasonPassTier(row.tier);
         tierCell.appendChild(skipNode);
       } else {
         const node = document.createElement('div');
-        node.className = `sp-tier-node${reached ? ' reached' : ''}`;
+        node.className = `sp-tier-node sp-v3-node${reached ? ' reached' : ''}`;
         node.textContent = String(row.tier);
         tierCell.appendChild(node);
       }
@@ -4394,43 +4436,53 @@
       el.spTrack.appendChild(col);
     });
 
-    // End-of-Pass Brawl Stars 500 XP Repeating Bonus Diamond Chest Card
+    // End-of-Pass Brawl Stars Style Bonus Diamond Chest Panel
     const bonusCol = document.createElement('div');
-    bonusCol.className = 'sp-col tier-bonus';
+    bonusCol.className = 'sp-col sp-v3-col tier-bonus';
     const dChest = (DATA.CHESTS && DATA.CHESTS.diamond) || { icon: 'assets/chests/chest_diamond_0.png', name: '다이아 상자' };
     const bonusPct = prog.isMax ? Math.min(100, (prog.bonusCurXp / prog.bonusXpStep) * 100) : 0;
-    const bonusCard = document.createElement('div');
-    bonusCard.className = `sp-bonus-card${prog.bonusClaimable > 0 ? ' ready' : (prog.isMax ? '' : ' locked')}`;
-    bonusCard.innerHTML = `
-      <span class="sp-bonus-badge">반복 보너스</span>
-      <div class="sp-bonus-art-wrap">
-        <img src="${dChest.icon}?v=${ASSET_VER}" alt="${dChest.name}" class="sp-bonus-art" />
+    const bonusWrap = document.createElement('div');
+    bonusWrap.className = `sp-v3-bonus-wrap${prog.bonusClaimable > 0 ? ' ready' : (prog.isMax ? ' active' : ' locked')}`;
+    bonusWrap.innerHTML = `
+      <div class="sp-v3-bonus-card">
+        <div class="sp-v3-bonus-card-inner">
+          <img src="${dChest.icon}?v=${ASSET_VER}" alt="${dChest.name}" class="sp-v3-bonus-chest" />
+          <span class="sp-v3-bonus-q" aria-hidden="true">?</span>
+          <span class="sp-v3-bonus-gem-dot" aria-hidden="true">${uiIcon('gem', 'sm')}</span>
+          <div class="sp-v3-bonus-card-lbl">다이아 상자 ×1</div>
+        </div>
       </div>
-      <div class="sp-bonus-title">다이아 상자 ×1</div>
-      <div class="sp-bonus-sub">${prog.bonusXpStep} XP마다 지급</div>
-      <div class="sp-bonus-prog-track">
-        <div class="sp-bonus-prog-fill" style="width:${bonusPct.toFixed(1)}%"></div>
-        <span class="sp-bonus-prog-txt">${prog.isMax ? `${prog.bonusCurXp} / ${prog.bonusXpStep} XP` : '80티어 완료 후'}</span>
+      <div class="sp-v3-bonus-copy">
+        <div class="sp-v3-bonus-heading">보너스!</div>
+        <div class="sp-v3-bonus-desc">80티어 완료 후 <strong>${prog.bonusXpStep} XP</strong>마다<br />다이아 상자 반복 지급</div>
+        <div class="sp-v3-bonus-xp-row">
+          <span class="sp-v3-bonus-xp-val">${prog.isMax ? `${prog.bonusCurXp} / ${prog.bonusXpStep}` : `${prog.bonusXpStep}`}</span>
+          <span class="sp-v3-xp-tag mini">XP</span>
+        </div>
+        <div class="sp-bonus-prog-track sp-v3-bonus-bar">
+          <div class="sp-bonus-prog-fill" style="width:${bonusPct.toFixed(1)}%"></div>
+        </div>
+        ${prog.bonusClaimed > 0 ? `<div class="sp-bonus-count">누적 ${prog.bonusClaimed}개 수령</div>` : ''}
       </div>
-      ${prog.bonusClaimed > 0 ? `<div class="sp-bonus-count">누적 ${prog.bonusClaimed}개 수령</div>` : ''}
     `;
+    const bonusCopy = bonusWrap.querySelector('.sp-v3-bonus-copy');
     const bonusBtn = document.createElement('button');
     bonusBtn.type = 'button';
     if (prog.bonusClaimable > 0) {
-      bonusBtn.className = 'sp-claim-btn ready';
-      bonusBtn.textContent = `받기 (${prog.bonusClaimable})`;
+      bonusBtn.className = 'sp-claim-btn sp-v3-bonus-btn ready';
+      bonusBtn.textContent = `보너스 받기 (${prog.bonusClaimable})`;
       bonusBtn.onclick = () => claimSeasonPassBonusChests(false);
     } else if (prog.isMax) {
-      bonusBtn.className = 'sp-claim-btn done';
-      bonusBtn.textContent = '진행 중';
+      bonusBtn.className = 'sp-claim-btn sp-v3-bonus-btn done';
+      bonusBtn.textContent = 'XP 적립 중';
       bonusBtn.disabled = true;
     } else {
-      bonusBtn.className = 'sp-claim-btn skip-far';
-      bonusBtn.textContent = 'Lv.80 이후';
+      bonusBtn.className = 'sp-claim-btn sp-v3-bonus-btn locked';
+      bonusBtn.textContent = '80티어 완료 후 해금';
       bonusBtn.disabled = true;
     }
-    bonusCard.appendChild(bonusBtn);
-    bonusCol.appendChild(bonusCard);
+    if (bonusCopy) bonusCopy.appendChild(bonusBtn);
+    bonusCol.appendChild(bonusWrap);
     el.spTrack.appendChild(bonusCol);
 
     if (!focusCol && (prog.bonusClaimable > 0 || prog.isMax)) {
@@ -4633,53 +4685,78 @@
         ctx.save();
         ctx.scale(dpr, dpr);
 
-        // Deep arctic night-royal sky gradient
-        const bgGrad = ctx.createLinearGradient(0, 0, 0, ch);
-        bgGrad.addColorStop(0, '#071333');
-        bgGrad.addColorStop(0.55, '#0d265c');
-        bgGrad.addColorStop(1, '#08183d');
+        // Deep luxury royal-arctic night sky gradient (Full-Bleed Showcase)
+        const bgGrad = ctx.createLinearGradient(0, 0, cw, ch);
+        bgGrad.addColorStop(0, '#100836');
+        bgGrad.addColorStop(0.42, '#1d1259');
+        bgGrad.addColorStop(0.75, '#0c2357');
+        bgGrad.addColorStop(1, '#07112b');
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, cw, ch);
 
-        // Flowing arctic aurora curtains
+        // Flowing imperial crimson-violet & glacial-cyan aurora curtains
         ctx.save();
         for (let b = 0; b < 3; b++) {
-          const baseY = ch * (0.18 + b * 0.13);
-          const aurGrad = ctx.createLinearGradient(0, baseY - 40, cw, baseY + 40);
+          const baseY = ch * (0.16 + b * 0.14);
+          const aurGrad = ctx.createLinearGradient(0, baseY - 48, cw, baseY + 48);
           if (b === 0) {
-            aurGrad.addColorStop(0, 'rgba(60, 214, 255, 0)');
-            aurGrad.addColorStop(0.35, 'rgba(66, 224, 255, 0.22)');
-            aurGrad.addColorStop(0.68, 'rgba(130, 108, 255, 0.20)');
-            aurGrad.addColorStop(1, 'rgba(255, 214, 84, 0)');
+            aurGrad.addColorStop(0, 'rgba(255, 62, 118, 0)');
+            aurGrad.addColorStop(0.28, 'rgba(255, 76, 128, 0.24)');
+            aurGrad.addColorStop(0.58, 'rgba(72, 224, 255, 0.26)');
+            aurGrad.addColorStop(1, 'rgba(130, 108, 255, 0)');
           } else if (b === 1) {
-            aurGrad.addColorStop(0, 'rgba(116, 98, 255, 0)');
-            aurGrad.addColorStop(0.5, 'rgba(98, 232, 255, 0.16)');
+            aurGrad.addColorStop(0, 'rgba(98, 232, 255, 0)');
+            aurGrad.addColorStop(0.4, 'rgba(98, 232, 255, 0.22)');
+            aurGrad.addColorStop(0.75, 'rgba(155, 114, 255, 0.18)');
             aurGrad.addColorStop(1, 'rgba(116, 98, 255, 0)');
           } else {
             aurGrad.addColorStop(0, 'rgba(255, 216, 86, 0)');
-            aurGrad.addColorStop(0.5, 'rgba(255, 220, 106, 0.13)');
+            aurGrad.addColorStop(0.36, 'rgba(255, 220, 106, 0.18)');
             aurGrad.addColorStop(1, 'rgba(90, 220, 255, 0)');
           }
           ctx.fillStyle = aurGrad;
           ctx.beginPath();
-          ctx.moveTo(0, baseY + 34);
+          ctx.moveTo(0, baseY + 42);
           for (let x = 0; x <= cw; x += 24) {
-            const wave = Math.sin(x * 0.015 + t * (0.9 + b * 0.35) + b * 1.7) * (14 + b * 4);
+            const wave = Math.sin(x * 0.012 + t * (0.85 + b * 0.3) + b * 1.7) * (16 + b * 5);
             ctx.lineTo(x, baseY + wave);
           }
-          ctx.lineTo(cw, baseY + 46);
+          ctx.lineTo(cw, baseY + 54);
           ctx.closePath();
           ctx.fill();
         }
         ctx.restore();
 
-        // Central subtle glacial ambient glow
-        const cx = cw * 0.5;
-        const groundY = Math.round(ch * 0.72);
-        const haloGrad = ctx.createRadialGradient(cx, groundY - ch * 0.24, 10, cx, groundY - ch * 0.24, Math.min(cw, ch) * 0.46);
-        haloGrad.addColorStop(0, spShowcaseMode === 'booster' ? 'rgba(136, 118, 255, 0.34)' : 'rgba(92, 226, 255, 0.24)');
-        haloGrad.addColorStop(0.55, 'rgba(64, 146, 255, 0.10)');
-        haloGrad.addColorStop(1, 'rgba(8, 24, 61, 0)');
+        // Position Ice Emperor heroically at left-center so right-side offer panel never crowds him!
+        const cx = cw >= 640 ? cw * 0.34 : cw * 0.36;
+        const groundY = Math.round(ch * 0.74);
+
+        // Rotating imperial sunburst rays + dramatic glacial spotlight behind Ice Emperor
+        ctx.save();
+        ctx.translate(cx, groundY - ch * 0.24);
+        ctx.rotate(t * 0.14);
+        const rayCount = 12;
+        const rayR = Math.max(cw, ch) * 0.52;
+        for (let r = 0; r < rayCount; r++) {
+          const a0 = (r / rayCount) * Math.PI * 2;
+          const a1 = a0 + (Math.PI / rayCount) * 0.44;
+          const rayGrad = ctx.createRadialGradient(0, 0, 8, 0, 0, rayR);
+          rayGrad.addColorStop(0, r % 2 === 0 ? 'rgba(104, 232, 255, 0.22)' : 'rgba(255, 92, 138, 0.16)');
+          rayGrad.addColorStop(0.55, 'rgba(98, 178, 255, 0.05)');
+          rayGrad.addColorStop(1, 'rgba(12, 18, 52, 0)');
+          ctx.fillStyle = rayGrad;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, rayR, a0, a1);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        const haloGrad = ctx.createRadialGradient(cx, groundY - ch * 0.24, 10, cx, groundY - ch * 0.24, Math.min(cw, ch) * 0.56);
+        haloGrad.addColorStop(0, spShowcaseMode === 'booster' ? 'rgba(156, 118, 255, 0.44)' : 'rgba(96, 232, 255, 0.34)');
+        haloGrad.addColorStop(0.45, 'rgba(255, 78, 128, 0.14)');
+        haloGrad.addColorStop(1, 'rgba(8, 16, 48, 0)');
         ctx.fillStyle = haloGrad;
         ctx.fillRect(0, 0, cw, ch);
 
@@ -4768,8 +4845,8 @@
           ctx.fillRect(0, groundY, cw, ch - groundY);
         }
 
-        // Compute motion & sprite frame per preview mode
-        const sprSize = Math.min(cw * 0.36, ch * 0.54, 152);
+        // Compute heroic large sprite scale for full-bleed showcase
+        const sprSize = Math.min(cw * 0.28, ch * 0.56, 206);
         let charX = cx;
         let charY = groundY - sprSize * 0.42;
         let tilt = 0;
@@ -18578,6 +18655,20 @@
     }
     if (el.btnHomeSeasonPass) {
       el.btnHomeSeasonPass.addEventListener('click', openSeasonPassModal);
+    }
+    if (el.btnSpBack) {
+      el.btnSpBack.addEventListener('click', () => {
+        SFX.click();
+        if (currentSpTab === 'showcase') {
+          currentSpTab = 'rewards';
+          renderSeasonPassModal();
+          startSpShowcaseLoop();
+          return;
+        }
+        closeSeasonPassSkipModal();
+        stopSpShowcaseLoop();
+        if (el.seasonPassOverlay) el.seasonPassOverlay.classList.add('hidden');
+      });
     }
     if (el.btnCloseSeasonPass) {
       el.btnCloseSeasonPass.addEventListener('click', () => {

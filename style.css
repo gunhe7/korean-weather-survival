@@ -36883,6 +36883,1686 @@ body.is-pc-client .ctrl-key-badge {
   }
 }
 
+/* ==========================================================================
+   BRAWL STARS FULL-SCREEN SEASON PASS & FULL-BLEED MYTHIC SHOWCASE (v20261121hd214)
+   ========================================================================== */
+#season-pass-overlay.sp-v3-fullscreen {
+  padding: 0 !important;
+  background: #1a084d !important;
+  backdrop-filter: none !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-shell {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  position: relative !important;
+  background-color: #361094 !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.065' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M24 8v32M8 24h32M13 13l22 22M35 13L13 35M24 12l-4-3M24 12l4-3M24 36l-4 3M24 36l4 3M12 24l-3-4M12 24l-3 4M36 24l3-4M36 24l3 4'/%3E%3Cpath d='M72 56v32M56 72h32M61 61l22 22M83 61L61 83M72 60l-4-3M72 60l4-3M72 84l-4 3M72 84l4 3M60 72l-3-4M60 72l-3 4M84 72l3-4M84 72l3 4'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(circle at 24% 48%, rgba(124, 62, 255, 0.45) 0%, rgba(72, 22, 184, 0.12) 48%, transparent 74%),
+    linear-gradient(155deg, #5c1cd9 0%, #3b119c 48%, #220963 100%) !important;
+  background-size: 96px 96px, 100% 100%, 100% 100% !important;
+  background-repeat: repeat, no-repeat, no-repeat !important;
+}
+
+/* 1. Sleek Floating Top HUD Bar */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-topbar {
+  position: relative !important;
+  z-index: 12 !important;
+  flex: 0 0 auto !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: linear-gradient(180deg, rgba(13, 5, 40, 0.72) 0%, rgba(13, 5, 40, 0.16) 75%, rgba(13, 5, 40, 0) 100%) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+
+.sp-v3-top-left,
+.sp-v3-top-center,
+.sp-v3-top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sp-v3-top-left {
+  padding-left: 0;
+}
+
+.sp-v3-top-right {
+  padding-right: 0;
+}
+
+/* Skewed Brawl Stars Corner Back / Home Trapezoid Buttons */
+.sp-v3-nav-btn {
+  width: 56px;
+  height: 42px;
+  border: none;
+  border-bottom: 3px solid #090e1c;
+  background: linear-gradient(180deg, #3a4f78 0%, #23304d 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42), inset 0 1.5px 0 rgba(255, 255, 255, 0.25);
+  transition: filter 0.14s ease, transform 0.12s ease;
+}
+
+.sp-v3-nav-btn.back {
+  border-right: 2.5px solid #090e1c;
+  border-radius: 0 0 10px 0;
+  transform: skewX(-12deg) translateX(-6px);
+  padding-left: 8px;
+}
+
+.sp-v3-nav-btn.back svg {
+  transform: skewX(12deg);
+}
+
+.sp-v3-nav-btn.home {
+  border-left: 2.5px solid #090e1c;
+  border-radius: 0 0 0 10px;
+  transform: skewX(12deg) translateX(6px);
+  padding-right: 8px;
+}
+
+.sp-v3-nav-btn.home svg {
+  transform: skewX(-12deg);
+}
+
+.sp-v3-nav-btn:hover {
+  filter: brightness(1.14);
+}
+
+.sp-v3-nav-btn:active {
+  filter: brightness(0.95);
+}
+
+.sp-v3-season-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sp-v3-ticket-ico {
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+  transform: rotate(-6deg);
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55));
+}
+
+.sp-v3-season-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.sp-v3-season-num {
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 2px 0 #10062e, 0 0 6px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+
+.sp-v3-season-days {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffd95e;
+  text-shadow: 0 1.5px 0 #140736;
+  white-space: nowrap;
+}
+
+/* Center Brawl Stars XP Bar + Circular Tier Orb */
+.sp-v3-xp-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sp-v3-xp-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #ffffff 0%, #dce6ff 100%);
+  color: #161036;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  border: 2px solid #0d0626;
+  transform: skewX(-10deg) rotate(-4deg);
+  box-shadow: 0 2px 0 #0d0626;
+}
+
+.sp-v3-xp-tag.mini {
+  padding: 1px 5px;
+  font-size: 10px;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-xp-track {
+  position: relative;
+  width: clamp(118px, 18vw, 196px);
+  height: 22px;
+  border-radius: 6px;
+  border: 2px solid #0c0524;
+  background: linear-gradient(180deg, #1b0b47 0%, #2a1469 100%);
+  transform: skewX(-10deg);
+  overflow: hidden;
+  box-shadow: 0 2.5px 0 #0c0524, inset 0 2px 4px rgba(0, 0, 0, 0.55);
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-xp-track .sp-xp-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fff066 0%, #ffb712 65%, #e88600 100%) !important;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.65);
+  transition: width 0.35s ease;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-xp-track .sp-xp-bar-txt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: skewX(10deg);
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow:
+    -1.2px -1.2px 0 #10062e,
+     1.2px -1.2px 0 #10062e,
+    -1.2px  1.2px 0 #10062e,
+     1.2px  1.2px 0 #10062e,
+     0px    2px   0 #10062e;
+  white-space: nowrap;
+}
+
+.sp-v3-xp-arrow {
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid #ffffff;
+  filter: drop-shadow(0 1.5px 0 #0c0524);
+}
+
+.sp-v3-tier-orb {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2.5px solid #0c0524;
+  background: radial-gradient(circle at 35% 28%, #475d8f 0%, #1d294a 70%, #111830 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2.5px 0 #0c0524, inset 0 1.5px 0 rgba(255, 255, 255, 0.35);
+  text-shadow: 0 1.5px 0 #0a051c;
+}
+
+.sp-v3-tier-orb.is-max {
+  background: radial-gradient(circle at 35% 28%, #ffe85c 0%, #f59e0b 75%, #b45309 100%);
+  color: #2b1000;
+  text-shadow: none;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-skip-pill {
+  height: 26px !important;
+  padding: 0 9px !important;
+  border-radius: 7px !important;
+  border: 2px solid #0b0620 !important;
+  background: linear-gradient(180deg, #3264e6 0%, #1d3ea6 100%) !important;
+  color: #ffffff !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  transform: skewX(-8deg);
+  box-shadow: 0 2.5px 0 #0b0620, inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+  cursor: pointer;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-skip-pill > * {
+  transform: skewX(8deg);
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-skip-pill:hover {
+  filter: brightness(1.12);
+}
+
+/* Right Gem Pill & Claim All */
+.sp-v3-gem-pill {
+  height: 28px;
+  padding: 0 12px 0 8px;
+  border-radius: 7px;
+  border: 2px solid #0b0520;
+  background: rgba(12, 6, 36, 0.72);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transform: skewX(-10deg);
+  box-shadow: 0 2.5px 0 #0b0520;
+}
+
+.sp-v3-gem-ico {
+  width: 17px;
+  height: 17px;
+  transform: skewX(10deg);
+  filter: drop-shadow(0 1px 3px rgba(56, 214, 255, 0.55));
+}
+
+.sp-v3-gem-val {
+  transform: skewX(10deg);
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1.5px 0 #09041c;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-claim-all {
+  height: 30px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  border: 2px solid #2b1300 !important;
+  background: linear-gradient(180deg, #ffe94f 0%, #ffb00e 100%) !important;
+  color: #261000 !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  text-shadow: none !important;
+  transform: skewX(-8deg);
+  box-shadow: 0 3px 0 #703900, 0 0 14px rgba(255, 212, 64, 0.55) !important;
+}
+
+/* 2. Rewards View — Floating Left Hero + Skewed Brawl Stars Track */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-rewards {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  position: relative !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  gap: 0 !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-rewards.hidden,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions.hidden,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-showcase.hidden {
+  display: none !important;
+}
+
+/* Floating Left Hero Pedestal */
+.sp-v3-hero-dock {
+  position: relative;
+  z-index: 6;
+  flex: 0 0 auto;
+  width: clamp(164px, 21vw, 224px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px 10px 14px;
+  gap: 6px;
+}
+
+.sp-v3-hero-dock::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -24px;
+  width: 34px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(46, 15, 134, 0.72) 0%, rgba(46, 15, 134, 0) 100%);
+}
+
+.sp-v3-hero-stage {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 150px;
+  max-height: 250px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: visible;
+  transition: transform 0.16s ease;
+}
+
+.sp-v3-hero-stage:hover {
+  transform: scale(1.03);
+}
+
+.sp-v3-star-crest {
+  position: absolute;
+  width: min(176px, 96%);
+  height: min(176px, 96%);
+  left: 50%;
+  top: 50%;
+  transform: translate(-52%, -52%) rotate(-8deg);
+  filter: drop-shadow(0 10px 22px rgba(255, 178, 22, 0.45));
+  pointer-events: none;
+  animation: spStarFloat 3.6s ease-in-out infinite;
+}
+
+@keyframes spStarFloat {
+  0%, 100% { transform: translate(-52%, -52%) rotate(-8deg) scale(1); }
+  50%      { transform: translate(-52%, -54%) rotate(-5deg) scale(1.035); }
+}
+
+.sp-v3-hero-ring {
+  position: absolute;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(114, 232, 255, 0.34) 0%, rgba(162, 108, 255, 0.14) 55%, transparent 74%);
+  pointer-events: none;
+}
+
+.sp-v3-hero-aura {
+  position: absolute;
+  width: 168px;
+  height: 168px;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.sp-v3-hero-sprite {
+  position: relative;
+  z-index: 2;
+  width: 138px;
+  height: 138px;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgba(10, 4, 34, 0.65));
+}
+
+.sp-v3-hero-tag {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  z-index: 4;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1.8px solid #ffe463;
+  background:
+    var(--mythic-prism-sheen, linear-gradient(120deg, rgba(255, 220, 120, 0.25), rgba(255, 64, 104, 0.25))),
+    linear-gradient(135deg, #c70e2e 0%, #6f0722 100%);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1.2px 0 #26010a;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.48);
+  white-space: nowrap;
+}
+
+.sp-v3-hero-cta-wrap {
+  width: 100%;
+  position: relative;
+  z-index: 5;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-buy-btn {
+  width: 100% !important;
+  height: 42px !important;
+  padding: 0 10px !important;
+  border-radius: 10px !important;
+  border: 2.5px solid #2b1200 !important;
+  background: linear-gradient(180deg, #ffed59 0%, #ffb914 58%, #e68a00 100%) !important;
+  color: #291100 !important;
+  font-size: 13.5px !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 4px 0 #703900, 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.72) !important;
+  cursor: pointer;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-buy-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #703900, inset 0 2px 0 rgba(255, 255, 255, 0.55) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-active-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 36px;
+  border-radius: 10px;
+  border: 2px solid #ffe463;
+  background: linear-gradient(180deg, rgba(22, 163, 74, 0.92), rgba(15, 110, 50, 0.96));
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 900;
+  text-shadow: 0 1.5px 0 #073316;
+  box-shadow: 0 4px 0 #073316;
+}
+
+/* Horizontal Skewed Reward Track */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-track {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  padding: 12px 30px 14px 10px !important;
+  background: transparent !important;
+  border: none !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-track::-webkit-scrollbar {
+  height: 6px;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-track::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-col {
+  flex: 0 0 116px !important;
+  width: 116px !important;
+  display: grid !important;
+  grid-template-rows: 1.48fr 30px 1fr !important;
+  gap: 7px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  position: relative;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-col.tier-final {
+  flex: 0 0 154px !important;
+  width: 154px !important;
+}
+
+/* Continuous Center Progress Rail */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-rail-cell {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-rail-cell::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: 50%;
+  height: 9px;
+  transform: translateY(-50%);
+  background: #140836;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.55);
+  z-index: 1;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-rail-cell.reached::before {
+  background: linear-gradient(180deg, #ffe957 0%, #f59e0b 100%);
+  border-top-color: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 10px rgba(255, 200, 48, 0.45);
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-node {
+  position: relative !important;
+  z-index: 3 !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  padding: 0 6px !important;
+  border-radius: 999px !important;
+  border: 2.2px solid #0c0524 !important;
+  background: radial-gradient(circle at 35% 30%, #313d66, #141933) !important;
+  color: #ffffff !important;
+  font-size: 12.5px !important;
+  font-weight: 900 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  box-shadow: 0 2.5px 0 #0c0524 !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-node.reached {
+  background: linear-gradient(180deg, #ffe954 0%, #f59e0b 100%) !important;
+  color: #291000 !important;
+  border-color: #2b1300 !important;
+  box-shadow: 0 2.5px 0 #6b3500, 0 0 10px rgba(255, 214, 68, 0.5) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-node.next-skip-btn {
+  border-radius: 999px !important;
+  padding: 0 8px !important;
+  background: linear-gradient(180deg, #3c79ff 0%, #1d4ed8 100%) !important;
+  border-color: #0b0620 !important;
+  cursor: pointer;
+}
+
+.sp-node-skip-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 10.5px;
+  color: #dff6ff;
+}
+
+/* Sleek Parallelogram Brawl Stars Cards */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 8px 6px !important;
+  border-radius: 10px !important;
+  transform: skewX(-5deg) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  cursor: pointer !important;
+  user-select: none;
+  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card:hover {
+  transform: skewX(-5deg) translateY(-2px) !important;
+  filter: brightness(1.06);
+}
+
+/* Gold Pass Top Track: Vivid Sky-Cyan Brawl Card */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card.gold-track {
+  border: 2.5px solid rgba(255, 255, 255, 0.94) !important;
+  background: linear-gradient(162deg, #35c6ff 0%, #1582f2 55%, #0c5bc4 100%) !important;
+  box-shadow: 0 6px 14px rgba(10, 4, 34, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.5) !important;
+}
+
+/* Gold Pass Diamond Chest Milestone: Royal Gold Foil */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card.gold-track.tier-milestone {
+  border-color: #fff39e !important;
+  background: linear-gradient(162deg, #ffe75e 0%, #ff9f1c 56%, #d96400 100%) !important;
+  box-shadow: 0 6px 18px rgba(255, 168, 22, 0.38), inset 0 2px 0 rgba(255, 255, 255, 0.65) !important;
+}
+
+/* Gold Pass Tier 80 Final Mythic Card: Crimson Rainbow Prism */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card.gold-track.tier-final {
+  border: 3px solid #ffe463 !important;
+  background:
+    var(--mythic-prism-sheen, linear-gradient(120deg, rgba(255, 232, 166, 0.2), rgba(255, 64, 112, 0.25))),
+    linear-gradient(165deg, #d10f32 0%, #800829 58%, #3b0416 100%) !important;
+  background-size: 240% 240%, 100% 100% !important;
+  box-shadow: 0 8px 22px rgba(255, 42, 82, 0.48), inset 0 2px 0 rgba(255, 240, 198, 0.6) !important;
+}
+
+/* Free Pass Bottom Track: Clean Indigo-Blue Card */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card.free-track {
+  border: 2px solid rgba(176, 212, 255, 0.72) !important;
+  background: linear-gradient(165deg, #3c6ef0 0%, #2447b8 62%, #19318a 100%) !important;
+  box-shadow: 0 5px 12px rgba(10, 4, 34, 0.42), inset 0 1.5px 0 rgba(255, 255, 255, 0.32) !important;
+}
+
+/* Free Pass Star/Chest Milestones: Iconic Brawl Stars Bright Yellow Card! */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card.free-track.free-star {
+  border: 2.5px solid #fff6a6 !important;
+  background: linear-gradient(162deg, #fff154 0%, #ffc409 62%, #eb9600 100%) !important;
+  box-shadow: 0 5px 16px rgba(255, 196, 12, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+/* Ready-to-Claim Golden Glow */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card.ready {
+  border-color: #fff27a !important;
+  box-shadow: 0 0 0 2px rgba(255, 232, 92, 0.55), 0 0 18px rgba(255, 212, 59, 0.65) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card.claimed {
+  filter: saturate(0.55) brightness(0.76);
+}
+
+/* Diagonal Brawl Sheen Stripes inside Cards */
+.sp-v3-card-sheen {
+  position: absolute;
+  inset: -12px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -32deg,
+    rgba(255, 255, 255, 0.13) 0px,
+    rgba(255, 255, 255, 0.13) 14px,
+    transparent 14px,
+    transparent 34px
+  );
+  opacity: 0.55;
+}
+
+/* Counter-skew inner artwork & text so everything stays 100% crisp & upright */
+.sp-v3-card-inner {
+  position: relative;
+  z-index: 2;
+  transform: skewX(5deg);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+}
+
+/* Remove legacy dark square box behind icons — floating clean drop-shadowed art! */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card .sp-rw-box {
+  width: auto !important;
+  height: auto !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card.gold-track .sp-rw-art {
+  width: 58px !important;
+  height: 58px !important;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 8px rgba(7, 14, 42, 0.52));
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card.gold-track .sp-rw-gem {
+  width: 50px !important;
+  height: 50px !important;
+  filter: drop-shadow(0 5px 8px rgba(7, 14, 42, 0.52));
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card.gold-track.tier-final .sp-rw-art.skin {
+  width: 78px !important;
+  height: 78px !important;
+  border-radius: 50%;
+  border: 2.5px solid #ffe463;
+  box-shadow: 0 0 18px rgba(255, 86, 128, 0.65);
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card.free-track .sp-rw-art {
+  width: 44px !important;
+  height: 44px !important;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(7, 14, 42, 0.5));
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card.free-track .sp-rw-gem {
+  width: 38px !important;
+  height: 38px !important;
+  filter: drop-shadow(0 4px 6px rgba(7, 14, 42, 0.5));
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card .sp-rw-lbl {
+  font-size: 12.5px !important;
+  line-height: 1.18 !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  white-space: pre-line !important;
+  word-break: keep-all;
+  text-shadow:
+    -1.4px -1.4px 0 #0a0624,
+     1.4px -1.4px 0 #0a0624,
+    -1.4px  1.4px 0 #0a0624,
+     1.4px  1.4px 0 #0a0624,
+     0px    2.2px 0 #0a0624 !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-card.free-track .sp-rw-lbl {
+  font-size: 11.5px !important;
+}
+
+/* Floating Corner Lock & Claimed Check Badges */
+.sp-v3-lock-badge {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 4;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(14, 18, 42, 0.78);
+  border: 1.8px solid rgba(255, 255, 255, 0.85);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: skewX(5deg);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+
+.sp-v3-lock-badge.needs-pass {
+  background: linear-gradient(180deg, #ffce2e, #d97706);
+  color: #291000;
+  border-color: #fff4b8;
+}
+
+.sp-v3-done-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 4;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #16a34a;
+  border: 2px solid #dcfce7;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: skewX(5deg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* Compact Floating Claim Pill ONLY when Ready / Gold Needed / Tier 80 Preview */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-claim-pill {
+  position: absolute !important;
+  bottom: 5px !important;
+  left: 50% !important;
+  transform: translateX(-50%) skewX(5deg) !important;
+  z-index: 5 !important;
+  height: 24px !important;
+  min-width: 68px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  border: 2px solid #0b1628 !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  white-space: nowrap !important;
+  box-shadow: 0 2.5px 0 #090e1c !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-claim-pill.ready {
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 0 #052e16 !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-claim-pill.gold-need {
+  background: linear-gradient(180deg, #ffe954 0%, #f59e0b 100%) !important;
+  color: #291000 !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-claim-pill.preview-mythic {
+  background: linear-gradient(180deg, #ff5f7e 0%, #be123c 100%) !important;
+  color: #ffffff !important;
+  border-color: #ffe463 !important;
+}
+
+/* End-of-Track Brawl Stars Bonus Panel */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-col.tier-bonus {
+  flex: 0 0 330px !important;
+  width: 330px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding-left: 14px !important;
+}
+
+.sp-v3-bonus-wrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.sp-v3-bonus-card {
+  position: relative;
+  width: 132px;
+  height: 196px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  border: 3px solid #ffffff;
+  transform: skewX(-5deg);
+  background:
+    repeating-linear-gradient(-32deg, rgba(56, 189, 248, 0.16) 0px, rgba(56, 189, 248, 0.16) 14px, transparent 14px, transparent 32px),
+    linear-gradient(165deg, #f8fdff 0%, #bfefff 52%, #38bdf8 100%);
+  box-shadow: 0 10px 26px rgba(8, 3, 30, 0.55), inset 0 2px 0 #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.sp-v3-bonus-card-inner {
+  transform: skewX(5deg);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sp-v3-bonus-chest {
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  margin-top: 18px;
+  filter: drop-shadow(0 8px 12px rgba(10, 32, 82, 0.45));
+}
+
+.sp-v3-bonus-q {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: 32px;
+  font-weight: 900;
+  color: rgba(14, 48, 122, 0.18);
+  line-height: 1;
+}
+
+.sp-v3-bonus-gem-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+.sp-v3-bonus-card-lbl {
+  width: 100%;
+  padding: 4px 6px;
+  border-radius: 7px;
+  background: rgba(12, 34, 88, 0.85);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.sp-v3-bonus-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sp-v3-bonus-heading {
+  font-size: 24px;
+  font-weight: 900;
+  color: #ffe84d;
+  text-shadow: 0 3px 0 #1c084d;
+  line-height: 1.05;
+}
+
+.sp-v3-bonus-desc {
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 800;
+  color: #e6dcff;
+  word-break: keep-all;
+}
+
+.sp-v3-bonus-xp-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sp-v3-bonus-xp-val {
+  font-size: 15px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 2px 0 #140736;
+}
+
+.sp-v3-bonus-bar {
+  height: 10px !important;
+  border-radius: 999px !important;
+  background: rgba(12, 5, 36, 0.72) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.25) !important;
+  overflow: hidden;
+}
+
+.sp-v3-bonus-btn {
+  height: 32px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  border: 2px solid #0b0620 !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  margin-top: 2px;
+}
+
+.sp-v3-bonus-btn.ready {
+  background: linear-gradient(180deg, #ffe954, #f59e0b) !important;
+  color: #291000 !important;
+  box-shadow: 0 3px 0 #703900 !important;
+}
+
+.sp-v3-bonus-btn.locked,
+.sp-v3-bonus-btn.done {
+  background: rgba(18, 9, 54, 0.72) !important;
+  color: #bda8f2 !important;
+}
+
+/* 3. Sleek Brawl Stars Missions Pane */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  padding: 10px 22px 12px !important;
+  background: transparent !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  overflow: hidden !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-missions-banner {
+  background: rgba(15, 7, 46, 0.56) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 10px !important;
+  color: #e4dbff !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-mission-card {
+  background: linear-gradient(160deg, rgba(24, 14, 70, 0.86) 0%, rgba(16, 9, 48, 0.92) 100%) !important;
+  border: 2px solid rgba(152, 198, 255, 0.34) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 12px rgba(8, 3, 28, 0.42) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-mission-card.gold-exclusive {
+  border-color: rgba(255, 214, 78, 0.52) !important;
+  background: linear-gradient(160deg, rgba(64, 34, 14, 0.84) 0%, rgba(30, 14, 46, 0.92) 100%) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-mission-card.ready {
+  border-color: #ffe854 !important;
+  box-shadow: 0 0 14px rgba(255, 216, 66, 0.35) !important;
+}
+
+/* 4. FULL-BLEED CINEMATIC MYTHIC SKIN SHOWCASE (Desirable Luxury Presentation!) */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-showcase {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  position: relative !important;
+  display: block !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  background: #080824 !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-canvas {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.sp-v3-sc-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(90deg, rgba(7, 5, 26, 0.14) 0%, rgba(7, 5, 26, 0) 40%, rgba(7, 5, 26, 0.50) 70%, rgba(7, 5, 26, 0.82) 100%),
+    linear-gradient(180deg, rgba(7, 5, 26, 0.45) 0%, rgba(7, 5, 26, 0) 24%, rgba(7, 5, 26, 0) 72%, rgba(7, 5, 26, 0.68) 100%);
+}
+
+/* Floating Top-Left Mythic Title Crest */
+.sp-v3-sc-header {
+  position: absolute;
+  top: 12px;
+  left: 22px;
+  z-index: 4;
+  max-width: 58%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.sp-v3-sc-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-mythic-ribbon {
+  padding: 4px 11px !important;
+  border-radius: 999px !important;
+  border: 1.8px solid #ffe463 !important;
+  background:
+    var(--mythic-prism-sheen, linear-gradient(120deg, rgba(255, 232, 166, 0.25), rgba(255, 64, 112, 0.3))),
+    linear-gradient(135deg, #d10f32 0%, #7d0826 100%) !important;
+  background-size: 240% 240%, 100% 100% !important;
+  color: #ffffff !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.04em !important;
+  box-shadow: 0 3px 12px rgba(255, 42, 82, 0.5) !important;
+}
+
+.sp-v3-char-sub {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #b8e4ff;
+  text-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.75);
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-cine-pill {
+  height: 26px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  border: 1.5px solid rgba(176, 228, 255, 0.55) !important;
+  background: rgba(16, 22, 62, 0.68) !important;
+  backdrop-filter: blur(8px);
+  color: #e8f8ff !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35) !important;
+  cursor: pointer;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-cine-pill:hover {
+  background: rgba(34, 52, 126, 0.85) !important;
+  border-color: #ffe463 !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-hero-title {
+  margin: 0 !important;
+  font-size: clamp(28px, 4.4vw, 44px) !important;
+  line-height: 1.06 !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.02em !important;
+  background: linear-gradient(180deg, #ffffff 18%, #d2f3ff 64%, #7fd0ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  filter: drop-shadow(0 3px 0 #071130) drop-shadow(0 0 18px rgba(102, 224, 255, 0.55));
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-hero-quote {
+  margin: 0 !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  font-weight: 700 !important;
+  color: rgba(232, 246, 255, 0.92) !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85) !important;
+  word-break: keep-all;
+}
+
+/* Floating Bottom-Left Interactive Motion + Mythic VFX Orb Dock */
+.sp-v3-sc-dock-wrap {
+  position: absolute;
+  left: 22px;
+  bottom: 12px;
+  z-index: 5;
+  max-width: 58%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-caption {
+  position: static !important;
+  transform: none !important;
+  padding: 4px 12px !important;
+  border-radius: 999px !important;
+  background: rgba(8, 12, 36, 0.72) !important;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(138, 224, 255, 0.35) !important;
+  color: #e4f7ff !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7) !important;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sp-v3-sc-dock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 16px;
+  background: rgba(10, 12, 38, 0.72);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(154, 220, 255, 0.30);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.sp-v3-sc-motions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-motions .sp-sc-act-btn {
+  height: 34px !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
+  border: 1.5px solid rgba(164, 206, 255, 0.25) !important;
+  background: rgba(24, 34, 84, 0.75) !important;
+  color: #cde4ff !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-motions .sp-sc-act-btn.active {
+  background: linear-gradient(180deg, #3cc5ff 0%, #1676e6 100%) !important;
+  border-color: #c2f2ff !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 12px rgba(60, 197, 255, 0.55) !important;
+}
+
+.sp-v3-sc-sep {
+  width: 1.5px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.18);
+  flex-shrink: 0;
+}
+
+.sp-v3-sc-orbs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-vfx-orb {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  width: 56px !important;
+  height: 46px !important;
+  padding: 3px 4px !important;
+  border-radius: 11px !important;
+  border: 1.5px solid rgba(154, 214, 255, 0.26) !important;
+  background: rgba(22, 26, 72, 0.78) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: all 0.14s ease !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-vfx-orb img {
+  width: 24px !important;
+  height: 24px !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-vfx-orb span {
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  color: #d6ecff !important;
+  line-height: 1 !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-vfx-orb.active {
+  border-color: #ffe463 !important;
+  background: linear-gradient(160deg, rgba(206, 22, 68, 0.65) 0%, rgba(36, 98, 224, 0.85) 100%) !important;
+  box-shadow: 0 0 14px rgba(255, 218, 92, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+  transform: translateY(-2px);
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-vfx-orb.active span {
+  color: #fff6b8 !important;
+}
+
+/* Floating Right Luxury Glass Offer Card */
+.sp-v3-sc-offer {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: clamp(262px, 34vw, 340px);
+  max-height: calc(100% - 22px);
+  overflow-y: auto;
+  border-radius: 18px;
+  padding: 14px 16px;
+  background: linear-gradient(162deg, rgba(24, 14, 66, 0.82) 0%, rgba(10, 14, 44, 0.92) 100%);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 220, 114, 0.48);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.60), inset 0 1.5px 0 rgba(255, 245, 200, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.sp-v3-offer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sp-v3-offer-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.sp-v3-offer-ticket {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
+  transform: rotate(-6deg);
+  filter: drop-shadow(0 3px 6px rgba(255, 186, 28, 0.45));
+}
+
+.sp-v3-offer-kicker {
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffd95e;
+}
+
+.sp-v3-offer-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.sp-v3-offer-mult {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff4b6e 0%, #c81038 100%);
+  border: 1.5px solid #ffe463;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(255, 48, 92, 0.42);
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-loot {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  margin: 0 !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-loot .sp-sc-loot-pill {
+  padding: 6px 8px !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(188, 224, 255, 0.22) !important;
+  color: #f0f7ff !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  box-shadow: none !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-loot .sp-sc-loot-pill.skin {
+  background: linear-gradient(135deg, rgba(209, 15, 50, 0.65), rgba(118, 12, 48, 0.72)) !important;
+  border-color: rgba(255, 224, 102, 0.78) !important;
+  color: #fff5c4 !important;
+}
+
+.sp-v3-offer-perks {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: rgba(8, 10, 34, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.sp-v3-perk-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #d8eaff;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
+.sp-v3-perk-gem {
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #fff176, #f59e0b);
+  flex-shrink: 0;
+  box-shadow: 0 0 6px rgba(255, 214, 72, 0.75);
+}
+
+.sp-v3-offer-cta {
+  width: 100%;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-buy {
+  width: 100% !important;
+  height: 46px !important;
+  border-radius: 12px !important;
+  border: 2.5px solid #2b1300 !important;
+  background: linear-gradient(180deg, #ffef5c 0%, #ffb914 58%, #e68a00 100%) !important;
+  color: #291100 !important;
+  font-size: 14.5px !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 4px 0 #703900, 0 10px 24px rgba(255, 178, 22, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.75) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  cursor: pointer;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-buy:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #703900 !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-owned {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 8px 10px !important;
+  border-radius: 11px !important;
+  background: rgba(16, 86, 46, 0.72) !important;
+  border: 1.5px solid rgba(74, 222, 128, 0.65) !important;
+}
+
+/* 5. Sleek Brawl Stars Bottom Navigation Bar */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-bottomnav {
+  position: relative !important;
+  z-index: 12 !important;
+  flex: 0 0 auto !important;
+  height: 38px !important;
+  width: 100% !important;
+  padding: 0 16px !important;
+  margin: 0 !important;
+  border: none !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 0 !important;
+  background: linear-gradient(180deg, rgba(14, 6, 42, 0.62) 0%, rgba(8, 4, 26, 0.94) 100%) !important;
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: clamp(24px, 7vw, 76px) !important;
+  box-shadow: none !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-navtab {
+  position: relative !important;
+  height: 100% !important;
+  padding: 0 14px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+  color: rgba(210, 202, 240, 0.72) !important;
+  font-size: 13.5px !important;
+  font-weight: 900 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  cursor: pointer;
+  transition: color 0.15s ease !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-navtab::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-navtab.active {
+  color: #ffe854 !important;
+  text-shadow: 0 0 10px rgba(255, 224, 72, 0.55) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-navtab.active::after {
+  background: linear-gradient(90deg, #ffe854, #ffaa12);
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-navtab.mythic-tab.active {
+  color: #ff9ab2 !important;
+  text-shadow: 0 0 12px rgba(255, 76, 128, 0.65) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-navtab.mythic-tab.active::after {
+  background: linear-gradient(90deg, #ff5678, #ffe463, #5ce1ff);
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-navtab:hover {
+  color: #ffffff !important;
+}
+
+/* 6. Mobile Landscape Zero-Clip Responsive Polish */
+@media (max-height: 460px), (max-width: 900px) {
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-topbar {
+    height: 40px !important;
+    min-height: 40px !important;
+  }
+  .sp-v3-nav-btn {
+    width: 46px;
+    height: 36px;
+  }
+  .sp-v3-ticket-ico {
+    height: 24px;
+  }
+  .sp-v3-season-num {
+    font-size: 11.5px;
+  }
+  .sp-v3-season-days {
+    font-size: 10px;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-xp-track {
+    width: clamp(96px, 16vw, 150px);
+    height: 19px;
+  }
+  .sp-v3-tier-orb {
+    width: 26px;
+    height: 26px;
+    font-size: 11.5px;
+  }
+  .sp-v3-hero-dock {
+    width: 146px;
+    padding: 4px 6px 8px 10px;
+  }
+  .sp-v3-star-crest {
+    width: 130px;
+    height: 130px;
+  }
+  .sp-v3-hero-aura {
+    width: 126px;
+    height: 126px;
+  }
+  .sp-v3-hero-sprite {
+    width: 106px;
+    height: 106px;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-buy-btn {
+    height: 36px !important;
+    font-size: 12px !important;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-col {
+    flex: 0 0 98px !important;
+    width: 98px !important;
+    grid-template-rows: 1.44fr 26px 1fr !important;
+    gap: 5px !important;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-col.tier-final {
+    flex: 0 0 132px !important;
+    width: 132px !important;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-card.gold-track .sp-rw-art {
+    width: 44px !important;
+    height: 44px !important;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-card.free-track .sp-rw-art {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-card .sp-rw-lbl {
+    font-size: 10.5px !important;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-col.tier-bonus {
+    flex: 0 0 280px !important;
+    width: 280px !important;
+  }
+  .sp-v3-bonus-card {
+    width: 106px;
+    height: 158px;
+  }
+  .sp-v3-bonus-chest {
+    width: 58px;
+    height: 58px;
+  }
+  .sp-v3-bonus-heading {
+    font-size: 19px;
+  }
+  /* Showcase Compact Mobile Landscape */
+  .sp-v3-sc-header {
+    top: 8px;
+    left: 14px;
+    gap: 2px;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-hero-title {
+    font-size: 24px !important;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-hero-quote {
+    font-size: 10.5px !important;
+  }
+  .sp-v3-sc-dock-wrap {
+    left: 14px;
+    bottom: 8px;
+    gap: 4px;
+  }
+  .sp-v3-sc-dock {
+    padding: 4px 7px;
+    gap: 5px;
+    border-radius: 12px;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-motions .sp-sc-act-btn {
+    height: 28px !important;
+    padding: 0 8px !important;
+    font-size: 10.5px !important;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-vfx-orb {
+    width: 44px !important;
+    height: 38px !important;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-vfx-orb img {
+    width: 19px !important;
+    height: 19px !important;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-vfx-orb span {
+    font-size: 9px !important;
+  }
+  .sp-v3-sc-offer {
+    right: 12px;
+    width: clamp(232px, 35vw, 272px);
+    padding: 10px 11px;
+    gap: 7px;
+    border-radius: 14px;
+  }
+  .sp-v3-offer-title {
+    font-size: 13px;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-loot .sp-sc-loot-pill {
+    padding: 4px 6px !important;
+    font-size: 10px !important;
+  }
+  .sp-v3-offer-perks {
+    padding: 6px 8px;
+    gap: 3px;
+  }
+  .sp-v3-perk-line {
+    font-size: 10px;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-buy {
+    height: 36px !important;
+    font-size: 12px !important;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-bottomnav {
+    height: 32px !important;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-navtab {
+    font-size: 12px !important;
+  }
+}
+
+
 
 
 
