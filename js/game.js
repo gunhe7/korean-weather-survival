@@ -888,6 +888,8 @@
     attendanceOverlay: document.getElementById('attendance-overlay'),
     btnCloseAttendance: document.getElementById('btn-close-attendance'),
     attModalDesc: document.getElementById('att-modal-desc'),
+    attStreakBadge: document.getElementById('att-streak-badge'),
+    attTrackDots: document.getElementById('att-track-dots'),
     attDaysGrid: document.getElementById('att-days-grid'),
     btnClaimAttendance: document.getElementById('btn-claim-attendance'),
 
@@ -13352,46 +13354,102 @@
   function renderAttendanceUI(autoGranted = null) {
     const claimable = canClaimAttendanceToday();
     const dayIdx = autoGranted ? autoGranted.dayIdx : getNextAttendanceDayIndex();
+    const claimedDays = claimable ? dayIdx : dayIdx + 1;
+    const consecCount = (autoGranted && autoGranted.consecStreak) || (save.attendance && save.attendance.consecStreak) || Math.max(1, claimedDays);
+
+    if (el.attStreakBadge) {
+      el.attStreakBadge.textContent = `연속 ${consecCount}일차`;
+    }
+
+    // Top mini 7-node racing streak track
+    if (el.attTrackDots) {
+      el.attTrackDots.innerHTML = DATA.ATTENDANCE_REWARDS.map((rw, idx) => {
+        const isDone = idx < claimedDays;
+        const isCur = (claimable && idx === dayIdx) || Boolean(autoGranted && idx === autoGranted.dayIdx);
+        return `<span class="krr-dot${isDone ? ' done' : ''}${isCur ? ' cur' : ''}${idx === 6 ? ' final' : ''}">${rw.day}</span>`;
+      }).join('');
+    }
 
     el.attDaysGrid.innerHTML = '';
-    const claimedDays = claimable ? dayIdx : dayIdx + 1;
     DATA.ATTENDANCE_REWARDS.forEach((rw, idx) => {
       const cell = document.createElement('div');
+      const isDay7 = idx === 6;
       const isClaimed = idx < claimedDays;
       const isToday = (claimable && idx === dayIdx) || Boolean(autoGranted && idx === autoGranted.dayIdx);
       const chest = rw.chest ? DATA.CHESTS[rw.chest] : null;
-      cell.className = `att-day-cell${idx === 6 ? ' day7' : ''}${isClaimed ? ' claimed' : ''}${isToday ? ' today' : ''}`;
-      const icoHtml = isClaimed
-        ? uiIcon('check', 'md', 'att-day-ico')
-        : (chest
-          ? `<img src="${chest.icon}?v=${ASSET_VER}" alt="${chest.name}" class="att-chest-thumb" />`
-          : uiIcon('coin', 'md', 'att-day-ico'));
+      cell.className = `att-day-cell krr-att-card${isDay7 ? ' day7' : ''}${isClaimed ? ' claimed' : ''}${isToday ? ' today' : ''}`;
+
+      // Always keep the reward art crisp & visible (even when claimed, stamped cleanly like KartRider Rush+)
+      const mainArtHtml = chest
+        ? `<img src="${chest.icon}?v=${ASSET_VER}" alt="${chest.name}" class="krr-card-art${isDay7 ? ' hero' : ''}" />`
+        : uiIcon('coin', isDay7 ? 'xl' : 'lg', 'krr-card-ico');
+
+      let bonusChipHtml = '';
+      if (rw.gems > 0) {
+        bonusChipHtml = `<span class="krr-bonus-chip gem">${uiIcon('gem', 'xs')}<span>+${rw.gems}</span></span>`;
+      } else if (rw.gold > 0) {
+        bonusChipHtml = `<span class="krr-bonus-chip gold">${uiIcon('coin', 'xs')}<span>+${rw.gold}G</span></span>`;
+      }
+
+      const dayRibbonHtml = isDay7
+        ? `<div class="krr-card-head hero"><span class="krr-day-pill hero">DAY 7</span><span class="krr-grand-tag">최종 대보상</span></div>`
+        : `<div class="krr-card-head"><span class="krr-day-pill">DAY ${rw.day}</span>${isToday ? '<span class="krr-today-pill">TODAY</span>' : ''}</div>`;
+
+      const stampHtml = isClaimed
+        ? `<div class="krr-stamp" aria-label="출석 완료"><span class="krr-stamp-inner">${uiIcon('check', 'xs', 'krr-stamp-ico')}<span>출석 완료</span></span></div>`
+        : '';
+
+      const primaryTitle = chest ? chest.name : rw.label;
+      const extraSub = isDay7
+        ? '<span class="krr-hero-sub">7일 연속 달성 대보상</span>'
+        : (rw.gems > 0
+          ? `<span class="krr-card-sub">+ 보석 ${rw.gems}개</span>`
+          : (rw.gold > 0 ? `<span class="krr-card-sub">+ ${rw.gold}G</span>` : ''));
+
       cell.innerHTML = `
-        <span class="att-day-num">${rw.day}일차</span>
-        ${icoHtml}
-        <span class="att-day-val">${uiText(rw.label, 'xs')}</span>
+        ${isDay7 ? '<span class="krr-hero-rays" aria-hidden="true"></span>' : ''}
+        ${dayRibbonHtml}
+        <div class="krr-card-stage">
+          <span class="krr-card-pad" aria-hidden="true"></span>
+          ${mainArtHtml}
+          ${bonusChipHtml}
+        </div>
+        <div class="krr-card-foot">
+          <span class="krr-card-name">${primaryTitle}</span>
+          ${extraSub}
+        </div>
+        ${stampHtml}
       `;
       el.attDaysGrid.appendChild(cell);
     });
 
+    const setCtaLabel = (txt) => {
+      if (!el.btnClaimAttendance) return;
+      const span = el.btnClaimAttendance.querySelector('.krr-att-cta-txt');
+      if (span) span.textContent = txt;
+      else el.btnClaimAttendance.textContent = txt;
+    };
+
     if (autoGranted && autoGranted.rw) {
       const rw = autoGranted.rw;
-      const cStreak = autoGranted.consecStreak || 1;
-      el.attModalDesc.innerHTML = uiText(`오늘(${rw.day}일차) 출석 보상 지급 완료! (${rw.label}) · ${cStreak}일 연속 출석`, 'sm');
+      const remDays = Math.max(0, 7 - rw.day);
+      const remTxt = remDays > 0 ? `다이아 상자까지 ${remDays}일 남음` : '7일차 다이아 상자 달성!';
+      el.attModalDesc.innerHTML = uiText(`오늘(${rw.day}일차) 보상 지급 완료 (${rw.label}) · ${remTxt}`, 'sm');
       el.btnClaimAttendance.disabled = false;
-      el.btnClaimAttendance.textContent = rw.chest && !autoGranted.chestOpened
+      setCtaLabel(rw.chest && !autoGranted.chestOpened
         ? `${rw.day}일차 출석 상자 바로 열기`
-        : '확인';
+        : '확인');
     } else if (claimable) {
       const rw = DATA.ATTENDANCE_REWARDS[dayIdx];
       el.attModalDesc.innerHTML = uiText(`오늘(${rw.day}일차) 출석 보상: ${rw.label}`, 'sm');
       el.btnClaimAttendance.disabled = false;
-      el.btnClaimAttendance.textContent = `${rw.day}일차 출석 보상 받기`;
+      setCtaLabel(`${rw.day}일차 출석 보상 받기`);
     } else {
-      const cStreak = (save.attendance && save.attendance.consecStreak) || 1;
-      el.attModalDesc.textContent = `오늘 출석 보상을 이미 받았습니다! (연속 출석 ${cStreak}일차)`;
+      const remDays = Math.max(0, 7 - claimedDays);
+      const remTxt = remDays > 0 ? `다이아 상자까지 ${remDays}일 남음` : '이번 7일 출석 완료!';
+      el.attModalDesc.textContent = `오늘 출석 완료 · ${remTxt}`;
       el.btnClaimAttendance.disabled = false;
-      el.btnClaimAttendance.textContent = '확인';
+      setCtaLabel('확인');
     }
   }
 

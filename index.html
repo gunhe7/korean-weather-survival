@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd215" />
+  <link rel="stylesheet" href="style.css?v=20261121hd216" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -802,21 +802,36 @@
       </button>
     </nav>
 
-    <!-- ================= 7-DAY ATTENDANCE REWARD MODAL ================= -->
-    <div id="attendance-overlay" class="modal-overlay hidden">
-      <div class="cr-modal">
-        <div class="cr-modal-bar">
-          <span>7일 연속 출석 보상</span>
-          <button id="btn-close-attendance" class="modal-x-btn settings-x-btn" type="button" aria-label="닫기">
-            <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
-          </button>
-        </div>
-        <div class="modal-body">
-          <p class="modal-msg" id="att-modal-desc">매일 접속해 골드와 기상 아이템을 받으세요!</p>
-          <div id="att-days-grid" class="att-days-grid"></div>
-          <div class="modal-actions col">
-            <button id="btn-claim-attendance" class="cr-gold-btn" type="button">오늘 출석 보상 받기</button>
+    <!-- ================= 7-DAY ATTENDANCE REWARD MODAL (KARTRIDER RUSH+ STYLE) ================= -->
+    <div id="attendance-overlay" class="modal-overlay krr-att-overlay hidden" role="dialog" aria-modal="true" aria-label="7일 연속 출석 체크">
+      <div class="cr-modal krr-att-modal">
+        <header class="krr-att-header">
+          <div class="krr-att-hdr-stripes" aria-hidden="true"></div>
+          <div class="krr-att-hdr-checkers" aria-hidden="true"></div>
+          <div class="krr-att-hdr-left">
+            <span class="krr-att-tag">CHECK-IN</span>
+            <h2 class="krr-att-title">7일 연속 출석 체크</h2>
+            <span id="att-streak-badge" class="krr-att-streak-pill">연속 1일차</span>
           </div>
+          <button id="btn-close-attendance" class="krr-att-close-btn" type="button" aria-label="닫기">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+
+        <div class="krr-att-body">
+          <div class="krr-att-status-bar">
+            <p class="krr-att-desc" id="att-modal-desc">매일 접속해 상자와 보석을 받으세요!</p>
+            <div id="att-track-dots" class="krr-att-track-dots" aria-hidden="true"></div>
+          </div>
+
+          <div id="att-days-grid" class="att-days-grid krr-att-grid"></div>
+
+          <footer class="krr-att-footer">
+            <span class="krr-att-note">매일 00:00 초기화 · 7일 연속 출석 시 다이아 상자 즉시 지급</span>
+            <button id="btn-claim-attendance" class="krr-att-cta-btn sp-cta-shine" type="button">
+              <span class="krr-att-cta-txt">오늘 출석 보상 받기</span>
+            </button>
+          </footer>
         </div>
       </div>
     </div>
@@ -2744,15 +2759,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd206"></script>
-  <script src="js/game.js?v=20261121hd214"></script>
+  <script src="js/game.js?v=20261121hd216"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd215') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd215');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd216') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd216');
         } catch {}
         swReloading = true;
         location.reload();
