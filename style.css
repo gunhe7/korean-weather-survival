@@ -39286,6 +39286,253 @@ body.is-pc-client .ctrl-key-badge {
   }
 }
 
+/* ==========================================================================
+   iPHONE NOTCH / DYNAMIC ISLAND SAFE-AREA & COMPACT LANDSCAPE FIX (v20261121hd217)
+   ========================================================================== */
+#season-pass-overlay.sp-v3-fullscreen {
+  --sp-safe-l: env(safe-area-inset-left, 0px);
+  --sp-safe-r: env(safe-area-inset-right, 0px);
+  --sp-safe-t: env(safe-area-inset-top, 0px);
+  --sp-safe-b: env(safe-area-inset-bottom, 0px);
+  overflow: hidden !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-topbar {
+  padding-top: var(--sp-safe-t) !important;
+  padding-left: var(--sp-safe-l) !important;
+  padding-right: var(--sp-safe-r) !important;
+  height: calc(48px + var(--sp-safe-t)) !important;
+  min-height: calc(48px + var(--sp-safe-t)) !important;
+  box-sizing: border-box !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-hero-dock {
+  padding-left: calc(14px + var(--sp-safe-l)) !important;
+  width: calc(clamp(158px, 20vw, 218px) + var(--sp-safe-l)) !important;
+  box-sizing: border-box !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-track {
+  padding-right: calc(48px + var(--sp-safe-r)) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions {
+  padding-left: calc(20px + var(--sp-safe-l)) !important;
+  padding-right: calc(20px + var(--sp-safe-r)) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-header {
+  left: calc(20px + var(--sp-safe-l)) !important;
+  max-width: calc(56% - var(--sp-safe-l)) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-dock-wrap {
+  left: calc(20px + var(--sp-safe-l)) !important;
+  max-width: calc(58% - var(--sp-safe-l)) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-offer {
+  right: calc(18px + var(--sp-safe-r)) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-bottomnav {
+  padding-left: calc(14px + var(--sp-safe-l)) !important;
+  padding-right: calc(14px + var(--sp-safe-r)) !important;
+  padding-bottom: var(--sp-safe-b) !important;
+  height: calc(38px + var(--sp-safe-b)) !important;
+  box-sizing: border-box !important;
+}
+
+/* iPhone & Compact Mobile Landscape: Guarantee zero horizontal clipping even with 59px Dynamic Island on both sides! */
+@media (max-height: 460px), (max-width: 932px) {
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-topbar {
+    height: calc(40px + var(--sp-safe-t)) !important;
+    min-height: calc(40px + var(--sp-safe-t)) !important;
+    padding-left: max(6px, var(--sp-safe-l)) !important;
+    padding-right: max(6px, var(--sp-safe-r)) !important;
+    gap: 5px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-top-left,
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-top-center,
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-top-right {
+    gap: 5px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-nav-btn {
+    width: 38px !important;
+    height: 32px !important;
+    border-radius: 8px !important;
+    border: 2px solid #090e1c !important;
+    padding: 0 !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-nav-btn.back {
+    transform: skewX(-8deg) !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-nav-btn.back svg {
+    transform: skewX(8deg) !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-nav-btn.home {
+    transform: skewX(8deg) !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-nav-btn.home svg {
+    transform: skewX(-8deg) !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-season-badge {
+    gap: 5px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-ticket-ico {
+    height: 22px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-season-num {
+    font-size: 11px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-season-days {
+    font-size: 9.5px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-xp-group {
+    gap: 4px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-xp-tag {
+    padding: 1px 5px !important;
+    font-size: 9.5px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-xp-track {
+    width: clamp(72px, 13vw, 126px) !important;
+    height: 18px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-xp-track .sp-xp-bar-txt {
+    font-size: 10px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-tier-orb {
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 11px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-skip-pill {
+    height: 24px !important;
+    padding: 0 7px !important;
+    font-size: 10px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-claim-all {
+    height: 25px !important;
+    padding: 0 8px !important;
+    font-size: 10.5px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-gem-pill {
+    height: 24px !important;
+    padding: 0 8px 0 6px !important;
+    gap: 4px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-gem-ico {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-gem-val {
+    font-size: 11px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-hero-dock {
+    padding-left: calc(10px + var(--sp-safe-l)) !important;
+    padding-right: 6px !important;
+    width: calc(136px + var(--sp-safe-l)) !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-track {
+    padding-left: 12px !important;
+    padding-right: calc(36px + var(--sp-safe-r)) !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-missions {
+    padding-left: calc(12px + var(--sp-safe-l)) !important;
+    padding-right: calc(12px + var(--sp-safe-r)) !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-header {
+    top: 6px !important;
+    left: calc(12px + var(--sp-safe-l)) !important;
+    max-width: calc(56% - var(--sp-safe-l)) !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-dock-wrap {
+    left: calc(12px + var(--sp-safe-l)) !important;
+    bottom: 6px !important;
+    max-width: calc(58% - var(--sp-safe-l)) !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-dock {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-offer {
+    right: calc(10px + var(--sp-safe-r)) !important;
+    width: clamp(206px, 31vw, 256px) !important;
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-bottomnav {
+    height: calc(32px + var(--sp-safe-b)) !important;
+  }
+
+  /* Also ensure Attendance Check-in respects iPhone left/right/bottom safe areas */
+  #attendance-overlay.krr-att-overlay {
+    padding:
+      max(6px, env(safe-area-inset-top, 0px))
+      max(10px, env(safe-area-inset-right, 0px))
+      max(6px, env(safe-area-inset-bottom, 0px))
+      max(10px, env(safe-area-inset-left, 0px)) !important;
+  }
+  #attendance-overlay.krr-att-overlay .krr-att-modal {
+    width: min(760px, 100%) !important;
+    max-width: 100% !important;
+  }
+}
+
+/* Extra-narrow iPhone SE / Mini landscape (<= 700px wide) */
+@media (max-width: 700px) and (orientation: landscape) {
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-season-meta {
+    display: none !important;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-skip-pill span:first-of-type {
+    display: none !important;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-hero-dock {
+    width: calc(122px + var(--sp-safe-l)) !important;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-offer {
+    width: 204px !important;
+  }
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-vfx-orb {
+    width: 38px !important;
+    height: 36px !important;
+  }
+}
+
+
 
 
 
