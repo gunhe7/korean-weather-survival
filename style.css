@@ -19619,7 +19619,7 @@ body.is-pc-client .ctrl-key-badge {
 #mobile-app.is-home-bg,
 #mobile-app:has(#view-home.active) {
   background-color: #1b6fe8;
-  background-image: url('assets/home_bg.jpg?v=20261121hd106');
+  background-image: url('assets/world/bg_sky_spring.jpg?v=20261121hd100');
   background-position: center bottom;
   background-size: cover;
   background-repeat: no-repeat;
@@ -22843,7 +22843,7 @@ body.is-pc-client .ctrl-key-badge {
 #view-comp .comp-lobby-arena {
   background:
     linear-gradient(180deg, rgba(11, 28, 72, 0.72) 0%, rgba(16, 46, 108, 0.56) 52%, rgba(9, 22, 54, 0.88) 76%, #091532 100%),
-    url('assets/home_bg.jpg') center / cover no-repeat !important;
+    url('assets/world/bg_sky_autumn.jpg?v=20261121hd100') center / cover no-repeat !important;
   gap: 8px;
 }
 
@@ -31151,7 +31151,7 @@ body.is-pc-client .ctrl-key-badge {
     radial-gradient(ellipse 46% 56% at 24% 58%, rgba(255, 118, 28, 0.24) 0%, transparent 72%),
     radial-gradient(ellipse 44% 54% at 78% 52%, rgba(255, 76, 22, 0.26) 0%, transparent 72%),
     linear-gradient(180deg, rgba(36, 10, 28, 0.78) 0%, rgba(74, 18, 34, 0.56) 46%, rgba(34, 10, 18, 0.88) 78%, #15070e 100%),
-    url('assets/home_bg.jpg') center / cover no-repeat !important;
+    url('assets/world/bg_sky_autumn.jpg?v=20261121hd100') center / cover no-repeat !important;
 }
 
 #view-comp .comp-arena-blazing .comp-lobby-rays {
@@ -32736,8 +32736,8 @@ body.is-pc-client .ctrl-key-badge {
    ========================================================================= */
 #mobile-app[data-home-bg="moonlight_han"].is-home-bg,
 #mobile-app[data-home-bg="moonlight_han"]:has(#view-home.active) {
-  background-color: #0b1030 !important;
-  background-image: url('assets/home_bg_moonlight.jpg?v=20261121hd183') !important;
+  background-color: #060b22 !important;
+  background-image: url('assets/home_bg_moonlight.jpg?v=20261121hd240') !important;
   background-position: center bottom;
   background-size: cover;
   background-repeat: no-repeat;

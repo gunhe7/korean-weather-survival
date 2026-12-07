@@ -5519,12 +5519,20 @@
     return list.find((b) => b.id === bgId) || list[0] || { id: 'default', name: '사계절 서울 낮', weatherFx: 'petals', gemPrice: 0, isDefault: true };
   }
 
+  function getActiveHomeBgId() {
+    const prof = ensureSaveProfile();
+    return prof && prof.homeBg === 'moonlight_han' ? 'moonlight_han' : 'default';
+  }
+
   function applyHomeBackgroundTheme() {
     const prof = ensureSaveProfile();
     const bg = getHomeBgMeta(prof.homeBg);
     const appShell = document.getElementById('mobile-app');
     if (appShell) {
       appShell.dataset.homeBg = bg.id;
+    }
+    if (Renderer && typeof Renderer.preloadLobbyBg === 'function') {
+      Renderer.preloadLobbyBg(bg.id);
     }
     const isRain = bg.weatherFx === 'rain';
     if (el.homePetalsLayer) {
@@ -5955,8 +5963,8 @@
           applyHomeBackgroundTheme();
           syncProfileOnlineIfLinked();
           showToast(bg.weatherFx === 'rain'
-            ? `[${bg.name}] 배경 적용 완료! 홈 화면에 비가 내립니다.`
-            : `[${bg.name}] 기본 배경 적용 완료! 벚꽃이 흩날립니다.`);
+            ? `[${bg.name}] 홈 · 게임 배경 적용 완료!`
+            : `[${bg.name}] 기본 게임 배경 적용 완료!`);
         };
         const purchaseBg = () => {
           const liveGems = Math.max(0, Math.floor(save.gems || 0));
@@ -5975,7 +5983,7 @@
           applyHomeBackgroundTheme();
           syncProfileOnlineIfLinked();
           refreshAllMenus();
-          showToast(`[${bg.name}] 구매 및 홈 배경 적용 완료! 비가 내립니다.`);
+          showToast(`[${bg.name}] 구매 및 홈 · 게임 배경 적용 완료!`);
         };
 
         if (actBtn) {
@@ -14302,14 +14310,14 @@
       }
 
       if (isHome) {
-        const theme = (save && save.equippedHomeBg === 'moonlight_han') ? 'moonlight_han' : 'default';
+        const theme = getActiveHomeBgId();
         Renderer.renderLobbyWorld(canvasEl, {
           dt,
           t,
           scroll: lobbyWorldScroll,
           seasonId: lobbyMorphState.targetSeasonId || 'spring',
-          prevSeasonId: lobbyMorphState.prevSeasonId,
-          seasonBlend: lobbyMorphState.prevSeasonId ? morphEase : 1,
+          prevSeasonId: theme === 'moonlight_han' ? null : lobbyMorphState.prevSeasonId,
+          seasonBlend: (theme === 'moonlight_han' || !lobbyMorphState.prevSeasonId) ? 1 : morphEase,
           theme,
           groundCssY: curGroundCssY,
           morphT: morphEase
@@ -14364,7 +14372,7 @@
     }
 
     if (isHome) {
-      const theme = (save && save.equippedHomeBg === 'moonlight_han') ? 'moonlight_han' : 'default';
+      const theme = getActiveHomeBgId();
       Renderer.renderLobbyWorld(canvasEl, {
         dt,
         t,
@@ -16414,6 +16422,7 @@
       seasonId: initSeasonId,
       prevSeasonId: null,
       seasonTransition: 1,
+      bgTheme: getActiveHomeBgId(),
       seasonTime: { spring: 0, summer: 0, autumn: 0, winter: 0 },
       stageMilestonesEarned: [],
       lastHeartCount: -1,

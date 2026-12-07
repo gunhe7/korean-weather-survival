@@ -1169,33 +1169,61 @@ window.RunRenderer = (function () {
   }
 
   // ===================== MOCKUP-INSPIRED BACKGROUND & TILESET =====================
-  function drawBackground(ctx, w, h, groundY, seasonId, scroll, t, prevSeasonId = null, blend = 1, weatherEvent = 'clear', bounds = null) {
+  const MOONLIGHT_BG_SRC = 'assets/home_bg_moonlight.jpg?v=20261121hd240';
+  const lobbyBgImgCache = {};
+  function getLobbyBgImg(src) {
+    let entry = lobbyBgImgCache[src];
+    if (!entry) {
+      const img = new Image();
+      img.decoding = 'async';
+      entry = { img, loaded: false, failed: false };
+      img.onload = () => {
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) entry.loaded = true;
+        else entry.failed = true;
+      };
+      img.onerror = () => { entry.failed = true; };
+      img.src = src;
+      lobbyBgImgCache[src] = entry;
+    }
+    return (entry.loaded && !entry.failed) ? entry.img : null;
+  }
+
+  function preloadLobbyBg(themeId) {
+    if (themeId === 'moonlight_han') {
+      getLobbyBgImg(MOONLIGHT_BG_SRC);
+    }
+  }
+
+  function drawBackground(ctx, w, h, groundY, seasonId, scroll, t, prevSeasonId = null, blend = 1, weatherEvent = 'clear', bounds = null, bgTheme = 'default') {
     const minX = bounds ? bounds.minX : 0;
     const maxX = bounds ? bounds.maxX : w;
     const minY = bounds ? bounds.minY : 0;
     const maxY = bounds ? bounds.maxY : h;
     const spanW = Math.max(w, maxX - minX);
+    const isMoonlight = bgTheme === 'moonlight_han';
 
     const seasons = window.RUN_DATA.SEASONS;
     const season = seasons.find((s) => s.id === seasonId) || seasons[0];
     const prevSeason = prevSeasonId ? (seasons.find((s) => s.id === prevSeasonId) || season) : season;
     const f = prevSeasonId ? Math.max(0, Math.min(1, blend)) : 1;
 
-    let top = lerpHex(prevSeason.sky[0], season.sky[0], f);
-    let mid = lerpHex(prevSeason.sky[1], season.sky[1], f);
-    let bot = lerpHex(prevSeason.sky[2], season.sky[2], f);
+    let top = isMoonlight ? '#04081c' : lerpHex(prevSeason.sky[0], season.sky[0], f);
+    let mid = isMoonlight ? '#0a1746' : lerpHex(prevSeason.sky[1], season.sky[1], f);
+    let bot = isMoonlight ? '#0b1c54' : lerpHex(prevSeason.sky[2], season.sky[2], f);
 
     // Stormy cloud darkening during rain / flood / gust, or crimson biohazard sky during covid!
     const isStormy = weatherEvent === 'rain' || weatherEvent === 'flood' || weatherEvent === 'gust';
     const isCovid = weatherEvent === 'covid';
-    if (isStormy) {
-      top = lerpHex(season.sky[0], '#2c4166', 0.55);
-      mid = lerpHex(season.sky[1], '#4d658a', 0.45);
-      bot = lerpHex(season.sky[2], '#8aa0bf', 0.4);
-    } else if (isCovid) {
-      top = lerpHex(season.sky[0], '#5a1834', 0.62);
-      mid = lerpHex(season.sky[1], '#9c2d4e', 0.48);
-      bot = lerpHex(season.sky[2], '#f29eb0', 0.42);
+    if (!isMoonlight) {
+      if (isStormy) {
+        top = lerpHex(season.sky[0], '#2c4166', 0.55);
+        mid = lerpHex(season.sky[1], '#4d658a', 0.45);
+        bot = lerpHex(season.sky[2], '#8aa0bf', 0.4);
+      } else if (isCovid) {
+        top = lerpHex(season.sky[0], '#5a1834', 0.62);
+        mid = lerpHex(season.sky[1], '#9c2d4e', 0.48);
+        bot = lerpHex(season.sky[2], '#f29eb0', 0.42);
+      }
     }
 
     const skyKey = `${top}|${mid}|${bot}|${Math.round(minY)}|${groundY}`;
@@ -1210,7 +1238,7 @@ window.RunRenderer = (function () {
     ctx.fillStyle = cachedSkyGrad;
     ctx.fillRect(minX - 10, minY - 10, spanW + 20, groundY - minY + 12);
 
-    // Uploaded 4-Season Panoramic Sky Backdrops (Seamless Mirror-Tiled Parallax + Smooth Season Crossfade!)
+    // Uploaded Panoramic Sky Backdrops (Seamless Mirror-Tiled Parallax + Smooth Season Crossfade!)
     const drawSeamlessSkyPanorama = (img, alpha) => {
       if (!img || !img.complete || img.naturalWidth <= 0 || img.naturalHeight <= 0) return false;
       const drawH = Math.min(315, Math.max(264, Math.ceil(groundY - minY + 6)));
@@ -1240,26 +1268,35 @@ window.RunRenderer = (function () {
       return true;
     };
 
-    const curSkyKey = season.skyBg || `bg_sky_${season.id}`;
-    const prevSkyKey = prevSeason ? (prevSeason.skyBg || `bg_sky_${prevSeason.id}`) : curSkyKey;
-    const curSkyImg = getSprite(curSkyKey);
-    const prevSkyImg = (prevSkyKey !== curSkyKey && f < 0.995) ? getSprite(prevSkyKey) : null;
     let drewSkyImg = false;
-    if (prevSkyImg && f < 0.995) {
-      drewSkyImg = drawSeamlessSkyPanorama(prevSkyImg, 1) || drewSkyImg;
-      if (curSkyImg) drewSkyImg = drawSeamlessSkyPanorama(curSkyImg, f) || drewSkyImg;
-    } else if (curSkyImg) {
-      drewSkyImg = drawSeamlessSkyPanorama(curSkyImg, 1);
+    if (isMoonlight) {
+      const moonImg = getLobbyBgImg(MOONLIGHT_BG_SRC);
+      if (moonImg) {
+        drewSkyImg = drawSeamlessSkyPanorama(moonImg, 1);
+      }
+    } else {
+      const curSkyKey = season.skyBg || `bg_sky_${season.id}`;
+      const prevSkyKey = prevSeason ? (prevSeason.skyBg || `bg_sky_${prevSeason.id}`) : curSkyKey;
+      const curSkyImg = getSprite(curSkyKey);
+      const prevSkyImg = (prevSkyKey !== curSkyKey && f < 0.995) ? getSprite(prevSkyKey) : null;
+      if (prevSkyImg && f < 0.995) {
+        drewSkyImg = drawSeamlessSkyPanorama(prevSkyImg, 1) || drewSkyImg;
+        if (curSkyImg) drewSkyImg = drawSeamlessSkyPanorama(curSkyImg, f) || drewSkyImg;
+      } else if (curSkyImg) {
+        drewSkyImg = drawSeamlessSkyPanorama(curSkyImg, 1);
+      }
     }
 
     // Atmospheric weather tint over sky panorama during storm / covid events
     if (drewSkyImg && (isStormy || isCovid)) {
-      ctx.fillStyle = isCovid ? 'rgba(116, 20, 52, 0.36)' : 'rgba(20, 38, 72, 0.42)';
+      ctx.fillStyle = isCovid
+        ? (isMoonlight ? 'rgba(116, 18, 56, 0.30)' : 'rgba(116, 20, 52, 0.36)')
+        : (isMoonlight ? 'rgba(8, 18, 48, 0.28)' : 'rgba(20, 38, 72, 0.42)');
       ctx.fillRect(minX - 10, minY - 10, spanW + 20, groundY - minY + 14);
     }
 
-    // Fallback cartoon clouds only while sky panorama is loading
-    if (!drewSkyImg) {
+    // Fallback cartoon clouds only while daytime sky panorama is loading
+    if (!drewSkyImg && !isMoonlight) {
       const cloudSpr = getCloudSprite(isCovid ? 'covid' : (isStormy ? 'storm' : 'clear'));
       const cloudWrap = spanW + 150;
       const cloudCount = Math.max(4, Math.ceil(spanW / 145));
@@ -1271,24 +1308,25 @@ window.RunRenderer = (function () {
       }
     }
 
-    // External PNG Far & Midground Seoul Skyline Parallax Layers (assets/bg/bg_seoul_far.png, bg_city_mid.png)
-    // Safe fallback: missing PNG layers are cleanly skipped without Canvas geometry or runtime errors.
-    for (let li = 0; li < BG_PARALLAX_LAYERS.length; li++) {
-      const layer = BG_PARALLAX_LAYERS[li];
-      const layerImg = getBgLayerImage(layer);
-      if (!layerImg) continue;
-      const layerAlpha = weatherEvent === 'dust' ? layer.dustAlpha : layer.alpha;
-      drawTiledParallaxLayer(
-        ctx,
-        layerImg,
-        scroll,
-        layer.parallax,
-        layer.targetH,
-        groundY + (layer.baselineOffset || 0),
-        minX,
-        maxX,
-        layerAlpha
-      );
+    // External PNG Far & Midground Seoul Skyline Parallax Layers (daytime default only — Moonlight panorama has its own neon Namsan skyline!)
+    if (!isMoonlight) {
+      for (let li = 0; li < BG_PARALLAX_LAYERS.length; li++) {
+        const layer = BG_PARALLAX_LAYERS[li];
+        const layerImg = getBgLayerImage(layer);
+        if (!layerImg) continue;
+        const layerAlpha = weatherEvent === 'dust' ? layer.dustAlpha : layer.alpha;
+        drawTiledParallaxLayer(
+          ctx,
+          layerImg,
+          scroll,
+          layer.parallax,
+          layer.targetH,
+          groundY + (layer.baselineOffset || 0),
+          minX,
+          maxX,
+          layerAlpha
+        );
+      }
     }
 
     // Midground Seasonal Nature Props Behind Obstacles (Direct ctx.drawImage for 100% mobile reliability & crisp HD!)
@@ -1343,21 +1381,23 @@ window.RunRenderer = (function () {
       ctx.restore();
     };
 
-    if (prevSeason && prevSeason.id !== season.id && f < 0.995) {
-      drawSeasonNatureLayer(prevSeason, 1 - f);
-      drawSeasonNatureLayer(season, f);
-    } else {
-      drawSeasonNatureLayer(season, 1);
+    if (!isMoonlight) {
+      if (prevSeason && prevSeason.id !== season.id && f < 0.995) {
+        drawSeasonNatureLayer(prevSeason, 1 - f);
+        drawSeasonNatureLayer(season, f);
+      } else {
+        drawSeasonNatureLayer(season, 1);
+      }
     }
 
-    // Seamless Panoramic Seasonal Ground Strip (Spring / Summer / Autumn / Winter)
+    // Seamless Panoramic Seasonal Ground Strip (Spring / Summer / Autumn / Winter / Moonlit Night)
     const groundKey = season.tile || `ground_${season.id}`;
     const prevGroundKey = prevSeason ? (prevSeason.tile || `ground_${prevSeason.id}`) : groundKey;
     const tileSpr = getSprite(groundKey) || getSprite('ground_spring') || getSprite('sp_spring_tile');
     const prevTileSpr = (prevGroundKey !== groundKey && f < 0.995) ? getSprite(prevGroundKey) : null;
     const groundBottomSpan = Math.max(h, maxY) - groundY;
 
-    ctx.fillStyle = lerpHex(prevSeason.groundBase || '#5b2813', season.groundBase || '#5b2813', f);
+    ctx.fillStyle = isMoonlight ? '#0b1636' : lerpHex(prevSeason.groundBase || '#5b2813', season.groundBase || '#5b2813', f);
     ctx.fillRect(minX - 10, groundY, spanW + 20, groundBottomSpan + 14);
 
     const drawGroundStrip = (spr, alpha) => {
@@ -1365,6 +1405,9 @@ window.RunRenderer = (function () {
       ctx.save();
       if (alpha < 1) ctx.globalAlpha = alpha;
       ctx.imageSmoothingEnabled = true;
+      if (isMoonlight) {
+        try { ctx.filter = 'brightness(0.64) saturate(0.86) hue-rotate(176deg)'; } catch {}
+      }
       if (spr.naturalWidth > spr.naturalHeight * 3) {
         const surfSrcY = 34;
         const bodySrcH = Math.max(40, spr.naturalHeight - surfSrcY);
@@ -1395,6 +1438,14 @@ window.RunRenderer = (function () {
       drawGroundStrip(tileSpr, f);
     } else if (tileSpr) {
       drawGroundStrip(tileSpr, 1);
+    }
+
+    if (isMoonlight) {
+      const nightGlaze = ctx.createLinearGradient(0, groundY - 6, 0, Math.max(h, maxY));
+      nightGlaze.addColorStop(0, 'rgba(16, 42, 118, 0.34)');
+      nightGlaze.addColorStop(1, 'rgba(6, 12, 38, 0.56)');
+      ctx.fillStyle = nightGlaze;
+      ctx.fillRect(minX - 10, groundY - 2, spanW + 20, groundBottomSpan + 14);
     }
   }
 
@@ -3836,7 +3887,7 @@ window.RunRenderer = (function () {
       if (floodLevel < targetFlood) floodLevel = Math.min(targetFlood, floodLevel + dt * 1.15);
       else if (floodLevel > targetFlood) floodLevel = Math.max(targetFlood, floodLevel - dt * 1.05);
     }
-    drawBackground(ctx, W, H, GROUND_Y, run.seasonId, run.scroll + (run.bgScrollOffset || 0), t, run.prevSeasonId, blend, run.weatherEvent, curView);
+    drawBackground(ctx, W, H, GROUND_Y, run.seasonId, run.scroll + (run.bgScrollOffset || 0), t, run.prevSeasonId, blend, run.weatherEvent, curView, run.bgTheme || 'default');
 
     // FEVER TIME! Sky Banner — drawn behind all gameplay objects so it never obscures coins, obstacles, or the player!
     if (run.feverTimer > 0) {
@@ -4095,24 +4146,6 @@ window.RunRenderer = (function () {
     ctx.restore();
   }
 
-  const lobbyBgImgCache = {};
-  function getLobbyBgImg(src) {
-    let entry = lobbyBgImgCache[src];
-    if (!entry) {
-      const img = new Image();
-      img.decoding = 'async';
-      entry = { img, loaded: false, failed: false };
-      img.onload = () => {
-        if (img.naturalWidth > 0 && img.naturalHeight > 0) entry.loaded = true;
-        else entry.failed = true;
-      };
-      img.onerror = () => { entry.failed = true; };
-      img.src = src;
-      lobbyBgImgCache[src] = entry;
-    }
-    return (entry.loaded && !entry.failed) ? entry.img : null;
-  }
-
   function computeRunCameraMetrics(cssW, cssH) {
     const safeW = Math.max(240, Number(cssW) || W);
     const safeH = Math.max(160, Number(cssH) || H);
@@ -4210,87 +4243,20 @@ window.RunRenderer = (function () {
     ctx.setTransform(scaleX, 0, 0, scaleY, -curCamX * scaleX, curOffsetY * scaleY);
     ctx.imageSmoothingEnabled = true;
 
-    if (theme === 'moonlight_han') {
-      // Seamless mirror-tiled scrolling Moonlight Han River panorama + moving moonlit ground!
-      const moonImg = getLobbyBgImg('assets/home_bg_moonlight.jpg?v=20261121hd183');
-      const grad = ctx.createLinearGradient(0, bounds.minY, 0, bounds.maxY);
-      grad.addColorStop(0, '#091130');
-      grad.addColorStop(0.58, '#162863');
-      grad.addColorStop(1, '#0c183d');
-      ctx.fillStyle = grad;
+    const bgTheme = theme === 'moonlight_han' ? 'moonlight_han' : 'default';
+    // Unified Real In-Game Multi-Layer World Renderer (Default Spring/Seasons OR Moonlight Han River Night!)
+    drawBackground(ctx, W, H, lobbyGroundY, seasonId, scroll, t, prevSeasonId, seasonBlend, 'clear', bounds, bgTheme);
+
+    if (theme === 'comp_blazing') {
+      // Rich Blazing Championship crimson-amber atmospheric grade over moving autumn world
+      const blaze = ctx.createLinearGradient(0, bounds.minY, 0, bounds.maxY);
+      const gStop = Math.max(0.50, Math.min(0.85, (groundCssY / cssH) - 0.03));
+      blaze.addColorStop(0, 'rgba(48, 6, 18, 0.44)');
+      blaze.addColorStop(0.48, 'rgba(128, 22, 16, 0.24)');
+      blaze.addColorStop(gStop, 'rgba(255, 114, 24, 0.16)');
+      blaze.addColorStop(1, 'rgba(36, 6, 12, 0.34)');
+      ctx.fillStyle = blaze;
       ctx.fillRect(bounds.minX - 8, bounds.minY - 8, visW + 16, visH + 16);
-
-      if (moonImg) {
-        const drawH = Math.max(lobbyGroundY - bounds.minY + 26, visH * 0.84);
-        const drawW = Math.max(320, Math.round(drawH * (moonImg.naturalWidth / moonImg.naturalHeight)));
-        const drawY = Math.round(lobbyGroundY + 24 - drawH);
-        const period = drawW * 2;
-        const shift = ((Math.floor(scroll * 0.14) % period) + period) % period;
-        const kStart = Math.floor((bounds.minX + shift) / drawW) - 1;
-        const kEnd = Math.ceil((bounds.maxX + shift) / drawW) + 1;
-        for (let k = kStart; k <= kEnd; k++) {
-          const ix = Math.floor(k * drawW - shift);
-          if ((k & 1) === 0) {
-            ctx.drawImage(moonImg, ix, drawY, drawW + 1, drawH);
-          } else {
-            ctx.save();
-            ctx.translate(ix + drawW + 1, drawY);
-            ctx.scale(-1, 1);
-            ctx.drawImage(moonImg, 0, 0, drawW + 1, drawH);
-            ctx.restore();
-          }
-        }
-      }
-
-      // Scrolling Moonlit Ground Strip anchored cleanly at lobbyGroundY
-      const tileSpr = getSprite('ground_spring') || getSprite('ground_winter');
-      const groundBottomSpan = Math.max(56, bounds.maxY - lobbyGroundY);
-      ctx.fillStyle = '#0d1a3b';
-      ctx.fillRect(bounds.minX - 8, lobbyGroundY, visW + 16, groundBottomSpan + 12);
-      if (tileSpr && tileSpr.naturalWidth > 0 && tileSpr.naturalHeight > 0) {
-        const surfSrcY = 34;
-        const bodySrcH = Math.max(40, tileSpr.naturalHeight - surfSrcY);
-        const scale = Math.max(58, Math.ceil(groundBottomSpan) + 4) / bodySrcH;
-        const drawH = Math.ceil(tileSpr.naturalHeight * scale);
-        const drawW = Math.max(240, Math.round(tileSpr.naturalWidth * scale));
-        const drawTop = Math.round(lobbyGroundY - surfSrcY * scale);
-        const off = ((Math.floor(scroll) % drawW) + drawW) % drawW;
-        const startX = Math.floor((bounds.minX - drawW) / drawW) * drawW - off;
-        ctx.save();
-        try { ctx.filter = 'brightness(0.68) saturate(0.84) hue-rotate(178deg)'; } catch {}
-        for (let gx = startX; gx < bounds.maxX + drawW; gx += drawW) {
-          ctx.drawImage(tileSpr, Math.floor(gx), drawTop, drawW + 1, drawH);
-        }
-        ctx.restore();
-        const nightGlaze = ctx.createLinearGradient(0, lobbyGroundY - 6, 0, bounds.maxY);
-        nightGlaze.addColorStop(0, 'rgba(18, 46, 122, 0.32)');
-        nightGlaze.addColorStop(1, 'rgba(6, 14, 42, 0.54)');
-        ctx.fillStyle = nightGlaze;
-        ctx.fillRect(bounds.minX - 8, lobbyGroundY - 2, visW + 16, groundBottomSpan + 12);
-      }
-
-      // During Play launch morph, smoothly crossfade Moonlight Han into the live run world!
-      if (morphT > 0.01) {
-        ctx.save();
-        ctx.globalAlpha = morphT;
-        drawBackground(ctx, W, H, lobbyGroundY, seasonId, scroll, t, null, 1, 'clear', bounds);
-        ctx.restore();
-      }
-    } else {
-      // Real In-Game Multi-Layer Parallax World (Sky + Seoul Namsan Skyline + City + Seasonal Trees + Moving Ground!)
-      drawBackground(ctx, W, H, lobbyGroundY, seasonId, scroll, t, prevSeasonId, seasonBlend, 'clear', bounds);
-
-      if (theme === 'comp_blazing') {
-        // Rich Blazing Championship crimson-amber atmospheric grade over moving autumn world
-        const blaze = ctx.createLinearGradient(0, bounds.minY, 0, bounds.maxY);
-        const gStop = Math.max(0.50, Math.min(0.85, (groundCssY / cssH) - 0.03));
-        blaze.addColorStop(0, 'rgba(48, 6, 18, 0.44)');
-        blaze.addColorStop(0.48, 'rgba(128, 22, 16, 0.24)');
-        blaze.addColorStop(gStop, 'rgba(255, 114, 24, 0.16)');
-        blaze.addColorStop(1, 'rgba(36, 6, 12, 0.34)');
-        ctx.fillStyle = blaze;
-        ctx.fillRect(bounds.minX - 8, bounds.minY - 8, visW + 16, visH + 16);
-      }
     }
 
     ctx.restore();
@@ -4341,6 +4307,7 @@ window.RunRenderer = (function () {
     getRecoloredDataUrl,
     renderRunFrame,
     renderLobbyWorld,
+    preloadLobbyBg,
     getRunScreenMetrics: computeRunCameraMetrics,
     renderHomePreview
   };

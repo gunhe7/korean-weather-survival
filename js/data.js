@@ -1009,8 +1009,8 @@ window.RUN_DATA = (function () {
     {
       id: 'default',
       name: '사계절 서울 낮',
-      desc: '벚꽃 잎이 흩날리는 맑은 서울 한강 기본 홈 배경',
-      img: 'assets/home_bg.jpg?v=20261121hd156',
+      desc: '벚꽃 잎이 흩날리는 맑은 서울 사계절 기본 게임 배경',
+      img: 'assets/world/bg_sky_spring.jpg?v=20261121hd100',
       weatherFx: 'petals',
       fxLabel: '벚꽃 흩날림',
       gemPrice: 0,
@@ -1019,10 +1019,10 @@ window.RUN_DATA = (function () {
     {
       id: 'moonlight_han',
       name: '달빛 한강 야경',
-      desc: '보름달과 남산 야경 위로 비가 내리는 감성적인 밤 홈 배경',
-      img: 'assets/home_bg_moonlight.jpg?v=20261121hd183',
+      desc: '보름달과 네온 남산 야경이 빛나는 감성적인 밤 게임 배경',
+      img: 'assets/home_bg_moonlight.jpg?v=20261121hd240',
       weatherFx: 'rain',
-      fxLabel: '비 내림',
+      fxLabel: '별빛 야경 · 비 내림',
       gemPrice: 3000,
       isDefault: false
     }

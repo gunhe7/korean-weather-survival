@@ -16,8 +16,8 @@
   <link rel="preload" as="image" href="assets/studio/yagun_text.png?v=20261121hd59" />
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
-  <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd239" />
+  <link rel="preload" as="image" href="assets/world/bg_sky_spring.jpg?v=20261121hd100" />
+  <link rel="stylesheet" href="style.css?v=20261121hd240" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -177,7 +177,7 @@
             <button class="prof-tab-btn active" data-proftab="icons" type="button">아이콘</button>
             <button class="prof-tab-btn" data-proftab="colors" type="button">닉네임 색상</button>
             <button class="prof-tab-btn" data-proftab="frames" type="button">닉네임 장식</button>
-            <button class="prof-tab-btn" data-proftab="bgs" type="button">홈 배경</button>
+            <button class="prof-tab-btn" data-proftab="bgs" type="button">게임 배경</button>
           </div>
 
           <div id="prof-custom-grid" class="prof-custom-grid"></div>
@@ -2785,23 +2785,23 @@
   <!-- Official Firebase Auth SDK (Google Real OAuth) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="js/data.js?v=20261121hd222"></script>
+  <script src="js/data.js?v=20261121hd240"></script>
   <script src="js/ui-icons.js?v=20261121hd222"></script>
   <script src="js/weather-live.js?v=20261121hd175"></script>
   <script src="js/audio.js?v=20261121hd186"></script>
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
-  <script src="js/renderer.js?v=20261121hd239"></script>
-  <script src="js/game.js?v=20261121hd239"></script>
+  <script src="js/renderer.js?v=20261121hd240"></script>
+  <script src="js/game.js?v=20261121hd240"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd239') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd239');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd240') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd240');
         } catch {}
         swReloading = true;
         location.reload();
