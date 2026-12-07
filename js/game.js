@@ -819,6 +819,7 @@
     rotateOverlay: document.getElementById('rotate-overlay'),
     rotateCardDesc: document.getElementById('rotate-card-desc'),
     btnRotateLock: document.getElementById('btn-rotate-lock'),
+    appScrollShell: document.getElementById('app-scroll-shell'),
     tabContainer: document.getElementById('tab-container'),
     bottomNav: document.getElementById('bottom-nav'),
 
@@ -15072,6 +15073,7 @@
             SFX.click();
             currentShopSubtab = 'gems';
             renderShopList();
+            if (el.appScrollShell) el.appScrollShell.scrollTop = 0;
             if (el.shopItemsList) el.shopItemsList.scrollTop = 0;
             if (el.tabContainer) el.tabContainer.scrollTop = 0;
             setDynamicDockCollapsed(false);
@@ -15198,6 +15200,7 @@
             SFX.click();
             currentShopSubtab = 'gems';
             renderShopList();
+            if (el.appScrollShell) el.appScrollShell.scrollTop = 0;
             if (el.shopItemsList) el.shopItemsList.scrollTop = 0;
             if (el.tabContainer) el.tabContainer.scrollTop = 0;
             setDynamicDockCollapsed(false);
@@ -15298,6 +15301,7 @@
           SFX.error();
           currentShopSubtab = 'gems';
           renderShopList();
+          if (el.appScrollShell) el.appScrollShell.scrollTop = 0;
           if (el.shopItemsList) el.shopItemsList.scrollTop = 0;
           if (el.tabContainer) el.tabContainer.scrollTop = 0;
           setDynamicDockCollapsed(false);
@@ -15358,6 +15362,9 @@
     document.querySelectorAll('.nav-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.tab === tab);
     });
+    if (el.appScrollShell) {
+      el.appScrollShell.scrollTop = 0;
+    }
     if (el.tabContainer) {
       el.tabContainer.scrollTop = 0;
       lastTabScrollTop = 0;
@@ -18889,6 +18896,7 @@
         SFX.click();
         currentShopSubtab = btn.dataset.shoptab;
         renderShopList();
+        if (el.appScrollShell) el.appScrollShell.scrollTop = 0;
         if (el.shopItemsList) el.shopItemsList.scrollTop = 0;
         if (el.tabContainer) el.tabContainer.scrollTop = 0;
         setDynamicDockCollapsed(false);
@@ -20561,14 +20569,15 @@
     });
 
     // iPhone App Style Dynamic Bottom Menu Bar (Home fixed; non-home hides on scroll down, shows on scroll up / bottom-edge swipe or tap)
-    if (el.tabContainer) {
+    const scrollRoot = el.appScrollShell || el.tabContainer;
+    if (scrollRoot) {
       const scrollTopMap = new WeakMap();
       let touchStartY = 0;
       let touchStartX = 0;
       let touchTracking = false;
 
-      // Capture-phase scroll catches inner scrollable panes (.bs-shop-stage, .tab-view, lists) just like iOS UIScrollView!
-      el.tabContainer.addEventListener('scroll', (e) => {
+      // Capture-phase scroll catches unified #app-scroll-shell AND any inner scrollable panes just like iOS UIScrollView!
+      scrollRoot.addEventListener('scroll', (e) => {
         if (currentTab === 'home') return;
         const target = e.target;
         if (!target || typeof target.scrollTop !== 'number') return;
@@ -20614,7 +20623,7 @@
         }
       }, { passive: true });
 
-      el.tabContainer.addEventListener('wheel', (e) => {
+      scrollRoot.addEventListener('wheel', (e) => {
         if (currentTab === 'home' || !e) return;
         if (e.deltaY > 10) {
           setDynamicDockCollapsed(true);

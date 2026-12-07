@@ -41869,21 +41869,73 @@ button.hidden {
 }
 
 /* ==========================================================================
-   MOBILE SHOP TOPBAR PINNING & NICKNAME TICKET CLIPPING FIX (v20261121hd227)
-   1. Locks #view-shop top category bar so tabs & 확률 button never clip at top.
-   2. Fixes #view-shop .bs-offer-stage specificity clash slicing nick-ticket-art.
-   3. Unifies #view-shop tabs & buy buttons with Brawl glossy skewed system.
+   UNIFIED FULL-PAGE SCROLL SHELL & MOBILE SHOP FIX (v20261121hd229)
+   1. #app-scroll-shell scrolls #app-header + tabs + content together as ONE page
+      so nothing ever clips under the header or shop category bar while scrolling.
+   2. Keeps Home & Competitive lobbies locked 100% full-viewport (non-scrolling).
+   3. Preserves unclipped nickname ticket card & unified crisp white button text.
    ========================================================================== */
 
-/* 1. Pin Shop Category Bar & Scroll Only #shop-items-list (.bs-shop-stage) */
+/* 1. Unified Scroll Shell (#app-header + #tab-container move together!) */
+#app-scroll-shell {
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+#app-scroll-shell::-webkit-scrollbar {
+  width: 6px;
+}
+
+#app-scroll-shell::-webkit-scrollbar-track {
+  background: rgba(6, 14, 30, 0.3);
+  border-radius: 999px;
+}
+
+#app-scroll-shell::-webkit-scrollbar-thumb {
+  background: rgba(114, 178, 255, 0.45);
+  border-radius: 999px;
+}
+
+/* Home Lobby & Competitive Lobby remain full-height non-scrolling stages */
+#mobile-app.is-home-bg #app-scroll-shell,
+#mobile-app.is-comp-lobby #app-scroll-shell {
+  overflow: hidden !important;
+}
+
+#mobile-app.is-home-bg #tab-container,
+#mobile-app.is-comp-lobby #tab-container {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* All Scrollable Tabs (Shop, Characters, Missions, Ranking): single unified flow! */
+#mobile-app:not(.is-home-bg):not(.is-comp-lobby) #app-header {
+  flex: 0 0 auto !important;
+}
+
+#mobile-app:not(.is-home-bg):not(.is-comp-lobby) #tab-container {
+  flex: 1 0 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
 #view-shop.bs-shop-view.active {
   display: flex !important;
   flex-direction: column !important;
-  height: 100% !important;
-  max-height: 100% !important;
+  height: auto !important;
+  max-height: none !important;
   min-height: 0 !important;
-  overflow: hidden !important;
-  padding: 4px 10px 0 !important;
+  overflow: visible !important;
+  padding: 4px 10px 76px !important;
   gap: 0 !important;
 }
 
@@ -41912,27 +41964,12 @@ button.hidden {
 }
 
 #view-shop .bs-shop-stage {
-  flex: 1 1 0% !important;
+  flex: 0 0 auto !important;
+  height: auto !important;
   min-height: 0 !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  -webkit-overflow-scrolling: touch;
-  padding: 2px 2px 76px !important;
+  overflow: visible !important;
+  padding: 2px 2px 8px !important;
   gap: 10px;
-}
-
-#view-shop .bs-shop-stage::-webkit-scrollbar {
-  width: 5px;
-}
-
-#view-shop .bs-shop-stage::-webkit-scrollbar-track {
-  background: rgba(6, 14, 30, 0.28);
-  border-radius: 999px;
-}
-
-#view-shop .bs-shop-stage::-webkit-scrollbar-thumb {
-  background: rgba(114, 178, 255, 0.45);
-  border-radius: 999px;
 }
 
 /* 2. High-Specificity Unified Brawl Glossy Skewed Shop Tabs & Buy Buttons */
@@ -42078,7 +42115,7 @@ button.hidden {
 /* Mobile Landscape (iPhone / Galaxy <= 480px height): Zero Clipping on Tabs & Ticket Card */
 @media (max-height: 480px) {
   #view-shop.bs-shop-view.active {
-    padding: 2px 8px 0 !important;
+    padding: 2px 8px 68px !important;
   }
 
   #view-shop .bs-shop-topbar {
@@ -42102,7 +42139,7 @@ button.hidden {
   }
 
   #view-shop .bs-shop-stage {
-    padding: 1px 2px 68px !important;
+    padding: 1px 2px 4px !important;
     gap: 6px !important;
   }
 
@@ -42197,7 +42234,7 @@ button.hidden {
 }
 
 @media (min-width: 740px) and (min-height: 620px) {
-  #view-shop .bs-shop-stage {
+  #view-shop.bs-shop-view.active {
     padding-bottom: 114px !important;
   }
 }
