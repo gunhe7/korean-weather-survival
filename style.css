@@ -43077,149 +43077,157 @@ button.hidden {
 }
 
 /* ==========================================================================
-   LIVE MOVING IN-GAME GROUND ON HOME & COMPETITIVE LOBBIES
-   + APPLE FLUID LAUNCH TRANSITIONS (v20261121hd237)
+   LIVE 60FPS MULTI-LAYER PARALLAX LOBBY WORLDS (HOME & COMPETITIVE)
+   + PIXEL-LOCKED FOOT GROUNDING + APPLE FLUID LAUNCH TRANSITIONS (v20261121hd238)
    ========================================================================== */
 
-:root {
-  --home-ground-h: 122px;
-}
-
-@media (max-height: 480px) {
-  :root {
-    --home-ground-h: 98px;
+/* Crisp grounded running stride (eliminates mid-air floating bounce!) */
+@keyframes heroRunBounce {
+  0%, 100% {
+    transform: translateY(0px) rotate(1deg) scaleY(1);
   }
-}
-
-@media (min-width: 740px) and (min-height: 620px) {
-  :root {
-    --home-ground-h: 158px;
-  }
-}
-
-@media (orientation: portrait) and (max-width: 739px) {
-  :root {
-    --home-ground-h: 196px;
-  }
-}
-
-/* Seamless 60fps GPU-composited ground strip scrolling (matches in-game runner speed!) */
-@keyframes lobbyGroundRun {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-684px, 0, 0);
-  }
-}
-
-@keyframes compGroundRun {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-340px, 0, 0);
+  50% {
+    transform: translateY(-2.5px) rotate(2.2deg) scaleY(1.015);
   }
 }
 
 @keyframes heroShadowPulse {
   0%, 100% {
-    transform: scaleX(1) scaleY(1);
-    opacity: 0.62;
+    transform: translateX(-50%) scaleX(1) scaleY(1);
+    opacity: 0.64;
   }
   50% {
-    transform: scaleX(0.84) scaleY(0.86);
-    opacity: 0.38;
+    transform: translateX(-50%) scaleX(0.88) scaleY(0.90);
+    opacity: 0.44;
   }
 }
 
-/* 1. HOME SCREEN: Edge-to-Edge Real In-Game Moving Ground Track */
-#home-live-ground.home-live-ground {
-  display: none;
+/* 1. FULL-BLEED MOVING WORLD CANVASES (SKY + SKYLINE + TREES + GROUND) */
+.lobby-world-canvas {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--home-ground-h);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 0;
   pointer-events: none;
-  overflow: hidden;
-}
-
-#mobile-app.is-home-bg #home-live-ground.home-live-ground {
   display: block;
 }
 
-#home-live-ground .live-ground-strip {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: calc(100% + 684px);
-  background-image: url('assets/world/ground_spring.png?v=20261121hd100');
-  background-repeat: repeat-x;
-  background-position: left bottom;
-  background-size: 684px 100%;
-  will-change: transform;
-  animation: lobbyGroundRun 3.4s linear infinite;
+#home-world-canvas {
+  display: none;
 }
 
-/* Moonlight Han River BG: match moving ground to cool night tones */
-#mobile-app[data-home-bg="moonlight_han"].is-home-bg #home-live-ground .live-ground-strip {
-  filter: brightness(0.74) saturate(0.84) hue-rotate(178deg);
+#mobile-app.is-home-bg #home-world-canvas {
+  display: block;
 }
 
-/* Keep scroll shell & home content stacked cleanly above the moving ground */
 #mobile-app.is-home-bg #app-scroll-shell {
   z-index: 2;
 }
 
-/* Plant Home Character's Feet Directly on the Moving Grass Surface! */
+/* Competitive Blazing World Canvas sits behind translucent rays, embers & UI */
+#view-comp .comp-lobby-arena.comp-arena-blazing {
+  position: relative;
+}
+
+#view-comp .comp-lobby-arena.comp-arena-blazing .comp-world-canvas {
+  z-index: 0;
+}
+
+#view-comp .comp-arena-blazing .comp-lobby-rays {
+  z-index: 1;
+  opacity: 0.26;
+}
+
+#view-comp .comp-arena-fire-layer {
+  z-index: 1;
+}
+
+#view-comp .comp-arena-horizon-flame {
+  opacity: 0.36;
+}
+
+/* 2. HOME LOBBY: PIXEL-LOCKED GROUNDED HERO ABOVE BOTTOM DOCK */
 #view-home .bs-home-stage {
   justify-content: flex-end !important;
-  padding: 0 0 calc(var(--home-ground-h) * 0.68) !important;
+  padding: 0 0 92px !important;
+}
+
+@media (max-height: 480px) {
+  #view-home .bs-home-stage {
+    padding: 0 0 74px !important;
+  }
+}
+
+@media (min-width: 740px) and (min-height: 620px) {
+  #view-home .bs-home-stage {
+    padding: 0 0 116px !important;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 739px) {
+  #view-home .bs-home-stage {
+    padding: 0 0 calc(158px + var(--safe-bottom)) !important;
+  }
+}
+
+@media (orientation: portrait) and (min-width: 740px) {
+  #view-home .bs-home-stage {
+    padding: 0 0 calc(188px + var(--safe-bottom)) !important;
+  }
+}
+
+#view-home .bs-podium-row {
+  transform-origin: center bottom;
 }
 
 #view-home .bs-podium-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  padding: 4px 0 0 !important;
 }
 
 #view-home .bs-hero-img.running-hero {
   position: relative;
   z-index: 3;
-  margin-bottom: -10px;
+  display: block;
+  margin-bottom: 0 !important;
 }
 
-/* Replace static blue pedestal disc with a realistic grounded running shadow! */
+/* Ground contact shadow out of flex flow directly underneath shoe soles */
 #view-home .bs-podium-ring {
-  width: clamp(74px, 14vh, 118px) !important;
-  height: clamp(13px, 2.4vh, 20px) !important;
-  margin-top: 0 !important;
+  position: absolute !important;
+  left: 50% !important;
+  bottom: 0 !important;
+  width: clamp(68px, 13vh, 110px) !important;
+  height: clamp(11px, 2.2vh, 17px) !important;
+  margin: 0 !important;
   border: none !important;
   border-radius: 50% !important;
-  background: radial-gradient(ellipse at center, rgba(6, 20, 44, 0.58) 0%, rgba(6, 20, 44, 0.24) 52%, rgba(6, 20, 44, 0) 76%) !important;
+  background: radial-gradient(ellipse at center, rgba(6, 20, 44, 0.58) 0%, rgba(6, 20, 44, 0.24) 54%, rgba(6, 20, 44, 0) 76%) !important;
   box-shadow: none !important;
+  transform: translateX(-50%);
   animation: heroShadowPulse 0.34s ease-in-out infinite;
-  position: relative;
   z-index: 2;
+  pointer-events: none;
 }
 
 #view-home .bs-podium-inner {
   display: none !important;
 }
 
-/* Lively Trailing Running Dust Puffs on Home & Comp */
+/* Trailing Running Dust Puffs right at shoe/grass contact line */
 #view-home .bs-run-dust {
-  bottom: 8px !important;
+  bottom: 3px !important;
   left: calc(50% - 40px) !important;
   z-index: 4 !important;
 }
 
 #view-home .bs-run-dust.d2 {
-  bottom: 5px !important;
+  bottom: 1px !important;
   left: calc(50% - 28px) !important;
   animation-delay: 0.22s !important;
 }
@@ -43227,43 +43235,16 @@ button.hidden {
 .bs-run-dust.d3 {
   width: 9px;
   height: 7px;
-  bottom: 11px !important;
+  bottom: 6px !important;
   left: calc(50% - 50px) !important;
   animation-delay: 0.42s !important;
 }
 
-/* 2. COMPETITIVE LOBBY: Continuous Blazing Moving Ground Track Under Running Hero(es) */
+/* 3. COMPETITIVE LOBBY: PIXEL-LOCKED HEROES ON BLAZING MOVING WORLD */
 #view-comp .comp-stage-duo-row {
   position: relative;
-  padding-bottom: 22px;
-}
-
-#view-comp .comp-live-ground {
-  position: absolute;
-  left: -10px;
-  right: -10px;
-  bottom: -4px;
-  height: 52px;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000000 8%, #000000 92%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000000 8%, #000000 92%, transparent 100%);
-}
-
-#view-comp .comp-live-ground .live-ground-strip {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: calc(100% + 340px);
-  background-image: url('assets/world/ground_autumn.png?v=20261121hd100');
-  background-repeat: repeat-x;
-  background-position: left bottom;
-  background-size: 340px 100%;
-  filter: saturate(1.18) contrast(1.06) brightness(0.95) drop-shadow(0 -2px 8px rgba(255, 118, 28, 0.45));
-  will-change: transform;
-  animation: compGroundRun 1.75s linear infinite;
+  padding-bottom: 0 !important;
+  transform-origin: center bottom;
 }
 
 #view-comp .comp-stage-me-slot,
@@ -43272,55 +43253,62 @@ button.hidden {
   z-index: 2;
 }
 
-/* Replace static oval pads with realistic pulsing running shadows on the moving fiery track */
+#view-comp .comp-ob-runner-btn,
+#view-comp .comp-partner-hero-wrap {
+  position: relative !important;
+  padding-bottom: 0 !important;
+}
+
+#view-comp .comp-ob-runner-btn .comp-hero-img,
+#view-comp .comp-partner-hero-wrap .comp-partner-hero-img {
+  position: relative;
+  z-index: 3;
+  display: block;
+  margin-bottom: 0 !important;
+}
+
+/* Ground contact shadows out of flex flow so 1v1 & 2v2 shoes share the exact moving turf plane */
 #view-comp .comp-ob-track-floor,
 #view-comp .comp-partner-floor.ready {
-  width: clamp(68px, 14vw, 108px) !important;
-  max-width: 112px !important;
-  height: 13px !important;
+  position: absolute !important;
+  left: 50% !important;
+  bottom: 0 !important;
+  width: clamp(64px, 13vw, 102px) !important;
+  max-width: 108px !important;
+  height: 12px !important;
+  margin: 0 !important;
   border: none !important;
   border-radius: 50% !important;
-  background: radial-gradient(ellipse at center, rgba(24, 4, 4, 0.68) 0%, rgba(42, 8, 4, 0.30) 52%, transparent 76%) !important;
-  box-shadow: 0 0 14px rgba(255, 128, 32, 0.36) !important;
+  background: radial-gradient(ellipse at center, rgba(24, 4, 4, 0.68) 0%, rgba(42, 8, 4, 0.30) 54%, transparent 76%) !important;
+  box-shadow: 0 0 12px rgba(255, 128, 32, 0.34) !important;
+  transform: translateX(-50%);
   animation: heroShadowPulse 0.34s ease-in-out infinite;
-  margin-top: -2px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+#view-comp .comp-ob-slots-row {
+  margin-top: 8px !important;
 }
 
 #view-comp .comp-ob-runner-btn .bs-run-dust {
-  bottom: 10px !important;
+  bottom: 4px !important;
+  left: calc(50% - 44px) !important;
+  z-index: 4 !important;
   background: radial-gradient(circle, rgba(255, 232, 168, 0.94) 0%, rgba(255, 134, 48, 0.48) 58%, rgba(255, 96, 20, 0) 100%) !important;
 }
 
 #view-comp .comp-ob-runner-btn .bs-run-dust.d2 {
-  bottom: 7px !important;
+  bottom: 2px !important;
+  left: calc(50% - 32px) !important;
 }
 
 #view-comp .comp-ob-runner-btn .bs-run-dust.d3 {
-  bottom: 13px !important;
-  left: calc(50% - 56px) !important;
+  bottom: 7px !important;
+  left: calc(50% - 54px) !important;
 }
 
-@media (max-height: 480px) {
-  #view-comp .comp-stage-duo-row {
-    padding-bottom: 18px;
-  }
-  #view-comp .comp-live-ground {
-    height: 42px;
-    bottom: -2px;
-  }
-}
-
-@media (min-width: 740px) and (min-height: 620px) {
-  #view-comp .comp-stage-duo-row {
-    padding-bottom: 26px;
-  }
-  #view-comp .comp-live-ground {
-    height: 64px;
-    bottom: -6px;
-  }
-}
-
-/* 3. APPLE FLUID LAUNCH ANIMATION: HOME -> NORMAL / TODAY'S WEATHER RUN */
+/* 4. APPLE FLUID LAUNCH ANIMATION: HOME -> NORMAL / TODAY'S WEATHER RUN */
 #mobile-app.is-launching-run #app-header {
   transition: transform 0.56s var(--apple-tuck), opacity 0.48s var(--apple-fluid), filter 0.48s var(--apple-fluid) !important;
   transform: translate3d(0, -38px, 0) scale(0.84, 0.72) !important;
@@ -43368,10 +43356,11 @@ button.hidden {
   pointer-events: none !important;
 }
 
-/* Character glides smoothly toward the left in-game runner lane while ground keeps scrolling seamlessly! */
+/* Character glides smoothly toward the left in-game runner lane with shoes glued to grass! */
 #mobile-app.is-launching-run #view-home .bs-podium-row {
+  transform-origin: center bottom !important;
   transition: transform 0.64s var(--apple-fluid) !important;
-  transform: translate3d(-16vw, 4px, 0) scale(0.92) !important;
+  transform: translate3d(-16vw, 0, 0) scale(0.92) !important;
 }
 
 /* Seamless #view-run Entrance After Apple Home Departure */
@@ -43425,7 +43414,7 @@ button.hidden {
   animation: appleRunControlsRise 0.58s var(--apple-spring) 0.12s backwards;
 }
 
-/* 4. APPLE FLUID LAUNCH ANIMATION: COMPETITIVE MATCH FOUND -> RACE START */
+/* 5. APPLE FLUID LAUNCH ANIMATION: COMPETITIVE MATCH FOUND -> RACE START */
 #view-comp.is-comp-launching .comp-ob-topbar {
   transition: transform 0.54s var(--apple-tuck), opacity 0.46s var(--apple-fluid), filter 0.46s var(--apple-fluid) !important;
   transform: translate3d(0, -38px, 0) scale(0.84, 0.72) !important;
@@ -43466,15 +43455,17 @@ button.hidden {
   pointer-events: none !important;
 }
 
-/* Running hero(es) & blazing ground surge forward smoothly into the match! */
+/* Running hero(es) surge forward with shoes locked on the blazing turf! */
 #view-comp.is-comp-launching .comp-stage-duo-row {
+  transform-origin: center bottom !important;
   transition: transform 0.62s var(--apple-fluid) !important;
   transform: translate3d(18px, 0, 0) scale(1.06) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #home-live-ground .live-ground-strip,
-  #view-comp .comp-live-ground .live-ground-strip,
+  #view-home .bs-hero-img.running-hero,
+  #view-comp .comp-hero-img.running-hero,
+  #view-comp .comp-partner-hero-img.running-hero,
   #view-home .bs-podium-ring,
   #view-comp .comp-ob-track-floor,
   #view-comp .comp-partner-floor.ready {

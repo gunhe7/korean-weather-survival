@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd237" />
+  <link rel="stylesheet" href="style.css?v=20261121hd238" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -185,10 +185,8 @@
       </div>
     </div>
 
-    <!-- Live In-Game Moving Ground Track on Home Lobby (100% Edge-to-Edge) -->
-    <div id="home-live-ground" class="home-live-ground" aria-hidden="true">
-      <div class="live-ground-strip"></div>
-    </div>
+    <!-- Live 60fps Multi-Layer Parallax Moving World Canvas on Home Lobby -->
+    <canvas id="home-world-canvas" class="lobby-world-canvas home-world-canvas" aria-hidden="true"></canvas>
 
     <!-- ================= UNIFIED SCROLL SHELL (HEADER + TABS SCROLL TOGETHER) ================= -->
     <div id="app-scroll-shell">
@@ -471,6 +469,7 @@
       <!-- 6. DEDICATED COMPETITIVE LOBBY TAB (카트라이더 러시플러스 스타일 x 브롤스타즈 디자인) -->
       <section id="view-comp" class="tab-view bs-comp-lobby-view" aria-label="경쟁전 로비">
         <div class="comp-lobby-arena comp-arena-blazing">
+          <canvas id="comp-world-canvas" class="lobby-world-canvas comp-world-canvas" aria-hidden="true"></canvas>
           <div class="comp-lobby-rays" aria-hidden="true"></div>
 
           <!-- Blazing Championship Arena Ambient Fire Horizon & Rising Sparks -->
@@ -583,10 +582,6 @@
                         <div class="comp-partner-floor ready" aria-hidden="true"></div>
                       </div>
                     </div>
-                  </div>
-                  <!-- Continuous Moving Blazing Championship Ground Track Under Running Heroes -->
-                  <div id="comp-live-ground" class="comp-live-ground" aria-hidden="true">
-                    <div class="live-ground-strip"></div>
                   </div>
                 </div>
 
@@ -2797,16 +2792,16 @@
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
-  <script src="js/renderer.js?v=20261121hd223"></script>
-  <script src="js/game.js?v=20261121hd237"></script>
+  <script src="js/renderer.js?v=20261121hd238"></script>
+  <script src="js/game.js?v=20261121hd238"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd237') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd237');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd238') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd238');
         } catch {}
         swReloading = true;
         location.reload();

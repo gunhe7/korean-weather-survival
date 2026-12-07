@@ -3836,7 +3836,7 @@ window.RunRenderer = (function () {
       if (floodLevel < targetFlood) floodLevel = Math.min(targetFlood, floodLevel + dt * 1.15);
       else if (floodLevel > targetFlood) floodLevel = Math.max(targetFlood, floodLevel - dt * 1.05);
     }
-    drawBackground(ctx, W, H, GROUND_Y, run.seasonId, run.scroll, t, run.prevSeasonId, blend, run.weatherEvent, curView);
+    drawBackground(ctx, W, H, GROUND_Y, run.seasonId, run.scroll + (run.bgScrollOffset || 0), t, run.prevSeasonId, blend, run.weatherEvent, curView);
 
     // FEVER TIME! Sky Banner — drawn behind all gameplay objects so it never obscures coins, obstacles, or the player!
     if (run.feverTimer > 0) {
@@ -4095,6 +4095,133 @@ window.RunRenderer = (function () {
     ctx.restore();
   }
 
+  const lobbyBgImgCache = {};
+  function getLobbyBgImg(src) {
+    let entry = lobbyBgImgCache[src];
+    if (!entry) {
+      const img = new Image();
+      img.decoding = 'async';
+      entry = { img, loaded: false, failed: false };
+      img.onload = () => {
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) entry.loaded = true;
+        else entry.failed = true;
+      };
+      img.onerror = () => { entry.failed = true; };
+      img.src = src;
+      lobbyBgImgCache[src] = entry;
+    }
+    return (entry.loaded && !entry.failed) ? entry.img : null;
+  }
+
+  function renderLobbyWorld(canvasEl, opts = {}) {
+    if (!canvasEl) return false;
+    const cssW = Math.max(240, canvasEl.clientWidth || 0);
+    const cssH = Math.max(160, canvasEl.clientHeight || 0);
+    if (cssW <= 0 || cssH <= 0) return false;
+
+    const dpr = IS_MOBILE ? Math.min(window.devicePixelRatio || 1, 1.35) : Math.min(window.devicePixelRatio || 1, 1.8);
+    const targetW = Math.max(240, Math.round(cssW * dpr));
+    const targetH = Math.max(160, Math.round(cssH * dpr));
+    if (canvasEl.width !== targetW || canvasEl.height !== targetH) {
+      canvasEl.width = targetW;
+      canvasEl.height = targetH;
+    }
+    const ctx = canvasEl.getContext('2d');
+    if (!ctx) return false;
+
+    const visH = H;
+    const visW = Math.max(300, visH * (cssW / cssH));
+    const scaleX = targetW / visW;
+    const scaleY = targetH / visH;
+    const groundRatio = Math.max(0.46, Math.min(0.88, Number.isFinite(opts.groundRatio) ? opts.groundRatio : 0.76));
+    const lobbyGroundY = Math.round(visH * groundRatio);
+    const scroll = Number(opts.scroll) || 0;
+    const t = Number(opts.t) || 0;
+    const theme = opts.theme || 'default';
+    const seasonId = opts.seasonId || (theme === 'comp_blazing' ? 'autumn' : 'spring');
+    const bounds = { minX: 0, maxX: visW, minY: 0, maxY: visH };
+
+    ctx.save();
+    ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+
+    if (theme === 'moonlight_han') {
+      // Seamless mirror-tiled scrolling Moonlight Han River panorama + moving moonlit ground!
+      const moonImg = getLobbyBgImg('assets/home_bg_moonlight.jpg?v=20261121hd183');
+      const grad = ctx.createLinearGradient(0, 0, 0, visH);
+      grad.addColorStop(0, '#091130');
+      grad.addColorStop(0.58, '#162863');
+      grad.addColorStop(1, '#0c183d');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, visW, visH);
+
+      if (moonImg) {
+        const drawH = Math.max(lobbyGroundY + 26, visH * 0.84);
+        const drawW = Math.max(320, Math.round(drawH * (moonImg.naturalWidth / moonImg.naturalHeight)));
+        const drawY = Math.round(lobbyGroundY + 24 - drawH);
+        const period = drawW * 2;
+        const shift = ((Math.floor(scroll * 0.14) % period) + period) % period;
+        const kStart = Math.floor(shift / drawW) - 1;
+        const kEnd = Math.ceil((visW + shift) / drawW) + 1;
+        for (let k = kStart; k <= kEnd; k++) {
+          const ix = Math.floor(k * drawW - shift);
+          if ((k & 1) === 0) {
+            ctx.drawImage(moonImg, ix, drawY, drawW + 1, drawH);
+          } else {
+            ctx.save();
+            ctx.translate(ix + drawW + 1, drawY);
+            ctx.scale(-1, 1);
+            ctx.drawImage(moonImg, 0, 0, drawW + 1, drawH);
+            ctx.restore();
+          }
+        }
+      }
+
+      // Scrolling Moonlit Ground Strip anchored cleanly at lobbyGroundY
+      const tileSpr = getSprite('ground_spring') || getSprite('ground_winter');
+      const groundBottomSpan = Math.max(56, visH - lobbyGroundY);
+      ctx.fillStyle = '#0d1a3b';
+      ctx.fillRect(0, lobbyGroundY, visW + 4, groundBottomSpan + 8);
+      if (tileSpr && tileSpr.naturalWidth > 0 && tileSpr.naturalHeight > 0) {
+        const surfSrcY = 34;
+        const bodySrcH = Math.max(40, tileSpr.naturalHeight - surfSrcY);
+        const scale = Math.max(58, Math.ceil(groundBottomSpan) + 4) / bodySrcH;
+        const drawH = Math.ceil(tileSpr.naturalHeight * scale);
+        const drawW = Math.max(240, Math.round(tileSpr.naturalWidth * scale));
+        const drawTop = Math.round(lobbyGroundY - surfSrcY * scale);
+        const off = ((Math.floor(scroll) % drawW) + drawW) % drawW;
+        ctx.save();
+        try { ctx.filter = 'brightness(0.68) saturate(0.84) hue-rotate(178deg)'; } catch {}
+        for (let gx = -off - drawW; gx < visW + drawW; gx += drawW) {
+          ctx.drawImage(tileSpr, Math.floor(gx), drawTop, drawW + 1, drawH);
+        }
+        ctx.restore();
+        const nightGlaze = ctx.createLinearGradient(0, lobbyGroundY - 6, 0, visH);
+        nightGlaze.addColorStop(0, 'rgba(18, 46, 122, 0.32)');
+        nightGlaze.addColorStop(1, 'rgba(6, 14, 42, 0.54)');
+        ctx.fillStyle = nightGlaze;
+        ctx.fillRect(0, lobbyGroundY - 2, visW + 4, groundBottomSpan + 8);
+      }
+    } else {
+      // Real In-Game Multi-Layer Parallax World (Sky + Seoul Namsan Skyline + City + Seasonal Trees + Moving Ground!)
+      drawBackground(ctx, visW, visH, lobbyGroundY, seasonId, scroll, t, null, 1, 'clear', bounds);
+
+      if (theme === 'comp_blazing') {
+        // Rich Blazing Championship crimson-amber atmospheric grade over moving autumn world
+        const blaze = ctx.createLinearGradient(0, 0, 0, visH);
+        blaze.addColorStop(0, 'rgba(48, 6, 18, 0.44)');
+        blaze.addColorStop(0.48, 'rgba(128, 22, 16, 0.24)');
+        blaze.addColorStop(Math.max(0.55, Math.min(0.85, groundRatio - 0.03)), 'rgba(255, 114, 24, 0.16)');
+        blaze.addColorStop(1, 'rgba(36, 6, 12, 0.34)');
+        ctx.fillStyle = blaze;
+        ctx.fillRect(0, 0, visW, visH);
+      }
+    }
+
+    ctx.restore();
+    return true;
+  }
+
   function renderHomePreview(ctx, charDef, t, forcedSeasonIdx = null) {
     const pw = 380, ph = 180, gy = 148;
     ctx.imageSmoothingEnabled = true;
@@ -4138,6 +4265,7 @@ window.RunRenderer = (function () {
     spawnPickupEffect,
     getRecoloredDataUrl,
     renderRunFrame,
+    renderLobbyWorld,
     renderHomePreview
   };
 })();

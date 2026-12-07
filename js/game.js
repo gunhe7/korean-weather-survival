@@ -1011,6 +1011,8 @@
     weatherModSummary: document.getElementById('weather-mod-summary'),
     btnWeatherPlayToday: document.getElementById('btn-weather-play-today'),
 
+    homeWorldCanvas: document.getElementById('home-world-canvas'),
+    compWorldCanvas: document.getElementById('comp-world-canvas'),
     homeHeroStage: document.getElementById('home-hero-stage'),
     homeHeroAura: document.getElementById('home-hero-aura'),
     homeHeroImg: document.getElementById('home-hero-img'),
@@ -14192,6 +14194,88 @@
     }
   }
 
+  let lobbyWorldScroll = 0;
+  let lastHomeGroundRatio = 0.78;
+  let lastCompGroundRatio = 0.66;
+  let cachedReducedMotion = false;
+  try {
+    cachedReducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  } catch {}
+
+  function updateLobbyWorldCanvas(dt, t) {
+    if (document.hidden) return;
+    if (!Renderer || typeof Renderer.renderLobbyWorld !== 'function') return;
+    if (run && el.viewRun && !el.viewRun.classList.contains('hidden')) return;
+    const isHome = currentTab === 'home';
+    const isComp = currentTab === 'comp';
+    if (!isHome && !isComp) return;
+    if (el.introOverlay && !el.introOverlay.classList.contains('hidden')) return;
+    if (el.loginOverlay && !el.loginOverlay.classList.contains('hidden')) return;
+    if (el.seasonPassOverlay && !el.seasonPassOverlay.classList.contains('hidden')) return;
+    if (el.scoreRoadOverlay && !el.scoreRoadOverlay.classList.contains('hidden')) return;
+    if (el.charDetailOverlay && !el.charDetailOverlay.classList.contains('hidden')) return;
+    if (el.compIntroOverlay && !el.compIntroOverlay.classList.contains('hidden')) return;
+
+    const canvasEl = isHome ? el.homeWorldCanvas : el.compWorldCanvas;
+    if (!canvasEl) return;
+    const cRect = canvasEl.getBoundingClientRect();
+    if (cRect.width < 20 || cRect.height < 20) return;
+
+    if (!cachedReducedMotion) {
+      const speed = lobbyLaunchState.active ? 228 : 188;
+      lobbyWorldScroll += speed * dt;
+    }
+
+    let groundRatio = isHome ? lastHomeGroundRatio : lastCompGroundRatio;
+    const appShell = document.getElementById('mobile-app');
+    const viewComp = document.getElementById('view-comp');
+    const isLaunching = Boolean(
+      lobbyLaunchState.active
+      || (isHome && appShell && appShell.classList.contains('is-launching-run'))
+      || (isComp && viewComp && viewComp.classList.contains('is-comp-launching'))
+    );
+
+    if (!isLaunching) {
+      const anchorEl = isHome ? el.btnHomeCharInfo : el.btnCompLobbyHero;
+      const heroEl = isHome ? el.homeHeroImg : el.compLobbyHeroImg;
+      if (anchorEl) {
+        const aRect = anchorEl.getBoundingClientRect();
+        const heroH = heroEl ? Math.max(64, heroEl.offsetHeight || heroEl.clientHeight || 136) : 136;
+        if (aRect.height > 20 && aRect.bottom > cRect.top + 40) {
+          // Align moving turf horizon cleanly behind shoe soles (~3.5% PNG bottom pad + ~3.5% flat grass deck depth)
+          const targetGroundY = (aRect.bottom - cRect.top) - heroH * 0.070;
+          const measured = Math.max(0.46, Math.min(0.88, targetGroundY / cRect.height));
+          if (Number.isFinite(measured)) {
+            groundRatio = measured;
+            if (isHome) lastHomeGroundRatio = measured;
+            else lastCompGroundRatio = measured;
+          }
+        }
+      }
+    }
+
+    if (isHome) {
+      const theme = (save && save.equippedHomeBg === 'moonlight_han') ? 'moonlight_han' : 'default';
+      Renderer.renderLobbyWorld(canvasEl, {
+        dt,
+        t,
+        scroll: lobbyWorldScroll,
+        seasonId: 'spring',
+        theme,
+        groundRatio
+      });
+    } else {
+      Renderer.renderLobbyWorld(canvasEl, {
+        dt,
+        t,
+        scroll: lobbyWorldScroll,
+        seasonId: 'autumn',
+        theme: 'comp_blazing',
+        groundRatio
+      });
+    }
+  }
+
   let lastDetailHeroSrc = '';
   let lastDetailAnimUpdate = 0;
   function updateDetailRunningHero(t) {
@@ -15743,7 +15827,7 @@
 
     lobbyLaunchState.timers.push(setTimeout(() => {
       lobbyLaunchState.active = false;
-      startRun({ ...opts, fromAppleLaunch: true });
+      startRun({ ...opts, fromAppleLaunch: true, initialScroll: lobbyWorldScroll });
       lobbyLaunchState.timers.push(setTimeout(() => {
         appShell.classList.remove('is-launching-run');
       }, 540));
@@ -15821,6 +15905,8 @@
     playDynamicHeaderMotion(hdrSnap);
     scheduleNicknameFit();
     if (tab === 'rank') startRankPodiumFx();
+    if (tab === 'home' && Renderer && Renderer.preloadSeason) Renderer.preloadSeason('spring');
+    if (tab === 'comp' && Renderer && Renderer.preloadSeason) Renderer.preloadSeason('autumn');
     if (!run || !run.active) {
       try {
         SFX.startBgm();
@@ -16139,6 +16225,7 @@
       stageMilestonesEarned: [],
       lastHeartCount: -1,
       scroll: 0,
+      bgScrollOffset: (opts && Number.isFinite(opts.initialScroll)) ? opts.initialScroll : 0,
       baseSpeed: isTutorial ? 186 : 196,
       speed: isTutorial ? 186 : 196,
 
@@ -19248,7 +19335,10 @@
           }
         }
       } else {
-        if (currentTab === 'home' || currentTab === 'comp') updateHomeRunningHero(t);
+        if (currentTab === 'home' || currentTab === 'comp') {
+          updateHomeRunningHero(t);
+          updateLobbyWorldCanvas(dt, t);
+        }
         if (currentTab === 'chars') updateRosterRunningChars(t);
         updateDetailRunningHero(t);
       }
@@ -21455,6 +21545,7 @@
   setupEvents();
   initHomePetals();
   applyHomeBackgroundTheme();
+  if (Renderer && Renderer.preloadSeason) Renderer.preloadSeason('spring');
   checkAndAwardCompSeasonReward();
   refreshAllMenus();
   renderIntroAuthState();
