@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/world/bg_sky_spring.jpg?v=20261121hd100" />
-  <link rel="stylesheet" href="style.css?v=20261121hd245" />
+  <link rel="stylesheet" href="style.css?v=20261121hd246" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -374,13 +374,25 @@
               <div class="bs-stage-me-slot">
                 <button id="home-me-chat-bubble" class="comp-partner-bubble comp-me-bubble hidden" type="button" title="채팅 열기"></button>
 
-                <!-- Overhead Brawl Power & Nameplate -->
+                <!-- Overhead Brawl Power & Nameplate (Solo) OR My Tier + Nickname (2v2 Party, matching teammate!) -->
                 <div class="bs-overhead">
-                  <div class="bs-overhead-pills">
-                    <span id="home-char-lv-badge" class="bs-power-tag">방수 우비</span>
-                    <span id="home-char-tier" class="bs-tier-tag">장마 특화</span>
+                  <div id="home-me-char-overhead" class="home-me-char-overhead">
+                    <div class="bs-overhead-pills">
+                      <span id="home-char-lv-badge" class="bs-power-tag">방수 우비</span>
+                      <span id="home-char-tier" class="bs-tier-tag">장마 특화</span>
+                    </div>
+                    <div id="home-char-name" class="bs-hero-name">우비 소년</div>
                   </div>
-                  <div id="home-char-name" class="bs-hero-name">우비 소년</div>
+                  <div id="home-me-party-overhead" class="comp-partner-overhead home-partner-overhead home-me-party-overhead hidden">
+                    <div class="home-partner-pills-row">
+                      <span id="home-me-tier-badge" class="home-partner-tier-badge">
+                        <img id="home-me-tier-img" src="assets/tiers/tier_bronze.png?v=20261121hd156" alt="" class="home-partner-tier-ico" />
+                        <span id="home-me-tier-name">브론즈 5</span>
+                      </span>
+                      <span id="home-me-status-pill" class="comp-partner-status-pill home-me-status-pill">나</span>
+                    </div>
+                    <div id="home-me-nick-name" class="comp-partner-name home-me-nick-name">나</div>
+                  </div>
                 </div>
 
                 <!-- Standing Hero on Moving Grass -->
@@ -3010,16 +3022,16 @@
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
-  <script src="js/renderer.js?v=20261121hd243"></script>
-  <script src="js/game.js?v=20261121hd245"></script>
+  <script src="js/renderer.js?v=20261121hd246"></script>
+  <script src="js/game.js?v=20261121hd246"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd245') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd245');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd246') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd246');
         } catch {}
         swReloading = true;
         location.reload();

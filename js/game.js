@@ -1020,6 +1020,13 @@
     homeCharName: document.getElementById('home-char-name'),
     homeCharLvBadge: document.getElementById('home-char-lv-badge'),
     homeCharTier: document.getElementById('home-char-tier'),
+    homeMeCharOverhead: document.getElementById('home-me-char-overhead'),
+    homeMePartyOverhead: document.getElementById('home-me-party-overhead'),
+    homeMeTierBadge: document.getElementById('home-me-tier-badge'),
+    homeMeTierImg: document.getElementById('home-me-tier-img'),
+    homeMeTierName: document.getElementById('home-me-tier-name'),
+    homeMeStatusPill: document.getElementById('home-me-status-pill'),
+    homeMeNickName: document.getElementById('home-me-nick-name'),
     btnHomeVault: document.getElementById('btn-home-vault'),
     homeVaultCount: document.getElementById('home-vault-count'),
     homeVaultDot: document.getElementById('home-vault-dot'),
@@ -5708,8 +5715,12 @@
   if (typeof window !== 'undefined') {
     let _nickResizeTimer = 0;
     window.addEventListener('resize', () => {
+      invalidateLobbyLayoutCache();
       if (_nickResizeTimer) clearTimeout(_nickResizeTimer);
       _nickResizeTimer = setTimeout(scheduleNicknameFit, 90);
+    }, { passive: true });
+    window.addEventListener('orientationchange', () => {
+      invalidateLobbyLayoutCache();
     }, { passive: true });
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(scheduleNicknameFit).catch(() => {});
@@ -7916,6 +7927,8 @@
     }
     if (el.homeCompPanel) el.homeCompPanel.setAttribute('aria-hidden', String(mode !== 'competitive'));
     if (el.homeWeatherPanel) el.homeWeatherPanel.setAttribute('aria-hidden', String(mode !== 'today_weather'));
+    invalidateLobbyLayoutCache();
+    renderMyHomePartyOverhead();
 
     const ch = DATA.CHARACTERS[previewCharIdx] || DATA.CHARACTERS[0];
     const unlocked = isCharUnlocked(ch.id);
@@ -9532,6 +9545,7 @@
     const activeMatch = getActiveCompPendingMatch();
 
     const sInfo = DATA.getGameSeasonInfo ? DATA.getGameSeasonInfo() : null;
+    renderMyHomePartyOverhead();
     if (sInfo) {
       if (el.compLobbySeasonTag) el.compLobbySeasonTag.textContent = `SEASON ${sInfo.seasonNo}`;
       if (el.compLobbySeasonTimer) el.compLobbySeasonTimer.textContent = sInfo.countdownText;
@@ -10466,9 +10480,43 @@
     updateCompLobbyMatchStateUI();
   }
 
+  function renderMyHomePartyOverhead() {
+    const showPartyMe = selectedGameMode === 'competitive'
+      && selectedCompMode === '2v2'
+      && (compDuoState.status === 'ready' || compDuoState.status === 'inviting');
+    if (el.homeMeCharOverhead) {
+      el.homeMeCharOverhead.classList.toggle('hidden', showPartyMe);
+    }
+    if (el.homeMePartyOverhead) {
+      el.homeMePartyOverhead.classList.toggle('hidden', !showPartyMe);
+    }
+    if (!showPartyMe) return;
+    const myTrophies = Math.max(0, Math.floor(save.trophies || 0));
+    const myTier = DATA.getCompTier(myTrophies);
+    if (el.homeMeTierImg && myTier) {
+      el.homeMeTierImg.src = getTierImgUrl(myTier);
+      el.homeMeTierImg.alt = myTier.name;
+    }
+    if (el.homeMeTierName && myTier) {
+      el.homeMeTierName.textContent = myTier.name;
+      el.homeMeTierName.style.color = myTier.color;
+    }
+    if (el.homeMeStatusPill) {
+      const myReady = compDuoState.status === 'ready' && Boolean(compDuoState.myPlayReady);
+      el.homeMeStatusPill.textContent = myReady ? 'PLAY 준비 완료!' : '나';
+      el.homeMeStatusPill.classList.toggle('is-play-ready', myReady);
+    }
+    if (el.homeMeNickName) {
+      const myNick = (save.auth && save.auth.nickname && String(save.auth.nickname).trim()) || '나';
+      el.homeMeNickName.textContent = myNick;
+    }
+  }
+
   function renderCompModeAndDuoUI() {
     const is2v2 = selectedCompMode === '2v2';
     const inParty = compDuoState.status === 'ready' || compDuoState.status === 'inviting';
+    invalidateLobbyLayoutCache();
+    renderMyHomePartyOverhead();
     if (el.viewComp) {
       el.viewComp.classList.toggle('is-2v2-mode', is2v2);
       el.viewComp.classList.toggle('has-duo-partner', is2v2 && inParty);
@@ -14500,6 +14548,8 @@
       ? (skin ? `${skin.name}` : ch.tier)
       : `${ch.price.toLocaleString('ko-KR')}G · 보석 ${ch.gemPrice || 300}`;
     el.homeCharName.textContent = ch.name;
+    renderMyHomePartyOverhead();
+    invalidateLobbyLayoutCache();
 
     // Brawl Stars Bottom-Left Chest Vault Button (상자 보관함)
     const vaultTotal = getTotalBagChests();
@@ -14647,6 +14697,15 @@
   let lobbyWorldScroll = 0;
   let lastHomeGroundRatio = 0.78;
   let lastCompGroundRatio = 0.66;
+  var lobbyLayoutCache = {
+    home: { cssW: 0, cssH: 0, groundRatio: 0.78, measuredAt: 0 },
+    comp: { cssW: 0, cssH: 0, groundRatio: 0.66, measuredAt: 0 }
+  };
+  function invalidateLobbyLayoutCache() {
+    if (!lobbyLayoutCache) return;
+    lobbyLayoutCache.home.measuredAt = 0;
+    lobbyLayoutCache.comp.measuredAt = 0;
+  }
   let cachedReducedMotion = false;
   try {
     cachedReducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -14724,15 +14783,55 @@
 
     const canvasEl = isHome ? el.homeWorldCanvas : el.compWorldCanvas;
     if (!canvasEl) return;
-    const cRect = canvasEl.getBoundingClientRect();
-    if (cRect.width < 20 || cRect.height < 20) return;
 
+    const layoutSlot = isHome ? lobbyLayoutCache.home : lobbyLayoutCache.comp;
     const morphingHere = lobbyMorphState.active && ((isHome && lobbyMorphState.kind === 'home') || (isComp && lobbyMorphState.kind === 'comp'));
+    const nowPerf = performance.now();
+
+    const appShell = document.getElementById('mobile-app');
+    const viewComp = document.getElementById('view-comp');
+    const isLaunching = Boolean(
+      lobbyLaunchState.active
+      || (isHome && appShell && appShell.classList.contains('is-launching-run'))
+      || (isComp && viewComp && viewComp.classList.contains('is-comp-launching'))
+    );
+
+    // Measure DOM rects ONLY when cache is invalidated or every ~1200ms (ZERO per-frame forced layout reflow!)
+    const needsMeasure = layoutSlot.measuredAt === 0
+      || layoutSlot.cssW < 20
+      || layoutSlot.cssH < 20
+      || (!morphingHere && !isLaunching && (nowPerf - layoutSlot.measuredAt) >= 1200);
+    if (needsMeasure) {
+      const cRect = canvasEl.getBoundingClientRect();
+      if (cRect.width < 20 || cRect.height < 20) return;
+      layoutSlot.cssW = cRect.width;
+      layoutSlot.cssH = cRect.height;
+      if (!isLaunching && !morphingHere) {
+        const anchorEl = isHome ? el.btnHomeCharInfo : el.btnCompLobbyHero;
+        const heroEl = isHome ? el.homeHeroImg : el.compLobbyHeroImg;
+        if (anchorEl) {
+          const aRect = anchorEl.getBoundingClientRect();
+          const heroH = heroEl ? Math.max(64, heroEl.offsetHeight || heroEl.clientHeight || 136) : 136;
+          if (aRect.height > 20 && aRect.bottom > cRect.top + 40) {
+            // Align moving turf horizon cleanly behind shoe soles (~3.5% PNG bottom pad + ~3.5% flat grass deck depth)
+            const targetGroundY = (aRect.bottom - cRect.top) - heroH * 0.070;
+            const measured = Math.max(0.46, Math.min(0.88, targetGroundY / cRect.height));
+            if (Number.isFinite(measured)) {
+              layoutSlot.groundRatio = measured;
+              if (isHome) lastHomeGroundRatio = measured;
+              else lastCompGroundRatio = measured;
+            }
+          }
+        }
+      }
+      layoutSlot.measuredAt = nowPerf;
+    }
+    if (layoutSlot.cssW < 20 || layoutSlot.cssH < 20) return;
+
     let rawMorphP = 0;
     let morphEase = 0;
     if (morphingHere) {
-      const nowMs = performance.now();
-      rawMorphP = Math.max(0, Math.min(1, (nowMs - lobbyMorphState.startMs) / Math.max(1, lobbyMorphState.durationMs)));
+      rawMorphP = Math.max(0, Math.min(1, (nowPerf - lobbyMorphState.startMs) / Math.max(1, lobbyMorphState.durationMs)));
       morphEase = evalAppleBezier(rawMorphP, 0.25, 0.1, 0.25, 1.0);
     }
 
@@ -14762,7 +14861,9 @@
           seasonBlend: (theme === 'moonlight_han' || !lobbyMorphState.prevSeasonId) ? 1 : morphEase,
           theme,
           groundCssY: curGroundCssY,
-          morphT: morphEase
+          morphT: morphEase,
+          cssW: layoutSlot.cssW,
+          cssH: layoutSlot.cssH
         });
       } else {
         Renderer.renderLobbyWorld(canvasEl, {
@@ -14772,7 +14873,9 @@
           seasonId: 'autumn',
           theme: 'comp_blazing',
           groundCssY: curGroundCssY,
-          morphT: morphEase * 0.85
+          morphT: morphEase * 0.85,
+          cssW: layoutSlot.cssW,
+          cssH: layoutSlot.cssH
         });
       }
 
@@ -14785,33 +14888,7 @@
       return;
     }
 
-    let groundRatio = isHome ? lastHomeGroundRatio : lastCompGroundRatio;
-    const appShell = document.getElementById('mobile-app');
-    const viewComp = document.getElementById('view-comp');
-    const isLaunching = Boolean(
-      lobbyLaunchState.active
-      || (isHome && appShell && appShell.classList.contains('is-launching-run'))
-      || (isComp && viewComp && viewComp.classList.contains('is-comp-launching'))
-    );
-
-    if (!isLaunching) {
-      const anchorEl = isHome ? el.btnHomeCharInfo : el.btnCompLobbyHero;
-      const heroEl = isHome ? el.homeHeroImg : el.compLobbyHeroImg;
-      if (anchorEl) {
-        const aRect = anchorEl.getBoundingClientRect();
-        const heroH = heroEl ? Math.max(64, heroEl.offsetHeight || heroEl.clientHeight || 136) : 136;
-        if (aRect.height > 20 && aRect.bottom > cRect.top + 40) {
-          // Align moving turf horizon cleanly behind shoe soles (~3.5% PNG bottom pad + ~3.5% flat grass deck depth)
-          const targetGroundY = (aRect.bottom - cRect.top) - heroH * 0.070;
-          const measured = Math.max(0.46, Math.min(0.88, targetGroundY / cRect.height));
-          if (Number.isFinite(measured)) {
-            groundRatio = measured;
-            if (isHome) lastHomeGroundRatio = measured;
-            else lastCompGroundRatio = measured;
-          }
-        }
-      }
-    }
+    const groundRatio = layoutSlot.groundRatio;
 
     if (isHome) {
       const theme = getActiveHomeBgId();
@@ -14822,7 +14899,7 @@
       let blendF = 1;
       let prevS = null;
       if (theme !== 'moonlight_han' && homeSeasonBlend.prevSeasonId) {
-        const bp = Math.max(0, Math.min(1, (performance.now() - homeSeasonBlend.startMs) / homeSeasonBlend.durationMs));
+        const bp = Math.max(0, Math.min(1, (nowPerf - homeSeasonBlend.startMs) / homeSeasonBlend.durationMs));
         if (bp >= 1) {
           homeSeasonBlend.prevSeasonId = null;
           blendF = 1;
@@ -14839,7 +14916,9 @@
         prevSeasonId: prevS,
         seasonBlend: blendF,
         theme,
-        groundRatio
+        groundRatio,
+        cssW: layoutSlot.cssW,
+        cssH: layoutSlot.cssH
       });
     } else {
       Renderer.renderLobbyWorld(canvasEl, {
@@ -14848,7 +14927,9 @@
         scroll: lobbyWorldScroll,
         seasonId: 'autumn',
         theme: 'comp_blazing',
-        groundRatio
+        groundRatio,
+        cssW: layoutSlot.cssW,
+        cssH: layoutSlot.cssH
       });
     }
   }
@@ -16625,6 +16706,7 @@
     }
     setDynamicDockCollapsed(false);
     if (tab !== 'rank') stopRankPodiumFx();
+    invalidateLobbyLayoutCache();
     refreshAllMenus();
     playDynamicHeaderMotion(hdrSnap);
     scheduleNicknameFit();

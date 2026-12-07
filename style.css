@@ -43121,6 +43121,7 @@ button.hidden {
   z-index: 0;
   pointer-events: none;
   display: block;
+  transform: translateZ(0);
 }
 
 #home-world-canvas {
@@ -44790,7 +44791,28 @@ button.hidden {
 
 /* 7. PARTNER TIER BADGE, BRAWL CHAT BUBBLE BUTTON & COMPETITIVE HOME PHONE-EDGE FLAME BORDER (v20261121hd245) */
 
-/* 7-1. Partner Tier Pill right next to 2v2 status above partner's name */
+/* 7-1. Partner & My 2v2 Party Overhead Tier + Nickname Pills */
+.home-me-char-overhead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: inherit;
+}
+
+.home-me-char-overhead.hidden,
+.home-me-party-overhead.hidden {
+  display: none !important;
+}
+
+.home-me-party-overhead {
+  margin-bottom: 0 !important;
+}
+
+.home-me-status-pill:not(.is-play-ready) {
+  background: linear-gradient(180deg, #ffe24a 0%, #f59c0b 100%) !important;
+  color: #ffffff !important;
+}
+
 .home-partner-pills-row {
   display: inline-flex;
   align-items: center;
@@ -44936,21 +44958,13 @@ button.hidden {
   }
 }
 
-/* 7-3. Competitive Home Screen ONLY: Phone-Bezel Blazing Flame Border Effect */
+/* 7-3. Competitive Home Screen ONLY: Phone-Bezel Blazing Flame Border Effect (GPU-composited opacity/transform) */
 @keyframes hcefRimFlicker {
   0%, 100% {
-    opacity: 0.84;
-    box-shadow:
-      inset 0 0 18px rgba(255, 62, 14, 0.78),
-      inset 0 0 42px rgba(255, 134, 24, 0.36),
-      inset 0 0 3px rgba(255, 232, 108, 0.92);
+    opacity: 0.76;
   }
   50% {
     opacity: 1;
-    box-shadow:
-      inset 0 0 24px rgba(255, 86, 18, 0.90),
-      inset 0 0 56px rgba(255, 156, 32, 0.44),
-      inset 0 0 4px rgba(255, 244, 152, 0.98);
   }
 }
 
@@ -45002,6 +45016,11 @@ button.hidden {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
+  box-shadow:
+    inset 0 0 22px rgba(255, 74, 16, 0.86),
+    inset 0 0 48px rgba(255, 144, 28, 0.40),
+    inset 0 0 3.5px rgba(255, 238, 132, 0.96);
+  will-change: opacity;
   animation: hcefRimFlicker 1.9s ease-in-out infinite;
 }
 
@@ -45009,6 +45028,7 @@ button.hidden {
   position: absolute;
   pointer-events: none;
   mix-blend-mode: screen;
+  will-change: transform, opacity;
 }
 
 .hcef-edge-flame.bottom {

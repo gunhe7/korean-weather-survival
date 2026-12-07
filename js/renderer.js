@@ -1090,19 +1090,19 @@ window.RunRenderer = (function () {
     return entry.img;
   }
 
-  // Aspect-ratio-preserving seamless horizontal parallax tiling across any viewport width
+  // Aspect-ratio-preserving seamless sub-pixel horizontal parallax tiling across any viewport width
   function drawTiledParallaxLayer(ctx, img, scroll, parallax, targetH, baselineY, minX, maxX, alpha) {
     if (!img || !img.complete || img.naturalWidth <= 0 || img.naturalHeight <= 0) return false;
     const aspect = img.naturalWidth / img.naturalHeight;
     const drawH = targetH;
-    const drawW = Math.max(1, Math.round(drawH * aspect));
-    const drawY = Math.floor(baselineY - drawH);
-    const offset = ((Math.floor(scroll * parallax) % drawW) + drawW) % drawW;
+    const drawW = Math.max(1, drawH * aspect);
+    const drawY = baselineY - drawH;
+    const offset = (((scroll * parallax) % drawW) + drawW) % drawW;
     const firstX = Math.floor((minX - drawW) / drawW) * drawW - offset;
     ctx.save();
     if (alpha !== undefined && alpha < 1) ctx.globalAlpha = alpha;
     for (let x = firstX; x < maxX + drawW; x += drawW) {
-      ctx.drawImage(img, Math.floor(x), drawY, drawW, drawH);
+      ctx.drawImage(img, x, drawY, drawW + 0.5, drawH);
     }
     ctx.restore();
     return true;
@@ -1189,6 +1189,31 @@ window.RunRenderer = (function () {
     return (entry.loaded && !entry.failed) ? entry.img : null;
   }
 
+  const moonlightGroundCache = new WeakMap();
+  function getMoonlightGroundCanvas(spr) {
+    if (!spr || !spr.naturalWidth || !spr.naturalHeight) return spr;
+    const cached = moonlightGroundCache.get(spr);
+    if (cached) return cached;
+    try {
+      const maxW = 1536;
+      const sc = spr.naturalWidth > maxW ? (maxW / spr.naturalWidth) : 1;
+      const cw = Math.max(1, Math.round(spr.naturalWidth * sc));
+      const ch = Math.max(1, Math.round(spr.naturalHeight * sc));
+      const c = document.createElement('canvas');
+      c.width = cw;
+      c.height = ch;
+      const g = c.getContext('2d');
+      if (g) {
+        g.imageSmoothingEnabled = true;
+        try { g.filter = 'brightness(0.64) saturate(0.86) hue-rotate(176deg)'; } catch {}
+        g.drawImage(spr, 0, 0, cw, ch);
+        moonlightGroundCache.set(spr, c);
+        return c;
+      }
+    } catch {}
+    return spr;
+  }
+
   function preloadLobbyBg(themeId) {
     if (themeId === 'moonlight_han') {
       getLobbyBgImg(MOONLIGHT_BG_SRC);
@@ -1227,7 +1252,7 @@ window.RunRenderer = (function () {
       }
     }
 
-    const skyKey = `${top}|${mid}|${bot}|${Math.round(minY)}|${groundY}`;
+    const skyKey = `${top}|${mid}|${bot}|${Math.round(minY)}|${Math.round(groundY)}`;
     if (cachedSkyKey !== skyKey || !cachedSkyGrad) {
       cachedSkyKey = skyKey;
       const grad = ctx.createLinearGradient(0, minY, 0, groundY);
@@ -1239,14 +1264,14 @@ window.RunRenderer = (function () {
     ctx.fillStyle = cachedSkyGrad;
     ctx.fillRect(minX - 10, minY - 10, spanW + 20, groundY - minY + 12);
 
-    // Uploaded Panoramic Sky Backdrops (Seamless Mirror-Tiled Parallax + Smooth Season Crossfade!)
+    // Uploaded Panoramic Sky Backdrops (Sub-Pixel Seamless Mirror-Tiled Parallax + Smooth Season Crossfade!)
     const drawSeamlessSkyPanorama = (img, alpha) => {
       if (!img || !img.complete || img.naturalWidth <= 0 || img.naturalHeight <= 0) return false;
       const drawH = Math.min(315, Math.max(264, Math.ceil(groundY - minY + 6)));
-      const drawW = Math.max(320, Math.round(drawH * (img.naturalWidth / img.naturalHeight)));
-      const drawY = Math.floor(groundY + 6 - drawH);
+      const drawW = Math.max(320, drawH * (img.naturalWidth / img.naturalHeight));
+      const drawY = groundY + 6 - drawH;
       const period = drawW * 2;
-      const shiftMod = ((Math.floor(scroll * 0.08) % period) + period) % period;
+      const shiftMod = (((scroll * 0.08) % period) + period) % period;
       const kStart = Math.floor((minX + shiftMod) / drawW) - 1;
       const kEnd = Math.ceil((maxX + shiftMod) / drawW) + 1;
 
@@ -1254,14 +1279,14 @@ window.RunRenderer = (function () {
       if (alpha < 1) ctx.globalAlpha = alpha;
       ctx.imageSmoothingEnabled = true;
       for (let k = kStart; k <= kEnd; k++) {
-        const ix = Math.floor(k * drawW - shiftMod);
+        const ix = k * drawW - shiftMod;
         if ((k & 1) === 0) {
-          ctx.drawImage(img, ix, drawY, drawW + 1, drawH);
+          ctx.drawImage(img, ix, drawY, drawW + 0.85, drawH);
         } else {
           ctx.save();
-          ctx.translate(ix + drawW + 1, drawY);
+          ctx.translate(ix + drawW + 0.85, drawY);
           ctx.scale(-1, 1);
-          ctx.drawImage(img, 0, 0, drawW + 1, drawH);
+          ctx.drawImage(img, 0, 0, drawW + 0.85, drawH);
           ctx.restore();
         }
       }
@@ -1305,7 +1330,7 @@ window.RunRenderer = (function () {
         const cx = minX + (((i * 155 - scroll * 0.055 + t * 5.5) % cloudWrap + cloudWrap) % cloudWrap) - 75;
         const cy = Math.max(minY + 16, 26 + (i % 2) * 20);
         const sc = i % 2 === 0 ? 1.0 : 0.84;
-        ctx.drawImage(cloudSpr, Math.floor(cx - 6 * sc), Math.floor(cy - 15 * sc), Math.round(76 * sc), Math.round(42 * sc));
+        ctx.drawImage(cloudSpr, cx - 6 * sc, cy - 15 * sc, 76 * sc, 42 * sc);
       }
     }
 
@@ -1340,7 +1365,7 @@ window.RunRenderer = (function () {
       const tuft2Spr = getSprite(sObj.tuft2 || sObj.prop);
       const propSpr = getSprite(sObj.prop || sObj.tuft1);
       const cycleW = 360;
-      const propOff = ((Math.floor(scroll * 0.52) % cycleW) + cycleW) % cycleW;
+      const propOff = (((scroll * 0.52) % cycleW) + cycleW) % cycleW;
       const pStartRep = Math.floor((minX - cycleW) / cycleW);
       const pEndRep = Math.ceil((maxX + cycleW) / cycleW);
       ctx.save();
@@ -1350,33 +1375,33 @@ window.RunRenderer = (function () {
         const px = rep * cycleW - propOff;
         if (treeSpr) {
           const th = 68;
-          const tw = Math.round(th * (treeSpr.naturalWidth / treeSpr.naturalHeight));
-          ctx.drawImage(treeSpr, Math.floor(px + 8), Math.floor(groundY - th + 5), tw, th);
+          const tw = th * (treeSpr.naturalWidth / treeSpr.naturalHeight);
+          ctx.drawImage(treeSpr, px + 8, groundY - th + 5, tw, th);
         }
         if (tuft1Spr) {
           const fh = 24;
-          const fw = Math.round(fh * (tuft1Spr.naturalWidth / tuft1Spr.naturalHeight));
-          ctx.drawImage(tuft1Spr, Math.floor(px + 92), Math.floor(groundY - fh + 3), fw, fh);
+          const fw = fh * (tuft1Spr.naturalWidth / tuft1Spr.naturalHeight);
+          ctx.drawImage(tuft1Spr, px + 92, groundY - fh + 3, fw, fh);
         }
         if (bushSpr) {
           const bh = 30;
-          const bw = Math.round(bh * (bushSpr.naturalWidth / bushSpr.naturalHeight));
-          ctx.drawImage(bushSpr, Math.floor(px + 138), Math.floor(groundY - bh + 3), bw, bh);
+          const bw = bh * (bushSpr.naturalWidth / bushSpr.naturalHeight);
+          ctx.drawImage(bushSpr, px + 138, groundY - bh + 3, bw, bh);
         }
         if (treeAltSpr) {
           const th2 = 56;
-          const tw2 = Math.round(th2 * (treeAltSpr.naturalWidth / treeAltSpr.naturalHeight));
-          ctx.drawImage(treeAltSpr, Math.floor(px + 206), Math.floor(groundY - th2 + 5), tw2, th2);
+          const tw2 = th2 * (treeAltSpr.naturalWidth / treeAltSpr.naturalHeight);
+          ctx.drawImage(treeAltSpr, px + 206, groundY - th2 + 5, tw2, th2);
         }
         if (tuft2Spr) {
           const t2h = 26;
-          const t2w = Math.round(t2h * (tuft2Spr.naturalWidth / tuft2Spr.naturalHeight));
-          ctx.drawImage(tuft2Spr, Math.floor(px + 276), Math.floor(groundY - t2h + 3), t2w, t2h);
+          const t2w = t2h * (tuft2Spr.naturalWidth / tuft2Spr.naturalHeight);
+          ctx.drawImage(tuft2Spr, px + 276, groundY - t2h + 3, t2w, t2h);
         }
         if (propSpr) {
           const ph = sObj.id === 'winter' ? 21 : 19;
-          const pw = Math.round(ph * (propSpr.naturalWidth / propSpr.naturalHeight));
-          ctx.drawImage(propSpr, Math.floor(px + 322), Math.floor(groundY - ph + 3), pw, ph);
+          const pw = ph * (propSpr.naturalWidth / propSpr.naturalHeight);
+          ctx.drawImage(propSpr, px + 322, groundY - ph + 3, pw, ph);
         }
       }
       ctx.restore();
@@ -1403,32 +1428,33 @@ window.RunRenderer = (function () {
 
     const drawGroundStrip = (spr, alpha) => {
       if (!spr) return;
+      const drawSrc = isMoonlight ? getMoonlightGroundCanvas(spr) : spr;
+      const srcW = drawSrc.naturalWidth || drawSrc.width || 0;
+      const srcH = drawSrc.naturalHeight || drawSrc.height || 0;
+      if (!srcW || !srcH) return;
       ctx.save();
       if (alpha < 1) ctx.globalAlpha = alpha;
       ctx.imageSmoothingEnabled = true;
-      if (isMoonlight) {
-        try { ctx.filter = 'brightness(0.64) saturate(0.86) hue-rotate(176deg)'; } catch {}
-      }
-      if (spr.naturalWidth > spr.naturalHeight * 3) {
-        const surfSrcY = 34;
-        const bodySrcH = Math.max(40, spr.naturalHeight - surfSrcY);
+      if (srcW > srcH * 3) {
+        const surfSrcY = (34 / Math.max(1, spr.naturalHeight || srcH)) * srcH;
+        const bodySrcH = Math.max(40, srcH - surfSrcY);
         const bodyTargetH = Math.max(60, Math.ceil(groundBottomSpan) + 4);
         const scale = bodyTargetH / bodySrcH;
-        const drawH = Math.ceil(spr.naturalHeight * scale);
-        const drawW = Math.max(240, Math.round(spr.naturalWidth * scale));
-        const drawTop = Math.round(groundY - surfSrcY * scale);
-        const off = ((Math.floor(scroll) % drawW) + drawW) % drawW;
+        const drawH = srcH * scale;
+        const drawW = Math.max(240, srcW * scale);
+        const drawTop = groundY - surfSrcY * scale;
+        const off = ((scroll % drawW) + drawW) % drawW;
         const startX = Math.floor((minX - drawW) / drawW) * drawW - off;
         for (let gx = startX; gx < maxX + drawW; gx += drawW) {
-          ctx.drawImage(spr, Math.floor(gx), drawTop, drawW + 1, drawH);
+          ctx.drawImage(drawSrc, gx, drawTop, drawW + 0.85, drawH);
         }
       } else {
         const tileW = 46;
         const tileH = 34;
-        const tileOff = ((Math.floor(scroll) % tileW) + tileW) % tileW;
+        const tileOff = ((scroll % tileW) + tileW) % tileW;
         const tileStart = Math.floor((minX - tileW) / tileW) * tileW - tileOff;
         for (let gx = tileStart; gx < maxX + tileW; gx += tileW) {
-          ctx.drawImage(spr, Math.floor(gx), groundY - 3, tileW, tileH);
+          ctx.drawImage(drawSrc, gx, groundY - 3, tileW + 0.6, tileH);
         }
       }
       ctx.restore();
@@ -4194,8 +4220,8 @@ window.RunRenderer = (function () {
 
   function renderLobbyWorld(canvasEl, opts = {}) {
     if (!canvasEl) return false;
-    const cssW = Math.max(240, canvasEl.clientWidth || 0);
-    const cssH = Math.max(160, canvasEl.clientHeight || 0);
+    const cssW = Math.max(240, (Number.isFinite(opts.cssW) && opts.cssW > 0) ? opts.cssW : (canvasEl.clientWidth || 0));
+    const cssH = Math.max(160, (Number.isFinite(opts.cssH) && opts.cssH > 0) ? opts.cssH : (canvasEl.clientHeight || 0));
     if (cssW <= 0 || cssH <= 0) return false;
 
     const dpr = IS_MOBILE ? Math.min(window.devicePixelRatio || 1, 1.35) : Math.min(window.devicePixelRatio || 1, 1.8);
@@ -4226,7 +4252,7 @@ window.RunRenderer = (function () {
       const groundRatio = Math.max(0.46, Math.min(0.88, Number.isFinite(opts.groundRatio) ? opts.groundRatio : 0.76));
       groundCssY = cssH * groundRatio;
     }
-    const lobbyGroundY = Math.round(groundCssY / curCssScale - curOffsetY);
+    const lobbyGroundY = groundCssY / curCssScale - curOffsetY;
     const scroll = Number(opts.scroll) || 0;
     const t = Number(opts.t) || 0;
     const theme = opts.theme || 'default';
