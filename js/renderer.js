@@ -2,6 +2,7 @@ window.RunRenderer = (function () {
   const W = 560;
   const H = 315;
   const GROUND_Y = 258;
+  const RUNNER_SCALE_HEIGHT = 62;
   let curView = { minX: 0, maxX: W, minY: 0, maxY: H };
 
   // Detect touch mobile devices once for adaptive DPR, hardware bilinear scaling, and lighter particle budgets
@@ -4060,7 +4061,7 @@ window.RunRenderer = (function () {
         skinDef: run.skinDef || null,
         squashX: run.squashX !== undefined ? run.squashX : 1,
         squashY: run.squashY !== undefined ? run.squashY : 1,
-        scaleHeight: 62,
+        scaleHeight: RUNNER_SCALE_HEIGHT,
         ghostAlpha: fallenAlpha
       }, t);
     }
@@ -4174,7 +4175,7 @@ window.RunRenderer = (function () {
     const visH = safeH / cssScale;
     const groundCssY = (GROUND_Y + offsetY) * cssScale;
     const playerCssX = (144 - camX) * cssScale;
-    const charCssH = 52 * cssScale;
+    const charCssH = RUNNER_SCALE_HEIGHT * cssScale;
     return {
       cssW: safeW,
       cssH: safeH,

@@ -14291,7 +14291,7 @@
     if (morphingHere) {
       const nowMs = performance.now();
       rawMorphP = Math.max(0, Math.min(1, (nowMs - lobbyMorphState.startMs) / Math.max(1, lobbyMorphState.durationMs)));
-      morphEase = evalAppleBezier(rawMorphP, 0.32, 0.08, 0.24, 1.0);
+      morphEase = evalAppleBezier(rawMorphP, 0.25, 0.1, 0.25, 1.0);
     }
 
     if (!cachedReducedMotion) {
@@ -14338,7 +14338,7 @@
         const doneCb = lobbyMorphState.onComplete;
         lobbyMorphState.active = false;
         lobbyMorphState.onComplete = null;
-        if (typeof doneCb === 'function') doneCb();
+        if (typeof doneCb === 'function') doneCb(t);
       }
       return;
     }
@@ -15953,15 +15953,21 @@
     const aRect = anchorEl ? anchorEl.getBoundingClientRect() : null;
 
     let finished = false;
-    const finalizeLaunch = () => {
+    const finalizeLaunch = (handoffT) => {
       if (finished) return;
       finished = true;
       lobbyLaunchState.active = false;
-      startRun({ ...opts, fromAppleLaunch: true, seamlessMorph: true, initialScroll: lobbyWorldScroll });
+      startRun({
+        ...opts,
+        fromAppleLaunch: true,
+        seamlessMorph: true,
+        initialScroll: lobbyWorldScroll,
+        handoffT: Number.isFinite(handoffT) ? handoffT : (performance.now() / 1000)
+      });
       lobbyLaunchState.timers.push(setTimeout(() => {
         resetLobbyMorphVisuals();
         appShell.classList.remove('is-launching-run');
-      }, 160));
+      }, 220));
     };
 
     if (cRect && aRect && cRect.width >= 20 && cRect.height >= 20 && Renderer && typeof Renderer.getRunScreenMetrics === 'function') {
@@ -15975,12 +15981,12 @@
       lobbyMorphState.active = true;
       lobbyMorphState.kind = 'home';
       lobbyMorphState.startMs = performance.now();
-      lobbyMorphState.durationMs = 820;
+      lobbyMorphState.durationMs = 680;
       lobbyMorphState.startGroundCssY = startGroundCssY;
       lobbyMorphState.targetGroundCssY = runM.groundCssY;
       lobbyMorphState.targetDx = runM.playerCssX - startCenterX;
       lobbyMorphState.targetDy = runM.groundCssY - startBottomY;
-      lobbyMorphState.targetScale = Math.max(0.24, Math.min(1.2, runM.charCssH / startHeroH));
+      lobbyMorphState.targetScale = Math.max(0.14, Math.min(1.2, runM.charCssH / startHeroH));
       lobbyMorphState.prevSeasonId = (targetSeasonId && targetSeasonId !== 'spring') ? 'spring' : null;
       lobbyMorphState.targetSeasonId = targetSeasonId;
       lobbyMorphState.targetEl = anchorEl;
@@ -15989,10 +15995,10 @@
 
       appShell.classList.add('is-launching-run');
       // Safety fallback in case the browser tab is backgrounded mid-morph
-      lobbyLaunchState.timers.push(setTimeout(finalizeLaunch, lobbyMorphState.durationMs + 220));
+      lobbyLaunchState.timers.push(setTimeout(() => finalizeLaunch(), lobbyMorphState.durationMs + 240));
     } else {
       appShell.classList.add('is-launching-run');
-      lobbyLaunchState.timers.push(setTimeout(finalizeLaunch, 700));
+      lobbyLaunchState.timers.push(setTimeout(() => finalizeLaunch(), 640));
     }
   }
 
@@ -16326,6 +16332,7 @@
   function openPauseOverlay(playSound = false) {
     if (!run || !run.active) return false;
     if (run.gameMode === 'competitive') return false;
+    if (run.openingCd) run.openingCd.phase = 5;
     cancelRunCountdown();
     paused = true;
     releaseAllControlButtons();
@@ -16501,7 +16508,7 @@
 
       // Live Korean Weather Cycle State Machine (Clean Direct Weather System)
       weatherEvent: initWeatherEv,
-      weatherEventTimer: 4.0,
+      weatherEventTimer: 5.0,
       pendingWeather: null,
       weatherPrepTimer: 0,
 
@@ -16510,18 +16517,26 @@
       featureCd: 2.2,
       convStoreCd: 13.0,
       passingCar: null,
-      passingCarCd: 5.5,
+      passingCarCd: 6.2,
       covidAttack: null,
-      covidAttackCd: 4.2,
+      covidAttackCd: 5.4,
       hailAttack: null,
       hailEffects: [],
-      hailAttackCd: 4.2,
+      hailAttackCd: 5.4,
       umbrellaHailBlockTimer: 0,
       umbrellaHailAimAngle: 0.74,
 
-      // Obstacles & Collectibles (First 3.0s obstacle-free safe opening runway!)
-      obstacleCd: 3.0,
-      itemCd: 2.4,
+      // Non-blocking Live Opening Countdown (2.0s running warmup -> live 3, 2, 1, GO! with ZERO obstacles!)
+      openingCd: isTutorial ? null : {
+        phase: 0,
+        label: (gameMode === 'competitive' && opts && opts.compMatch)
+          ? (opts.compMatch.compMode === '2v2' ? '2대2 경쟁전' : '1대1 경쟁전')
+          : (twMods ? '오늘의 날씨' : '출발 준비!')
+      },
+
+      // Obstacles & Collectibles (ZERO obstacles during 2.0s warmup + live 3-2-1 countdown!)
+      obstacleCd: 4.15,
+      itemCd: 2.8,
       obstacles: [],
       items: [],
       hideCompOpponents: Boolean(save.gameSettings && save.gameSettings.hideCompOpponents),
@@ -16633,11 +16648,16 @@
     if (Renderer && Renderer.syncViewport) Renderer.syncViewport(el.runCanvas);
     else if (Renderer && Renderer.invalidateCanvasSize) Renderer.invalidateCanvasSize();
 
-    // Seed welcoming opening coins along the 3-second obstacle-free safe runway (ZERO opening obstacles!)
+    // Seed welcoming opening coins along the obstacle-free warmup & live 3-2-1 runway (ZERO opening obstacles!)
     if (!isTutorial) {
-      const coinStartX = run.playerX + 160;
-      for (let ci = 0; ci < 7; ci++) {
+      const coinStartX = run.playerX + 165;
+      for (let ci = 0; ci < 5; ci++) {
         run.items.push({ kind: 'coin', x: coinStartX + ci * 32, y: Renderer.GROUND_Y - 22 });
+      }
+      const arcStartX = coinStartX + 260;
+      const arcHeights = [26, 52, 68, 52, 26];
+      for (let ci = 0; ci < arcHeights.length; ci++) {
+        run.items.push({ kind: 'coin', x: arcStartX + ci * 30, y: Renderer.GROUND_Y - arcHeights[ci] });
       }
       if (initWeatherEv === 'flood') {
         seedOpeningFloodPlatforms();
@@ -16649,8 +16669,9 @@
 
     // Paint Frame 0 synchronously BEFORE browser composite so seamless handoff has zero 1-frame flash!
     try {
+      const initT = (opts && Number.isFinite(opts.handoffT)) ? opts.handoffT : (performance.now() / 1000);
       if (runCtx && Renderer && typeof Renderer.renderRunFrame === 'function') {
-        Renderer.renderRunFrame(runCtx, run, ch, 0, performance.now() / 1000);
+        Renderer.renderRunFrame(runCtx, run, ch, 0, initT);
       }
     } catch {}
 
@@ -18459,6 +18480,43 @@
       }
     } else {
       run.hailAttackCd = Math.min(run.hailAttackCd, 2.6);
+    }
+
+    // Non-blocking Live Running Opening Countdown: 2.0s smooth warmup -> live 3, 2, 1, GO! (Zero freeze, zero obstacles!)
+    if (run.openingCd && run.openingCd.phase < 5 && el.runCountdownOverlay && el.rcdNum) {
+      const oc = run.openingCd;
+      const showLiveTick = (stepCls, text, playSfx) => {
+        if (el.rcdLabel) el.rcdLabel.textContent = oc.label || '출발 준비!';
+        el.runCountdownOverlay.className = `rcd-overlay is-live-running ${stepCls}`;
+        el.rcdNum.textContent = text;
+        el.rcdNum.classList.remove('pop');
+        if (el.rcdRing) el.rcdRing.classList.remove('pop');
+        void el.rcdNum.offsetWidth;
+        el.rcdNum.classList.add('pop');
+        if (el.rcdRing) el.rcdRing.classList.add('pop');
+        if (typeof playSfx === 'function') {
+          try { playSfx(); } catch {}
+        }
+      };
+      if (oc.phase === 0 && run.elapsed >= 2.00) {
+        oc.phase = 1;
+        showLiveTick('step-3', '3', () => SFX.countdownTick(3));
+      } else if (oc.phase === 1 && run.elapsed >= 2.70) {
+        oc.phase = 2;
+        showLiveTick('step-2', '2', () => SFX.countdownTick(2));
+      } else if (oc.phase === 2 && run.elapsed >= 3.40) {
+        oc.phase = 3;
+        showLiveTick('step-1', '1', () => SFX.countdownTick(1));
+      } else if (oc.phase === 3 && run.elapsed >= 4.10) {
+        oc.phase = 4;
+        showLiveTick('step-go', 'GO!', () => SFX.countdownGo());
+        run.obstacleCd = Math.min(run.obstacleCd, 0.08);
+      } else if (oc.phase === 4 && run.elapsed >= 4.62) {
+        oc.phase = 5;
+        if (!runCountdownActive) {
+          el.runCountdownOverlay.className = 'rcd-overlay hidden';
+        }
+      }
     }
 
     // ---- SPAWN TIMERS ----

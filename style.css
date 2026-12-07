@@ -43081,6 +43081,16 @@ button.hidden {
    + ENLARGED HERO + PIXEL-LOCKED SEAMLESS CAMERA MORPH (v20261121hd239)
    ========================================================================== */
 
+/* Crisp upright launch stride (eliminates tilt snap during Home->Run handoff!) */
+@keyframes heroLaunchStride {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
 /* Crisp grounded running stride (eliminates mid-air floating bounce!) */
 @keyframes heroRunBounce {
   0%, 100% {
@@ -43202,6 +43212,7 @@ button.hidden {
   z-index: 3;
   display: block;
   margin-bottom: 0 !important;
+  filter: none;
 }
 
 /* Ground contact shadow out of flex flow directly underneath shoe soles */
@@ -43447,6 +43458,25 @@ button.hidden {
 
 #mobile-app.is-launching-run #view-home .bs-podium-btn {
   pointer-events: none !important;
+}
+
+#mobile-app.is-launching-run #view-home .bs-hero-img.running-hero {
+  animation: heroLaunchStride 0.34s ease-in-out infinite !important;
+}
+
+#mobile-app.is-launching-run #view-home .bs-run-dust {
+  opacity: 0 !important;
+  transition: opacity 0.24s ease !important;
+}
+
+/* Non-blocking Live Running 3-2-1 Countdown (bright unobstructed view while running!) */
+.rcd-overlay.is-live-running .rcd-dim {
+  opacity: 0 !important;
+  background: transparent !important;
+}
+
+.rcd-overlay.is-live-running .rcd-wrap {
+  transform: translateY(-12%);
 }
 
 /* Seamless #view-run Entrance: Zero double-fade ghosting — ONLY HUD & Controls spring cleanly in! */
