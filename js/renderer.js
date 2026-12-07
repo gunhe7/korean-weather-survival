@@ -1964,6 +1964,8 @@ window.RunRenderer = (function () {
       ctx.font = '900 11px "BithumbGothic", "Malgun Gothic", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 2.8;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
       ctx.strokeStyle = '#09152e';
       ctx.strokeText('물벼락 주의! 점프!', bx + bw / 2, by + 17);
       ctx.fillStyle = '#ffffff';
@@ -2087,6 +2089,8 @@ window.RunRenderer = (function () {
       ctx.font = '900 10.5px "BithumbGothic", "Malgun Gothic", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 2.6;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
       ctx.strokeStyle = '#09152e';
       ctx.strokeText('돌진! 마스크 착용!', bx + bw / 2, by + 16);
       ctx.fillStyle = '#ffffff';
@@ -2289,6 +2293,8 @@ window.RunRenderer = (function () {
       ctx.font = '900 10.5px "BithumbGothic", "Malgun Gothic", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 2.6;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
       ctx.strokeStyle = '#09152e';
       ctx.strokeText(warnTxt, bx + bw / 2, by + 16);
       ctx.fillStyle = '#ffffff';
@@ -3311,6 +3317,8 @@ window.RunRenderer = (function () {
       ctx.font = '900 16px "BithumbGothic", "Malgun Gothic", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 2.5;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
       ctx.strokeStyle = '#09152e';
       ctx.strokeText('!', rightEdge - 17, wy + 6);
       ctx.fillStyle = '#ffffff';

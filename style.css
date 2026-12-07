@@ -3332,12 +3332,7 @@ input:focus-visible {
   font-weight: 900;
   color: #ffffff;
   letter-spacing: -0.2px;
-  text-shadow:
-    -1.2px -1.2px 0 #070e1d,
-     1.2px -1.2px 0 #070e1d,
-    -1.2px  1.2px 0 #070e1d,
-     1.2px  1.2px 0 #070e1d,
-     0 2.5px 0 #000000;
+  text-shadow: 1.3px 0 0 #070e1d, 0.92px 0.92px 0 #070e1d, 0 1.3px 0 #070e1d, -0.92px 0.92px 0 #070e1d, -1.3px 0 0 #070e1d, -0.92px -0.92px 0 #070e1d, 0 -1.3px 0 #070e1d, 0.92px -0.92px 0 #070e1d, -0.81px 2.15px 0 #000000, 0 2.5px 0 #000000, 0.81px 2.15px 0 #000000;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3819,13 +3814,7 @@ input:focus-visible {
   font-weight: 900;
   color: #ffffff;
   letter-spacing: 0.4px;
-  text-shadow:
-    -2px -2px 0 #0b1224,
-     2px -2px 0 #0b1224,
-    -2px  2px 0 #0b1224,
-     2px  2px 0 #0b1224,
-     0px  4px 0 #0b1224,
-     0px  7px 14px rgba(6, 16, 40, 0.55);
+  text-shadow: 2.1px 0 0 #0b1224, 1.82px 1.05px 0 #0b1224, 1.05px 1.82px 0 #0b1224, 0 2.1px 0 #0b1224, -1.05px 1.82px 0 #0b1224, -1.82px 1.05px 0 #0b1224, -2.1px 0 0 #0b1224, -1.82px -1.05px 0 #0b1224, -1.05px -1.82px 0 #0b1224, 0 -2.1px 0 #0b1224, 1.05px -1.82px 0 #0b1224, 1.82px -1.05px 0 #0b1224, 1.13px 0 0 #0b1224, -1.13px 0 0 #0b1224, 0 1.13px 0 #0b1224, 0 -1.13px 0 #0b1224, -1.51px 3.17px 0 #0b1224, 1.51px 3.17px 0 #0b1224, -1.3px 3.65px 0 #0b1224, 0 4px 0 #0b1224, 1.3px 3.65px 0 #0b1224, 0px  7px 14px rgba(6, 16, 40, 0.55);
 }
 
 /* Standing Hero Row with Side Switch Arrows + 3D Circular Glowing Pedestal */
@@ -4003,7 +3992,7 @@ input:focus-visible {
   font-size: 15px;
   font-weight: 900;
   color: #ffffff;
-  text-shadow: -1.5px -1.5px 0 #0b1224, 1.5px -1.5px 0 #0b1224, -1.5px 1.5px 0 #0b1224, 1.5px 1.5px 0 #0b1224, 0 3px 0 #0b1224;
+  text-shadow: 1.6px 0 0 #0b1224, 1.39px 0.8px 0 #0b1224, 0.8px 1.39px 0 #0b1224, 0 1.6px 0 #0b1224, -0.8px 1.39px 0 #0b1224, -1.39px 0.8px 0 #0b1224, -1.6px 0 0 #0b1224, -1.39px -0.8px 0 #0b1224, -0.8px -1.39px 0 #0b1224, 0 -1.6px 0 #0b1224, 0.8px -1.39px 0 #0b1224, 1.39px -0.8px 0 #0b1224, 0.86px 0 0 #0b1224, -0.86px 0 0 #0b1224, 0 0.86px 0 #0b1224, 0 -0.86px 0 #0b1224, -1.15px 2.39px 0 #0b1224, 1.15px 2.39px 0 #0b1224, -0.99px 2.65px 0 #0b1224, 0 3px 0 #0b1224, 0.99px 2.65px 0 #0b1224;
 }
 
 .bs-brawler-cnt {
@@ -4045,12 +4034,7 @@ input:focus-visible {
   color: #ffffff;
   letter-spacing: 0.8px;
   line-height: 1.05;
-  text-shadow:
-    -2px -2px 0 #0b1224,
-     2px -2px 0 #0b1224,
-    -2px  2px 0 #0b1224,
-     2px  2px 0 #0b1224,
-     0px  4px 0 #0b1224;
+  text-shadow: 2.1px 0 0 #0b1224, 1.82px 1.05px 0 #0b1224, 1.05px 1.82px 0 #0b1224, 0 2.1px 0 #0b1224, -1.05px 1.82px 0 #0b1224, -1.82px 1.05px 0 #0b1224, -2.1px 0 0 #0b1224, -1.82px -1.05px 0 #0b1224, -1.05px -1.82px 0 #0b1224, 0 -2.1px 0 #0b1224, 1.05px -1.82px 0 #0b1224, 1.82px -1.05px 0 #0b1224, 1.13px 0 0 #0b1224, -1.13px 0 0 #0b1224, 0 1.13px 0 #0b1224, 0 -1.13px 0 #0b1224, -1.51px 3.17px 0 #0b1224, 1.51px 3.17px 0 #0b1224, -1.3px 3.65px 0 #0b1224, 0 4px 0 #0b1224, 1.3px 3.65px 0 #0b1224;
 }
 
 .bs-play-sub {
@@ -4759,12 +4743,7 @@ input:focus-visible {
   letter-spacing: 0.4px;
   line-height: 1;
   white-space: nowrap;
-  text-shadow:
-    -1.5px -1.5px 0 #0a1738,
-     1.5px -1.5px 0 #0a1738,
-    -1.5px  1.5px 0 #0a1738,
-     1.5px  1.5px 0 #0a1738,
-     0px    2px   0 #0a1738;
+  text-shadow: 1.6px 0 0 #0a1738, 1.39px 0.8px 0 #0a1738, 0.8px 1.39px 0 #0a1738, 0 1.6px 0 #0a1738, -0.8px 1.39px 0 #0a1738, -1.39px 0.8px 0 #0a1738, -1.6px 0 0 #0a1738, -1.39px -0.8px 0 #0a1738, -0.8px -1.39px 0 #0a1738, 0 -1.6px 0 #0a1738, 0.8px -1.39px 0 #0a1738, 1.39px -0.8px 0 #0a1738, 0.86px 0 0 #0a1738, -0.86px 0 0 #0a1738, 0 0.86px 0 #0a1738, 0 -0.86px 0 #0a1738, -0.99px 1.65px 0 #0a1738, 0 2px 0 #0a1738, 0.99px 1.65px 0 #0a1738;
 }
 
 /* ================= TOP-RIGHT UPLOADED GLOSSY SETTINGS GEAR BUTTON ================= */
@@ -4863,12 +4842,7 @@ input:focus-visible {
   letter-spacing: 0.6px;
   line-height: 1;
   white-space: nowrap;
-  text-shadow:
-    -2px -2px 0 #091638,
-     2px -2px 0 #091638,
-    -2px  2px 0 #091638,
-     2px  2px 0 #091638,
-     0px  4px 0 #091638;
+  text-shadow: 2.1px 0 0 #091638, 1.82px 1.05px 0 #091638, 1.05px 1.82px 0 #091638, 0 2.1px 0 #091638, -1.05px 1.82px 0 #091638, -1.82px 1.05px 0 #091638, -2.1px 0 0 #091638, -1.82px -1.05px 0 #091638, -1.05px -1.82px 0 #091638, 0 -2.1px 0 #091638, 1.05px -1.82px 0 #091638, 1.82px -1.05px 0 #091638, 1.13px 0 0 #091638, -1.13px 0 0 #091638, 0 1.13px 0 #091638, 0 -1.13px 0 #091638, -1.51px 3.17px 0 #091638, 1.51px 3.17px 0 #091638, -1.3px 3.65px 0 #091638, 0 4px 0 #091638, 1.3px 3.65px 0 #091638;
 }
 
 .res-home-img-btn {
@@ -5738,12 +5712,7 @@ input:focus-visible {
   letter-spacing: 0.5px;
   line-height: 1;
   white-space: nowrap;
-  text-shadow:
-    -1.8px -1.8px 0 #091638,
-     1.8px -1.8px 0 #091638,
-    -1.8px  1.8px 0 #091638,
-     1.8px  1.8px 0 #091638,
-     0px    3px   0 #091638;
+  text-shadow: 1.9px 0 0 #091638, 1.65px 0.95px 0 #091638, 0.95px 1.65px 0 #091638, 0 1.9px 0 #091638, -0.95px 1.65px 0 #091638, -1.65px 0.95px 0 #091638, -1.9px 0 0 #091638, -1.65px -0.95px 0 #091638, -0.95px -1.65px 0 #091638, 0 -1.9px 0 #091638, 0.95px -1.65px 0 #091638, 1.65px -0.95px 0 #091638, 1.03px 0 0 #091638, -1.03px 0 0 #091638, 0 1.03px 0 #091638, 0 -1.03px 0 #091638, -1.18px 2.65px 0 #091638, 0 3px 0 #091638, 1.18px 2.65px 0 #091638;
 }
 
 .res-new-pill {
@@ -6823,12 +6792,7 @@ input:focus-visible {
   line-height: 1.08;
   letter-spacing: -0.02em;
   color: #ffffff;
-  text-shadow:
-    -2px -2px 0 #071022,
-     2px -2px 0 #071022,
-    -2px  2px 0 #071022,
-     2px  2px 0 #071022,
-     0px  3px 0 #071022;
+  text-shadow: 2.1px 0 0 #071022, 1.82px 1.05px 0 #071022, 1.05px 1.82px 0 #071022, 0 2.1px 0 #071022, -1.05px 1.82px 0 #071022, -1.82px 1.05px 0 #071022, -2.1px 0 0 #071022, -1.82px -1.05px 0 #071022, -1.05px -1.82px 0 #071022, 0 -2.1px 0 #071022, 1.05px -1.82px 0 #071022, 1.82px -1.05px 0 #071022, 1.13px 0 0 #071022, -1.13px 0 0 #071022, 0 1.13px 0 #071022, 0 -1.13px 0 #071022, -1.3px 2.65px 0 #071022, 0 3px 0 #071022, 1.3px 2.65px 0 #071022;
 }
 
 .weather-center-alert.ev-rain {
@@ -6938,12 +6902,7 @@ input:focus-visible {
   letter-spacing: 0.3px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  text-shadow:
-    -1.8px -1.8px 0 #081226,
-     1.8px -1.8px 0 #081226,
-    -1.8px  1.8px 0 #081226,
-     1.8px  1.8px 0 #081226,
-     0px    2.5px 0 #081226;
+  text-shadow: 1.9px 0 0 #081226, 1.65px 0.95px 0 #081226, 0.95px 1.65px 0 #081226, 0 1.9px 0 #081226, -0.95px 1.65px 0 #081226, -1.65px 0.95px 0 #081226, -1.9px 0 0 #081226, -1.65px -0.95px 0 #081226, -0.95px -1.65px 0 #081226, 0 -1.9px 0 #081226, 0.95px -1.65px 0 #081226, 1.65px -0.95px 0 #081226, 1.03px 0 0 #081226, -1.03px 0 0 #081226, 0 1.03px 0 #081226, 0 -1.03px 0 #081226, -1.18px 2.15px 0 #081226, 0 2.5px 0 #081226, 1.18px 2.15px 0 #081226;
   box-shadow: 0 3px 10px rgba(4, 10, 26, 0.55), 0 0 12px rgba(255, 216, 69, 0.32);
   transition: transform 0.12s ease, border-color 0.15s ease, color 0.15s ease;
 }
@@ -7001,12 +6960,7 @@ input:focus-visible {
   font-weight: 900;
   color: #ffffff;
   letter-spacing: 0.3px;
-  text-shadow:
-    -2px -2px 0 #071433,
-     2px -2px 0 #071433,
-    -2px  2px 0 #071433,
-     2px  2px 0 #071433,
-     0px  3px 0 #071433;
+  text-shadow: 2.1px 0 0 #071433, 1.82px 1.05px 0 #071433, 1.05px 1.82px 0 #071433, 0 2.1px 0 #071433, -1.05px 1.82px 0 #071433, -1.82px 1.05px 0 #071433, -2.1px 0 0 #071433, -1.82px -1.05px 0 #071433, -1.05px -1.82px 0 #071433, 0 -2.1px 0 #071433, 1.05px -1.82px 0 #071433, 1.82px -1.05px 0 #071433, 1.13px 0 0 #071433, -1.13px 0 0 #071433, 0 1.13px 0 #071433, 0 -1.13px 0 #071433, -1.3px 2.65px 0 #071433, 0 3px 0 #071433, 1.3px 2.65px 0 #071433;
 }
 
 .settings-bar-gear {
@@ -7610,12 +7564,7 @@ input:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-shadow:
-    -1.2px -1.2px 0 #071022,
-     1.2px -1.2px 0 #071022,
-    -1.2px  1.2px 0 #071022,
-     1.2px  1.2px 0 #071022,
-     0px    1.8px 0 #071022;
+  text-shadow: 1.3px 0 0 #071022, 0.92px 0.92px 0 #071022, 0 1.3px 0 #071022, -0.92px 0.92px 0 #071022, -1.3px 0 0 #071022, -0.92px -0.92px 0 #071022, 0 -1.3px 0 #071022, 0.92px -0.92px 0 #071022, -0.81px 1.45px 0 #071022, 0 1.8px 0 #071022, 0.81px 1.45px 0 #071022;
 }
 
 .bs-prof-score-btn {
@@ -7706,12 +7655,7 @@ input:focus-visible {
   line-height: 1;
   color: #ffffff;
   white-space: nowrap;
-  text-shadow:
-    -1.2px -1.2px 0 #071022,
-     1.2px -1.2px 0 #071022,
-    -1.2px  1.2px 0 #071022,
-     1.2px  1.2px 0 #071022,
-     0px    1.5px 0 #071022;
+  text-shadow: 1.3px 0 0 #071022, 0.92px 0.92px 0 #071022, 0 1.3px 0 #071022, -0.92px 0.92px 0 #071022, -1.3px 0 0 #071022, -0.92px -0.92px 0 #071022, 0 -1.3px 0 #071022, 0.92px -0.92px 0 #071022;
 }
 
 .bs-prof-trophy-next {
@@ -12709,12 +12653,7 @@ input:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
   color: #ffffff;
-  text-shadow:
-    -1.2px -1.2px 0 #071022,
-     1.2px -1.2px 0 #071022,
-    -1.2px  1.2px 0 #071022,
-     1.2px  1.2px 0 #071022,
-     0px    1.6px 0 #071022;
+  text-shadow: 1.3px 0 0 #071022, 0.92px 0.92px 0 #071022, 0 1.3px 0 #071022, -0.92px 0.92px 0 #071022, -1.3px 0 0 #071022, -0.92px -0.92px 0 #071022, 0 -1.3px 0 #071022, 0.92px -0.92px 0 #071022, -0.81px 1.3px 0 #071022, 0 1.6px 0 #071022, 0.81px 1.3px 0 #071022;
 }
 
 .rank-nameplate.lg .rnp-txt {
@@ -15035,12 +14974,7 @@ input:focus-visible {
   color: #ffffff;
   letter-spacing: 0.8px;
   transform: skewX(-6deg);
-  text-shadow:
-    -2px -2px 0 #071022,
-     2px -2px 0 #071022,
-    -2px  2px 0 #071022,
-     2px  2px 0 #071022,
-     0px  3.5px 0 #071022;
+  text-shadow: 2.1px 0 0 #071022, 1.82px 1.05px 0 #071022, 1.05px 1.82px 0 #071022, 0 2.1px 0 #071022, -1.05px 1.82px 0 #071022, -1.82px 1.05px 0 #071022, -2.1px 0 0 #071022, -1.82px -1.05px 0 #071022, -1.05px -1.82px 0 #071022, 0 -2.1px 0 #071022, 1.05px -1.82px 0 #071022, 1.82px -1.05px 0 #071022, 1.13px 0 0 #071022, -1.13px 0 0 #071022, 0 1.13px 0 #071022, 0 -1.13px 0 #071022, -1.51px 2.91px 0 #071022, 1.51px 2.91px 0 #071022, -1.3px 3.15px 0 #071022, 0 3.5px 0 #071022, 1.3px 3.15px 0 #071022;
 }
 
 .bs-pause-actions {
@@ -15369,12 +15303,7 @@ input:focus-visible {
   color: #ffffff;
   letter-spacing: 0.2px;
   transform: skewX(-4deg);
-  text-shadow:
-    -1.6px -1.6px 0 #071022,
-     1.6px -1.6px 0 #071022,
-    -1.6px  1.6px 0 #071022,
-     1.6px  1.6px 0 #071022,
-     0px    2.5px 0 #071022;
+  text-shadow: 1.7px 0 0 #071022, 1.47px 0.85px 0 #071022, 0.85px 1.47px 0 #071022, 0 1.7px 0 #071022, -0.85px 1.47px 0 #071022, -1.47px 0.85px 0 #071022, -1.7px 0 0 #071022, -1.47px -0.85px 0 #071022, -0.85px -1.47px 0 #071022, 0 -1.7px 0 #071022, 0.85px -1.47px 0 #071022, 1.47px -0.85px 0 #071022, 0.92px 0 0 #071022, -0.92px 0 0 #071022, 0 0.92px 0 #071022, 0 -0.92px 0 #071022, -1.05px 2.15px 0 #071022, 0 2.5px 0 #071022, 1.05px 2.15px 0 #071022;
   white-space: nowrap;
 }
 
@@ -15636,12 +15565,7 @@ input:focus-visible {
   font-weight: 900;
   color: #b4e4ff;
   letter-spacing: 0.2px;
-  text-shadow:
-    -1.4px -1.4px 0 #071022,
-     1.4px -1.4px 0 #071022,
-    -1.4px  1.4px 0 #071022,
-     1.4px  1.4px 0 #071022,
-     0px    2px   0 #071022;
+  text-shadow: 1.5px 0 0 #071022, 1.3px 0.75px 0 #071022, 0.75px 1.3px 0 #071022, 0 1.5px 0 #071022, -0.75px 1.3px 0 #071022, -1.3px 0.75px 0 #071022, -1.5px 0 0 #071022, -1.3px -0.75px 0 #071022, -0.75px -1.3px 0 #071022, 0 -1.5px 0 #071022, 0.75px -1.3px 0 #071022, 1.3px -0.75px 0 #071022, 0.81px 0 0 #071022, -0.81px 0 0 #071022, 0 0.81px 0 #071022, 0 -0.81px 0 #071022, -0.93px 1.65px 0 #071022, 0 2px 0 #071022, 0.93px 1.65px 0 #071022;
 }
 
 #run-hud .bs-score-sep {
@@ -15657,12 +15581,7 @@ input:focus-visible {
   font-weight: 900;
   color: #ffe85e;
   letter-spacing: 0.3px;
-  text-shadow:
-    -1.8px -1.8px 0 #071022,
-     1.8px -1.8px 0 #071022,
-    -1.8px  1.8px 0 #071022,
-     1.8px  1.8px 0 #071022,
-     0px    2.8px 0 #071022;
+  text-shadow: 1.9px 0 0 #071022, 1.65px 0.95px 0 #071022, 0.95px 1.65px 0 #071022, 0 1.9px 0 #071022, -0.95px 1.65px 0 #071022, -1.65px 0.95px 0 #071022, -1.9px 0 0 #071022, -1.65px -0.95px 0 #071022, -0.95px -1.65px 0 #071022, 0 -1.9px 0 #071022, 0.95px -1.65px 0 #071022, 1.65px -0.95px 0 #071022, 1.03px 0 0 #071022, -1.03px 0 0 #071022, 0 1.03px 0 #071022, 0 -1.03px 0 #071022, -1.18px 2.45px 0 #071022, 0 2.8px 0 #071022, 1.18px 2.45px 0 #071022;
 }
 
 #run-hud .score-num.bs-score-badge.score-hit {
@@ -15741,12 +15660,7 @@ input:focus-visible {
   padding: 4px 11px 4px 8px !important;
   color: #ffe85e !important;
   font-weight: 900 !important;
-  text-shadow:
-    -1.4px -1.4px 0 #071022,
-     1.4px -1.4px 0 #071022,
-    -1.4px  1.4px 0 #071022,
-     1.4px  1.4px 0 #071022,
-     0px    2px   0 #071022;
+  text-shadow: 1.5px 0 0 #071022, 1.3px 0.75px 0 #071022, 0.75px 1.3px 0 #071022, 0 1.5px 0 #071022, -0.75px 1.3px 0 #071022, -1.3px 0.75px 0 #071022, -1.5px 0 0 #071022, -1.3px -0.75px 0 #071022, -0.75px -1.3px 0 #071022, 0 -1.5px 0 #071022, 0.75px -1.3px 0 #071022, 1.3px -0.75px 0 #071022, 0.81px 0 0 #071022, -0.81px 0 0 #071022, 0 0.81px 0 #071022, 0 -0.81px 0 #071022, -0.93px 1.65px 0 #071022, 0 2px 0 #071022, 0.93px 1.65px 0 #071022;
 }
 
 #run-hud .run-gold-mini > * {
@@ -15764,12 +15678,7 @@ input:focus-visible {
   color: #ffffff !important;
   font-weight: 900 !important;
   letter-spacing: 0.2px;
-  text-shadow:
-    -1.4px -1.4px 0 #071022,
-     1.4px -1.4px 0 #071022,
-    -1.4px  1.4px 0 #071022,
-     1.4px  1.4px 0 #071022,
-     0px    2px   0 #071022;
+  text-shadow: 1.5px 0 0 #071022, 1.3px 0.75px 0 #071022, 0.75px 1.3px 0 #071022, 0 1.5px 0 #071022, -0.75px 1.3px 0 #071022, -1.3px 0.75px 0 #071022, -1.5px 0 0 #071022, -1.3px -0.75px 0 #071022, -0.75px -1.3px 0 #071022, 0 -1.5px 0 #071022, 0.75px -1.3px 0 #071022, 1.3px -0.75px 0 #071022, 0.81px 0 0 #071022, -0.81px 0 0 #071022, 0 0.81px 0 #071022, 0 -0.81px 0 #071022, -0.93px 1.65px 0 #071022, 0 2px 0 #071022, 0.93px 1.65px 0 #071022;
 }
 
 /* Brawl Stars Announcement Ribbon (Replaces Clunky Black Oval Below Season Bar) */
@@ -15817,12 +15726,7 @@ input:focus-visible {
   font-weight: 900;
   letter-spacing: 0.2px;
   color: #ffffff;
-  text-shadow:
-    -1.6px -1.6px 0 #071022,
-     1.6px -1.6px 0 #071022,
-    -1.6px  1.6px 0 #071022,
-     1.6px  1.6px 0 #071022,
-     0px    2.6px 0 #071022;
+  text-shadow: 1.7px 0 0 #071022, 1.47px 0.85px 0 #071022, 0.85px 1.47px 0 #071022, 0 1.7px 0 #071022, -0.85px 1.47px 0 #071022, -1.47px 0.85px 0 #071022, -1.7px 0 0 #071022, -1.47px -0.85px 0 #071022, -0.85px -1.47px 0 #071022, 0 -1.7px 0 #071022, 0.85px -1.47px 0 #071022, 1.47px -0.85px 0 #071022, 0.92px 0 0 #071022, -0.92px 0 0 #071022, 0 0.92px 0 #071022, 0 -0.92px 0 #071022, -1.05px 2.25px 0 #071022, 0 2.6px 0 #071022, 1.05px 2.25px 0 #071022;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -17538,11 +17442,7 @@ body.is-pc-client .ctrl-key-badge {
   padding-left: 2px;
   line-height: 1.15;
   flex-shrink: 0;
-  text-shadow:
-    0 2px 0 #071022,
-    -1.2px 0 0 #071022,
-    1.2px 0 0 #071022,
-    0 -1.2px 0 #071022;
+  text-shadow: 1.2px 0 0 #071022, 0.85px 0.85px 0 #071022, 0 1.2px 0 #071022, -0.85px 0.85px 0 #071022, -1.2px 0 0 #071022, -0.85px -0.85px 0 #071022, 0 -1.2px 0 #071022, 0.85px -0.85px 0 #071022, -0.74px 1.65px 0 #071022, 0 2px 0 #071022, 0.74px 1.65px 0 #071022;
 }
 
 #char-list.bs-roster-grid {
@@ -17728,11 +17628,7 @@ body.is-pc-client .ctrl-key-badge {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-shadow:
-    0 2px 0 #071022,
-    -1.2px 0 0 #071022,
-    1.2px 0 0 #071022,
-    0 -1.2px 0 #071022;
+  text-shadow: 1.2px 0 0 #071022, 0.85px 0.85px 0 #071022, 0 1.2px 0 #071022, -0.85px 0.85px 0 #071022, -1.2px 0 0 #071022, -0.85px -0.85px 0 #071022, 0 -1.2px 0 #071022, 0.85px -0.85px 0 #071022, -0.74px 1.65px 0 #071022, 0 2px 0 #071022, 0.74px 1.65px 0 #071022;
 }
 
 .bs-rcard-rail {
@@ -18050,11 +17946,7 @@ body.is-pc-client .ctrl-key-badge {
   line-height: 1.06;
   letter-spacing: -0.02em;
   white-space: nowrap;
-  text-shadow:
-    0 2.5px 0 #071022,
-    -1.5px 0 0 #071022,
-    1.5px 0 0 #071022,
-    0 -1.5px 0 #071022;
+  text-shadow: 1.5px 0 0 #071022, 1.3px 0.75px 0 #071022, 0.75px 1.3px 0 #071022, 0 1.5px 0 #071022, -0.75px 1.3px 0 #071022, -1.3px 0.75px 0 #071022, -1.5px 0 0 #071022, -1.3px -0.75px 0 #071022, -0.75px -1.3px 0 #071022, 0 -1.5px 0 #071022, 0.75px -1.3px 0 #071022, 1.3px -0.75px 0 #071022, 0.81px 0 0 #071022, -0.81px 0 0 #071022, 0 0.81px 0 #071022, 0 -0.81px 0 #071022, -0.93px 2.15px 0 #071022, 0 2.5px 0 #071022, 0.93px 2.15px 0 #071022;
 }
 
 .bs-char-ribbon-tier {
@@ -18154,11 +18046,7 @@ body.is-pc-client .ctrl-key-badge {
   border: 3px solid #071022;
   background: linear-gradient(180deg, #ffeb57 0%, #ffc814 55%, #f09e00 100%);
   color: #ffffff;
-  text-shadow:
-    0 2px 0 #7a4100,
-    -1.2px 0 0 #071022,
-    1.2px 0 0 #071022,
-    0 -1px 0 #071022;
+  text-shadow: 1.2px 0 0 #071022, 0.85px 0.85px 0 #071022, 0 1.2px 0 #071022, -0.85px 0.85px 0 #071022, -1.2px 0 0 #071022, -0.85px -0.85px 0 #071022, 0 -1.2px 0 #071022, 0.85px -0.85px 0 #071022, -0.74px 1.65px 0 #7a4100, 0 2px 0 #7a4100, 0.74px 1.65px 0 #7a4100;
   box-shadow: 0 5px 0 #071022, inset 0 3px 0 rgba(255, 255, 255, 0.55);
   transform: skewX(-6deg);
 }
@@ -18169,11 +18057,7 @@ body.is-pc-client .ctrl-key-badge {
   justify-content: center;
   gap: 6px;
   background: linear-gradient(180deg, #59e3ff 0%, #1ea6f5 55%, #0c6fd6 100%);
-  text-shadow:
-    0 2px 0 #07387a,
-    -1.2px 0 0 #071022,
-    1.2px 0 0 #071022,
-    0 -1px 0 #071022;
+  text-shadow: 1.2px 0 0 #071022, 0.85px 0.85px 0 #071022, 0 1.2px 0 #071022, -0.85px 0.85px 0 #071022, -1.2px 0 0 #071022, -0.85px -0.85px 0 #071022, 0 -1.2px 0 #071022, 0.85px -0.85px 0 #071022, -0.74px 1.65px 0 #07387a, 0 2px 0 #07387a, 0.74px 1.65px 0 #07387a;
 }
 
 #char-detail-overlay.bs-char-detail-screen .brawl-main-cta.brawl-gem-cta.hidden {
@@ -18529,12 +18413,7 @@ body.is-pc-client .ctrl-key-badge {
   font-weight: 900;
   letter-spacing: 0.02em;
   color: #ffffff;
-  text-shadow:
-    -1.2px -1.2px 0 #050a17,
-     1.2px -1.2px 0 #050a17,
-    -1.2px  1.2px 0 #050a17,
-     1.2px  1.2px 0 #050a17,
-     0px    2px   0 #050a17;
+  text-shadow: 1.3px 0 0 #050a17, 0.92px 0.92px 0 #050a17, 0 1.3px 0 #050a17, -0.92px 0.92px 0 #050a17, -1.3px 0 0 #050a17, -0.92px -0.92px 0 #050a17, 0 -1.3px 0 #050a17, 0.92px -0.92px 0 #050a17, -0.81px 1.65px 0 #050a17, 0 2px 0 #050a17, 0.81px 1.65px 0 #050a17;
   white-space: nowrap;
 }
 
@@ -19064,11 +18943,7 @@ body.is-pc-client .ctrl-key-badge {
   justify-content: center;
   gap: 5px;
   transform: skewX(8deg);
-  text-shadow:
-    0 1.8px 0 #071022,
-    -1px 0 0 #071022,
-    1px 0 0 #071022,
-    0 -1px 0 #071022;
+  text-shadow: 1.1px 0 0 #071022, 0.78px 0.78px 0 #071022, 0 1.1px 0 #071022, -0.78px 0.78px 0 #071022, -1.1px 0 0 #071022, -0.78px -0.78px 0 #071022, 0 -1.1px 0 #071022, 0.78px -0.78px 0 #071022, -0.68px 1.45px 0 #071022, 0 1.8px 0 #071022, 0.68px 1.45px 0 #071022;
 }
 
 #view-shop .bs-shop-tab.gacha-tab.active,
@@ -19266,11 +19141,7 @@ body.is-pc-client .ctrl-key-badge {
 #view-shop .bs-gacha-screen .gacha-main-title {
   color: #ffffff;
   font-weight: 900;
-  text-shadow:
-    0 3px 0 #071022,
-    -1.6px 0 0 #071022,
-    1.6px 0 0 #071022,
-    0 -1.6px 0 #071022;
+  text-shadow: 1.6px 0 0 #071022, 1.39px 0.8px 0 #071022, 0.8px 1.39px 0 #071022, 0 1.6px 0 #071022, -0.8px 1.39px 0 #071022, -1.39px 0.8px 0 #071022, -1.6px 0 0 #071022, -1.39px -0.8px 0 #071022, -0.8px -1.39px 0 #071022, 0 -1.6px 0 #071022, 0.8px -1.39px 0 #071022, 1.39px -0.8px 0 #071022, 0.86px 0 0 #071022, -0.86px 0 0 #071022, 0 0.86px 0 #071022, 0 -0.86px 0 #071022, -1.15px 2.39px 0 #071022, 1.15px 2.39px 0 #071022, -0.99px 2.65px 0 #071022, 0 3px 0 #071022, 0.99px 2.65px 0 #071022;
 }
 
 #view-shop .bs-gacha-screen .gacha-sub-strip {
@@ -19335,11 +19206,7 @@ body.is-pc-client .ctrl-key-badge {
 #view-shop .bs-gacha-screen .gacha-green-btn .gc-pull-lbl {
   transform: skewX(6deg);
   color: #ffffff;
-  text-shadow:
-    0 2px 0 #071022,
-    -1.2px 0 0 #071022,
-    1.2px 0 0 #071022,
-    0 -1px 0 #071022;
+  text-shadow: 1.2px 0 0 #071022, 0.85px 0.85px 0 #071022, 0 1.2px 0 #071022, -0.85px 0.85px 0 #071022, -1.2px 0 0 #071022, -0.85px -0.85px 0 #071022, 0 -1.2px 0 #071022, 0.85px -0.85px 0 #071022, -0.74px 1.65px 0 #071022, 0 2px 0 #071022, 0.74px 1.65px 0 #071022;
 }
 
 /* ================= BRAWL STARS SHOP SHELVES (CHESTS / GOLD / GEMS) ================= */
@@ -19379,11 +19246,7 @@ body.is-pc-client .ctrl-key-badge {
   font-size: 14px;
   font-weight: 900;
   color: #ffffff;
-  text-shadow:
-    0 2px 0 #071022,
-    -1.2px 0 0 #071022,
-    1.2px 0 0 #071022,
-    0 -1px 0 #071022;
+  text-shadow: 1.2px 0 0 #071022, 0.85px 0.85px 0 #071022, 0 1.2px 0 #071022, -0.85px 0.85px 0 #071022, -1.2px 0 0 #071022, -0.85px -0.85px 0 #071022, 0 -1.2px 0 #071022, 0.85px -0.85px 0 #071022, -0.74px 1.65px 0 #071022, 0 2px 0 #071022, 0.74px 1.65px 0 #071022;
 }
 
 #view-shop .bs-shop-sec-sub,
@@ -19504,22 +19367,14 @@ body.is-pc-client .ctrl-key-badge {
   font-size: 13.5px;
   font-weight: 900;
   color: #ffffff;
-  text-shadow:
-    0 2px 0 #071022,
-    -1.2px 0 0 #071022,
-    1.2px 0 0 #071022,
-    0 -1.2px 0 #071022;
+  text-shadow: 1.2px 0 0 #071022, 0.85px 0.85px 0 #071022, 0 1.2px 0 #071022, -0.85px 0.85px 0 #071022, -1.2px 0 0 #071022, -0.85px -0.85px 0 #071022, 0 -1.2px 0 #071022, 0.85px -0.85px 0 #071022, -0.74px 1.65px 0 #071022, 0 2px 0 #071022, 0.74px 1.65px 0 #071022;
 }
 
 #view-shop .bs-offer-bigval {
   font-size: 17px;
   font-weight: 900;
   color: #ffffff;
-  text-shadow:
-    0 2.5px 0 #071022,
-    -1.4px 0 0 #071022,
-    1.4px 0 0 #071022,
-    0 -1.4px 0 #071022;
+  text-shadow: 1.4px 0 0 #071022, 0.99px 0.99px 0 #071022, 0 1.4px 0 #071022, -0.99px 0.99px 0 #071022, -1.4px 0 0 #071022, -0.99px -0.99px 0 #071022, 0 -1.4px 0 #071022, 0.99px -0.99px 0 #071022, -0.87px 2.15px 0 #071022, 0 2.5px 0 #071022, 0.87px 2.15px 0 #071022;
 }
 
 #view-shop .bs-offer-bigval.gold {
@@ -19555,11 +19410,7 @@ body.is-pc-client .ctrl-key-badge {
   box-shadow: 0 4px 0 #071022, inset 0 2.5px 0 rgba(255, 255, 255, 0.48);
   transform: skewX(-5deg);
   color: #ffffff;
-  text-shadow:
-    0 1.8px 0 #071022,
-    -1px 0 0 #071022,
-    1px 0 0 #071022,
-    0 -1px 0 #071022;
+  text-shadow: 1.1px 0 0 #071022, 0.78px 0.78px 0 #071022, 0 1.1px 0 #071022, -0.78px 0.78px 0 #071022, -1.1px 0 0 #071022, -0.78px -0.78px 0 #071022, 0 -1.1px 0 #071022, 0.78px -0.78px 0 #071022, -0.68px 1.45px 0 #071022, 0 1.8px 0 #071022, 0.68px 1.45px 0 #071022;
 }
 
 #view-shop .bs-buy-btn:active:not(:disabled),
@@ -19640,11 +19491,7 @@ body.is-pc-client .ctrl-key-badge {
   font-size: 16.5px;
   font-weight: 900;
   color: #ffffff;
-  text-shadow:
-    0 2.5px 0 #071022,
-    -1.2px 0 0 #071022,
-    1.2px 0 0 #071022,
-    0 -1.2px 0 #071022;
+  text-shadow: 1.2px 0 0 #071022, 0.85px 0.85px 0 #071022, 0 1.2px 0 #071022, -0.85px 0.85px 0 #071022, -1.2px 0 0 #071022, -0.85px -0.85px 0 #071022, 0 -1.2px 0 #071022, 0.85px -0.85px 0 #071022, -0.86px 1.92px 0 #071022, 0.86px 1.92px 0 #071022, -0.74px 2.15px 0 #071022, 0 2.5px 0 #071022, 0.74px 2.15px 0 #071022;
 }
 
 .bs-ex-mil-pill {
@@ -19964,11 +19811,7 @@ body.is-pc-client .ctrl-key-badge {
   font-size: 13.5px;
   font-weight: 900;
   color: #ffffff;
-  text-shadow:
-    0 2px 0 #071022,
-    -1.2px 0 0 #071022,
-    1.2px 0 0 #071022,
-    0 -1.2px 0 #071022;
+  text-shadow: 1.2px 0 0 #071022, 0.85px 0.85px 0 #071022, 0 1.2px 0 #071022, -0.85px 0.85px 0 #071022, -1.2px 0 0 #071022, -0.85px -0.85px 0 #071022, 0 -1.2px 0 #071022, 0.85px -0.85px 0 #071022, -0.74px 1.65px 0 #071022, 0 2px 0 #071022, 0.74px 1.65px 0 #071022;
 }
 
 #char-skins-overlay .bs-offer-sub {
@@ -19993,11 +19836,7 @@ body.is-pc-client .ctrl-key-badge {
   box-shadow: 0 4px 0 #071022, inset 0 2.5px 0 rgba(255, 255, 255, 0.48);
   transform: skewX(-5deg);
   color: #ffffff;
-  text-shadow:
-    0 1.8px 0 #071022,
-    -1px 0 0 #071022,
-    1px 0 0 #071022,
-    0 -1px 0 #071022;
+  text-shadow: 1.1px 0 0 #071022, 0.78px 0.78px 0 #071022, 0 1.1px 0 #071022, -0.78px 0.78px 0 #071022, -1.1px 0 0 #071022, -0.78px -0.78px 0 #071022, 0 -1.1px 0 #071022, 0.78px -0.78px 0 #071022, -0.68px 1.45px 0 #071022, 0 1.8px 0 #071022, 0.68px 1.45px 0 #071022;
 }
 
 #char-skins-overlay .bs-buy-btn:active:not(:disabled) {
@@ -23687,7 +23526,7 @@ body.is-pc-client .ctrl-key-badge {
   font-weight: 900;
   letter-spacing: 0.02em;
   color: #ffffff;
-  text-shadow: 0 2.5px 0 #071022, -2px 0 0 #071022, 2px 0 0 #071022, 0 -1.5px 0 #071022;
+  text-shadow: 2px 0 0 #071022, 1.73px 1px 0 #071022, 1px 1.73px 0 #071022, 0 2px 0 #071022, -1px 1.73px 0 #071022, -1.73px 1px 0 #071022, -2px 0 0 #071022, -1.73px -1px 0 #071022, -1px -1.73px 0 #071022, 0 -2px 0 #071022, 1px -1.73px 0 #071022, 1.73px -1px 0 #071022, 1.08px 0 0 #071022, -1.08px 0 0 #071022, 0 1.08px 0 #071022, 0 -1.08px 0 #071022, -1.24px 2.15px 0 #071022, 0 2.5px 0 #071022, 1.24px 2.15px 0 #071022;
   line-height: 1.05;
 }
 
@@ -28671,10 +28510,14 @@ body.is-pc-client .ctrl-key-badge {
 /* Colored / Rainbow nicknames on light ranking rows: clean crisp outline so bright yellows/cyans stay legible! */
 .rank-row .rank-row-name .np-nick-txt.np-custom-color:not(.nick-rainbow) {
   text-shadow:
-    0 1.2px 0 #0b1834,
-    0 -1px 0 #0b1834,
-    1.2px 0 0 #0b1834,
-    -1px 0 0 #0b1834,
+    1.15px 0 0 #0b1834,
+    0.81px 0.81px 0 #0b1834,
+    0 1.15px 0 #0b1834,
+    -0.81px 0.81px 0 #0b1834,
+    -1.15px 0 0 #0b1834,
+    -0.81px -0.81px 0 #0b1834,
+    0 -1.15px 0 #0b1834,
+    0.81px -0.81px 0 #0b1834,
     0 2px 3px rgba(7, 16, 34, 0.34);
 }
 
@@ -30893,12 +30736,7 @@ body.is-pc-client .ctrl-key-badge {
   font-weight: 900;
   letter-spacing: 0.9px;
   line-height: 1.15;
-  text-shadow:
-    -1.2px -1.2px 0 #4a0e00,
-     1.2px -1.2px 0 #4a0e00,
-    -1.2px  1.2px 0 #4a0e00,
-     1.2px  1.2px 0 #4a0e00,
-     0px    1.8px 0 #3a0900;
+  text-shadow: 1.3px 0 0 #4a0e00, 0.92px 0.92px 0 #4a0e00, 0 1.3px 0 #4a0e00, -0.92px 0.92px 0 #4a0e00, -1.3px 0 0 #4a0e00, -0.92px -0.92px 0 #4a0e00, 0 -1.3px 0 #4a0e00, 0.92px -0.92px 0 #4a0e00, -0.81px 1.45px 0 #3a0900, 0 1.8px 0 #3a0900, 0.81px 1.45px 0 #3a0900;
   box-shadow:
     0 3px 0 #071022,
     0 0 14px rgba(255, 136, 24, 0.9),
@@ -30940,13 +30778,7 @@ body.is-pc-client .ctrl-key-badge {
 .comp-main-feature .bs-ev-simple-head.comp .bs-ev-simple-title {
   font-size: 19px;
   color: #fffbe6;
-  text-shadow:
-    -1.8px -1.8px 0 #3a0804,
-     1.8px -1.8px 0 #3a0804,
-    -1.8px  1.8px 0 #3a0804,
-     1.8px  1.8px 0 #3a0804,
-     0px    3px   0 #2b0502,
-     0px    0px   10px rgba(255, 224, 92, 0.72);
+  text-shadow: 1.9px 0 0 #3a0804, 1.65px 0.95px 0 #3a0804, 0.95px 1.65px 0 #3a0804, 0 1.9px 0 #3a0804, -0.95px 1.65px 0 #3a0804, -1.65px 0.95px 0 #3a0804, -1.9px 0 0 #3a0804, -1.65px -0.95px 0 #3a0804, -0.95px -1.65px 0 #3a0804, 0 -1.9px 0 #3a0804, 0.95px -1.65px 0 #3a0804, 1.65px -0.95px 0 #3a0804, 1.03px 0 0 #3a0804, -1.03px 0 0 #3a0804, 0 1.03px 0 #3a0804, 0 -1.03px 0 #3a0804, -1.18px 2.65px 0 #2b0502, 0 3px 0 #2b0502, 1.18px 2.65px 0 #2b0502, 0px    0px   10px rgba(255, 224, 92, 0.72);
 }
 
 .comp-main-feature .bs-ev-simple-head.comp .bs-ev-simple-tag {
@@ -31023,12 +30855,7 @@ body.is-pc-client .ctrl-key-badge {
   background: linear-gradient(180deg, #fff58a 0%, #ffc41e 48%, #ff6a00 100%) !important;
   border: 2.5px solid #2b0900 !important;
   color: #ffffff !important;
-  text-shadow:
-    -1.4px -1.4px 0 #4d1300,
-     1.4px -1.4px 0 #4d1300,
-    -1.4px  1.4px 0 #4d1300,
-     1.4px  1.4px 0 #4d1300,
-     0px    2.2px 0 #380c00 !important;
+  text-shadow: 1.5px 0 0 #4d1300, 1.3px 0.75px 0 #4d1300, 0.75px 1.3px 0 #4d1300, 0 1.5px 0 #4d1300, -0.75px 1.3px 0 #4d1300, -1.3px 0.75px 0 #4d1300, -1.5px 0 0 #4d1300, -1.3px -0.75px 0 #4d1300, -0.75px -1.3px 0 #4d1300, 0 -1.5px 0 #4d1300, 0.75px -1.3px 0 #4d1300, 1.3px -0.75px 0 #4d1300, 0.81px 0 0 #4d1300, -0.81px 0 0 #4d1300, 0 0.81px 0 #4d1300, 0 -0.81px 0 #4d1300, -0.93px 1.85px 0 #380c00, 0 2.2px 0 #380c00, 0.93px 1.85px 0 #380c00 !important;
   box-shadow:
     0 4px 0 #3d0c00,
     0 0 18px rgba(255, 132, 24, 0.78),
@@ -31387,13 +31214,7 @@ body.is-pc-client .ctrl-key-badge {
 
 #view-comp .comp-hero-char-name {
   color: #fff7de;
-  text-shadow:
-    -1.6px -1.6px 0 #2b0706,
-     1.6px -1.6px 0 #2b0706,
-    -1.6px  1.6px 0 #2b0706,
-     1.6px  1.6px 0 #2b0706,
-     0px    3px   0 #1e0404,
-     0px    0px   14px rgba(255, 146, 36, 0.68);
+  text-shadow: 1.7px 0 0 #2b0706, 1.47px 0.85px 0 #2b0706, 0.85px 1.47px 0 #2b0706, 0 1.7px 0 #2b0706, -0.85px 1.47px 0 #2b0706, -1.47px 0.85px 0 #2b0706, -1.7px 0 0 #2b0706, -1.47px -0.85px 0 #2b0706, -0.85px -1.47px 0 #2b0706, 0 -1.7px 0 #2b0706, 0.85px -1.47px 0 #2b0706, 1.47px -0.85px 0 #2b0706, 0.92px 0 0 #2b0706, -0.92px 0 0 #2b0706, 0 0.92px 0 #2b0706, 0 -0.92px 0 #2b0706, -1.22px 2.44px 0 #1e0404, 1.22px 2.44px 0 #1e0404, -1.05px 2.65px 0 #1e0404, 0 3px 0 #1e0404, 1.05px 2.65px 0 #1e0404, 0px    0px   14px rgba(255, 146, 36, 0.68);
 }
 
 #view-comp .comp-hero-spotlight {
@@ -31634,12 +31455,7 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 #view-comp #btn-comp-lobby-start.comp-ob-play-btn:not(.is-locked):not(.is-queueing):not(.is-result-ready):not(.is-duo-ready) .comp-ob-play-main {
-  text-shadow:
-    -1.8px -1.8px 0 #4d1200,
-     1.8px -1.8px 0 #4d1200,
-    -1.8px  1.8px 0 #4d1200,
-     1.8px  1.8px 0 #4d1200,
-     0px    3px   0 #380b00;
+  text-shadow: 1.9px 0 0 #4d1200, 1.65px 0.95px 0 #4d1200, 0.95px 1.65px 0 #4d1200, 0 1.9px 0 #4d1200, -0.95px 1.65px 0 #4d1200, -1.65px 0.95px 0 #4d1200, -1.9px 0 0 #4d1200, -1.65px -0.95px 0 #4d1200, -0.95px -1.65px 0 #4d1200, 0 -1.9px 0 #4d1200, 0.95px -1.65px 0 #4d1200, 1.65px -0.95px 0 #4d1200, 1.03px 0 0 #4d1200, -1.03px 0 0 #4d1200, 0 1.03px 0 #4d1200, 0 -1.03px 0 #4d1200, -1.18px 2.65px 0 #380b00, 0 3px 0 #380b00, 1.18px 2.65px 0 #380b00;
 }
 
 #view-comp #btn-comp-lobby-start.comp-ob-play-btn:not(.is-locked):not(.is-queueing):not(.is-result-ready):not(.is-duo-ready) .comp-ob-play-sub {
@@ -31822,12 +31638,7 @@ body.is-pc-client .ctrl-key-badge {
   line-height: 0.96 !important;
   letter-spacing: -2px !important;
   color: #ffffff !important;
-  text-shadow:
-    -2px -2px 0 #071022,
-     2px -2px 0 #071022,
-    -2px  2px 0 #071022,
-     2px  2px 0 #071022,
-     0px  4px 0 #071022 !important;
+  text-shadow: 2.1px 0 0 #071022, 1.82px 1.05px 0 #071022, 1.05px 1.82px 0 #071022, 0 2.1px 0 #071022, -1.05px 1.82px 0 #071022, -1.82px 1.05px 0 #071022, -2.1px 0 0 #071022, -1.82px -1.05px 0 #071022, -1.05px -1.82px 0 #071022, 0 -2.1px 0 #071022, 1.05px -1.82px 0 #071022, 1.82px -1.05px 0 #071022, 1.13px 0 0 #071022, -1.13px 0 0 #071022, 0 1.13px 0 #071022, 0 -1.13px 0 #071022, -1.51px 3.17px 0 #071022, 1.51px 3.17px 0 #071022, -1.3px 3.65px 0 #071022, 0 4px 0 #071022, 1.3px 3.65px 0 #071022 !important;
   font-variant-numeric: tabular-nums;
 }
 
@@ -32298,12 +32109,7 @@ body.is-pc-client .ctrl-key-badge {
   background: var(--mb-sheen-btn), var(--mb-grad-cyan) !important;
   box-shadow: var(--mb-bevel-cyan) !important;
   color: #ffffff !important;
-  text-shadow:
-    -1.2px -1.2px 0 #040812,
-     1.2px -1.2px 0 #040812,
-    -1.2px  1.2px 0 #040812,
-     1.2px  1.2px 0 #040812,
-     0px    2px   0 #040812 !important;
+  text-shadow: 1.3px 0 0 #040812, 0.92px 0.92px 0 #040812, 0 1.3px 0 #040812, -0.92px 0.92px 0 #040812, -1.3px 0 0 #040812, -0.92px -0.92px 0 #040812, 0 -1.3px 0 #040812, 0.92px -0.92px 0 #040812, -0.81px 1.65px 0 #040812, 0 2px 0 #040812, 0.81px 1.65px 0 #040812 !important;
 }
 
 /* High-contrast sub-badges inside Electric Cyan-Blue active tabs */
@@ -33411,12 +33217,7 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 #view-shop .bs-gacha-screen .gacha-main-title {
-  text-shadow:
-    0 3px 0 #160530,
-    -1.6px 0 0 #160530,
-    1.6px 0 0 #160530,
-    0 -1.6px 0 #160530,
-    0 0 22px rgba(216, 116, 255, 0.72);
+  text-shadow: 1.6px 0 0 #160530, 1.39px 0.8px 0 #160530, 0.8px 1.39px 0 #160530, 0 1.6px 0 #160530, -0.8px 1.39px 0 #160530, -1.39px 0.8px 0 #160530, -1.6px 0 0 #160530, -1.39px -0.8px 0 #160530, -0.8px -1.39px 0 #160530, 0 -1.6px 0 #160530, 0.8px -1.39px 0 #160530, 1.39px -0.8px 0 #160530, 0.86px 0 0 #160530, -0.86px 0 0 #160530, 0 0.86px 0 #160530, 0 -0.86px 0 #160530, -1.15px 2.39px 0 #160530, 1.15px 2.39px 0 #160530, -0.99px 2.65px 0 #160530, 0 3px 0 #160530, 0.99px 2.65px 0 #160530, 0 0 22px rgba(216, 116, 255, 0.72);
 }
 
 #view-shop .bs-gacha-screen .gc-art-aura {
@@ -34019,25 +33820,12 @@ body.is-pc-client .ctrl-key-badge {
 
 .gacha-reveal-overlay.rar-legendary .grv-skin-name {
   color: #fff6c9;
-  text-shadow:
-    -2px -2px 0 #301400,
-     2px -2px 0 #301400,
-    -2px  2px 0 #301400,
-     2px  2px 0 #301400,
-     0px  5px 0 #1f0a00,
-     0px  0px 26px rgba(255, 206, 48, 0.92);
+  text-shadow: 2.1px 0 0 #301400, 1.82px 1.05px 0 #301400, 1.05px 1.82px 0 #301400, 0 2.1px 0 #301400, -1.05px 1.82px 0 #301400, -1.82px 1.05px 0 #301400, -2.1px 0 0 #301400, -1.82px -1.05px 0 #301400, -1.05px -1.82px 0 #301400, 0 -2.1px 0 #301400, 1.05px -1.82px 0 #301400, 1.82px -1.05px 0 #301400, 1.13px 0 0 #301400, -1.13px 0 0 #301400, 0 1.13px 0 #301400, 0 -1.13px 0 #301400, -1.51px 3.69px 0 #1f0a00, 1.51px 3.69px 0 #1f0a00, -1.3px 4.65px 0 #1f0a00, 0 5px 0 #1f0a00, 1.3px 4.65px 0 #1f0a00, 0px  0px 26px rgba(255, 206, 48, 0.92);
 }
 
 .gacha-reveal-overlay.rar-mythic .grv-skin-name {
   color: #ffffff;
-  text-shadow:
-    -2px -2px 0 #24043d,
-     2px -2px 0 #24043d,
-    -2px  2px 0 #24043d,
-     2px  2px 0 #24043d,
-     0px  5px 0 #150226,
-     0px  0px 30px var(--grv-glow),
-     0px  0px 14px rgba(255, 168, 255, 0.85);
+  text-shadow: 2.1px 0 0 #24043d, 1.82px 1.05px 0 #24043d, 1.05px 1.82px 0 #24043d, 0 2.1px 0 #24043d, -1.05px 1.82px 0 #24043d, -1.82px 1.05px 0 #24043d, -2.1px 0 0 #24043d, -1.82px -1.05px 0 #24043d, -1.05px -1.82px 0 #24043d, 0 -2.1px 0 #24043d, 1.05px -1.82px 0 #24043d, 1.82px -1.05px 0 #24043d, 1.13px 0 0 #24043d, -1.13px 0 0 #24043d, 0 1.13px 0 #24043d, 0 -1.13px 0 #24043d, -1.51px 3.69px 0 #150226, 1.51px 3.69px 0 #150226, -1.3px 4.65px 0 #150226, 0 5px 0 #150226, 1.3px 4.65px 0 #150226, 0px  0px 30px var(--grv-glow), 0px  0px 14px rgba(255, 168, 255, 0.85);
 }
 
 .grv-owner-tag {
@@ -35943,7 +35731,7 @@ body.is-pc-client .ctrl-key-badge {
   background: none !important;
   -webkit-background-clip: initial !important;
   background-clip: initial !important;
-  text-shadow: 0 2.5px 0 #050a17, -1px -1px 0 #050a17, 1px -1px 0 #050a17, -1px 1px 0 #050a17, 1px 1px 0 #050a17;
+  text-shadow: 1.1px 0 0 #050a17, 0.78px 0.78px 0 #050a17, 0 1.1px 0 #050a17, -0.78px 0.78px 0 #050a17, -1.1px 0 0 #050a17, -0.78px -0.78px 0 #050a17, 0 -1.1px 0 #050a17, 0.78px -0.78px 0 #050a17, -0.79px 1.87px 0 #050a17, 0.79px 1.87px 0 #050a17, -0.68px 2.15px 0 #050a17, 0 2.5px 0 #050a17, 0.68px 2.15px 0 #050a17;
   filter: none !important;
 }
 
@@ -36711,14 +36499,7 @@ body.is-pc-client .ctrl-key-badge {
 
 .gacha-reveal-overlay.rar-mythic .grv-skin-name {
   color: #ffffff !important;
-  text-shadow:
-    -2px -2px 0 #38030e,
-     2px -2px 0 #38030e,
-    -2px  2px 0 #38030e,
-     2px  2px 0 #38030e,
-     0px  5px 0 #210108,
-     0px  0px 30px rgba(255, 44, 78, 0.92),
-     0px  0px 14px rgba(255, 214, 148, 0.85) !important;
+  text-shadow: 2.1px 0 0 #38030e, 1.82px 1.05px 0 #38030e, 1.05px 1.82px 0 #38030e, 0 2.1px 0 #38030e, -1.05px 1.82px 0 #38030e, -1.82px 1.05px 0 #38030e, -2.1px 0 0 #38030e, -1.82px -1.05px 0 #38030e, -1.05px -1.82px 0 #38030e, 0 -2.1px 0 #38030e, 1.05px -1.82px 0 #38030e, 1.82px -1.05px 0 #38030e, 1.13px 0 0 #38030e, -1.13px 0 0 #38030e, 0 1.13px 0 #38030e, 0 -1.13px 0 #38030e, -1.51px 3.69px 0 #210108, 1.51px 3.69px 0 #210108, -1.3px 4.65px 0 #210108, 0 5px 0 #210108, 1.3px 4.65px 0 #210108, 0px  0px 30px rgba(255, 44, 78, 0.92), 0px  0px 14px rgba(255, 214, 148, 0.85) !important;
 }
 
 .gacha-reveal-overlay.rar-mythic .grv-quote-card {
@@ -37096,12 +36877,7 @@ body.is-pc-client .ctrl-key-badge {
   font-size: 11.5px;
   font-weight: 900;
   color: #ffffff;
-  text-shadow:
-    -1.2px -1.2px 0 #10062e,
-     1.2px -1.2px 0 #10062e,
-    -1.2px  1.2px 0 #10062e,
-     1.2px  1.2px 0 #10062e,
-     0px    2px   0 #10062e;
+  text-shadow: 1.3px 0 0 #10062e, 0.92px 0.92px 0 #10062e, 0 1.3px 0 #10062e, -0.92px 0.92px 0 #10062e, -1.3px 0 0 #10062e, -0.92px -0.92px 0 #10062e, 0 -1.3px 0 #10062e, 0.92px -0.92px 0 #10062e, -0.81px 1.65px 0 #10062e, 0 2px 0 #10062e, 0.81px 1.65px 0 #10062e;
   white-space: nowrap;
 }
 
@@ -37715,12 +37491,7 @@ body.is-pc-client .ctrl-key-badge {
   color: #ffffff !important;
   white-space: pre-line !important;
   word-break: keep-all;
-  text-shadow:
-    -1.4px -1.4px 0 #0a0624,
-     1.4px -1.4px 0 #0a0624,
-    -1.4px  1.4px 0 #0a0624,
-     1.4px  1.4px 0 #0a0624,
-     0px    2.2px 0 #0a0624 !important;
+  text-shadow: 1.5px 0 0 #0a0624, 1.3px 0.75px 0 #0a0624, 0.75px 1.3px 0 #0a0624, 0 1.5px 0 #0a0624, -0.75px 1.3px 0 #0a0624, -1.3px 0.75px 0 #0a0624, -1.5px 0 0 #0a0624, -1.3px -0.75px 0 #0a0624, -0.75px -1.3px 0 #0a0624, 0 -1.5px 0 #0a0624, 0.75px -1.3px 0 #0a0624, 1.3px -0.75px 0 #0a0624, 0.81px 0 0 #0a0624, -0.81px 0 0 #0a0624, 0 0.81px 0 #0a0624, 0 -0.81px 0 #0a0624, -0.93px 1.85px 0 #0a0624, 0 2.2px 0 #0a0624, 0.93px 1.85px 0 #0a0624 !important;
 }
 
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-card.free-track .sp-rw-lbl {
@@ -38102,14 +37873,7 @@ body.is-pc-client .ctrl-key-badge {
   background-clip: border-box !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  text-shadow:
-    -2px -2px 0 #071232,
-     2px -2px 0 #071232,
-    -2px  2px 0 #071232,
-     2px  2px 0 #071232,
-     0px  4.5px 0 #04091e,
-     0px  0px 24px rgba(102, 232, 255, 0.92),
-     0px  0px 10px rgba(255, 255, 255, 0.55) !important;
+  text-shadow: 2.1px 0 0 #071232, 1.82px 1.05px 0 #071232, 1.05px 1.82px 0 #071232, 0 2.1px 0 #071232, -1.05px 1.82px 0 #071232, -1.82px 1.05px 0 #071232, -2.1px 0 0 #071232, -1.82px -1.05px 0 #071232, -1.05px -1.82px 0 #071232, 0 -2.1px 0 #071232, 1.05px -1.82px 0 #071232, 1.82px -1.05px 0 #071232, 1.13px 0 0 #071232, -1.13px 0 0 #071232, 0 1.13px 0 #071232, 0 -1.13px 0 #071232, -1.51px 3.43px 0 #04091e, 1.51px 3.43px 0 #04091e, -1.3px 4.15px 0 #04091e, 0 4.5px 0 #04091e, 1.3px 4.15px 0 #04091e, 0px  0px 24px rgba(102, 232, 255, 0.92), 0px  0px 10px rgba(255, 255, 255, 0.55) !important;
   filter: none !important;
 }
 
@@ -38765,12 +38529,7 @@ body.is-pc-client .ctrl-key-badge {
   font-weight: 900;
   color: #ffffff;
   letter-spacing: -0.02em;
-  text-shadow:
-    -1.6px -1.6px 0 #071022,
-     1.6px -1.6px 0 #071022,
-    -1.6px  1.6px 0 #071022,
-     1.6px  1.6px 0 #071022,
-     0px    3px   0 #071022;
+  text-shadow: 1.7px 0 0 #071022, 1.47px 0.85px 0 #071022, 0.85px 1.47px 0 #071022, 0 1.7px 0 #071022, -0.85px 1.47px 0 #071022, -1.47px 0.85px 0 #071022, -1.7px 0 0 #071022, -1.47px -0.85px 0 #071022, -0.85px -1.47px 0 #071022, 0 -1.7px 0 #071022, 0.85px -1.47px 0 #071022, 1.47px -0.85px 0 #071022, 0.92px 0 0 #071022, -0.92px 0 0 #071022, 0 0.92px 0 #071022, 0 -0.92px 0 #071022, -1.22px 2.44px 0 #071022, 1.22px 2.44px 0 #071022, -1.05px 2.65px 0 #071022, 0 3px 0 #071022, 1.05px 2.65px 0 #071022;
   white-space: nowrap;
 }
 
@@ -39162,24 +38921,13 @@ body.is-pc-client .ctrl-key-badge {
   font-weight: 900;
   color: #ffffff;
   white-space: nowrap;
-  text-shadow:
-    -1.2px -1.2px 0 #071022,
-     1.2px -1.2px 0 #071022,
-    -1.2px  1.2px 0 #071022,
-     1.2px  1.2px 0 #071022,
-     0px    2px   0 #071022;
+  text-shadow: 1.3px 0 0 #071022, 0.92px 0.92px 0 #071022, 0 1.3px 0 #071022, -0.92px 0.92px 0 #071022, -1.3px 0 0 #071022, -0.92px -0.92px 0 #071022, 0 -1.3px 0 #071022, 0.92px -0.92px 0 #071022, -0.81px 1.65px 0 #071022, 0 2px 0 #071022, 0.81px 1.65px 0 #071022;
 }
 
 #attendance-overlay.krr-att-overlay .krr-att-card.day7 .krr-card-name {
   font-size: 17px;
   color: #ffffff;
-  text-shadow:
-    -1.5px -1.5px 0 #0c0426,
-     1.5px -1.5px 0 #0c0426,
-    -1.5px  1.5px 0 #0c0426,
-     1.5px  1.5px 0 #0c0426,
-     0px    3px   0 #0c0426,
-     0px    0px  14px rgba(114, 232, 255, 0.72);
+  text-shadow: 1.6px 0 0 #0c0426, 1.39px 0.8px 0 #0c0426, 0.8px 1.39px 0 #0c0426, 0 1.6px 0 #0c0426, -0.8px 1.39px 0 #0c0426, -1.39px 0.8px 0 #0c0426, -1.6px 0 0 #0c0426, -1.39px -0.8px 0 #0c0426, -0.8px -1.39px 0 #0c0426, 0 -1.6px 0 #0c0426, 0.8px -1.39px 0 #0c0426, 1.39px -0.8px 0 #0c0426, 0.86px 0 0 #0c0426, -0.86px 0 0 #0c0426, 0 0.86px 0 #0c0426, 0 -0.86px 0 #0c0426, -1.15px 2.39px 0 #0c0426, 1.15px 2.39px 0 #0c0426, -0.99px 2.65px 0 #0c0426, 0 3px 0 #0c0426, 0.99px 2.65px 0 #0c0426, 0px    0px  14px rgba(114, 232, 255, 0.72);
 }
 
 .krr-card-sub {
@@ -39635,13 +39383,17 @@ body.is-pc-client .ctrl-key-badge {
    HOME PROFILE BAR & LONG NICKNAME ZERO-CLIP AUTO-FIT (v20261121hd220)
    ========================================================================== */
 
-/* Crisp 4-way dark outline on rainbow nicknames so bright yellow/pink stays sharp on all banners */
+/* Crisp 8-direction smooth round outline on rainbow nicknames */
 .nick-rainbow {
   filter:
-    drop-shadow(1px 0 0 #071022)
-    drop-shadow(-1px 0 0 #071022)
-    drop-shadow(0 1.2px 0 #071022)
-    drop-shadow(0 -0.8px 0 #071022) !important;
+    drop-shadow(1.1px 0 0 #071022)
+    drop-shadow(-1.1px 0 0 #071022)
+    drop-shadow(0 1.1px 0 #071022)
+    drop-shadow(0 -1.1px 0 #071022)
+    drop-shadow(0.78px 0.78px 0 #071022)
+    drop-shadow(-0.78px 0.78px 0 #071022)
+    drop-shadow(0.78px -0.78px 0 #071022)
+    drop-shadow(-0.78px -0.78px 0 #071022) !important;
 }
 
 /* 1. Home Screen Profile Bar — Clean Alignment & Room for Long Nicknames */
@@ -39868,12 +39620,7 @@ body.is-pc-client .ctrl-key-badge {
   font-weight: 900;
   letter-spacing: -0.25px;
   color: #ffffff;
-  text-shadow:
-    -1.2px -1.2px 0 #071022,
-     1.2px -1.2px 0 #071022,
-    -1.2px  1.2px 0 #071022,
-     1.2px  1.2px 0 #071022,
-     0px    1.6px 0 #071022;
+  text-shadow: 1.3px 0 0 #071022, 0.92px 0.92px 0 #071022, 0 1.3px 0 #071022, -0.92px 0.92px 0 #071022, -1.3px 0 0 #071022, -0.92px -0.92px 0 #071022, 0 -1.3px 0 #071022, 0.92px -0.92px 0 #071022, -0.81px 1.3px 0 #071022, 0 1.6px 0 #071022, 0.81px 1.3px 0 #071022;
 }
 
 /* Ranking Rows / Friends / Party (.sm) */
@@ -40477,12 +40224,7 @@ body.is-pc-client .ctrl-key-badge {
   line-height: 1.22;
   color: #ffffff;
   word-break: keep-all;
-  text-shadow:
-    -1.3px -1.3px 0 #070e24,
-     1.3px -1.3px 0 #070e24,
-    -1.3px  1.3px 0 #070e24,
-     1.3px  1.3px 0 #070e24,
-     0px    2.2px 0 #070e24;
+  text-shadow: 1.4px 0 0 #070e24, 0.99px 0.99px 0 #070e24, 0 1.4px 0 #070e24, -0.99px 0.99px 0 #070e24, -1.4px 0 0 #070e24, -0.99px -0.99px 0 #070e24, 0 -1.4px 0 #070e24, 0.99px -0.99px 0 #070e24, -0.87px 1.85px 0 #070e24, 0 2.2px 0 #070e24, 0.87px 1.85px 0 #070e24;
 }
 
 .bsq-sub {
@@ -40491,11 +40233,7 @@ body.is-pc-client .ctrl-key-badge {
   line-height: 1.24;
   color: #dff4ff;
   word-break: keep-all;
-  text-shadow:
-    -1px -1px 0 #071230,
-     1px -1px 0 #071230,
-    -1px  1px 0 #071230,
-     1px  1px 0 #071230;
+  text-shadow: 1.1px 0 0 #071230, 0.78px 0.78px 0 #071230, 0 1.1px 0 #071230, -0.78px 0.78px 0 #071230, -1.1px 0 0 #071230, -0.78px -0.78px 0 #071230, 0 -1.1px 0 #071230, 0.78px -0.78px 0 #071230;
 }
 
 /* Compact Floating Claim / Done / Store Actions */
@@ -40609,12 +40347,7 @@ body.is-pc-client .ctrl-key-badge {
   color: #ffffff;
   letter-spacing: 0.01em;
   white-space: nowrap;
-  text-shadow:
-    -1.2px -1.2px 0 #070e24,
-     1.2px -1.2px 0 #070e24,
-    -1.2px  1.2px 0 #070e24,
-     1.2px  1.2px 0 #070e24,
-     0px    1.8px 0 #070e24;
+  text-shadow: 1.3px 0 0 #070e24, 0.92px 0.92px 0 #070e24, 0 1.3px 0 #070e24, -0.92px 0.92px 0 #070e24, -1.3px 0 0 #070e24, -0.92px -0.92px 0 #070e24, 0 -1.3px 0 #070e24, 0.92px -0.92px 0 #070e24, -0.81px 1.45px 0 #070e24, 0 1.8px 0 #070e24, 0.81px 1.45px 0 #070e24;
 }
 
 /* Iconic Brawl Stars Angled White "XP" Badge + Bold Number */
@@ -40652,12 +40385,7 @@ body.is-pc-client .ctrl-key-badge {
   font-weight: 900;
   color: #ffffff;
   white-space: nowrap;
-  text-shadow:
-    -1.3px -1.3px 0 #070e24,
-     1.3px -1.3px 0 #070e24,
-    -1.3px  1.3px 0 #070e24,
-     1.3px  1.3px 0 #070e24,
-     0px    2px   0 #070e24;
+  text-shadow: 1.4px 0 0 #070e24, 0.99px 0.99px 0 #070e24, 0 1.4px 0 #070e24, -0.99px 0.99px 0 #070e24, -1.4px 0 0 #070e24, -0.99px -0.99px 0 #070e24, 0 -1.4px 0 #070e24, 0.99px -0.99px 0 #070e24, -0.87px 1.65px 0 #070e24, 0 2px 0 #070e24, 0.87px 1.65px 0 #070e24;
 }
 
 .bsq-rw-ico {
@@ -40678,11 +40406,7 @@ body.is-pc-client .ctrl-key-badge {
   font-weight: 900;
   color: #ffe966;
   white-space: nowrap;
-  text-shadow:
-    -1.2px -1.2px 0 #070e24,
-     1.2px -1.2px 0 #070e24,
-    -1.2px  1.2px 0 #070e24,
-     1.2px  1.2px 0 #070e24;
+  text-shadow: 1.3px 0 0 #070e24, 0.92px 0.92px 0 #070e24, 0 1.3px 0 #070e24, -0.92px 0.92px 0 #070e24, -1.3px 0 0 #070e24, -0.92px -0.92px 0 #070e24, 0 -1.3px 0 #070e24, 0.92px -0.92px 0 #070e24;
 }
 
 /* 7. Mobile Landscape & Compact iPhone Fit */
@@ -40892,12 +40616,7 @@ body.is-pc-client .ctrl-key-badge {
   font-weight: 900;
   color: #ffffff;
   white-space: nowrap;
-  text-shadow:
-    -1.4px -1.4px 0 #070e24,
-     1.4px -1.4px 0 #070e24,
-    -1.4px  1.4px 0 #070e24,
-     1.4px  1.4px 0 #070e24,
-     0px    2.6px 0 #070e24;
+  text-shadow: 1.5px 0 0 #070e24, 1.3px 0.75px 0 #070e24, 0.75px 1.3px 0 #070e24, 0 1.5px 0 #070e24, -0.75px 1.3px 0 #070e24, -1.3px 0.75px 0 #070e24, -1.5px 0 0 #070e24, -1.3px -0.75px 0 #070e24, -0.75px -1.3px 0 #070e24, 0 -1.5px 0 #070e24, 0.75px -1.3px 0 #070e24, 1.3px -0.75px 0 #070e24, 0.81px 0 0 #070e24, -0.81px 0 0 #070e24, 0 0.81px 0 #070e24, 0 -0.81px 0 #070e24, -0.93px 2.25px 0 #070e24, 0 2.6px 0 #070e24, 0.93px 2.25px 0 #070e24;
 }
 
 .sr-bs-title-sub {
@@ -40959,11 +40678,7 @@ body.is-pc-client .ctrl-key-badge {
   font-weight: 900;
   color: #ffffff;
   white-space: nowrap;
-  text-shadow:
-    -1.2px -1.2px 0 #070e24,
-     1.2px -1.2px 0 #070e24,
-    -1.2px  1.2px 0 #070e24,
-     1.2px  1.2px 0 #070e24;
+  text-shadow: 1.3px 0 0 #070e24, 0.92px 0.92px 0 #070e24, 0 1.3px 0 #070e24, -0.92px 0.92px 0 #070e24, -1.3px 0 0 #070e24, -0.92px -0.92px 0 #070e24, 0 -1.3px 0 #070e24, 0.92px -0.92px 0 #070e24;
 }
 
 .sr-bs-claim-all:not(.hidden) {
@@ -41299,12 +41014,7 @@ body.is-pc-client .ctrl-key-badge {
   font-weight: 900;
   color: #ffffff;
   white-space: nowrap;
-  text-shadow:
-    -1.3px -1.3px 0 #070e24,
-     1.3px -1.3px 0 #070e24,
-    -1.3px  1.3px 0 #070e24,
-     1.3px  1.3px 0 #070e24,
-     0px    2.2px 0 #070e24;
+  text-shadow: 1.4px 0 0 #070e24, 0.99px 0.99px 0 #070e24, 0 1.4px 0 #070e24, -0.99px 0.99px 0 #070e24, -1.4px 0 0 #070e24, -0.99px -0.99px 0 #070e24, 0 -1.4px 0 #070e24, 0.99px -0.99px 0 #070e24, -0.87px 1.85px 0 #070e24, 0 2.2px 0 #070e24, 0.87px 1.85px 0 #070e24;
 }
 
 .sr-bs-pill {
@@ -41511,6 +41221,35 @@ body.is-pc-client .ctrl-key-badge {
     height: 22px;
     font-size: 10px;
   }
+}
+
+/* ==========================================================================
+   ANTI-CLIP PADDING FOR ROUND-STROKED TITLES & LABELS (v20261121hd223)
+   ========================================================================== */
+.settings-bar-title {
+  overflow: visible !important;
+  padding: 3px 4px 4px 2px !important;
+  line-height: 1.26 !important;
+}
+
+.prof-frame-title {
+  padding: 2px 3px 3px 1px;
+  line-height: 1.26;
+}
+
+.bs-prof-name,
+.rank-nameplate .rnp-txt-inner {
+  padding: 2px 3px !important;
+}
+
+.bsq-title,
+.bsq-bar-txt,
+.sr-bs-title-main,
+.sr-bs-lbl,
+.krr-att-title,
+.krr-card-name {
+  padding-top: 1px;
+  padding-bottom: 1px;
 }
 
 
