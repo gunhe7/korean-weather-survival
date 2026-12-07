@@ -1066,6 +1066,17 @@
     modeCompCta: document.getElementById('mode-comp-cta'),
     modeTodayCta: document.getElementById('mode-today-cta'),
 
+    homePartnerSlot: document.getElementById('home-partner-slot'),
+    homePartnerEmpty: document.getElementById('home-partner-empty'),
+    btnHomeStageInvite: document.getElementById('btn-home-stage-invite'),
+    homePartnerFilled: document.getElementById('home-partner-filled'),
+    homeMeChatBubble: document.getElementById('home-me-chat-bubble'),
+    homePartnerChatBubble: document.getElementById('home-partner-chat-bubble'),
+    homePartnerStatusPill: document.getElementById('home-partner-status-pill'),
+    homePartnerName: document.getElementById('home-partner-name'),
+    homePartnerHeroAura: document.getElementById('home-partner-hero-aura'),
+    homePartnerHeroImg: document.getElementById('home-partner-hero-img'),
+
     btnPlayStart: document.getElementById('btn-play-start'),
     btnPlayLabel: document.getElementById('btn-play-label'),
     btnPlaySub: document.getElementById('btn-play-sub'),
@@ -10235,6 +10246,10 @@
       el.compPartnerChatBubble.classList.add('hidden');
       el.compPartnerChatBubble.textContent = '';
     }
+    if (el.homePartnerChatBubble) {
+      el.homePartnerChatBubble.classList.add('hidden');
+      el.homePartnerChatBubble.textContent = '';
+    }
     if (compDuoState.myBubbleTimer) {
       clearTimeout(compDuoState.myBubbleTimer);
       compDuoState.myBubbleTimer = null;
@@ -10243,27 +10258,45 @@
       el.compMeChatBubble.classList.add('hidden');
       el.compMeChatBubble.textContent = '';
     }
+    if (el.homeMeChatBubble) {
+      el.homeMeChatBubble.classList.add('hidden');
+      el.homeMeChatBubble.textContent = '';
+    }
   }
 
   function showMySpeechBubble(msgText) {
-    if (!el.compMeChatBubble || !msgText) return;
+    if (!msgText) return;
     if (compDuoState.myBubbleTimer) clearTimeout(compDuoState.myBubbleTimer);
-    el.compMeChatBubble.textContent = msgText;
-    el.compMeChatBubble.classList.remove('hidden');
+    if (el.compMeChatBubble) {
+      el.compMeChatBubble.textContent = msgText;
+      el.compMeChatBubble.classList.remove('hidden');
+    }
+    if (el.homeMeChatBubble && selectedGameMode === 'competitive' && selectedCompMode === '2v2') {
+      el.homeMeChatBubble.textContent = msgText;
+      el.homeMeChatBubble.classList.remove('hidden');
+    }
     compDuoState.myBubbleTimer = setTimeout(() => {
       compDuoState.myBubbleTimer = null;
       if (el.compMeChatBubble) el.compMeChatBubble.classList.add('hidden');
+      if (el.homeMeChatBubble) el.homeMeChatBubble.classList.add('hidden');
     }, 4500);
   }
 
   function showPartnerSpeechBubble(msgText) {
-    if (!el.compPartnerChatBubble || !msgText) return;
+    if (!msgText) return;
     if (compDuoState.bubbleTimer) clearTimeout(compDuoState.bubbleTimer);
-    el.compPartnerChatBubble.textContent = msgText;
-    el.compPartnerChatBubble.classList.remove('hidden');
+    if (el.compPartnerChatBubble) {
+      el.compPartnerChatBubble.textContent = msgText;
+      el.compPartnerChatBubble.classList.remove('hidden');
+    }
+    if (el.homePartnerChatBubble && selectedGameMode === 'competitive' && selectedCompMode === '2v2') {
+      el.homePartnerChatBubble.textContent = msgText;
+      el.homePartnerChatBubble.classList.remove('hidden');
+    }
     compDuoState.bubbleTimer = setTimeout(() => {
       compDuoState.bubbleTimer = null;
       if (el.compPartnerChatBubble) el.compPartnerChatBubble.classList.add('hidden');
+      if (el.homePartnerChatBubble) el.homePartnerChatBubble.classList.add('hidden');
     }, 5000);
   }
 
@@ -10468,6 +10501,57 @@
     }
     if (selectedGameMode === 'competitive' && el.homeModeBtnSub) {
       el.homeModeBtnSub.textContent = is2v2 ? '2대2 팀전' : '1대1 개인전';
+    }
+
+    // Unified Home Competitive 2v2 Running Partner Slot right beside my runner!
+    const showHomePartner = selectedGameMode === 'competitive' && is2v2;
+    if (el.homeLobbyPane) {
+      el.homeLobbyPane.classList.toggle('is-home-2v2', showHomePartner);
+      el.homeLobbyPane.classList.toggle('has-home-duo-partner', showHomePartner && inParty);
+    }
+    if (el.homePartnerSlot) {
+      el.homePartnerSlot.classList.toggle('hidden', !showHomePartner);
+      if (showHomePartner) {
+        if (el.homePartnerEmpty) el.homePartnerEmpty.classList.toggle('hidden', inParty);
+        if (el.homePartnerFilled) {
+          el.homePartnerFilled.classList.toggle('hidden', !inParty);
+          el.homePartnerFilled.classList.toggle('is-inviting', compDuoState.status === 'inviting');
+        }
+        if (inParty) {
+          const pChar = getCharDef(compDuoState.partnerCharId || 'umbrella_master');
+          const pSkin = compDuoState.partnerSkinId && DATA.getSkinById ? DATA.getSkinById(compDuoState.partnerSkinId) : null;
+          if (el.homePartnerStatusPill) {
+            if (compDuoState.status === 'ready' && compDuoState.partnerPlayReady) {
+              el.homePartnerStatusPill.textContent = 'PLAY 준비 완료!';
+              el.homePartnerStatusPill.classList.remove('waiting');
+              el.homePartnerStatusPill.classList.add('is-play-ready');
+            } else {
+              el.homePartnerStatusPill.textContent = compDuoState.status === 'ready' ? '2대2 팀원' : '초대 대기 중';
+              el.homePartnerStatusPill.classList.toggle('waiting', compDuoState.status === 'inviting');
+              el.homePartnerStatusPill.classList.remove('is-play-ready');
+            }
+          }
+          if (el.homePartnerName) {
+            el.homePartnerName.textContent = compDuoState.partnerNick || '팀원';
+          }
+          if (el.homePartnerHeroImg && pChar) {
+            const pSrc = getCharShowcaseFrameSrc(pChar, pSkin, performance.now() / 1000 + 0.35, true);
+            const pReady = getPreloadedHomeHeroSrc(pSrc, pSkin) || pSrc;
+            lastHomePartnerHeroSrc = pReady;
+            el.homePartnerHeroImg.src = pReady;
+            el.homePartnerHeroImg.style.filter = getSkinFilter(pSkin);
+          }
+          if (el.homePartnerHeroAura) {
+            if (pSkin && pSkin.customAuraPrefix) {
+              el.homePartnerHeroAura.classList.remove('hidden');
+              el.homePartnerHeroAura.src = `assets/chars/${pSkin.customAuraPrefix}_0.png?v=${getCharSpriteVer(getCharAnimSpec(pChar, pSkin).skin)}`;
+            } else {
+              el.homePartnerHeroAura.classList.add('hidden');
+              el.homePartnerHeroAura.removeAttribute('src');
+            }
+          }
+        }
+      }
     }
     // Footer duo panel shows compact party status + Leave Party button ONLY when in a 2v2 party
     if (el.compDuoPanel) {
@@ -14440,6 +14524,7 @@
     return `assets/chars/${anim.skin}_${useIdle ? 'idle' : 'run'}_${frame}.png?v=${charSprVer}`;
   }
 
+  let lastHomePartnerHeroSrc = '';
   let lastHomeAnimUpdate = 0;
   function updateHomeRunningHero(t) {
     const isHome = currentTab === 'home';
@@ -14507,6 +14592,27 @@
       const readyAura = getPreloadedHomeHeroSrc(auraSrc);
       if (readyAura && el.homeHeroAura.getAttribute('src') !== readyAura) {
         el.homeHeroAura.src = readyAura;
+      }
+    }
+    // Animate 2v2 friend partner running live right beside my character on Home Competitive 2v2!
+    if (selectedGameMode === 'competitive' && selectedCompMode === '2v2' && (compDuoState.status === 'ready' || compDuoState.status === 'inviting') && el.homePartnerHeroImg) {
+      const pChar = getCharDef(compDuoState.partnerCharId || 'umbrella_master');
+      const pSkin = compDuoState.partnerSkinId && DATA.getSkinById ? DATA.getSkinById(compDuoState.partnerSkinId) : null;
+      if (pChar) {
+        const pSrc = getCharShowcaseFrameSrc(pChar, pSkin, t + 0.35, true);
+        const pReady = getPreloadedHomeHeroSrc(pSrc, pSkin);
+        if (pReady && pReady !== lastHomePartnerHeroSrc) {
+          lastHomePartnerHeroSrc = pReady;
+          el.homePartnerHeroImg.src = pReady;
+        }
+        if (el.homePartnerHeroAura && pSkin && pSkin.customAuraPrefix) {
+          const paf = Math.floor((t + 0.25) * 9) % (pSkin.customAuraFrames || 6);
+          const pAuraSrc = `assets/chars/${pSkin.customAuraPrefix}_${paf}.png?v=${getCharSpriteVer(getCharAnimSpec(pChar, pSkin).skin)}`;
+          const pReadyAura = getPreloadedHomeHeroSrc(pAuraSrc);
+          if (pReadyAura && el.homePartnerHeroAura.getAttribute('src') !== pReadyAura) {
+            el.homePartnerHeroAura.src = pReadyAura;
+          }
+        }
       }
     }
   }
@@ -20892,6 +20998,21 @@
     if (el.btnHomeCompDuoInvite) {
       el.btnHomeCompDuoInvite.addEventListener('click', () => {
         openCompDuoInviteModal();
+      });
+    }
+    if (el.btnHomeStageInvite) {
+      el.btnHomeStageInvite.addEventListener('click', () => {
+        openCompDuoInviteModal();
+      });
+    }
+    if (el.homeMeChatBubble) {
+      el.homeMeChatBubble.addEventListener('click', () => {
+        openCompDuoChat();
+      });
+    }
+    if (el.homePartnerChatBubble) {
+      el.homePartnerChatBubble.addEventListener('click', () => {
+        openCompDuoChat();
       });
     }
     if (el.btnHomeCompDuoChat) {

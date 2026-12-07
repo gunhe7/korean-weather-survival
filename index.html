@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/world/bg_sky_spring.jpg?v=20261121hd100" />
-  <link rel="stylesheet" href="style.css?v=20261121hd242" />
+  <link rel="stylesheet" href="style.css?v=20261121hd243" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -307,31 +307,65 @@
             </button>
           </div>
 
-          <!-- Center Open-Lobby Brawl Stars Character Showcase -->
+          <!-- Center Open-Lobby Brawl Stars Character Showcase (Solo OR 2v2 Running Partner Side-by-Side!) -->
           <div id="home-hero-stage" class="bs-home-stage tier-raincoat">
             <div class="bs-spotlight"></div>
 
-            <!-- Overhead Brawl Power & Nameplate -->
-            <div class="bs-overhead">
-              <div class="bs-overhead-pills">
-                <span id="home-char-lv-badge" class="bs-power-tag">방수 우비</span>
-                <span id="home-char-tier" class="bs-tier-tag">장마 특화</span>
-              </div>
-              <div id="home-char-name" class="bs-hero-name">우비 소년</div>
-            </div>
+            <div class="bs-stage-duo-row">
+              <div class="bs-stage-me-slot">
+                <button id="home-me-chat-bubble" class="comp-partner-bubble comp-me-bubble hidden" type="button" title="채팅 열기"></button>
 
-            <!-- Standing Hero on Glowing 3D Circular Pedestal -->
-            <div class="bs-podium-row">
-              <button id="btn-home-char-info" class="bs-podium-btn" type="button" title="캐릭터 능력 및 스킨 보기">
-                <img id="home-hero-aura" src="" alt="" class="bs-hero-aura hidden" aria-hidden="true" />
-                <img id="home-hero-img" src="assets/chars/yellow_run_0.png?v=20261121hd192" alt="선택 캐릭터" class="bs-hero-img running-hero" />
-                <span class="bs-run-dust d1" aria-hidden="true"></span>
-                <span class="bs-run-dust d2" aria-hidden="true"></span>
-                <span class="bs-run-dust d3" aria-hidden="true"></span>
-                <div class="bs-podium-ring">
-                  <div class="bs-podium-inner"></div>
+                <!-- Overhead Brawl Power & Nameplate -->
+                <div class="bs-overhead">
+                  <div class="bs-overhead-pills">
+                    <span id="home-char-lv-badge" class="bs-power-tag">방수 우비</span>
+                    <span id="home-char-tier" class="bs-tier-tag">장마 특화</span>
+                  </div>
+                  <div id="home-char-name" class="bs-hero-name">우비 소년</div>
                 </div>
-              </button>
+
+                <!-- Standing Hero on Moving Grass -->
+                <div class="bs-podium-row">
+                  <button id="btn-home-char-info" class="bs-podium-btn" type="button" title="캐릭터 능력 및 스킨 보기">
+                    <img id="home-hero-aura" src="" alt="" class="bs-hero-aura hidden" aria-hidden="true" />
+                    <img id="home-hero-img" src="assets/chars/yellow_run_0.png?v=20261121hd192" alt="선택 캐릭터" class="bs-hero-img running-hero" />
+                    <span class="bs-run-dust d1" aria-hidden="true"></span>
+                    <span class="bs-run-dust d2" aria-hidden="true"></span>
+                    <span class="bs-run-dust d3" aria-hidden="true"></span>
+                    <div class="bs-podium-ring">
+                      <div class="bs-podium-inner"></div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 2v2 Friend Partner Slot right beside my runner on Home Competitive 2v2! -->
+              <div id="home-partner-slot" class="home-partner-slot hidden" aria-live="polite">
+                <div id="home-partner-empty" class="home-partner-empty">
+                  <span class="comp-partner-kicker">2대2 팀원</span>
+                  <button id="btn-home-stage-invite" class="comp-partner-plus-btn home-partner-plus-btn" type="button" aria-label="2대2 친구 초대">
+                    <svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">
+                      <path d="M18 6v24M6 18h24" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <span class="comp-partner-invite-lbl">친구 초대</span>
+                </div>
+
+                <div id="home-partner-filled" class="home-partner-filled hidden">
+                  <button id="home-partner-chat-bubble" class="comp-partner-bubble hidden" type="button" title="채팅 열기"></button>
+                  <div class="comp-partner-overhead home-partner-overhead">
+                    <span id="home-partner-status-pill" class="comp-partner-status-pill">2대2 팀원</span>
+                    <div id="home-partner-name" class="comp-partner-name">팀원</div>
+                  </div>
+                  <div class="home-partner-hero-wrap">
+                    <img id="home-partner-hero-aura" src="" alt="" class="bs-hero-aura home-partner-aura hidden" aria-hidden="true" />
+                    <img id="home-partner-hero-img" src="assets/chars/yellow_run_0.png?v=20261121hd192" alt="팀원 캐릭터" class="home-partner-hero-img running-hero" />
+                    <span class="bs-run-dust d1" aria-hidden="true"></span>
+                    <span class="bs-run-dust d2" aria-hidden="true"></span>
+                    <div class="home-partner-shadow" aria-hidden="true"></div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -2894,16 +2928,16 @@
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
-  <script src="js/renderer.js?v=20261121hd242"></script>
-  <script src="js/game.js?v=20261121hd242"></script>
+  <script src="js/renderer.js?v=20261121hd243"></script>
+  <script src="js/game.js?v=20261121hd243"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd242') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd242');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd243') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd243');
         } catch {}
         swReloading = true;
         location.reload();
