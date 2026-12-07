@@ -4,6 +4,7 @@
 
 :root {
   --font-ui: 'BithumbGothic', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-body: 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --cr-blue-1: #1f7cc2;
   --cr-blue-2: #1766a6;
   --cr-dark: #142238;
@@ -41250,6 +41251,190 @@ body.is-pc-client .ctrl-key-badge {
 .krr-card-name {
   padding-top: 1px;
   padding-bottom: 1px;
+}
+
+/* ==========================================================================
+   IOS AUTO TEXT-INFLATION GUARD & CRISP PROBABILITY MODAL TYPOGRAPHY (v20261121hd224)
+   ========================================================================== */
+html,
+body {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+#prob-overlay {
+  padding:
+    max(8px, env(safe-area-inset-top, 0px))
+    max(12px, env(safe-area-inset-right, 0px))
+    max(8px, env(safe-area-inset-bottom, 0px))
+    max(12px, env(safe-area-inset-left, 0px)) !important;
+}
+
+#prob-overlay .prob-modal {
+  width: min(600px, 100%) !important;
+  max-width: 100% !important;
+  max-height: 92dvh !important;
+}
+
+/* Keep game font ONLY on the top header bar; use thin, crisp sans-serif body font for all tables & rules */
+#prob-overlay .prob-body {
+  font-family: var(--font-body) !important;
+  font-weight: 400 !important;
+  -webkit-text-size-adjust: 100% !important;
+  text-size-adjust: 100% !important;
+  padding: 12px 14px 14px !important;
+  gap: 12px !important;
+  letter-spacing: -0.01em;
+}
+
+#prob-overlay .prob-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#prob-overlay .prob-section h4 {
+  font-family: var(--font-body) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  margin: 0 !important;
+  padding-left: 8px !important;
+  border-left: 3px solid #4cc9ff;
+  color: #ffe27a !important;
+  text-shadow: none !important;
+  letter-spacing: -0.01em;
+}
+
+#prob-overlay .prob-table {
+  font-family: var(--font-body) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35 !important;
+  background: rgba(11, 22, 48, 0.86) !important;
+  border: 1px solid rgba(130, 184, 255, 0.24);
+  border-radius: 9px !important;
+  table-layout: fixed;
+}
+
+#prob-overlay .prob-table thead th {
+  font-weight: 700 !important;
+  font-size: 11.5px !important;
+  padding: 6px 5px !important;
+  background: rgba(24, 48, 92, 0.92) !important;
+  color: #ffe480 !important;
+  border-bottom: 1px solid rgba(130, 184, 255, 0.28) !important;
+  word-break: keep-all;
+}
+
+#prob-overlay .prob-table tbody td {
+  font-weight: 500 !important;
+  padding: 6px 5px !important;
+  color: #e8f2ff;
+  border-bottom: 1px solid rgba(130, 184, 255, 0.14) !important;
+  word-break: keep-all;
+}
+
+#prob-overlay .prob-table tbody td:first-child {
+  font-weight: 600 !important;
+}
+
+#prob-overlay .prob-table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+#prob-overlay .prob-table .ui-ico,
+#prob-overlay .prob-rules .ui-ico {
+  width: 13px !important;
+  height: 13px !important;
+  vertical-align: -2px;
+}
+
+#prob-overlay .prob-rules {
+  font-family: var(--font-body) !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1.56 !important;
+  color: #cfe0f5 !important;
+  margin: 2px 0 0 !important;
+  padding: 8px 12px 8px 24px !important;
+  border-radius: 9px;
+  background: rgba(8, 17, 40, 0.56);
+  border: 1px solid rgba(130, 184, 255, 0.18);
+  word-break: keep-all;
+}
+
+#prob-overlay .prob-rules li {
+  margin-bottom: 4px;
+}
+
+#prob-overlay .prob-rules li:last-child {
+  margin-bottom: 0;
+}
+
+#prob-overlay .prob-rules strong {
+  font-weight: 600 !important;
+  color: #ffffff !important;
+}
+
+/* Mobile Portrait & Landscape Compact Legibility */
+@media (max-width: 860px), (max-height: 480px) {
+  #prob-overlay .prob-modal {
+    width: min(620px, 100%) !important;
+    max-height: 94dvh !important;
+  }
+  #prob-overlay .settings-bar-title {
+    font-size: 14px !important;
+  }
+  #prob-overlay .prob-body {
+    padding: 9px 10px 12px !important;
+    gap: 9px !important;
+  }
+  #prob-overlay .prob-section h4 {
+    font-size: 11.5px !important;
+    padding-left: 7px !important;
+  }
+  #prob-overlay .prob-table {
+    font-size: 10.5px !important;
+  }
+  #prob-overlay .prob-table thead th {
+    font-size: 10px !important;
+    padding: 5px 3px !important;
+  }
+  #prob-overlay .prob-table tbody td {
+    font-size: 10.5px !important;
+    padding: 5px 3px !important;
+  }
+  #prob-overlay .prob-table .ui-ico,
+  #prob-overlay .prob-rules .ui-ico {
+    width: 11px !important;
+    height: 11px !important;
+  }
+  #prob-overlay .prob-rules {
+    font-size: 10.5px !important;
+    line-height: 1.48 !important;
+    padding: 7px 10px 7px 20px !important;
+  }
+  #prob-overlay .prob-rules li {
+    margin-bottom: 3px;
+  }
+}
+
+@media (max-width: 440px) {
+  #prob-overlay .prob-table,
+  #prob-overlay .prob-table tbody td {
+    font-size: 9.5px !important;
+    padding: 4.5px 2px !important;
+  }
+  #prob-overlay .prob-table thead th {
+    font-size: 9px !important;
+    padding: 4.5px 2px !important;
+  }
+  #prob-overlay .prob-rules {
+    font-size: 10px !important;
+    line-height: 1.45 !important;
+  }
 }
 
 
