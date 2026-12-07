@@ -15,10 +15,12 @@ window.UIIcons = (function () {
     chest:    { src: 'assets/icons/ico_chest.png?v=20261121hd151',    alt: '상자',   fallback: '상자', prebuilt: true },
     skip:     { src: 'assets/icons/ico_skip.svg?v=20261121hd88',      alt: '건너뛰기', fallback: '>>', prebuilt: true },
     check:    { src: 'assets/icons/ico_check.svg?v=20261121hd88',     alt: '완료',   fallback: 'OK', prebuilt: true },
-    m_play:   { src: 'assets/icons/ico_mission_play.svg?v=20261121hd88',  alt: '플레이', fallback: 'P', prebuilt: true },
-    m_dist:   { src: 'assets/icons/ico_mission_dist.svg?v=20261121hd88',  alt: '거리',   fallback: 'M', prebuilt: true },
-    m_jump:   { src: 'assets/icons/ico_mission_jump.svg?v=20261121hd88',  alt: '점프',   fallback: 'J', prebuilt: true },
-    m_dodge:  { src: 'assets/icons/ico_mission_dodge.svg?v=20261121hd88', alt: '회피',   fallback: 'D', prebuilt: true }
+    m_play:   { src: 'assets/icons/ico_quest_run.png?v=20261121hd221',    alt: '생존 도전', fallback: 'P', prebuilt: true },
+    m_dist:   { src: 'assets/icons/ico_quest_dist.png?v=20261121hd221',   alt: '달리기',   fallback: 'M', prebuilt: true },
+    m_jump:   { src: 'assets/icons/ico_quest_jump.png?v=20261121hd221',   alt: '점프',     fallback: 'J', prebuilt: true },
+    m_dodge:  { src: 'assets/icons/ico_quest_dodge.png?v=20261121hd221',  alt: '회피',     fallback: 'D', prebuilt: true },
+    m_fever:  { src: 'assets/icons/ico_quest_fever.png?v=20261121hd221',  alt: '피버',     fallback: 'F', prebuilt: true },
+    m_streak: { src: 'assets/icons/ico_quest_streak.png?v=20261121hd221', alt: '출석',     fallback: 'S', prebuilt: true }
   };
 
   const EMOJI_TO_KEY = {

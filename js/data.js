@@ -325,7 +325,7 @@ window.RUN_DATA = (function () {
 
   // 주간 퀘스트 (매주 월요일 초기화 · 일주일 도전 고난도 미션 · 완료 시 다이아 상자 1개!)
   const WEEKLY_MISSIONS = [
-    { id: 'weekly_consec3', metric: 'consecDays', title: '3일 연속 출석하기', icon: '', iconKey: 'check', target: 3, unit: '일', rewardChest: 'diamond' },
+    { id: 'weekly_consec3', metric: 'consecDays', title: '3일 연속 출석하기', icon: '', iconKey: 'm_streak', target: 3, unit: '일', rewardChest: 'diamond' },
     { id: 'weekly_dist', metric: 'dist', title: '누적 25,000m 달리기', icon: '', iconKey: 'm_dist', target: 25000, unit: 'm', rewardChest: 'diamond' },
     { id: 'weekly_runs', metric: 'runs', title: '생존 도전 25회 플레이', icon: '', iconKey: 'm_play', target: 25, unit: '회', rewardChest: 'diamond' },
     { id: 'weekly_dodges', metric: 'dodges', title: '장애물 450회 회피', icon: '', iconKey: 'm_dodge', target: 450, unit: '회', rewardChest: 'diamond' },
@@ -590,7 +590,7 @@ window.RUN_DATA = (function () {
     { id: 'ach_coins_10k',      tier: 'normal',  icon: '', iconKey: 'crown',    title: '황금 재벌 I',         desc: '누적 코인 10,000개 수집',                        metric: 'totalCoinsEver',        target: 10000,   rewardGems: 30 },
     { id: 'ach_comp_wins_30',   tier: 'hard',    icon: '', iconKey: 'trophy',   title: '경쟁전 승부사',       desc: '경쟁전 누적 30승 달성',                          metric: 'compWins',              target: 30,      rewardGems: 40 },
     { id: 'ach_comp_wins_150',  tier: 'extreme', icon: '', iconKey: 'trophy',   title: '트로피 정복자 I',     desc: '경쟁전 누적 150승 달성',                         metric: 'compWins',              target: 150,     rewardGems: 100 },
-    { id: 'ach_att_30',         tier: 'hard',    icon: '', iconKey: 'check',    title: '개근의 전설 I',       desc: '누적 30일 출석 달성',                            metric: 'totalAttendanceDays',   target: 30,      rewardGems: 50 },
+    { id: 'ach_att_30',         tier: 'hard',    icon: '', iconKey: 'm_streak', title: '개근의 전설 I',       desc: '누적 30일 출석 달성',                            metric: 'totalAttendanceDays',   target: 30,      rewardGems: 50 },
     { id: 'ach_chars_all',      tier: 'hard',    icon: '', iconKey: 'crown',    title: 'K-날씨 컬렉터',       desc: '캐릭터 7종 이상 수집',                           metric: 'unlockedCount',         target: 7,       rewardGems: 75 },
     { id: 'ach_skins_15',       tier: 'hard',    icon: '', iconKey: 'crown',    title: 'K-패셔니스타',        desc: '스킨 15종 이상 수집',                            metric: 'unlockedSkinCount',     target: 15,      rewardGems: 70 },
 
@@ -628,12 +628,12 @@ window.RUN_DATA = (function () {
     { id: 'ach_covid_250',      tier: 'extreme', icon: '', iconKey: 'mask',     title: '방역 수호자 II',      desc: '코로나 바이러스 누적 250회 차단 또는 격파',      metric: 'totalCovidBlocksEver',  target: 250,     rewardGems: 120 },
     { id: 'ach_hail_100',       tier: 'hard',    icon: '', iconKey: 'umbrella', title: '우박 방패장인 I',     desc: '겨울 우박 누적 100회 방어 또는 격파',            metric: 'totalHailBlocksEver',   target: 100,     rewardGems: 50 },
     { id: 'ach_hail_500',       tier: 'extreme', icon: '', iconKey: 'umbrella', title: '우박 방패장인 II',    desc: '겨울 우박 누적 500회 방어 또는 격파',            metric: 'totalHailBlocksEver',   target: 500,     rewardGems: 135 },
-    { id: 'ach_fever_100',      tier: 'hard',    icon: '', iconKey: 'm_play',   title: '피버 폭주기관차 I',   desc: '피버 모드 누적 100회 발동',                      metric: 'totalFeverEver',        target: 100,     rewardGems: 55 },
-    { id: 'ach_fever_500',      tier: 'extreme', icon: '', iconKey: 'crown',    title: '피버 폭주기관차 II',  desc: '피버 모드 누적 500회 발동',                      metric: 'totalFeverEver',        target: 500,     rewardGems: 150 },
+    { id: 'ach_fever_100',      tier: 'hard',    icon: '', iconKey: 'm_fever',  title: '피버 폭주기관차 I',   desc: '피버 모드 누적 100회 발동',                      metric: 'totalFeverEver',        target: 100,     rewardGems: 55 },
+    { id: 'ach_fever_500',      tier: 'extreme', icon: '', iconKey: 'm_fever',  title: '피버 폭주기관차 II',  desc: '피버 모드 누적 500회 발동',                      metric: 'totalFeverEver',        target: 500,     rewardGems: 150 },
 
     // 6. 파괴 · 점프 · 단일 코인 폭식 (6)
-    { id: 'ach_smash_200',      tier: 'hard',    icon: '', iconKey: 'm_dodge',  title: '장애물 분쇄자 I',     desc: '피버·질주·빙판 슬라이드로 장애물 200개 파괴',    metric: 'totalSmashedEver',      target: 200,     rewardGems: 50 },
-    { id: 'ach_smash_1000',     tier: 'extreme', icon: '', iconKey: 'crown',    title: '장애물 분쇄자 II',    desc: '피버·질주·빙판 슬라이드로 장애물 1,000개 파괴',  metric: 'totalSmashedEver',      target: 1000,    rewardGems: 135 },
+    { id: 'ach_smash_200',      tier: 'hard',    icon: '', iconKey: 'm_fever',  title: '장애물 분쇄자 I',     desc: '피버·질주·빙판 슬라이드로 장애물 200개 파괴',    metric: 'totalSmashedEver',      target: 200,     rewardGems: 50 },
+    { id: 'ach_smash_1000',     tier: 'extreme', icon: '', iconKey: 'm_fever',  title: '장애물 분쇄자 II',    desc: '피버·질주·빙판 슬라이드로 장애물 1,000개 파괴',  metric: 'totalSmashedEver',      target: 1000,    rewardGems: 135 },
     { id: 'ach_jumps_10k',      tier: 'hard',    icon: '', iconKey: 'm_jump',   title: '하늘 도약가 I',       desc: '누적 점프 10,000회 달성',                        metric: 'totalJumpsEver',        target: 10000,   rewardGems: 45 },
     { id: 'ach_jumps_50k',      tier: 'extreme', icon: '', iconKey: 'm_jump',   title: '하늘 도약가 II',      desc: '누적 점프 50,000회 달성',                        metric: 'totalJumpsEver',        target: 50000,   rewardGems: 125 },
     { id: 'ach_single_coins_300', tier: 'hard',  icon: '', iconKey: 'crown',    title: '황금 사냥꾼 I',       desc: '단일 주행 코인 300개 이상 수집',                 metric: 'bestSingleCoins',       target: 300,     rewardGems: 60 },
@@ -662,7 +662,7 @@ window.RUN_DATA = (function () {
     { id: 'ach_mythic_skins_3', tier: 'mythic',  icon: '', iconKey: 'gem',      title: '신화 수집가',         desc: '신화 등급 스킨 3종 전부 수집',                   metric: 'mythicSkinCount',       target: 3,       rewardGems: 260 },
     { id: 'ach_chests_300',     tier: 'hard',    icon: '', iconKey: 'chest',    title: '보물 사냥꾼',         desc: '상자 누적 300개 개봉',                           metric: 'totalChestsOpened',     target: 300,     rewardGems: 95 },
     { id: 'ach_gacha_100',      tier: 'extreme', icon: '', iconKey: 'gem',      title: '소환의 대가',         desc: '스킨 뽑기 누적 100회 도전',                      metric: 'totalGachaPulls',       target: 100,     rewardGems: 110 },
-    { id: 'ach_att_100',        tier: 'mythic',  icon: '', iconKey: 'check',    title: '백일의 약속',         desc: '누적 100일 출석 달성',                           metric: 'totalAttendanceDays',   target: 100,     rewardGems: 200 }
+    { id: 'ach_att_100',        tier: 'mythic',  icon: '', iconKey: 'm_streak', title: '백일의 약속',         desc: '누적 100일 출석 달성',                           metric: 'totalAttendanceDays',   target: 100,     rewardGems: 200 }
   ];
 
   // 스테이지(연도/계절 최초 도달) 마일스톤 보상
@@ -1185,8 +1185,8 @@ window.RUN_DATA = (function () {
   const PASS_GOLD_MISSIONS = [
     { id: 'pg_dist_8000', metric: 'dist', title: '주간 누적 8,000m 질주', iconKey: 'm_dist', target: 8000, unit: 'm', xp: 350, goldOnly: true },
     { id: 'pg_dodges_220', metric: 'dodges', title: '주간 장애물 220회 완벽 회피', iconKey: 'm_dodge', target: 220, unit: '회', xp: 350, goldOnly: true },
-    { id: 'pg_fevers_8', metric: 'fevers', title: '피버 모드 8회 발동', iconKey: 'crown', target: 8, unit: '회', xp: 400, goldOnly: true },
-    { id: 'pg_smashed_25', metric: 'smashed', title: '피버로 장애물 25개 격파', iconKey: 'm_jump', target: 25, unit: '개', xp: 400, goldOnly: true },
+    { id: 'pg_fevers_8', metric: 'fevers', title: '피버 모드 8회 발동', iconKey: 'm_fever', target: 8, unit: '회', xp: 400, goldOnly: true },
+    { id: 'pg_smashed_25', metric: 'smashed', title: '피버로 장애물 25개 격파', iconKey: 'm_fever', target: 25, unit: '개', xp: 400, goldOnly: true },
     { id: 'pg_comp_5', metric: 'compWins', title: '주간 경쟁전 5승 달성', iconKey: 'trophy', target: 5, unit: '승', xp: 450, goldOnly: true },
     { id: 'pg_score_30k', metric: 'bestScoreWeek', title: '단일 최고 점수 30,000점 돌파', iconKey: 'gem', target: 30000, unit: '점', xp: 450, goldOnly: true }
   ];

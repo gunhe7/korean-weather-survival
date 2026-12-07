@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd220" />
+  <link rel="stylesheet" href="style.css?v=20261121hd221" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -362,9 +362,12 @@
       </section>
 
       <!-- 4. BRAWL STARS STYLE QUESTS, VAULT & ACHIEVEMENTS TAB -->
-      <section id="view-missions" class="tab-view">
-        <div class="bs-quest-header">
-          <div class="bs-quest-tabs" role="tablist" aria-label="퀘스트 분류">
+      <section id="view-missions" class="tab-view bsq-view">
+        <div class="bs-quest-header bsq-toolbar">
+          <div class="bs-quest-tabs bsq-tabs" role="tablist" aria-label="퀘스트 분류">
+            <span class="bsq-clip-ico" aria-hidden="true">
+              <svg viewBox="0 0 28 32" width="22" height="25"><rect x="3" y="5" width="22" height="24" rx="4" fill="#ffffff" stroke="#070e24" stroke-width="2.6"/><rect x="8.5" y="1.5" width="11" height="6" rx="2.5" fill="#e2ebff" stroke="#070e24" stroke-width="2.4"/><path d="M9 17.5l3.6 3.6 6.8-7.4" fill="none" stroke="#0b1838" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
             <button class="bs-qtab active daily" data-qtab="daily" type="button">일일 <span class="qtab-sub">골드상자</span><span id="qdot-daily" class="sub-notify-dot hidden" aria-hidden="true"></span></button>
             <button class="bs-qtab weekly" data-qtab="weekly" type="button">주간 <span class="qtab-sub">다이아상자</span><span id="qdot-weekly" class="sub-notify-dot hidden" aria-hidden="true"></span></button>
             <button class="bs-qtab ach" data-qtab="ach" type="button">업적<span id="qdot-ach" class="sub-notify-dot hidden" aria-hidden="true"></span></button>
@@ -375,12 +378,12 @@
         </div>
 
         <!-- Reset Timer Banner -->
-        <div class="bs-pity-bar">
+        <div class="bs-pity-bar bsq-status-strip">
           <span id="quest-reset-label" class="pity-chip timer">매일 초기화</span>
         </div>
 
         <!-- Brawl Stars Quest Cards Grid -->
-        <div id="bs-quest-grid" class="bs-quest-grid"></div>
+        <div id="bs-quest-grid" class="bs-quest-grid bsq-board"></div>
       </section>
 
       <!-- 5. ONLINE REAL-TIME 3-MODE RANKING TAB (경쟁전 트로피 / 일반모드 주간 / 오늘의 날씨 일간) -->
@@ -2059,18 +2062,6 @@
           <!-- Floating Left Hero Pedestal (No Clunky Stacked Boxes!) -->
           <aside class="sp-v3-hero-dock">
             <button id="btn-sp-rail-preview" class="sp-v3-hero-stage" type="button" aria-label="신화 스킨 얼음황제 미리보기">
-              <span class="sp-v3-star-crest" aria-hidden="true">
-                <svg viewBox="0 0 180 180" width="100%" height="100%">
-                  <defs>
-                    <linearGradient id="spGoldStarGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#fff48f"/>
-                      <stop offset="48%" stop-color="#ffc928"/>
-                      <stop offset="100%" stop-color="#d97a00"/>
-                    </linearGradient>
-                  </defs>
-                  <path d="M90 10 L114 58 L168 66 L129 104 L138 158 L90 132 L42 158 L51 104 L12 66 L66 58 Z" fill="url(#spGoldStarGrad)" stroke="#3b1600" stroke-width="6" stroke-linejoin="round"/>
-                </svg>
-              </span>
               <span class="sp-v3-hero-ring" aria-hidden="true"></span>
               <img id="sp-rail-hero-aura" src="assets/chars/ice_emperor_aura_0.png?v=20261121hd196" alt="" class="sp-v3-hero-aura" draggable="false" />
               <img id="sp-rail-hero-sprite" src="assets/chars/ice_emperor_run_0.png?v=20261121hd196" alt="신화 스킨 얼음황제" class="sp-v3-hero-sprite" draggable="false" />
@@ -2086,38 +2077,41 @@
           <div id="sp-track" class="sp-track sp-v3-track"></div>
         </div>
 
-        <!-- TAB 2: SLEEK MISSIONS PANE -->
-        <div id="sp-missions-pane" class="sp-missions-pane sp-v3-missions hidden">
-          <div class="sp-missions-toolbar">
-            <div class="sp-mission-subtabs" role="tablist" aria-label="시즌 패스 미션 분류">
+        <!-- TAB 2: BRAWL STARS STYLE QUESTS PANE -->
+        <div id="sp-missions-pane" class="sp-missions-pane sp-v3-missions bsq-view hidden">
+          <div class="sp-missions-toolbar bsq-toolbar">
+            <div class="sp-mission-subtabs bsq-tabs" role="tablist" aria-label="시즌 패스 미션 분류">
+              <span class="bsq-clip-ico" aria-hidden="true">
+                <svg viewBox="0 0 28 32" width="22" height="25"><rect x="3" y="5" width="22" height="24" rx="4" fill="#ffffff" stroke="#070e24" stroke-width="2.6"/><rect x="8.5" y="1.5" width="11" height="6" rx="2.5" fill="#e2ebff" stroke="#070e24" stroke-width="2.4"/><path d="M9 17.5l3.6 3.6 6.8-7.4" fill="none" stroke="#0b1838" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
               <button id="btn-sp-msub-daily" class="sp-msub-btn active" type="button" role="tab" aria-selected="true">
-                <span>일일 미션</span>
+                <span>일일 퀘스트</span>
                 <span id="sp-msub-dot-daily" class="sp-tab-dot hidden" aria-hidden="true">0</span>
               </button>
               <button id="btn-sp-msub-weekly" class="sp-msub-btn" type="button" role="tab" aria-selected="false">
-                <span>주간 미션</span>
+                <span>주간 퀘스트</span>
                 <span id="sp-msub-dot-weekly" class="sp-tab-dot hidden" aria-hidden="true">0</span>
               </button>
               <button id="btn-sp-msub-gold" class="sp-msub-btn gold" type="button" role="tab" aria-selected="false">
                 <img src="assets/icons/ico_crown.svg?v=20261121hd156" alt="" class="sp-msub-ico" />
-                <span>골드 전용</span>
+                <span>골드 패스 전용</span>
                 <span id="sp-msub-dot-gold" class="sp-tab-dot hidden" aria-hidden="true">0</span>
               </button>
             </div>
-            <button id="btn-sp-mission-claim-all" class="sp-mission-claim-all hidden" type="button">모두 받기</button>
+            <button id="btn-sp-mission-claim-all" class="sp-mission-claim-all bsq-gold-cta hidden" type="button">모두 받기</button>
           </div>
-          <div id="sp-missions-banner" class="sp-missions-banner">매일 00시 초기화 · 미션 완료 후 버튼을 눌러 패스 XP를 획득하세요. (80티어 완료 후 500 XP마다 다이아 상자 지급)</div>
+          <div id="sp-missions-banner" class="sp-missions-banner bsq-status-strip">매일 00시 초기화 · 미션 완료 후 카드를 눌러 패스 XP를 획득하세요.</div>
           <div id="sp-gold-mission-upsell" class="sp-gold-upsell hidden">
             <div class="sp-gold-upsell-copy">
               <img src="assets/icons/ico_crown.svg?v=20261121hd156" alt="" class="sp-gold-upsell-ico" />
               <div class="sp-gold-upsell-txt">
-                <strong id="sp-gold-upsell-title">골드 패스 전용 주간 미션</strong>
+                <strong id="sp-gold-upsell-title">골드 패스 전용 주간 퀘스트</strong>
                 <span id="sp-gold-upsell-sub">진행도는 지금도 누적되며, 골드 패스 활성화 시 주간 최대 +2,400 XP를 즉시 수령할 수 있습니다.</span>
               </div>
             </div>
             <button id="btn-sp-gold-upsell-buy" class="sp-gold-upsell-btn" type="button">골드 패스 활성화</button>
           </div>
-          <div id="sp-missions-list" class="sp-missions-list"></div>
+          <div id="sp-missions-list" class="sp-missions-list bsq-board"></div>
         </div>
 
         <!-- TAB 3: FULL-BLEED CINEMATIC MYTHIC SKIN SHOWCASE -->
@@ -2751,23 +2745,23 @@
   <!-- Official Firebase Auth SDK (Google Real OAuth) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="js/data.js?v=20261121hd211"></script>
-  <script src="js/ui-icons.js?v=20261121hd168"></script>
+  <script src="js/data.js?v=20261121hd221"></script>
+  <script src="js/ui-icons.js?v=20261121hd221"></script>
   <script src="js/weather-live.js?v=20261121hd175"></script>
   <script src="js/audio.js?v=20261121hd186"></script>
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd206"></script>
-  <script src="js/game.js?v=20261121hd220"></script>
+  <script src="js/game.js?v=20261121hd221"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd220') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd220');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd221') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd221');
         } catch {}
         swReloading = true;
         location.reload();
