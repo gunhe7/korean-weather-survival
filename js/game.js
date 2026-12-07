@@ -15072,6 +15072,9 @@
             SFX.click();
             currentShopSubtab = 'gems';
             renderShopList();
+            if (el.shopItemsList) el.shopItemsList.scrollTop = 0;
+            if (el.tabContainer) el.tabContainer.scrollTop = 0;
+            setDynamicDockCollapsed(false);
           }
         });
       });
@@ -15195,6 +15198,9 @@
             SFX.click();
             currentShopSubtab = 'gems';
             renderShopList();
+            if (el.shopItemsList) el.shopItemsList.scrollTop = 0;
+            if (el.tabContainer) el.tabContainer.scrollTop = 0;
+            setDynamicDockCollapsed(false);
             showToast('보석이 부족합니다! 보석 상점에서 충전할 수 있어요.');
             return;
           }
@@ -15292,6 +15298,9 @@
           SFX.error();
           currentShopSubtab = 'gems';
           renderShopList();
+          if (el.shopItemsList) el.shopItemsList.scrollTop = 0;
+          if (el.tabContainer) el.tabContainer.scrollTop = 0;
+          setDynamicDockCollapsed(false);
           showToast('보석이 부족합니다! 보석 상점에서 충전할 수 있어요.');
           return;
         }
@@ -15352,6 +15361,9 @@
     if (el.tabContainer) {
       el.tabContainer.scrollTop = 0;
       lastTabScrollTop = 0;
+    }
+    if (tab === 'shop' && el.shopItemsList) {
+      el.shopItemsList.scrollTop = 0;
     }
     setDynamicDockCollapsed(false);
     if (tab !== 'rank') stopRankPodiumFx();
@@ -18877,6 +18889,9 @@
         SFX.click();
         currentShopSubtab = btn.dataset.shoptab;
         renderShopList();
+        if (el.shopItemsList) el.shopItemsList.scrollTop = 0;
+        if (el.tabContainer) el.tabContainer.scrollTop = 0;
+        setDynamicDockCollapsed(false);
       });
     });
 

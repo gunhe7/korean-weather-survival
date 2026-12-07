@@ -41862,6 +41862,336 @@ button.hidden {
   display: none !important;
 }
 
+/* ==========================================================================
+   MOBILE SHOP TOPBAR PINNING & NICKNAME TICKET CLIPPING FIX (v20261121hd227)
+   1. Locks #view-shop top category bar so tabs & 확률 button never clip at top.
+   2. Fixes #view-shop .bs-offer-stage specificity clash slicing nick-ticket-art.
+   3. Unifies #view-shop tabs & buy buttons with Brawl glossy skewed system.
+   ========================================================================== */
+
+/* 1. Pin Shop Category Bar & Scroll Only #shop-items-list (.bs-shop-stage) */
+#view-shop.bs-shop-view.active {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding: 4px 10px 0 !important;
+  gap: 0 !important;
+}
+
+#view-shop .bs-shop-topbar {
+  flex: 0 0 auto !important;
+  position: relative;
+  z-index: 5;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin: 0 0 6px !important;
+  padding: 2px 2px 0 !important;
+  overflow: visible !important;
+}
+
+#view-shop .bs-shop-tabs {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow-x: auto !important;
+  scrollbar-width: none;
+  padding: 3px 6px 6px !important;
+}
+
+#view-shop .bs-shop-stage {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 2px 76px !important;
+  gap: 10px;
+}
+
+#view-shop .bs-shop-stage::-webkit-scrollbar {
+  width: 5px;
+}
+
+#view-shop .bs-shop-stage::-webkit-scrollbar-track {
+  background: rgba(6, 14, 30, 0.28);
+  border-radius: 999px;
+}
+
+#view-shop .bs-shop-stage::-webkit-scrollbar-thumb {
+  background: rgba(114, 178, 255, 0.45);
+  border-radius: 999px;
+}
+
+/* 2. High-Specificity Unified Brawl Glossy Skewed Shop Tabs & Buy Buttons */
+#view-shop .bs-shop-tab,
+#view-shop #btn-shop-prob.bs-prob-btn {
+  border-radius: 7px !important;
+  border: 2.4px solid #070e24 !important;
+  background: linear-gradient(180deg, #273e82 0%, #162559 100%) !important;
+  color: #d6e8ff !important;
+  text-shadow: 0 1.4px 0 #070e24 !important;
+  transform: skewX(-6deg) !important;
+  box-shadow:
+    0 3px 0 #070e24,
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.24) !important;
+  transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+#view-shop #btn-shop-prob.bs-prob-btn {
+  color: #ffe866 !important;
+}
+
+#view-shop .bs-shop-tab .bs-stab-in,
+#view-shop #btn-shop-prob.bs-prob-btn .bs-stab-in {
+  transform: skewX(6deg) !important;
+}
+
+#view-shop .bs-shop-tab:active:not(:disabled),
+#view-shop #btn-shop-prob.bs-prob-btn:active:not(:disabled) {
+  transform: skewX(-6deg) translateY(2px) !important;
+  box-shadow: 0 1px 0 #070e24 !important;
+}
+
+#view-shop .bs-shop-tab.active,
+#view-shop .bs-shop-tab.chests-tab.active,
+#view-shop .bs-shop-tab.gems-tab.active,
+#view-shop .bs-shop-tab.items-tab.active {
+  background: linear-gradient(180deg, #35bcff 0%, #1582f2 60%, #0d61cc 100%) !important;
+  color: #ffffff !important;
+  border-color: #070e24 !important;
+  text-shadow: 0 1.5px 0 #071430 !important;
+  box-shadow:
+    0 3px 0 #070e24,
+    0 0 12px rgba(48, 184, 255, 0.36),
+    inset 0 2px 0 rgba(255, 255, 255, 0.58) !important;
+}
+
+#view-shop .bs-shop-tab.gold-tab.active {
+  background: linear-gradient(180deg, #fff159 0%, #ffb40a 60%, #de7f00 100%) !important;
+  color: #291100 !important;
+  border-color: #070e24 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.58) !important;
+  box-shadow:
+    0 3px 0 #070e24,
+    0 0 12px rgba(255, 204, 42, 0.36),
+    inset 0 2px 0 rgba(255, 255, 255, 0.75) !important;
+}
+
+#view-shop .bs-shop-tab.gacha-tab.active {
+  background: linear-gradient(180deg, #b866ff 0%, #7d2ce6 60%, #5818b0 100%) !important;
+  color: #ffffff !important;
+  border-color: #070e24 !important;
+  text-shadow: 0 1.5px 0 #1f0545 !important;
+  box-shadow:
+    0 3px 0 #070e24,
+    0 0 12px rgba(176, 92, 255, 0.38),
+    inset 0 2px 0 rgba(255, 255, 255, 0.5) !important;
+}
+
+#view-shop .bs-offer-foot {
+  padding: 0 9px;
+}
+
+#view-shop .bs-buy-btn {
+  border-radius: 7px !important;
+  border: 2.4px solid #070e24 !important;
+  transform: skewX(-6deg) !important;
+  box-shadow:
+    0 3px 0 #070e24,
+    inset 0 2px 0 rgba(255, 255, 255, 0.52) !important;
+  transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+#view-shop .bs-buy-btn:active:not(:disabled) {
+  transform: skewX(-6deg) translateY(2px) !important;
+  box-shadow: 0 1px 0 #070e24 !important;
+}
+
+#view-shop .bs-buy-btn.gold {
+  background: linear-gradient(180deg, #fff159 0%, #ffb40a 60%, #de7f00 100%) !important;
+  color: #291100 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.58) !important;
+}
+
+#view-shop .bs-buy-btn.gem {
+  background: linear-gradient(180deg, #35bcff 0%, #1582f2 60%, #0d61cc 100%) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1.5px 0 #071430 !important;
+}
+
+#view-shop .bs-buy-btn.cash {
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 60%, #117a37 100%) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1.5px 0 #052e16 !important;
+}
+
+#view-shop .bs-buy-btn.done,
+#view-shop .bs-buy-btn:disabled {
+  background: linear-gradient(180deg, #253459 0%, #17213d 100%) !important;
+  color: #8aa2cc !important;
+  text-shadow: 0 1px 0 #070e24 !important;
+  box-shadow: 0 2.5px 0 #070e24, inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  opacity: 0.72;
+}
+
+/* 3. Fix Nickname Change Ticket Artwork & Offer Stage Clipping (All Viewports!) */
+#view-shop .bs-shop-grid.items-showcase {
+  grid-template-columns: minmax(0, 390px);
+  justify-content: center;
+  padding: 4px 4px;
+}
+
+#view-shop .bs-offer-stage.nick-ticket-stage {
+  height: 136px !important;
+  padding: 8px 0 !important;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#view-shop .bs-offer-img.nick-ticket-art {
+  width: auto !important;
+  height: auto !important;
+  max-width: 176px !important;
+  max-height: 112px !important;
+  object-fit: contain !important;
+}
+
+/* Mobile Landscape (iPhone / Galaxy <= 480px height): Zero Clipping on Tabs & Ticket Card */
+@media (max-height: 480px) {
+  #view-shop.bs-shop-view.active {
+    padding: 2px 8px 0 !important;
+  }
+
+  #view-shop .bs-shop-topbar {
+    margin-bottom: 4px !important;
+    padding: 1px 2px 0 !important;
+  }
+
+  #view-shop .bs-shop-tabs {
+    gap: 5px !important;
+    padding: 2px 5px 5px !important;
+  }
+
+  #view-shop .bs-shop-tab {
+    padding: 4.5px 10px !important;
+    font-size: 11.5px !important;
+  }
+
+  #view-shop #btn-shop-prob.bs-prob-btn {
+    padding: 4.5px 10px !important;
+    font-size: 11.5px !important;
+  }
+
+  #view-shop .bs-shop-stage {
+    padding: 1px 2px 68px !important;
+    gap: 6px !important;
+  }
+
+  #view-shop .bs-shop-section {
+    gap: 6px !important;
+  }
+
+  #view-shop .bs-shop-sec-head {
+    padding: 4px 10px !important;
+  }
+
+  #view-shop .bs-shop-sec-title {
+    font-size: 12.5px !important;
+  }
+
+  #view-shop .bs-shop-sec-sub {
+    font-size: 9.5px !important;
+    padding: 1.5px 7px !important;
+  }
+
+  /* Prevent Chest / Scaled Gold Coin Clipping */
+  #view-shop .bs-offer-stage {
+    height: 62px !important;
+    padding: 3px 0 !important;
+  }
+
+  #view-shop .bs-offer-img {
+    max-height: 46px !important;
+  }
+
+  /* Nickname Change Ticket: Full Unclipped Ticket + Fits Comfortably on 390px Landscape! */
+  #view-shop .bs-shop-grid.items-showcase {
+    grid-template-columns: minmax(0, 360px) !important;
+    padding: 2px 4px !important;
+  }
+
+  #view-shop .bs-offer-card.nick-ticket-card {
+    padding: 0 0 6px !important;
+  }
+
+  #view-shop .bs-offer-card.nick-ticket-card .bs-offer-ribbon {
+    padding: 3px 6px !important;
+    font-size: 10px !important;
+  }
+
+  #view-shop .bs-offer-stage.nick-ticket-stage {
+    height: 86px !important;
+    padding: 4px 0 !important;
+  }
+
+  #view-shop .bs-offer-img.nick-ticket-art {
+    width: auto !important;
+    height: auto !important;
+    max-width: 126px !important;
+    max-height: 70px !important;
+  }
+
+  #view-shop .bs-offer-card.nick-ticket-card .bs-offer-bigval {
+    font-size: 14px !important;
+    line-height: 1.15 !important;
+  }
+
+  #view-shop .bs-offer-card.nick-ticket-card .bs-offer-sub {
+    font-size: 9.5px !important;
+    padding: 2px 6px !important;
+    margin: 2px 0 4px !important;
+    min-height: 18px !important;
+  }
+
+  #view-shop .bs-offer-card.nick-ticket-card .bs-buy-btn {
+    padding: 4.5px 8px !important;
+    font-size: 11.5px !important;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 520px) {
+  #view-shop .bs-shop-grid.items-showcase {
+    grid-template-columns: minmax(0, 350px) !important;
+  }
+
+  #view-shop .bs-offer-stage.nick-ticket-stage {
+    height: 118px !important;
+    padding: 6px 0 !important;
+  }
+
+  #view-shop .bs-offer-img.nick-ticket-art {
+    width: auto !important;
+    height: auto !important;
+    max-width: 160px !important;
+    max-height: 98px !important;
+  }
+}
+
+@media (min-width: 740px) and (min-height: 620px) {
+  #view-shop .bs-shop-stage {
+    padding-bottom: 114px !important;
+  }
+}
+
 
 
 
