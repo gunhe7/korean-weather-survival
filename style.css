@@ -43078,7 +43078,7 @@ button.hidden {
 
 /* ==========================================================================
    LIVE 60FPS MULTI-LAYER PARALLAX LOBBY WORLDS (HOME & COMPETITIVE)
-   + PIXEL-LOCKED FOOT GROUNDING + APPLE FLUID LAUNCH TRANSITIONS (v20261121hd238)
+   + ENLARGED HERO + PIXEL-LOCKED SEAMLESS CAMERA MORPH (v20261121hd239)
    ========================================================================== */
 
 /* Crisp grounded running stride (eliminates mid-air floating bounce!) */
@@ -43125,6 +43125,13 @@ button.hidden {
   z-index: 2;
 }
 
+#mobile-app.is-home-bg #app-scroll-shell,
+#mobile-app.is-home-bg #tab-container,
+#mobile-app.is-home-bg #view-home,
+#mobile-app.is-home-bg .bs-home-lobby {
+  background: transparent !important;
+}
+
 /* Competitive Blazing World Canvas sits behind translucent rays, embers & UI */
 #view-comp .comp-lobby-arena.comp-arena-blazing {
   position: relative;
@@ -43147,34 +43154,32 @@ button.hidden {
   opacity: 0.36;
 }
 
-/* 2. HOME LOBBY: PIXEL-LOCKED GROUNDED HERO ABOVE BOTTOM DOCK */
+/* 2. HOME LOBBY: LARGE COMMANDING CENTERPIECE HERO PLANTED ON MOVING GRASS */
 #view-home .bs-home-stage {
   justify-content: flex-end !important;
-  padding: 0 0 92px !important;
+  padding: 0 0 88px !important;
 }
 
-@media (max-height: 480px) {
-  #view-home .bs-home-stage {
-    padding: 0 0 74px !important;
-  }
+#view-home .bs-overhead {
+  position: relative;
+  z-index: 5;
+  gap: 3px !important;
+  margin-bottom: -6px !important;
 }
 
-@media (min-width: 740px) and (min-height: 620px) {
-  #view-home .bs-home-stage {
-    padding: 0 0 116px !important;
-  }
+#view-home .bs-hero-img {
+  width: clamp(188px, 44vh, 248px) !important;
+  height: clamp(188px, 44vh, 248px) !important;
 }
 
-@media (orientation: portrait) and (max-width: 739px) {
-  #view-home .bs-home-stage {
-    padding: 0 0 calc(158px + var(--safe-bottom)) !important;
-  }
-}
-
-@media (orientation: portrait) and (min-width: 740px) {
-  #view-home .bs-home-stage {
-    padding: 0 0 calc(188px + var(--safe-bottom)) !important;
-  }
+#view-home .bs-hero-aura {
+  width: clamp(236px, 55vh, 310px) !important;
+  height: clamp(236px, 55vh, 310px) !important;
+  margin: 0 !important;
+  top: auto !important;
+  bottom: -8% !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
 }
 
 #view-home .bs-podium-row {
@@ -43188,6 +43193,8 @@ button.hidden {
   align-items: center !important;
   justify-content: flex-end !important;
   padding: 4px 0 0 !important;
+  transform-origin: center bottom !important;
+  overflow: visible !important;
 }
 
 #view-home .bs-hero-img.running-hero {
@@ -43202,8 +43209,8 @@ button.hidden {
   position: absolute !important;
   left: 50% !important;
   bottom: 0 !important;
-  width: clamp(68px, 13vh, 110px) !important;
-  height: clamp(11px, 2.2vh, 17px) !important;
+  width: clamp(106px, 24vh, 148px) !important;
+  height: clamp(14px, 2.8vh, 20px) !important;
   margin: 0 !important;
   border: none !important;
   border-radius: 50% !important;
@@ -43219,24 +43226,106 @@ button.hidden {
   display: none !important;
 }
 
+@media (max-height: 480px) {
+  #view-home .bs-home-stage {
+    padding: 0 0 66px !important;
+  }
+
+  #view-home .bs-overhead {
+    gap: 2px !important;
+    margin-bottom: -8px !important;
+  }
+
+  #view-home .bs-hero-name {
+    font-size: clamp(21px, 5.4vh, 26px) !important;
+  }
+
+  #view-home .bs-hero-img {
+    width: clamp(164px, 47vh, 212px) !important;
+    height: clamp(164px, 47vh, 212px) !important;
+  }
+
+  #view-home .bs-hero-aura {
+    width: clamp(206px, 58vh, 264px) !important;
+    height: clamp(206px, 58vh, 264px) !important;
+  }
+
+  #view-home .bs-podium-ring {
+    width: clamp(94px, 24vh, 134px) !important;
+    height: clamp(13px, 3vh, 19px) !important;
+  }
+}
+
+@media (min-width: 740px) and (min-height: 620px) {
+  #view-home .bs-home-stage {
+    padding: 0 0 112px !important;
+  }
+
+  #view-home .bs-overhead {
+    margin-bottom: -8px !important;
+  }
+
+  #view-home .bs-hero-img {
+    width: clamp(256px, 44vh, 356px) !important;
+    height: clamp(256px, 44vh, 356px) !important;
+  }
+
+  #view-home .bs-hero-aura {
+    width: clamp(320px, 55vh, 444px) !important;
+    height: clamp(320px, 55vh, 444px) !important;
+  }
+
+  #view-home .bs-podium-ring {
+    width: clamp(144px, 24vh, 204px) !important;
+    height: clamp(18px, 2.8vh, 26px) !important;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 739px) {
+  #view-home .bs-home-stage {
+    padding: 0 0 calc(154px + var(--safe-bottom)) !important;
+  }
+
+  #view-home .bs-hero-img {
+    width: clamp(216px, 34vh, 280px) !important;
+    height: clamp(216px, 34vh, 280px) !important;
+  }
+
+  #view-home .bs-hero-aura {
+    width: clamp(270px, 42vh, 348px) !important;
+    height: clamp(270px, 42vh, 348px) !important;
+  }
+}
+
+@media (orientation: portrait) and (min-width: 740px) {
+  #view-home .bs-home-stage {
+    padding: 0 0 calc(184px + var(--safe-bottom)) !important;
+  }
+
+  #view-home .bs-hero-img {
+    width: clamp(268px, 36vh, 348px) !important;
+    height: clamp(268px, 36vh, 348px) !important;
+  }
+}
+
 /* Trailing Running Dust Puffs right at shoe/grass contact line */
 #view-home .bs-run-dust {
-  bottom: 3px !important;
-  left: calc(50% - 40px) !important;
+  bottom: 4px !important;
+  left: calc(50% - 52px) !important;
   z-index: 4 !important;
 }
 
 #view-home .bs-run-dust.d2 {
-  bottom: 1px !important;
-  left: calc(50% - 28px) !important;
+  bottom: 2px !important;
+  left: calc(50% - 36px) !important;
   animation-delay: 0.22s !important;
 }
 
 .bs-run-dust.d3 {
-  width: 9px;
-  height: 7px;
-  bottom: 6px !important;
-  left: calc(50% - 50px) !important;
+  width: 10px;
+  height: 8px;
+  bottom: 8px !important;
+  left: calc(50% - 64px) !important;
   animation-delay: 0.42s !important;
 }
 
@@ -43244,7 +43333,7 @@ button.hidden {
 #view-comp .comp-stage-duo-row {
   position: relative;
   padding-bottom: 0 !important;
-  transform-origin: center bottom;
+  transform-origin: center bottom !important;
 }
 
 #view-comp .comp-stage-me-slot,
@@ -43308,62 +43397,59 @@ button.hidden {
   left: calc(50% - 54px) !important;
 }
 
-/* 4. APPLE FLUID LAUNCH ANIMATION: HOME -> NORMAL / TODAY'S WEATHER RUN */
+/* 4. APPLE FLUID LAUNCH ANIMATION: HOME -> SEAMLESS ONE-TAKE MORPH INTO RUN */
 #mobile-app.is-launching-run #app-header {
-  transition: transform 0.56s var(--apple-tuck), opacity 0.48s var(--apple-fluid), filter 0.48s var(--apple-fluid) !important;
-  transform: translate3d(0, -38px, 0) scale(0.84, 0.72) !important;
+  transition: transform 0.62s var(--apple-tuck), opacity 0.52s var(--apple-fluid), filter 0.52s var(--apple-fluid) !important;
+  transform: translate3d(0, -40px, 0) scale(0.84, 0.72) !important;
   opacity: 0 !important;
   filter: blur(2px);
   pointer-events: none !important;
 }
 
 #mobile-app.is-launching-run .bs-home-left-dock {
-  transition: transform 0.56s var(--apple-tuck) 0.04s, opacity 0.46s var(--apple-fluid) 0.04s, filter 0.46s var(--apple-fluid) 0.04s !important;
-  transform: translate3d(-48px, 0, 0) scale(0.84) !important;
+  transition: transform 0.62s var(--apple-tuck) 0.04s, opacity 0.50s var(--apple-fluid) 0.04s, filter 0.50s var(--apple-fluid) 0.04s !important;
+  transform: translate3d(-52px, 0, 0) scale(0.84) !important;
   opacity: 0 !important;
   filter: blur(2px);
   pointer-events: none !important;
 }
 
 #mobile-app.is-launching-run .bs-home-right-dock {
-  transition: transform 0.56s var(--apple-tuck) 0.04s, opacity 0.46s var(--apple-fluid) 0.04s, filter 0.46s var(--apple-fluid) 0.04s !important;
-  transform: translate3d(48px, 0, 0) scale(0.84) !important;
+  transition: transform 0.62s var(--apple-tuck) 0.04s, opacity 0.50s var(--apple-fluid) 0.04s, filter 0.50s var(--apple-fluid) 0.04s !important;
+  transform: translate3d(52px, 0, 0) scale(0.84) !important;
   opacity: 0 !important;
   filter: blur(2px);
   pointer-events: none !important;
 }
 
 #mobile-app.is-launching-run #view-home .bs-overhead {
-  transition: transform 0.50s var(--apple-tuck) 0.05s, opacity 0.42s var(--apple-fluid) 0.05s, filter 0.42s var(--apple-fluid) 0.05s !important;
-  transform: translate3d(0, -26px, 0) scale(0.86) !important;
+  transition: transform 0.54s var(--apple-tuck) 0.04s, opacity 0.44s var(--apple-fluid) 0.04s, filter 0.44s var(--apple-fluid) 0.04s !important;
+  transform: translate3d(0, -28px, 0) scale(0.84) !important;
   opacity: 0 !important;
   filter: blur(1.8px);
 }
 
 #mobile-app.is-launching-run #view-home .bs-home-actions {
-  transition: transform 0.56s var(--apple-tuck) 0.06s, opacity 0.46s var(--apple-fluid) 0.06s, filter 0.46s var(--apple-fluid) 0.06s !important;
-  transform: translate3d(0, 48px, 0) scale(0.88) !important;
+  transition: transform 0.62s var(--apple-tuck) 0.05s, opacity 0.50s var(--apple-fluid) 0.05s, filter 0.50s var(--apple-fluid) 0.05s !important;
+  transform: translate3d(0, 52px, 0) scale(0.88) !important;
   opacity: 0 !important;
   filter: blur(2px);
   pointer-events: none !important;
 }
 
 #mobile-app.is-launching-run #bottom-nav.pixel-nav-bar {
-  transition: transform 0.58s var(--apple-tuck) 0.06s, opacity 0.46s var(--apple-fluid) 0.06s, filter 0.46s var(--apple-fluid) 0.06s !important;
-  transform: translateX(-50%) translateY(calc(100% + 32px)) scale(0.82) !important;
+  transition: transform 0.64s var(--apple-tuck) 0.05s, opacity 0.50s var(--apple-fluid) 0.05s, filter 0.50s var(--apple-fluid) 0.05s !important;
+  transform: translateX(-50%) translateY(calc(100% + 34px)) scale(0.82) !important;
   opacity: 0 !important;
   filter: blur(2px);
   pointer-events: none !important;
 }
 
-/* Character glides smoothly toward the left in-game runner lane with shoes glued to grass! */
-#mobile-app.is-launching-run #view-home .bs-podium-row {
-  transform-origin: center bottom !important;
-  transition: transform 0.64s var(--apple-fluid) !important;
-  transform: translate3d(-16vw, 0, 0) scale(0.92) !important;
+#mobile-app.is-launching-run #view-home .bs-podium-btn {
+  pointer-events: none !important;
 }
 
-/* Seamless #view-run Entrance After Apple Home Departure */
+/* Seamless #view-run Entrance: Zero double-fade ghosting — ONLY HUD & Controls spring cleanly in! */
 @keyframes appleRunFadeIn {
   0% {
     opacity: 0;
@@ -43406,17 +43492,19 @@ button.hidden {
   animation: appleRunFadeIn 0.44s var(--apple-fluid) both;
 }
 
+#view-run.run-seamless-enter #run-hud,
 #view-run.run-apple-enter #run-hud {
-  animation: appleRunHudDrop 0.60s var(--apple-fluid) 0.08s backwards;
+  animation: appleRunHudDrop 0.60s var(--apple-fluid) 0.04s backwards;
 }
 
+#view-run.run-seamless-enter #mobile-controls .ctrl-stack,
 #view-run.run-apple-enter #mobile-controls .ctrl-stack {
-  animation: appleRunControlsRise 0.58s var(--apple-spring) 0.12s backwards;
+  animation: appleRunControlsRise 0.58s var(--apple-spring) 0.08s backwards;
 }
 
 /* 5. APPLE FLUID LAUNCH ANIMATION: COMPETITIVE MATCH FOUND -> RACE START */
 #view-comp.is-comp-launching .comp-ob-topbar {
-  transition: transform 0.54s var(--apple-tuck), opacity 0.46s var(--apple-fluid), filter 0.46s var(--apple-fluid) !important;
+  transition: transform 0.56s var(--apple-tuck), opacity 0.48s var(--apple-fluid), filter 0.48s var(--apple-fluid) !important;
   transform: translate3d(0, -38px, 0) scale(0.84, 0.72) !important;
   opacity: 0 !important;
   filter: blur(2px);
@@ -43425,7 +43513,7 @@ button.hidden {
 
 #view-comp.is-comp-launching .comp-ob-mid-stack,
 #view-comp.is-comp-launching .comp-ow-panel {
-  transition: transform 0.56s var(--apple-tuck) 0.04s, opacity 0.46s var(--apple-fluid) 0.04s, filter 0.46s var(--apple-fluid) 0.04s !important;
+  transition: transform 0.58s var(--apple-tuck) 0.04s, opacity 0.48s var(--apple-fluid) 0.04s, filter 0.48s var(--apple-fluid) 0.04s !important;
   transform: translate3d(52px, 0, 0) scale(0.86) !important;
   opacity: 0 !important;
   filter: blur(2px);
@@ -43434,32 +43522,25 @@ button.hidden {
 
 #view-comp.is-comp-launching .comp-ob-overhead,
 #view-comp.is-comp-launching .comp-partner-overhead {
-  transition: transform 0.48s var(--apple-tuck) 0.05s, opacity 0.40s var(--apple-fluid) 0.05s, filter 0.40s var(--apple-fluid) 0.05s !important;
+  transition: transform 0.50s var(--apple-tuck) 0.05s, opacity 0.42s var(--apple-fluid) 0.05s, filter 0.42s var(--apple-fluid) 0.05s !important;
   transform: translate3d(0, -24px, 0) scale(0.86) !important;
   opacity: 0 !important;
   filter: blur(1.6px);
 }
 
 #view-comp.is-comp-launching .comp-ob-slots-row {
-  transition: transform 0.50s var(--apple-tuck) 0.05s, opacity 0.42s var(--apple-fluid) 0.05s, filter 0.42s var(--apple-fluid) 0.05s !important;
+  transition: transform 0.52s var(--apple-tuck) 0.05s, opacity 0.44s var(--apple-fluid) 0.05s, filter 0.44s var(--apple-fluid) 0.05s !important;
   transform: translate3d(0, 28px, 0) scale(0.86) !important;
   opacity: 0 !important;
   filter: blur(1.8px);
 }
 
 #view-comp.is-comp-launching .comp-ob-footer {
-  transition: transform 0.56s var(--apple-tuck) 0.06s, opacity 0.46s var(--apple-fluid) 0.06s, filter 0.46s var(--apple-fluid) 0.06s !important;
+  transition: transform 0.58s var(--apple-tuck) 0.06s, opacity 0.48s var(--apple-fluid) 0.06s, filter 0.48s var(--apple-fluid) 0.06s !important;
   transform: translate3d(0, 48px, 0) scale(0.86) !important;
   opacity: 0 !important;
   filter: blur(2px);
   pointer-events: none !important;
-}
-
-/* Running hero(es) surge forward with shoes locked on the blazing turf! */
-#view-comp.is-comp-launching .comp-stage-duo-row {
-  transform-origin: center bottom !important;
-  transition: transform 0.62s var(--apple-fluid) !important;
-  transform: translate3d(18px, 0, 0) scale(1.06) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

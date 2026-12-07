@@ -14202,6 +14202,62 @@
     cachedReducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   } catch {}
 
+  function evalAppleBezier(x, x1 = 0.32, y1 = 0.08, x2 = 0.24, y2 = 1.0) {
+    const clamped = Math.max(0, Math.min(1, x));
+    if (clamped <= 0) return 0;
+    if (clamped >= 1) return 1;
+    const ax = 3 * x1 - 3 * x2 + 1;
+    const bx = 3 * x2 - 6 * x1;
+    const cx = 3 * x1;
+    let u = clamped;
+    for (let i = 0; i < 5; i++) {
+      const curX = ((ax * u + bx) * u + cx) * u - clamped;
+      const dX = (3 * ax * u + 2 * bx) * u + cx;
+      if (Math.abs(dX) < 1e-6) break;
+      u = Math.max(0, Math.min(1, u - curX / dX));
+    }
+    const ay = 3 * y1 - 3 * y2 + 1;
+    const by = 3 * y2 - 6 * y1;
+    const cy = 3 * y1;
+    return ((ay * u + by) * u + cy) * u;
+  }
+
+  const lobbyMorphState = {
+    active: false,
+    kind: null, // 'home' | 'comp'
+    startMs: 0,
+    durationMs: 820,
+    startGroundCssY: 0,
+    targetGroundCssY: 0,
+    targetDx: 0,
+    targetDy: 0,
+    targetScale: 1,
+    prevSeasonId: null,
+    targetSeasonId: 'spring',
+    targetEl: null,
+    onComplete: null
+  };
+
+  function resetLobbyMorphVisuals() {
+    if (lobbyMorphState.targetEl) {
+      lobbyMorphState.targetEl.style.transform = '';
+      lobbyMorphState.targetEl.style.willChange = '';
+    }
+    if (el.btnHomeCharInfo) {
+      el.btnHomeCharInfo.style.transform = '';
+      el.btnHomeCharInfo.style.willChange = '';
+    }
+    const compDuoRow = document.querySelector('#view-comp .comp-stage-duo-row');
+    if (compDuoRow) {
+      compDuoRow.style.transform = '';
+      compDuoRow.style.willChange = '';
+    }
+    lobbyMorphState.active = false;
+    lobbyMorphState.kind = null;
+    lobbyMorphState.targetEl = null;
+    lobbyMorphState.onComplete = null;
+  }
+
   function updateLobbyWorldCanvas(dt, t) {
     if (document.hidden) return;
     if (!Renderer || typeof Renderer.renderLobbyWorld !== 'function') return;
@@ -14221,9 +14277,62 @@
     const cRect = canvasEl.getBoundingClientRect();
     if (cRect.width < 20 || cRect.height < 20) return;
 
+    const morphingHere = lobbyMorphState.active && ((isHome && lobbyMorphState.kind === 'home') || (isComp && lobbyMorphState.kind === 'comp'));
+    let rawMorphP = 0;
+    let morphEase = 0;
+    if (morphingHere) {
+      const nowMs = performance.now();
+      rawMorphP = Math.max(0, Math.min(1, (nowMs - lobbyMorphState.startMs) / Math.max(1, lobbyMorphState.durationMs)));
+      morphEase = evalAppleBezier(rawMorphP, 0.32, 0.08, 0.24, 1.0);
+    }
+
     if (!cachedReducedMotion) {
-      const speed = lobbyLaunchState.active ? 228 : 188;
+      const speed = morphingHere ? (188 + (196 - 188) * morphEase) : 188;
       lobbyWorldScroll += speed * dt;
+    }
+
+    if (morphingHere) {
+      const curDx = lobbyMorphState.targetDx * morphEase;
+      const curDy = lobbyMorphState.targetDy * morphEase;
+      const curScale = 1 + (lobbyMorphState.targetScale - 1) * morphEase;
+      const curGroundCssY = lobbyMorphState.startGroundCssY + (lobbyMorphState.targetGroundCssY - lobbyMorphState.startGroundCssY) * morphEase;
+
+      if (lobbyMorphState.targetEl) {
+        lobbyMorphState.targetEl.style.transform = `translate3d(${curDx.toFixed(2)}px, ${curDy.toFixed(2)}px, 0) scale(${curScale.toFixed(4)})`;
+      }
+
+      if (isHome) {
+        const theme = (save && save.equippedHomeBg === 'moonlight_han') ? 'moonlight_han' : 'default';
+        Renderer.renderLobbyWorld(canvasEl, {
+          dt,
+          t,
+          scroll: lobbyWorldScroll,
+          seasonId: lobbyMorphState.targetSeasonId || 'spring',
+          prevSeasonId: lobbyMorphState.prevSeasonId,
+          seasonBlend: lobbyMorphState.prevSeasonId ? morphEase : 1,
+          theme,
+          groundCssY: curGroundCssY,
+          morphT: morphEase
+        });
+      } else {
+        Renderer.renderLobbyWorld(canvasEl, {
+          dt,
+          t,
+          scroll: lobbyWorldScroll,
+          seasonId: 'autumn',
+          theme: 'comp_blazing',
+          groundCssY: curGroundCssY,
+          morphT: morphEase * 0.85
+        });
+      }
+
+      if (rawMorphP >= 1) {
+        const doneCb = lobbyMorphState.onComplete;
+        lobbyMorphState.active = false;
+        lobbyMorphState.onComplete = null;
+        if (typeof doneCb === 'function') doneCb();
+      }
+      return;
     }
 
     let groundRatio = isHome ? lastHomeGroundRatio : lastCompGroundRatio;
@@ -15792,11 +15901,15 @@
     while (lobbyLaunchState.timers.length) {
       clearTimeout(lobbyLaunchState.timers.pop());
     }
+    resetLobbyMorphVisuals();
     const appShell = document.getElementById('mobile-app');
     if (appShell) appShell.classList.remove('is-launching-run');
     const viewComp = document.getElementById('view-comp');
     if (viewComp) viewComp.classList.remove('is-comp-launching');
-    if (el.viewRun) el.viewRun.classList.remove('run-apple-enter');
+    if (el.viewRun) {
+      el.viewRun.classList.remove('run-apple-enter');
+      el.viewRun.classList.remove('run-seamless-enter');
+    }
   }
 
   function launchRunWithAppleTransition(opts = {}) {
@@ -15807,31 +15920,72 @@
     } catch {}
     const appShell = document.getElementById('mobile-app');
     if (!appShell || currentTab !== 'home' || reducedMotion) {
-      startRun(opts);
+      startRun({ ...opts, initialScroll: lobbyWorldScroll });
       return;
     }
 
     cancelLobbyLaunchTransition();
     lobbyLaunchState.active = true;
 
-    // Preload run sprites immediately during the Apple departure animation so Frame 1 is instant!
+    // Preload run sprites immediately during the seamless camera morph so Frame 0 is instant!
+    let targetSeasonId = 'spring';
     try {
       const ch = getCharDef(save.selectedChar);
       const skin = getEquippedSkin(ch.id);
       const twMods = opts.mode === 'today_weather' ? getActiveLiveWeatherMods() : null;
-      const initSeasonId = twMods ? twMods.seasonId : 'spring';
-      if (Renderer && Renderer.preloadForRun) Renderer.preloadForRun(ch, skin, initSeasonId);
+      targetSeasonId = twMods ? twMods.seasonId : 'spring';
+      if (Renderer && Renderer.preloadForRun) Renderer.preloadForRun(ch, skin, targetSeasonId);
     } catch {}
 
-    appShell.classList.add('is-launching-run');
+    // Compute EXACT seamless 1-to-1 morph destination matching Renderer.renderRunFrame!
+    const canvasEl = el.homeWorldCanvas;
+    const anchorEl = el.btnHomeCharInfo;
+    const heroEl = el.homeHeroImg;
+    const cRect = canvasEl ? canvasEl.getBoundingClientRect() : null;
+    const aRect = anchorEl ? anchorEl.getBoundingClientRect() : null;
 
-    lobbyLaunchState.timers.push(setTimeout(() => {
+    let finished = false;
+    const finalizeLaunch = () => {
+      if (finished) return;
+      finished = true;
       lobbyLaunchState.active = false;
-      startRun({ ...opts, fromAppleLaunch: true, initialScroll: lobbyWorldScroll });
+      startRun({ ...opts, fromAppleLaunch: true, seamlessMorph: true, initialScroll: lobbyWorldScroll });
       lobbyLaunchState.timers.push(setTimeout(() => {
+        resetLobbyMorphVisuals();
         appShell.classList.remove('is-launching-run');
-      }, 540));
-    }, 600));
+      }, 160));
+    };
+
+    if (cRect && aRect && cRect.width >= 20 && cRect.height >= 20 && Renderer && typeof Renderer.getRunScreenMetrics === 'function') {
+      const runM = Renderer.getRunScreenMetrics(cRect.width, cRect.height);
+      const startHeroH = heroEl ? Math.max(64, heroEl.offsetHeight || heroEl.clientHeight || 168) : 168;
+      const startCenterX = (aRect.left + aRect.right) * 0.5 - cRect.left;
+      const startBottomY = aRect.bottom - cRect.top;
+      const startGroundCssY = Math.max(cRect.height * 0.46, Math.min(cRect.height * 0.88, startBottomY - startHeroH * 0.070));
+      lastHomeGroundRatio = startGroundCssY / cRect.height;
+
+      lobbyMorphState.active = true;
+      lobbyMorphState.kind = 'home';
+      lobbyMorphState.startMs = performance.now();
+      lobbyMorphState.durationMs = 820;
+      lobbyMorphState.startGroundCssY = startGroundCssY;
+      lobbyMorphState.targetGroundCssY = runM.groundCssY;
+      lobbyMorphState.targetDx = runM.playerCssX - startCenterX;
+      lobbyMorphState.targetDy = runM.groundCssY - startBottomY;
+      lobbyMorphState.targetScale = Math.max(0.24, Math.min(1.2, runM.charCssH / startHeroH));
+      lobbyMorphState.prevSeasonId = (targetSeasonId && targetSeasonId !== 'spring') ? 'spring' : null;
+      lobbyMorphState.targetSeasonId = targetSeasonId;
+      lobbyMorphState.targetEl = anchorEl;
+      lobbyMorphState.onComplete = finalizeLaunch;
+      if (anchorEl) anchorEl.style.willChange = 'transform';
+
+      appShell.classList.add('is-launching-run');
+      // Safety fallback in case the browser tab is backgrounded mid-morph
+      lobbyLaunchState.timers.push(setTimeout(finalizeLaunch, lobbyMorphState.durationMs + 220));
+    } else {
+      appShell.classList.add('is-launching-run');
+      lobbyLaunchState.timers.push(setTimeout(finalizeLaunch, 700));
+    }
   }
 
   function launchCompMatchWithAppleTransition(onLaunch) {
@@ -15848,15 +16002,54 @@
 
     cancelLobbyLaunchTransition();
     lobbyLaunchState.active = true;
-    viewComp.classList.add('is-comp-launching');
 
-    lobbyLaunchState.timers.push(setTimeout(() => {
+    let finished = false;
+    const finalizeCompLaunch = () => {
+      if (finished) return;
+      finished = true;
       lobbyLaunchState.active = false;
       onLaunch();
       lobbyLaunchState.timers.push(setTimeout(() => {
+        resetLobbyMorphVisuals();
         viewComp.classList.remove('is-comp-launching');
-      }, 520));
-    }, 580));
+      }, 420));
+    };
+
+    const canvasEl = el.compWorldCanvas;
+    const anchorEl = el.btnCompLobbyHero;
+    const duoRow = viewComp.querySelector('.comp-stage-duo-row');
+    const cRect = canvasEl ? canvasEl.getBoundingClientRect() : null;
+    const aRect = anchorEl ? anchorEl.getBoundingClientRect() : null;
+
+    if (cRect && aRect && duoRow && cRect.width >= 20 && cRect.height >= 20 && Renderer && typeof Renderer.getRunScreenMetrics === 'function') {
+      const runM = Renderer.getRunScreenMetrics(cRect.width, cRect.height);
+      const heroEl = el.compLobbyHeroImg;
+      const startHeroH = heroEl ? Math.max(64, heroEl.offsetHeight || heroEl.clientHeight || 136) : 136;
+      const startBottomY = aRect.bottom - cRect.top;
+      const startGroundCssY = Math.max(cRect.height * 0.46, Math.min(cRect.height * 0.88, startBottomY - startHeroH * 0.070));
+      lastCompGroundRatio = startGroundCssY / cRect.height;
+
+      lobbyMorphState.active = true;
+      lobbyMorphState.kind = 'comp';
+      lobbyMorphState.startMs = performance.now();
+      lobbyMorphState.durationMs = 660;
+      lobbyMorphState.startGroundCssY = startGroundCssY;
+      lobbyMorphState.targetGroundCssY = runM.groundCssY;
+      lobbyMorphState.targetDx = 10;
+      lobbyMorphState.targetDy = runM.groundCssY - startBottomY;
+      lobbyMorphState.targetScale = Math.max(0.56, Math.min(0.92, (runM.charCssH * 1.18) / startHeroH));
+      lobbyMorphState.prevSeasonId = null;
+      lobbyMorphState.targetSeasonId = 'autumn';
+      lobbyMorphState.targetEl = duoRow;
+      lobbyMorphState.onComplete = finalizeCompLaunch;
+      duoRow.style.willChange = 'transform';
+
+      viewComp.classList.add('is-comp-launching');
+      lobbyLaunchState.timers.push(setTimeout(finalizeCompLaunch, lobbyMorphState.durationMs + 220));
+    } else {
+      viewComp.classList.add('is-comp-launching');
+      lobbyLaunchState.timers.push(setTimeout(finalizeCompLaunch, 620));
+    }
   }
 
   function switchTab(tab) {
@@ -16299,7 +16492,7 @@
 
       // Live Korean Weather Cycle State Machine (Clean Direct Weather System)
       weatherEvent: initWeatherEv,
-      weatherEventTimer: 3.5,
+      weatherEventTimer: 4.0,
       pendingWeather: null,
       weatherPrepTimer: 0,
 
@@ -16310,16 +16503,16 @@
       passingCar: null,
       passingCarCd: 5.5,
       covidAttack: null,
-      covidAttackCd: 0,
+      covidAttackCd: 4.2,
       hailAttack: null,
       hailEffects: [],
-      hailAttackCd: 2.6,
+      hailAttackCd: 4.2,
       umbrellaHailBlockTimer: 0,
       umbrellaHailAimAngle: 0.74,
 
-      // Obstacles & Collectibles
-      obstacleCd: 0.55,
-      itemCd: 1.35,
+      // Obstacles & Collectibles (First 3.0s obstacle-free safe opening runway!)
+      obstacleCd: 3.0,
+      itemCd: 2.4,
       obstacles: [],
       items: [],
       hideCompOpponents: Boolean(save.gameSettings && save.gameSettings.hideCompOpponents),
@@ -16407,8 +16600,16 @@
     updateCompPendingPill();
     if (el.tutCompleteOverlay) el.tutCompleteOverlay.classList.add('hidden');
     el.pauseOverlay.classList.add('hidden');
-    if (opts && opts.fromAppleLaunch) {
-      el.viewRun.classList.remove('run-apple-enter');
+    if (opts && opts.seamlessMorph) {
+      el.viewRun.classList.remove('run-apple-enter', 'run-seamless-enter');
+      el.viewRun.classList.remove('hidden');
+      void el.viewRun.offsetWidth;
+      el.viewRun.classList.add('run-seamless-enter');
+      lobbyLaunchState.timers.push(setTimeout(() => {
+        if (el.viewRun) el.viewRun.classList.remove('run-seamless-enter');
+      }, 680));
+    } else if (opts && opts.fromAppleLaunch) {
+      el.viewRun.classList.remove('run-apple-enter', 'run-seamless-enter');
       el.viewRun.classList.remove('hidden');
       void el.viewRun.offsetWidth;
       el.viewRun.classList.add('run-apple-enter');
@@ -16416,42 +16617,18 @@
         if (el.viewRun) el.viewRun.classList.remove('run-apple-enter');
       }, 640));
     } else {
-      el.viewRun.classList.remove('run-apple-enter');
+      el.viewRun.classList.remove('run-apple-enter', 'run-seamless-enter');
       el.viewRun.classList.remove('hidden');
     }
     applyControlLayout();
     if (Renderer && Renderer.syncViewport) Renderer.syncViewport(el.runCanvas);
     else if (Renderer && Renderer.invalidateCanvasSize) Renderer.invalidateCanvasSize();
 
-    // Seed immediate opening coins & first entering obstacle so mobile wide screens have lively objects from Frame 1!
+    // Seed welcoming opening coins along the 3-second obstacle-free safe runway (ZERO opening obstacles!)
     if (!isTutorial) {
-      const openPool = (DATA.OBSTACLES_BY_SEASON && DATA.OBSTACLES_BY_SEASON[initSeasonId]) || [];
-      const lowPool = openPool.filter((p) => p.lane === 'low');
-      const firstPreset = (lowPool.length ? lowPool : openPool)[Math.floor(Math.random() * (lowPool.length || openPool.length || 1))];
-      const coinStartX = run.playerX + 150;
-      for (let ci = 0; ci < 4; ci++) {
-        run.items.push({ kind: 'coin', x: coinStartX + ci * 28, y: Renderer.GROUND_Y - 22 });
-      }
-      if (firstPreset) {
-        const firstX = Math.min(getSpawnRight() - 6, Math.max(run.playerX + 340, 480));
-        const firstY = firstPreset.lane === 'air'
-          ? (Renderer.GROUND_Y - 34 - firstPreset.h)
-          : (Renderer.GROUND_Y - firstPreset.h);
-        run.obstacles.push({
-          ...firstPreset,
-          x: firstX,
-          y: firstY,
-          passed: false,
-          nearMissed: false,
-          stepSeed: Math.random() * Math.PI * 2,
-          extraSpeed: 0
-        });
-        const obsCx = firstX + firstPreset.w / 2;
-        const peakY = Math.min(Renderer.GROUND_Y - firstPreset.h - 28, Renderer.GROUND_Y - 80);
-        const sideY = Math.min(Renderer.GROUND_Y - 46, peakY + 32);
-        pushSafeItem({ kind: 'coin', x: obsCx - 44, y: sideY }, 18, 16, 22);
-        pushSafeItem({ kind: 'coin', x: obsCx, y: peakY }, 18, 16, 22);
-        pushSafeItem({ kind: 'coin', x: obsCx + 44, y: sideY }, 18, 16, 22);
+      const coinStartX = run.playerX + 160;
+      for (let ci = 0; ci < 7; ci++) {
+        run.items.push({ kind: 'coin', x: coinStartX + ci * 32, y: Renderer.GROUND_Y - 22 });
       }
       if (initWeatherEv === 'flood') {
         seedOpeningFloodPlatforms();
@@ -16460,6 +16637,13 @@
     }
     resetHudCache();
     updateTutorialHudUI();
+
+    // Paint Frame 0 synchronously BEFORE browser composite so seamless handoff has zero 1-frame flash!
+    try {
+      if (runCtx && Renderer && typeof Renderer.renderRunFrame === 'function') {
+        Renderer.renderRunFrame(runCtx, run, ch, 0, performance.now() / 1000);
+      }
+    } catch {}
 
     SFX.startBgm();
     SFX.setBgmMode(startFever > 0 ? 'fever' : 'run');
@@ -16486,18 +16670,11 @@
       }
     };
 
+    // Start immediately without 3-2-1 countdown freeze (3.0s obstacle-free runway protects the start!)
+    SFX.setAmbientPaused(false);
     if (!isTutorial) {
-      const startLabel = run.compMatch
-        ? (run.compMatch.compMode === '2v2' ? '2대2 경쟁전 시작!' : '1대1 경쟁전 시작!')
-        : (twMods ? '오늘의 날씨 출발!' : '출발 준비!');
-      const delayMs = (opts && typeof opts.countdownDelayMs === 'number') ? opts.countdownDelayMs : 80;
-      startRunCountdown({
-        label: startLabel,
-        delayMs,
-        onGo: showOpeningBanner
-      });
+      showOpeningBanner();
     } else {
-      SFX.setAmbientPaused(false);
       SFX.seasonUp();
     }
     updateRunHud(true);

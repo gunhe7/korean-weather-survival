@@ -4113,6 +4113,51 @@ window.RunRenderer = (function () {
     return (entry.loaded && !entry.failed) ? entry.img : null;
   }
 
+  function computeRunCameraMetrics(cssW, cssH) {
+    const safeW = Math.max(240, Number(cssW) || W);
+    const safeH = Math.max(160, Number(cssH) || H);
+    const aspect = safeW / safeH;
+    let cssScale = safeH / H;
+    let camX = 0;
+    let offsetY = 0;
+    if (aspect >= 1.52) {
+      cssScale = safeH / H;
+      camX = 0;
+      offsetY = 0;
+    } else if (aspect >= 1.0) {
+      const targetViewW = 470;
+      cssScale = safeW / targetViewW;
+      const visH = safeH / cssScale;
+      camX = 28;
+      offsetY = Math.round((visH - H) * 0.16);
+    } else {
+      const targetViewW = 405;
+      cssScale = safeW / targetViewW;
+      const visH = safeH / cssScale;
+      camX = 44;
+      offsetY = Math.round(Math.max(40, (visH - H) * 0.28));
+    }
+    const visW = safeW / cssScale;
+    const visH = safeH / cssScale;
+    const groundCssY = (GROUND_Y + offsetY) * cssScale;
+    const playerCssX = (144 - camX) * cssScale;
+    const charCssH = 52 * cssScale;
+    return {
+      cssW: safeW,
+      cssH: safeH,
+      cssScale,
+      camX,
+      offsetY,
+      visW,
+      visH,
+      groundY: GROUND_Y,
+      groundCssY,
+      groundRatio: groundCssY / safeH,
+      playerCssX,
+      charCssH
+    };
+  }
+
   function renderLobbyWorld(canvasEl, opts = {}) {
     if (!canvasEl) return false;
     const cssW = Math.max(240, canvasEl.clientWidth || 0);
@@ -4129,40 +4174,60 @@ window.RunRenderer = (function () {
     const ctx = canvasEl.getContext('2d');
     if (!ctx) return false;
 
-    const visH = H;
-    const visW = Math.max(300, visH * (cssW / cssH));
-    const scaleX = targetW / visW;
-    const scaleY = targetH / visH;
-    const groundRatio = Math.max(0.46, Math.min(0.88, Number.isFinite(opts.groundRatio) ? opts.groundRatio : 0.76));
-    const lobbyGroundY = Math.round(visH * groundRatio);
+    const morphT = Math.max(0, Math.min(1, Number(opts.morphT) || 0));
+    const runM = computeRunCameraMetrics(cssW, cssH);
+    const idleCssScale = cssH / H;
+    const curCssScale = idleCssScale + (runM.cssScale - idleCssScale) * morphT;
+    const curCamX = runM.camX * morphT;
+    const curOffsetY = runM.offsetY * morphT;
+    const visW = cssW / curCssScale;
+    const visH = cssH / curCssScale;
+    const scaleX = (targetW / cssW) * curCssScale;
+    const scaleY = (targetH / cssH) * curCssScale;
+
+    let groundCssY;
+    if (Number.isFinite(opts.groundCssY)) {
+      groundCssY = Math.max(cssH * 0.42, Math.min(cssH * 0.92, opts.groundCssY));
+    } else {
+      const groundRatio = Math.max(0.46, Math.min(0.88, Number.isFinite(opts.groundRatio) ? opts.groundRatio : 0.76));
+      groundCssY = cssH * groundRatio;
+    }
+    const lobbyGroundY = Math.round(groundCssY / curCssScale - curOffsetY);
     const scroll = Number(opts.scroll) || 0;
     const t = Number(opts.t) || 0;
     const theme = opts.theme || 'default';
     const seasonId = opts.seasonId || (theme === 'comp_blazing' ? 'autumn' : 'spring');
-    const bounds = { minX: 0, maxX: visW, minY: 0, maxY: visH };
+    const prevSeasonId = opts.prevSeasonId || null;
+    const seasonBlend = Number.isFinite(opts.seasonBlend) ? Math.max(0, Math.min(1, opts.seasonBlend)) : 1;
+    const bounds = {
+      minX: curCamX,
+      maxX: curCamX + visW,
+      minY: -curOffsetY,
+      maxY: visH - curOffsetY
+    };
 
     ctx.save();
-    ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+    ctx.setTransform(scaleX, 0, 0, scaleY, -curCamX * scaleX, curOffsetY * scaleY);
     ctx.imageSmoothingEnabled = true;
 
     if (theme === 'moonlight_han') {
       // Seamless mirror-tiled scrolling Moonlight Han River panorama + moving moonlit ground!
       const moonImg = getLobbyBgImg('assets/home_bg_moonlight.jpg?v=20261121hd183');
-      const grad = ctx.createLinearGradient(0, 0, 0, visH);
+      const grad = ctx.createLinearGradient(0, bounds.minY, 0, bounds.maxY);
       grad.addColorStop(0, '#091130');
       grad.addColorStop(0.58, '#162863');
       grad.addColorStop(1, '#0c183d');
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, visW, visH);
+      ctx.fillRect(bounds.minX - 8, bounds.minY - 8, visW + 16, visH + 16);
 
       if (moonImg) {
-        const drawH = Math.max(lobbyGroundY + 26, visH * 0.84);
+        const drawH = Math.max(lobbyGroundY - bounds.minY + 26, visH * 0.84);
         const drawW = Math.max(320, Math.round(drawH * (moonImg.naturalWidth / moonImg.naturalHeight)));
         const drawY = Math.round(lobbyGroundY + 24 - drawH);
         const period = drawW * 2;
         const shift = ((Math.floor(scroll * 0.14) % period) + period) % period;
-        const kStart = Math.floor(shift / drawW) - 1;
-        const kEnd = Math.ceil((visW + shift) / drawW) + 1;
+        const kStart = Math.floor((bounds.minX + shift) / drawW) - 1;
+        const kEnd = Math.ceil((bounds.maxX + shift) / drawW) + 1;
         for (let k = kStart; k <= kEnd; k++) {
           const ix = Math.floor(k * drawW - shift);
           if ((k & 1) === 0) {
@@ -4179,9 +4244,9 @@ window.RunRenderer = (function () {
 
       // Scrolling Moonlit Ground Strip anchored cleanly at lobbyGroundY
       const tileSpr = getSprite('ground_spring') || getSprite('ground_winter');
-      const groundBottomSpan = Math.max(56, visH - lobbyGroundY);
+      const groundBottomSpan = Math.max(56, bounds.maxY - lobbyGroundY);
       ctx.fillStyle = '#0d1a3b';
-      ctx.fillRect(0, lobbyGroundY, visW + 4, groundBottomSpan + 8);
+      ctx.fillRect(bounds.minX - 8, lobbyGroundY, visW + 16, groundBottomSpan + 12);
       if (tileSpr && tileSpr.naturalWidth > 0 && tileSpr.naturalHeight > 0) {
         const surfSrcY = 34;
         const bodySrcH = Math.max(40, tileSpr.naturalHeight - surfSrcY);
@@ -4190,31 +4255,41 @@ window.RunRenderer = (function () {
         const drawW = Math.max(240, Math.round(tileSpr.naturalWidth * scale));
         const drawTop = Math.round(lobbyGroundY - surfSrcY * scale);
         const off = ((Math.floor(scroll) % drawW) + drawW) % drawW;
+        const startX = Math.floor((bounds.minX - drawW) / drawW) * drawW - off;
         ctx.save();
         try { ctx.filter = 'brightness(0.68) saturate(0.84) hue-rotate(178deg)'; } catch {}
-        for (let gx = -off - drawW; gx < visW + drawW; gx += drawW) {
+        for (let gx = startX; gx < bounds.maxX + drawW; gx += drawW) {
           ctx.drawImage(tileSpr, Math.floor(gx), drawTop, drawW + 1, drawH);
         }
         ctx.restore();
-        const nightGlaze = ctx.createLinearGradient(0, lobbyGroundY - 6, 0, visH);
+        const nightGlaze = ctx.createLinearGradient(0, lobbyGroundY - 6, 0, bounds.maxY);
         nightGlaze.addColorStop(0, 'rgba(18, 46, 122, 0.32)');
         nightGlaze.addColorStop(1, 'rgba(6, 14, 42, 0.54)');
         ctx.fillStyle = nightGlaze;
-        ctx.fillRect(0, lobbyGroundY - 2, visW + 4, groundBottomSpan + 8);
+        ctx.fillRect(bounds.minX - 8, lobbyGroundY - 2, visW + 16, groundBottomSpan + 12);
+      }
+
+      // During Play launch morph, smoothly crossfade Moonlight Han into the live run world!
+      if (morphT > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = morphT;
+        drawBackground(ctx, W, H, lobbyGroundY, seasonId, scroll, t, null, 1, 'clear', bounds);
+        ctx.restore();
       }
     } else {
       // Real In-Game Multi-Layer Parallax World (Sky + Seoul Namsan Skyline + City + Seasonal Trees + Moving Ground!)
-      drawBackground(ctx, visW, visH, lobbyGroundY, seasonId, scroll, t, null, 1, 'clear', bounds);
+      drawBackground(ctx, W, H, lobbyGroundY, seasonId, scroll, t, prevSeasonId, seasonBlend, 'clear', bounds);
 
       if (theme === 'comp_blazing') {
         // Rich Blazing Championship crimson-amber atmospheric grade over moving autumn world
-        const blaze = ctx.createLinearGradient(0, 0, 0, visH);
+        const blaze = ctx.createLinearGradient(0, bounds.minY, 0, bounds.maxY);
+        const gStop = Math.max(0.50, Math.min(0.85, (groundCssY / cssH) - 0.03));
         blaze.addColorStop(0, 'rgba(48, 6, 18, 0.44)');
         blaze.addColorStop(0.48, 'rgba(128, 22, 16, 0.24)');
-        blaze.addColorStop(Math.max(0.55, Math.min(0.85, groundRatio - 0.03)), 'rgba(255, 114, 24, 0.16)');
+        blaze.addColorStop(gStop, 'rgba(255, 114, 24, 0.16)');
         blaze.addColorStop(1, 'rgba(36, 6, 12, 0.34)');
         ctx.fillStyle = blaze;
-        ctx.fillRect(0, 0, visW, visH);
+        ctx.fillRect(bounds.minX - 8, bounds.minY - 8, visW + 16, visH + 16);
       }
     }
 
@@ -4266,6 +4341,7 @@ window.RunRenderer = (function () {
     getRecoloredDataUrl,
     renderRunFrame,
     renderLobbyWorld,
+    getRunScreenMetrics: computeRunCameraMetrics,
     renderHomePreview
   };
 })();
