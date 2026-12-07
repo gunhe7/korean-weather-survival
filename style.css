@@ -42708,6 +42708,131 @@ button.hidden {
   }
 }
 
+/* ==========================================================================
+   CRYSTAL-CLEAN TRANSPARENT TOP HEADER & SOFT-FEATHER SCROLL FADE (v20261121hd233)
+   1. Removes the dark top gradient shadow on #app-header across all tabs.
+   2. Adds an Apple iOS-style progressive alpha top feather mask to every
+      fixed-header scroll pane (Shop, Characters, Missions, Ranking) so cards
+      gently dissolve into the background instead of slicing flat at a hard edge.
+   ========================================================================== */
+
+/* 1. Remove dark top shadow band across ALL tabs (Home, Shop, Characters, Moonlight) */
+#app-header,
+#mobile-app.is-home-bg #app-header,
+#mobile-app:has(#view-home.active) #app-header,
+#mobile-app.is-shop-tab #app-header,
+#mobile-app.is-chars-tab #app-header,
+#mobile-app[data-home-bg="moonlight_han"].is-home-bg #app-header,
+#mobile-app[data-home-bg="moonlight_han"]:has(#view-home.active) #app-header {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Keep fixed header toolbars stacked above feathered scroll edges */
+#app-header,
+#mobile-app.is-missions-tab #view-missions.bsq-view .bsq-toolbar,
+#view-rank .rank-fixed-top {
+  position: relative;
+  z-index: 15;
+}
+
+/* 2. Soft Alpha Top-Edge Feather on Shop & Characters Scroll Container */
+#mobile-app.is-shop-tab #tab-container,
+#mobile-app.is-chars-tab #tab-container {
+  position: relative;
+  z-index: 1;
+  margin-top: -18px !important;
+  padding-top: 22px !important;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    rgba(0, 0, 0, 0.22) 8px,
+    rgba(0, 0, 0, 0.78) 16px,
+    #000000 22px,
+    #000000 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    rgba(0, 0, 0, 0.22) 8px,
+    rgba(0, 0, 0, 0.78) 16px,
+    #000000 22px,
+    #000000 100%
+  );
+}
+
+/* 3. Soft Alpha Top-Edge Feather on Missions & Ranking Inner Scroll Panes */
+#bsq-scroll-body.bsq-scroll-body,
+#rank-scroll-body.rank-scroll-body {
+  position: relative;
+  z-index: 1;
+  margin-top: -16px !important;
+  padding-top: 19px !important;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    rgba(0, 0, 0, 0.22) 7px,
+    rgba(0, 0, 0, 0.78) 14px,
+    #000000 19px,
+    #000000 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    rgba(0, 0, 0, 0.22) 7px,
+    rgba(0, 0, 0, 0.78) 14px,
+    #000000 19px,
+    #000000 100%
+  );
+}
+
+/* Tighter feather band on compact mobile landscape viewports (<= 480px height) */
+@media (max-height: 480px) {
+  #mobile-app.is-shop-tab #tab-container,
+  #mobile-app.is-chars-tab #tab-container {
+    margin-top: -15px !important;
+    padding-top: 19px !important;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0px,
+      rgba(0, 0, 0, 0.22) 7px,
+      rgba(0, 0, 0, 0.78) 14px,
+      #000000 19px,
+      #000000 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0px,
+      rgba(0, 0, 0, 0.22) 7px,
+      rgba(0, 0, 0, 0.78) 14px,
+      #000000 19px,
+      #000000 100%
+    );
+  }
+
+  #bsq-scroll-body.bsq-scroll-body,
+  #rank-scroll-body.rank-scroll-body {
+    margin-top: -13px !important;
+    padding-top: 16px !important;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0px,
+      rgba(0, 0, 0, 0.22) 6px,
+      rgba(0, 0, 0, 0.78) 12px,
+      #000000 16px,
+      #000000 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0px,
+      rgba(0, 0, 0, 0.22) 6px,
+      rgba(0, 0, 0, 0.78) 12px,
+      #000000 16px,
+      #000000 100%
+    );
+  }
+}
+
 
 
 
