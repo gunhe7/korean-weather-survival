@@ -40779,6 +40779,740 @@ body.is-pc-client .ctrl-key-badge {
   }
 }
 
+/* ==========================================================================
+   BRAWL STARS FULL-SCREEN SCORE ROAD (TROPHY ROAD STYLE) (v20261121hd222)
+   ========================================================================== */
+#score-road-overlay.sr-bs-fullscreen {
+  --sr-safe-l: env(safe-area-inset-left, 0px);
+  --sr-safe-r: env(safe-area-inset-right, 0px);
+  --sr-safe-t: env(safe-area-inset-top, 0px);
+  --sr-safe-b: env(safe-area-inset-bottom, 0px);
+  padding: 0 !important;
+  background: #0b184f !important;
+  backdrop-filter: none !important;
+  overflow: hidden !important;
+}
+
+#score-road-overlay.sr-bs-fullscreen.hidden {
+  display: none !important;
+}
+
+#score-road-overlay.sr-bs-fullscreen .sr-bs-shell {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  background-color: #102a82 !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.06' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(14 14) rotate(-14 18 18)'%3E%3Cpath d='M10 8h16v10a8 8 0 0 1-16 0V8z' fill='%23ffffff' fill-opacity='0.04'/%3E%3Cpath d='M10 11H6a4 4 0 0 0 4 5M26 11h4a4 4 0 0 1-4 5M18 26v6M13 32h10'/%3E%3C/g%3E%3Cg transform='translate(72 64) rotate(-14 18 18)'%3E%3Cpath d='M10 8h16v10a8 8 0 0 1-16 0V8z' fill='%23ffffff' fill-opacity='0.04'/%3E%3Cpath d='M10 11H6a4 4 0 0 0 4 5M26 11h4a4 4 0 0 1-4 5M18 26v6M13 32h10'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+    repeating-conic-gradient(from -10deg at 50% 42%, rgba(114, 198, 255, 0.08) 0deg 14deg, transparent 14deg 28deg),
+    linear-gradient(155deg, #2157d6 0%, #11308f 54%, #091852 100%) !important;
+  background-size: 120px 120px, 100% 100%, 100% 100% !important;
+  background-repeat: repeat, no-repeat, no-repeat !important;
+}
+
+/* 1. Brawl Stars Top HUD Bar */
+.sr-bs-topbar {
+  flex: 0 0 auto;
+  height: calc(52px + var(--sr-safe-t));
+  padding: var(--sr-safe-t) max(12px, var(--sr-safe-r)) 0 max(8px, var(--sr-safe-l));
+  background: linear-gradient(180deg, rgba(6, 13, 40, 0.78) 0%, rgba(6, 13, 40, 0.18) 78%, transparent 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-sizing: border-box;
+  z-index: 10;
+}
+
+.sr-bs-top-left,
+.sr-bs-top-center,
+.sr-bs-top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sr-bs-back-btn {
+  width: 48px;
+  height: 38px;
+  border-radius: 9px;
+  border: 2.4px solid #070e24;
+  background: linear-gradient(180deg, #3c5382 0%, #233152 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transform: skewX(-10deg);
+  box-shadow: 0 3.5px 0 #070e24, inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  flex-shrink: 0;
+}
+
+.sr-bs-back-btn svg {
+  transform: skewX(10deg);
+}
+
+.sr-bs-back-btn:active {
+  transform: skewX(-10deg) translateY(2px);
+  box-shadow: 0 1.5px 0 #070e24;
+}
+
+.sr-bs-title-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sr-bs-trophy-ico {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 0 rgba(7, 14, 36, 0.65));
+  flex-shrink: 0;
+}
+
+.sr-bs-title-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.sr-bs-title-main {
+  font-size: 17px;
+  font-weight: 900;
+  color: #ffffff;
+  white-space: nowrap;
+  text-shadow:
+    -1.4px -1.4px 0 #070e24,
+     1.4px -1.4px 0 #070e24,
+    -1.4px  1.4px 0 #070e24,
+     1.4px  1.4px 0 #070e24,
+     0px    2.6px 0 #070e24;
+}
+
+.sr-bs-title-sub {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #ffe863;
+  text-shadow: 0 1.2px 0 #070e24;
+  white-space: nowrap;
+}
+
+.sr-bs-best-pill {
+  padding: 4px 11px;
+  border-radius: 7px;
+  border: 2.2px solid #070e24;
+  background: linear-gradient(180deg, #ffe854 0%, #f59e0b 100%);
+  color: #261000;
+  font-size: 12.5px;
+  font-weight: 900;
+  transform: skewX(-8deg);
+  box-shadow: 0 2.5px 0 #070e24, inset 0 1.5px 0 rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+}
+
+.sr-bs-prog-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.sr-bs-prog-track {
+  position: relative;
+  width: clamp(120px, 19vw, 210px);
+  height: 24px;
+  border-radius: 6px;
+  border: 2.2px solid #070e24;
+  background: #101a3d;
+  transform: skewX(-8deg);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2.5px 0 #070e24, inset 0 2px 3px rgba(0, 0, 0, 0.5);
+}
+
+.sr-bs-prog-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #fff159 0%, #ffb70a 58%, #de7e00 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72);
+  transition: width 0.25s ease;
+}
+
+.sr-bs-prog-txt {
+  position: relative;
+  z-index: 2;
+  transform: skewX(8deg);
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #ffffff;
+  white-space: nowrap;
+  text-shadow:
+    -1.2px -1.2px 0 #070e24,
+     1.2px -1.2px 0 #070e24,
+    -1.2px  1.2px 0 #070e24,
+     1.2px  1.2px 0 #070e24;
+}
+
+.sr-bs-claim-all:not(.hidden) {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 2.4px solid #070e24;
+  background: linear-gradient(180deg, #fff159 0%, #ffb60d 58%, #e08200 100%);
+  color: #241000;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 900;
+  transform: skewX(-8deg);
+  box-shadow: 0 3.5px 0 #070e24, 0 0 14px rgba(255, 206, 48, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.78);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sr-bs-claim-all.hidden {
+  display: none !important;
+}
+
+.sr-bs-claim-all-txt {
+  transform: skewX(8deg);
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.sr-bs-claim-all:active {
+  transform: skewX(-8deg) translateY(2px);
+  box-shadow: 0 1.5px 0 #070e24;
+}
+
+/* 2. Sub-banner Strip */
+.sr-bs-subbar {
+  flex: 0 0 auto;
+  margin: 4px max(16px, var(--sr-safe-r)) 0 max(16px, var(--sr-safe-l));
+  padding: 5px 12px;
+  border-radius: 9px;
+  background: rgba(7, 15, 44, 0.64);
+  border: 2px solid #070e24;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sr-bs-sub-tag {
+  padding: 2px 8px;
+  border-radius: 5px;
+  border: 1.8px solid #070e24;
+  background: linear-gradient(180deg, #42d4ff 0%, #1479f2 100%);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 900;
+  transform: skewX(-8deg);
+  text-shadow: 0 1px 0 #070e24;
+  white-space: nowrap;
+}
+
+.sr-bs-sub-copy {
+  font-size: 12px;
+  font-weight: 800;
+  color: #dceeff;
+  text-shadow: 0 1.2px 0 #070e24;
+  word-break: keep-all;
+}
+
+/* 3. Horizontal Scrolling Brawl Stars Trophy Road Track */
+#score-road-overlay.sr-bs-fullscreen .sr-bs-track {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  padding: 16px calc(36px + var(--sr-safe-r)) calc(18px + var(--sr-safe-b)) calc(24px + var(--sr-safe-l)) !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+#score-road-overlay.sr-bs-fullscreen .sr-bs-col {
+  flex: 0 0 132px !important;
+  width: 132px !important;
+  height: min(310px, 100%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 9px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+#score-road-overlay.sr-bs-fullscreen .sr-bs-col.is-major {
+  flex: 0 0 144px !important;
+  width: 144px !important;
+}
+
+#score-road-overlay.sr-bs-fullscreen .sr-bs-col.is-grand {
+  flex: 0 0 158px !important;
+  width: 158px !important;
+}
+
+/* Top Score Milestone Badge */
+.sr-bs-score-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sr-bs-score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 7px;
+  border: 2.2px solid #070e24;
+  background: linear-gradient(180deg, #253b7a 0%, #13214f 100%);
+  color: #cfe4ff;
+  font-size: 12.5px;
+  font-weight: 900;
+  transform: skewX(-8deg);
+  box-shadow: 0 2.5px 0 #070e24;
+  white-space: nowrap;
+}
+
+.sr-bs-score-pill > * {
+  transform: skewX(8deg);
+}
+
+.sr-bs-score-pill.reached {
+  background: linear-gradient(180deg, #fff159 0%, #ffb70a 100%);
+  color: #291000;
+}
+
+.sr-bs-score-pill.major:not(.reached) {
+  background: linear-gradient(180deg, #5e22cc 0%, #32107d 100%);
+  color: #ffe866;
+}
+
+.sr-bs-mini-trophy {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+/* Center Skewed Brawl Stars Milestone Card */
+.sr-bs-card {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 162px;
+  border-radius: 12px;
+  border: 2.8px solid #070e24;
+  transform: skewX(-5deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 8px 30px;
+  overflow: hidden;
+  background: linear-gradient(165deg, #32b8ff 0%, #157ee8 58%, #0d52b8 100%);
+  box-shadow: 0 5px 0 #070e24, inset 0 2.5px 0 rgba(255, 255, 255, 0.5);
+  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+}
+
+.sr-bs-card.tier-coin {
+  background: linear-gradient(165deg, #ffe359 0%, #f59e0b 60%, #c96800 100%);
+}
+
+.sr-bs-card.tier-pp {
+  background: linear-gradient(165deg, #ff63d8 0%, #b92be8 58%, #7412a8 100%);
+}
+
+.sr-bs-card.tier-gem {
+  background: linear-gradient(165deg, #43f2b2 0%, #0ea888 58%, #076c63 100%);
+}
+
+.sr-bs-card.tier-gold {
+  border-color: #fff08a;
+  background: linear-gradient(165deg, #fff15c 0%, #ff9d0e 56%, #cf5c00 100%);
+  box-shadow: 0 5px 0 #070e24, 0 0 18px rgba(255, 184, 28, 0.42), inset 0 2.5px 0 rgba(255, 255, 255, 0.72);
+}
+
+.sr-bs-card.tier-mythic {
+  border: 3px solid #ffe45e;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(112, 232, 255, 0.36) 0%, transparent 58%),
+    linear-gradient(162deg, #8b24ff 0%, #5210ba 52%, #240763 100%);
+  box-shadow: 0 5px 0 #070e24, 0 0 22px rgba(158, 72, 255, 0.55), inset 0 2.5px 0 rgba(255, 240, 178, 0.62);
+}
+
+.sr-bs-card.ready {
+  cursor: pointer;
+  border-color: #fff48a;
+  box-shadow:
+    0 5px 0 #070e24,
+    0 0 0 2.5px #fff066,
+    0 0 22px rgba(255, 214, 52, 0.62),
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.72);
+}
+
+.sr-bs-card.ready:hover {
+  transform: skewX(-5deg) translateY(-3px);
+  filter: brightness(1.06);
+}
+
+.sr-bs-card.claimed {
+  filter: saturate(0.48) brightness(0.76);
+}
+
+.sr-bs-card-sheen {
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -32deg,
+    rgba(255, 255, 255, 0.14) 0px,
+    rgba(255, 255, 255, 0.14) 14px,
+    transparent 14px,
+    transparent 34px
+  );
+  opacity: 0.6;
+}
+
+.sr-bs-card-inner {
+  position: relative;
+  z-index: 2;
+  transform: skewX(5deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.sr-bs-kind-tag {
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  background: rgba(7, 14, 36, 0.45);
+  color: #eef6ff;
+  letter-spacing: 0.02em;
+}
+
+.sr-bs-top-tag {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%) skewX(5deg);
+  z-index: 4;
+  padding: 1.5px 8px;
+  border-radius: 999px;
+  border: 1.8px solid #070e24;
+  font-size: 9.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 #070e24;
+}
+
+.sr-bs-top-tag.special {
+  background: linear-gradient(180deg, #fff159, #f59e0b);
+  color: #291000;
+}
+
+.sr-bs-top-tag.grand {
+  background: linear-gradient(180deg, #ff5e84, #be123c);
+  color: #ffffff;
+  border-color: #ffe463;
+}
+
+.sr-bs-lock-badge,
+.sr-bs-done-badge {
+  position: absolute;
+  top: 5px;
+  z-index: 4;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: skewX(5deg);
+  box-shadow: 0 2px 0 #070e24;
+}
+
+.sr-bs-lock-badge {
+  left: 5px;
+  background: rgba(10, 18, 44, 0.78);
+  border: 1.8px solid rgba(255, 255, 255, 0.82);
+  color: #ffffff;
+}
+
+.sr-bs-done-badge {
+  right: 5px;
+  background: #16a34a;
+  border: 2px solid #dcfce7;
+  color: #ffffff;
+}
+
+.sr-bs-art-stage {
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sr-bs-art {
+  width: 56px !important;
+  height: 56px !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 5px 7px rgba(7, 14, 36, 0.52));
+}
+
+.sr-bs-col.is-grand .sr-bs-art.chest {
+  width: 68px !important;
+  height: 68px !important;
+  filter: drop-shadow(0 6px 12px rgba(7, 14, 36, 0.58)) drop-shadow(0 0 14px rgba(114, 232, 255, 0.62));
+}
+
+.sr-bs-lbl {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #ffffff;
+  white-space: nowrap;
+  text-shadow:
+    -1.3px -1.3px 0 #070e24,
+     1.3px -1.3px 0 #070e24,
+    -1.3px  1.3px 0 #070e24,
+     1.3px  1.3px 0 #070e24,
+     0px    2.2px 0 #070e24;
+}
+
+.sr-bs-pill {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%) skewX(5deg);
+  z-index: 4;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 2px solid #070e24;
+  font-size: 10.5px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 #070e24;
+}
+
+.sr-bs-pill.ready {
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+  color: #ffffff;
+  text-shadow: 0 1px 0 #052e16;
+}
+
+.sr-bs-pill.done {
+  background: rgba(9, 20, 48, 0.82);
+  color: #96e6b3;
+}
+
+.sr-bs-pill.locked {
+  background: rgba(9, 18, 44, 0.78);
+  color: #b7d2f8;
+  font-size: 10px;
+}
+
+/* 4. Bottom Seamless Continuous Trophy Road Progress Rail */
+.sr-bs-rail {
+  position: relative;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.sr-bs-rail::before,
+.sr-bs-rail::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 10px;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #1d2f70 0%, #101c4a 58%, #091233 100%);
+  border-top: 2px solid #070e24;
+  border-bottom: 2px solid #070e24;
+  box-shadow: inset 0 1px 0 rgba(164, 202, 255, 0.24);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.sr-bs-rail::before {
+  left: -7px;
+  right: 50%;
+}
+
+.sr-bs-rail::after {
+  left: 50%;
+  right: -7px;
+}
+
+.sr-bs-col:first-child .sr-bs-rail::before {
+  left: -26px;
+}
+
+.sr-bs-col:last-child .sr-bs-rail::after {
+  display: none;
+}
+
+.sr-bs-rail.rail-left-on::before,
+.sr-bs-rail.rail-right-on::after {
+  background: linear-gradient(180deg, #fff26b 0%, #ffc214 54%, #e08200 100%);
+  border-top-color: #291100;
+  border-bottom-color: #291100;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.78);
+}
+
+.sr-bs-pip {
+  position: relative;
+  z-index: 3;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 2.2px solid #070e24;
+  background: linear-gradient(180deg, #2d4278 0%, #162348 100%);
+  color: #cfe3ff;
+  font-size: 11px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2.5px 0 #070e24;
+}
+
+.sr-bs-pip.reached,
+.sr-bs-pip.ready {
+  background: linear-gradient(180deg, #fff159 0%, #f59e0b 100%);
+  color: #291000;
+  border-color: #2b1300;
+}
+
+.sr-bs-pip.done {
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+  color: #ffffff;
+}
+
+/* 5. Mobile Landscape & Compact iPhone Safe-Area Fit */
+@media (max-height: 460px), (max-width: 860px) {
+  .sr-bs-topbar {
+    height: calc(42px + var(--sr-safe-t));
+    gap: 6px;
+  }
+  .sr-bs-back-btn {
+    width: 38px;
+    height: 32px;
+  }
+  .sr-bs-trophy-ico {
+    width: 26px;
+    height: 26px;
+  }
+  .sr-bs-title-main {
+    font-size: 14px;
+  }
+  .sr-bs-title-sub {
+    display: none;
+  }
+  .sr-bs-best-pill {
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+  .sr-bs-prog-track {
+    width: clamp(92px, 16vw, 150px);
+    height: 20px;
+  }
+  .sr-bs-prog-txt {
+    font-size: 10px;
+  }
+  .sr-bs-claim-all:not(.hidden) {
+    height: 30px;
+    padding: 0 11px;
+    font-size: 11px;
+  }
+  .sr-bs-subbar {
+    padding: 3px 10px;
+  }
+  .sr-bs-sub-copy {
+    font-size: 10.5px;
+  }
+  #score-road-overlay.sr-bs-fullscreen .sr-bs-track {
+    padding: 10px calc(28px + var(--sr-safe-r)) calc(10px + var(--sr-safe-b)) calc(18px + var(--sr-safe-l)) !important;
+  }
+  #score-road-overlay.sr-bs-fullscreen .sr-bs-col {
+    flex: 0 0 114px !important;
+    width: 114px !important;
+    height: min(244px, 100%) !important;
+    gap: 6px !important;
+  }
+  #score-road-overlay.sr-bs-fullscreen .sr-bs-col.is-major {
+    flex: 0 0 124px !important;
+    width: 124px !important;
+  }
+  #score-road-overlay.sr-bs-fullscreen .sr-bs-col.is-grand {
+    flex: 0 0 134px !important;
+    width: 134px !important;
+  }
+  .sr-bs-card {
+    min-height: 132px;
+    padding: 8px 6px 26px;
+  }
+  .sr-bs-art-stage {
+    height: 48px;
+  }
+  .sr-bs-art {
+    width: 44px !important;
+    height: 44px !important;
+  }
+  .sr-bs-col.is-grand .sr-bs-art.chest {
+    width: 54px !important;
+    height: 54px !important;
+  }
+  .sr-bs-lbl {
+    font-size: 11.5px;
+  }
+  .sr-bs-rail::before,
+  .sr-bs-rail::after {
+    height: 8px;
+  }
+  .sr-bs-pip {
+    min-width: 22px;
+    height: 22px;
+    font-size: 10px;
+  }
+}
+
 
 
 

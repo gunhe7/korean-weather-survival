@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd221" />
+  <link rel="stylesheet" href="style.css?v=20261121hd222" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -368,8 +368,8 @@
             <span class="bsq-clip-ico" aria-hidden="true">
               <svg viewBox="0 0 28 32" width="22" height="25"><rect x="3" y="5" width="22" height="24" rx="4" fill="#ffffff" stroke="#070e24" stroke-width="2.6"/><rect x="8.5" y="1.5" width="11" height="6" rx="2.5" fill="#e2ebff" stroke="#070e24" stroke-width="2.4"/><path d="M9 17.5l3.6 3.6 6.8-7.4" fill="none" stroke="#0b1838" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
-            <button class="bs-qtab active daily" data-qtab="daily" type="button">일일 <span class="qtab-sub">골드상자</span><span id="qdot-daily" class="sub-notify-dot hidden" aria-hidden="true"></span></button>
-            <button class="bs-qtab weekly" data-qtab="weekly" type="button">주간 <span class="qtab-sub">다이아상자</span><span id="qdot-weekly" class="sub-notify-dot hidden" aria-hidden="true"></span></button>
+            <button class="bs-qtab active daily" data-qtab="daily" type="button">일일 <span class="qtab-sub">실버·골드</span><span id="qdot-daily" class="sub-notify-dot hidden" aria-hidden="true"></span></button>
+            <button class="bs-qtab weekly" data-qtab="weekly" type="button">주간 <span class="qtab-sub">골드·다이아</span><span id="qdot-weekly" class="sub-notify-dot hidden" aria-hidden="true"></span></button>
             <button class="bs-qtab ach" data-qtab="ach" type="button">업적<span id="qdot-ach" class="sub-notify-dot hidden" aria-hidden="true"></span></button>
           </div>
           <div class="bs-quest-head-actions">
@@ -1990,22 +1990,45 @@
     </div>
 
     <!-- ================= BRAWL STARS STYLE SCORE REWARD ROAD (EVERY 1,000 PTS!) ================= -->
-    <div id="score-road-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="최고점수 보상 로드">
-      <div class="cr-modal score-road-modal">
-        <div class="cr-modal-bar settings-arcade-bar score-road-bar">
-          <div class="score-road-title-wrap">
-            <span class="settings-bar-title">최고점수 보상 로드</span>
-            <span id="score-road-best-val" class="score-road-best-pill">내 최고점수 0점</span>
+    <div id="score-road-overlay" class="modal-overlay sr-bs-fullscreen hidden" role="dialog" aria-modal="true" aria-label="최고점수 보상 로드">
+      <div class="cr-modal score-road-modal sr-bs-shell">
+        <header class="sr-bs-topbar">
+          <div class="sr-bs-top-left">
+            <button id="btn-close-score-road" class="sr-bs-back-btn" type="button" aria-label="뒤로 가기">
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12.8 4.2L6.8 10l6 5.8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="sr-bs-title-badge">
+              <img src="assets/icons/ico_trophy.png?v=20261121hd168" alt="" class="sr-bs-trophy-ico" />
+              <div class="sr-bs-title-meta">
+                <span class="sr-bs-title-main">최고점수 로드</span>
+                <span class="sr-bs-title-sub">1,000점 단위 보상</span>
+              </div>
+            </div>
           </div>
-          <div class="score-road-bar-actions">
-            <button id="btn-score-road-claim-all" class="cr-gold-btn score-road-claim-all hidden" type="button">모두 받기</button>
-            <button id="btn-close-score-road" class="modal-x-btn settings-x-btn" type="button" aria-label="닫기">
-              <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+
+          <div class="sr-bs-top-center">
+            <span id="score-road-best-val" class="sr-bs-best-pill">최고 0점</span>
+            <div class="sr-bs-prog-wrap">
+              <div class="sr-bs-prog-track">
+                <div id="sr-next-prog-fill" class="sr-bs-prog-fill" style="width: 0%"></div>
+                <span id="sr-next-prog-txt" class="sr-bs-prog-txt">0 / 1,000</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sr-bs-top-right">
+            <button id="btn-score-road-claim-all" class="sr-bs-claim-all hidden" type="button">
+              <span class="sr-bs-claim-all-txt">모두 받기</span>
             </button>
           </div>
+        </header>
+
+        <div class="sr-bs-subbar">
+          <span class="sr-bs-sub-tag">TROPHY ROAD</span>
+          <span class="sr-bs-sub-copy">1,000점 달성할 때마다 골드 · 파워포인트 · 보석 · 상자(보관함 저장) 지급 · 좌우로 스크롤하세요</span>
         </div>
-        <div class="score-road-sub">1,000점 달성할 때마다 골드 · 보석 · 상자(보관함 저장)를 드립니다! 좌우로 스크롤해 확인하세요.</div>
-        <div id="score-road-track" class="score-road-track"></div>
+
+        <div id="score-road-track" class="score-road-track sr-bs-track"></div>
       </div>
     </div>
 
@@ -2745,23 +2768,23 @@
   <!-- Official Firebase Auth SDK (Google Real OAuth) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="js/data.js?v=20261121hd221"></script>
-  <script src="js/ui-icons.js?v=20261121hd221"></script>
+  <script src="js/data.js?v=20261121hd222"></script>
+  <script src="js/ui-icons.js?v=20261121hd222"></script>
   <script src="js/weather-live.js?v=20261121hd175"></script>
   <script src="js/audio.js?v=20261121hd186"></script>
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd206"></script>
-  <script src="js/game.js?v=20261121hd221"></script>
+  <script src="js/game.js?v=20261121hd222"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd221') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd221');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd222') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd222');
         } catch {}
         swReloading = true;
         location.reload();

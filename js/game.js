@@ -3521,6 +3521,8 @@
     save.scoreRoadClaimed[key] = true;
     if (rw.kind === 'gold') {
       save.gold += rw.amount;
+    } else if (rw.kind === 'pp') {
+      save.pp = (save.pp || 0) + rw.amount;
     } else if (rw.kind === 'gems') {
       save.gems = (save.gems || 0) + rw.amount;
     } else if (rw.kind === 'chest') {
@@ -3544,12 +3546,14 @@
     const ready = getUnclaimedScoreRoadMilestones();
     if (!ready.length) return;
     let totalGold = 0;
+    let totalPp = 0;
     let totalGems = 0;
     let totalChests = 0;
     ready.forEach((m) => {
       const rw = grantScoreRoadReward(m, true);
       if (!rw) return;
       if (rw.kind === 'gold') totalGold += rw.amount;
+      else if (rw.kind === 'pp') totalPp += rw.amount;
       else if (rw.kind === 'gems') totalGems += rw.amount;
       else if (rw.kind === 'chest') totalChests += (rw.amount || 1);
     });
@@ -3558,6 +3562,7 @@
     refreshAllMenus();
     const parts = [];
     if (totalGold > 0) parts.push(`${totalGold.toLocaleString('ko-KR')}G`);
+    if (totalPp > 0) parts.push(`${totalPp.toLocaleString('ko-KR')} PP`);
     if (totalGems > 0) parts.push(`보석 ${totalGems}`);
     if (totalChests > 0) parts.push(`상자 ${totalChests}개(보관함 저장)`);
     showToast(`최고점수 보상 ${ready.length}건 모두 수령! (${parts.join(' · ')})`);
@@ -3569,76 +3574,112 @@
     const best = Math.max(0, Math.floor(save.bestScore || 0));
     const claimed = save.scoreRoadClaimed || {};
     const unclaimed = getUnclaimedScoreRoadMilestones();
+    const bracket = getScoreRoadBracket(best);
 
     if (el.scoreRoadBestVal) {
-      el.scoreRoadBestVal.textContent = `내 최고점수 ${best.toLocaleString('ko-KR')}점`;
+      el.scoreRoadBestVal.textContent = `최고 ${best.toLocaleString('ko-KR')}점`;
     }
+    const nextFillEl = document.getElementById('sr-next-prog-fill');
+    const nextTxtEl = document.getElementById('sr-next-prog-txt');
+    if (nextFillEl) nextFillEl.style.width = `${bracket.pct.toFixed(1)}%`;
+    if (nextTxtEl) nextTxtEl.textContent = `${best.toLocaleString('ko-KR')} / ${bracket.next.toLocaleString('ko-KR')}`;
+
     if (el.btnScoreRoadClaimAll) {
       el.btnScoreRoadClaimAll.classList.toggle('hidden', unclaimed.length === 0);
-      el.btnScoreRoadClaimAll.textContent = `모두 받기 (${unclaimed.length})`;
+      const span = el.btnScoreRoadClaimAll.querySelector('.sr-bs-claim-all-txt');
+      const labelTxt = `모두 받기 (${unclaimed.length})`;
+      if (span) span.textContent = labelTxt;
+      else el.btnScoreRoadClaimAll.textContent = labelTxt;
     }
 
     const maxMilestone = Math.max(20000, (Math.floor(best / step) + 6) * step);
     el.scoreRoadTrack.innerHTML = '';
 
+    const lockSvg = '<svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><rect x="4" y="9" width="12" height="8.5" rx="2" fill="currentColor"/><path d="M6.8 9V6.6a3.2 3.2 0 1 1 6.4 0V9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    const checkSvg = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.4l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
     let focusCard = null;
     for (let m = step; m <= maxMilestone; m += step) {
       const rw = DATA.getScoreRoadMilestone(m);
       const isReached = best >= m;
+      const nextReached = best >= (m + step);
       const isClaimed = Boolean(claimed[String(m)]);
       const canClaim = isReached && !isClaimed;
-      const segFill = Math.max(0, Math.min(100, ((best - (m - step)) / step) * 100));
+      const isMajor = (m % 5000 === 0);
+      const isGrand = (m % 20000 === 0);
 
       let iconHtml = '';
       if (rw.kind === 'gold') {
-        iconHtml = `<img src="assets/design/item_coin.png?v=${ASSET_VER}" alt="골드" class="sr-rw-img" />`;
+        iconHtml = `<img src="assets/design/item_coin.png?v=${ASSET_VER}" alt="골드" class="sr-bs-art" />`;
+      } else if (rw.kind === 'pp') {
+        iconHtml = uiIcon('pp', 'xl', 'sr-bs-art pp');
       } else if (rw.kind === 'gems') {
-        iconHtml = uiIcon('gem', 'xl', 'sr-rw-gem');
+        iconHtml = uiIcon('gem', 'xl', 'sr-bs-art gem');
       } else {
         const chDef = DATA.CHESTS[rw.chest] || DATA.CHESTS.wood;
-        iconHtml = `<img src="${chDef.icon}?v=${ASSET_VER}" alt="${chDef.name}" class="sr-rw-img chest" />`;
+        iconHtml = `<img src="${chDef.icon}?v=${ASSET_VER}" alt="${chDef.name}" class="sr-bs-art chest" />`;
       }
 
-      const card = document.createElement('div');
-      card.className = `sr-node tier-${rw.tier}${isClaimed ? ' claimed' : (canClaim ? ' ready' : ' locked')}`;
-      card.innerHTML = `
-        <div class="sr-node-head">
-          <span class="sr-node-score">${m.toLocaleString('ko-KR')}점</span>
-          <span class="sr-node-tag">${rw.tag}</span>
+      const col = document.createElement('div');
+      col.className = `sr-node sr-bs-col tier-${rw.tier}${isMajor ? ' is-major' : ''}${isGrand ? ' is-grand' : ''}${isClaimed ? ' claimed' : (canClaim ? ' ready' : ' locked')}`;
+
+      const badgeHtml = isClaimed
+        ? `<span class="sr-bs-done-badge" aria-label="수령 완료">${checkSvg}</span>`
+        : (!isReached ? `<span class="sr-bs-lock-badge" aria-label="잠김">${lockSvg}</span>` : '');
+
+      const ribbonHtml = (isGrand || m % 10000 === 0)
+        ? `<span class="sr-bs-top-tag ${isGrand ? 'grand' : 'special'}">${rw.tag}</span>`
+        : '';
+
+      const actionHtml = canClaim
+        ? `<span class="sr-bs-pill ready">${rw.kind === 'chest' ? '보관함 받기!' : '받기!'}</span>`
+        : (isClaimed
+          ? '<span class="sr-bs-pill done">수령 완료</span>'
+          : `<span class="sr-bs-pill locked">+${(m - best).toLocaleString('ko-KR')}점</span>`);
+
+      col.innerHTML = `
+        <div class="sr-bs-score-head">
+          <span class="sr-bs-score-pill${isReached ? ' reached' : ''}${isMajor ? ' major' : ''}">
+            <img src="assets/icons/ico_trophy.png?v=20261121hd168" alt="" class="sr-bs-mini-trophy" />
+            <span>${m.toLocaleString('ko-KR')}</span>
+          </span>
         </div>
-        <div class="sr-node-rail">
-          <div class="sr-node-rail-fill" style="width:${segFill.toFixed(1)}%"></div>
-          <span class="sr-node-pip">${isClaimed ? 'OK' : (canClaim ? '!' : 'R')}</span>
+        <div class="sr-bs-card tier-${rw.tier}${canClaim ? ' ready' : (isClaimed ? ' claimed' : ' locked')}">
+          <span class="sr-bs-card-sheen" aria-hidden="true"></span>
+          ${ribbonHtml}
+          ${badgeHtml}
+          <div class="sr-bs-card-inner">
+            <span class="sr-bs-kind-tag">${rw.tag}</span>
+            <div class="sr-bs-art-stage">${iconHtml}</div>
+            <div class="sr-bs-lbl">${rw.label}</div>
+          </div>
+          ${actionHtml}
         </div>
-        <div class="sr-node-art">${iconHtml}</div>
-        <div class="sr-node-lbl">${rw.label}</div>
+        <div class="sr-bs-rail${isReached ? ' rail-left-on' : ''}${nextReached ? ' rail-right-on' : ''}">
+          <span class="sr-bs-pip${isClaimed ? ' done' : (canClaim ? ' ready' : (isReached ? ' reached' : ''))}">
+            ${isClaimed ? checkSvg : (canClaim ? '!' : (m / step))}
+          </span>
+        </div>
       `;
 
-      const btn = document.createElement('button');
-      btn.type = 'button';
       if (canClaim) {
-        btn.className = 'sr-claim-btn ready';
-        btn.textContent = rw.kind === 'chest' ? '보관함 받기!' : '받기!';
-        btn.onclick = () => grantScoreRoadReward(m, false);
-        if (!focusCard) focusCard = card;
-      } else if (isClaimed) {
-        btn.className = 'sr-claim-btn done';
-        btn.textContent = '완료';
-        btn.disabled = true;
-      } else {
-        btn.className = 'sr-claim-btn locked';
-        btn.textContent = `${(m - best).toLocaleString('ko-KR')}점 남음`;
-        btn.disabled = true;
-        if (!focusCard) focusCard = card;
+        const cardEl = col.querySelector('.sr-bs-card');
+        if (cardEl) {
+          cardEl.setAttribute('role', 'button');
+          cardEl.tabIndex = 0;
+          cardEl.onclick = () => grantScoreRoadReward(m, false);
+        }
+        if (!focusCard) focusCard = col;
+      } else if (!isReached && !focusCard) {
+        focusCard = col;
       }
-      card.appendChild(btn);
-      el.scoreRoadTrack.appendChild(card);
+      el.scoreRoadTrack.appendChild(col);
     }
 
     if (focusCard && el.scoreRoadTrack.scrollTo) {
       requestAnimationFrame(() => {
         try {
-          const targetLeft = Math.max(0, focusCard.offsetLeft - 60);
+          const targetLeft = Math.max(0, focusCard.offsetLeft - 80);
           el.scoreRoadTrack.scrollTo({ left: targetLeft, behavior: 'smooth' });
         } catch {}
       });
@@ -3859,14 +3900,16 @@
     const prog = getSeasonPassProgress();
     const count = prog.bonusClaimable;
     if (count <= 0) return 0;
+    const bonusChestId = (DATA.SEASON_PASS && DATA.SEASON_PASS.bonusReward && DATA.SEASON_PASS.bonusReward.chest) || 'gold';
+    const bonusChestDef = (DATA.CHESTS && DATA.CHESTS[bonusChestId]) || { name: '골드 상자' };
     sp.bonusClaimed = (sp.bonusClaimed || 0) + count;
     save.chestBag = save.chestBag || { wood: 0, silver: 0, gold: 0, diamond: 0 };
-    save.chestBag.diamond = (save.chestBag.diamond || 0) + count;
+    save.chestBag[bonusChestId] = (save.chestBag[bonusChestId] || 0) + count;
     if (!silentToast) {
       SFX.chestJackpot();
       persistSave(true);
       refreshAllMenus();
-      showToast(`시즌 패스 보너스! 다이아 상자 ${count}개 획득 (상자 보관함)`);
+      showToast(`시즌 패스 보너스! ${bonusChestDef.name} ${count}개 획득 (상자 보관함)`);
     }
     return count;
   }
@@ -4235,9 +4278,9 @@
       if (isGoldScope) {
         el.spMissionsBanner.innerHTML = `<span class="bsq-cd-pill">${cdTxt}</span><span class="bsq-banner-copy">골드 패스 전용 주간 퀘스트 6종 · 최대 +2,400 XP 추가 획득</span>`;
       } else if (isWeeklyScope) {
-        el.spMissionsBanner.innerHTML = `<span class="bsq-cd-pill">${cdTxt}</span><span class="bsq-banner-copy">시즌 주간 퀘스트 6종 · 완료 시 최대 +1,550 XP 획득</span>`;
+        el.spMissionsBanner.innerHTML = `<span class="bsq-cd-pill">${cdTxt}</span><span class="bsq-banner-copy">시즌 주간 퀘스트 6종 · 완료 시 최대 +1,200 XP 획득</span>`;
       } else {
-        el.spMissionsBanner.innerHTML = `<span class="bsq-cd-pill">${cdTxt}</span><span class="bsq-banner-copy">일일 시즌 퀘스트 5종 · 최대 +550 XP (80티어 완료 후 500 XP마다 다이아 상자)</span>`;
+        el.spMissionsBanner.innerHTML = `<span class="bsq-cd-pill">${cdTxt}</span><span class="bsq-banner-copy">일일 시즌 퀘스트 5종 · 최대 +400 XP (80티어 완료 후 1,200 XP마다 골드 상자)</span>`;
       }
     }
 
@@ -4470,25 +4513,26 @@
       el.spTrack.appendChild(col);
     });
 
-    // End-of-Pass Brawl Stars Style Bonus Diamond Chest Panel
+    // End-of-Pass Brawl Stars Style Bonus Chest Panel
     const bonusCol = document.createElement('div');
     bonusCol.className = 'sp-col sp-v3-col tier-bonus';
-    const dChest = (DATA.CHESTS && DATA.CHESTS.diamond) || { icon: 'assets/chests/chest_diamond_0.png', name: '다이아 상자' };
+    const bonusChestId = (spCfg.bonusReward && spCfg.bonusReward.chest) || 'gold';
+    const bChest = (DATA.CHESTS && DATA.CHESTS[bonusChestId]) || { icon: 'assets/chests/chest_gold_0.png', name: '골드 상자' };
     const bonusPct = prog.isMax ? Math.min(100, (prog.bonusCurXp / prog.bonusXpStep) * 100) : 0;
     const bonusWrap = document.createElement('div');
     bonusWrap.className = `sp-v3-bonus-wrap${prog.bonusClaimable > 0 ? ' ready' : (prog.isMax ? ' active' : ' locked')}`;
     bonusWrap.innerHTML = `
       <div class="sp-v3-bonus-card">
         <div class="sp-v3-bonus-card-inner">
-          <img src="${dChest.icon}?v=${ASSET_VER}" alt="${dChest.name}" class="sp-v3-bonus-chest" />
+          <img src="${bChest.icon}?v=${ASSET_VER}" alt="${bChest.name}" class="sp-v3-bonus-chest" />
           <span class="sp-v3-bonus-q" aria-hidden="true">?</span>
           <span class="sp-v3-bonus-gem-dot" aria-hidden="true">${uiIcon('gem', 'sm')}</span>
-          <div class="sp-v3-bonus-card-lbl">다이아 상자 ×1</div>
+          <div class="sp-v3-bonus-card-lbl">${bChest.name} ×1</div>
         </div>
       </div>
       <div class="sp-v3-bonus-copy">
         <div class="sp-v3-bonus-heading">보너스!</div>
-        <div class="sp-v3-bonus-desc">80티어 완료 후 <strong>${prog.bonusXpStep} XP</strong>마다<br />다이아 상자 반복 지급</div>
+        <div class="sp-v3-bonus-desc">80티어 완료 후 <strong>${prog.bonusXpStep.toLocaleString('ko-KR')} XP</strong>마다<br />${bChest.name} 반복 지급</div>
         <div class="sp-v3-bonus-xp-row">
           <span class="sp-v3-bonus-xp-val">${prog.isMax ? `${prog.bonusCurXp} / ${prog.bonusXpStep}` : `${prog.bonusXpStep}`}</span>
           <span class="sp-v3-xp-tag mini">XP</span>
@@ -13733,7 +13777,7 @@
 
     if (currentQuestSubtab === 'daily') {
       if (el.questResetLabel) {
-        el.questResetLabel.innerHTML = `<span class="bsq-cd-pill">${formatHomeQuestCountdown('daily')}</span><span class="bsq-banner-copy">일일 퀘스트 · 완료 시 골드 상자 즉시 지급</span>`;
+        el.questResetLabel.innerHTML = `<span class="bsq-cd-pill">${formatHomeQuestCountdown('daily')}</span><span class="bsq-banner-copy">일일 퀘스트 · 실버 상자 3개 + 코인 미션 골드 상자 지급</span>`;
       }
       const prog = save.dailyMissions.progress || {};
       const claimed = save.dailyMissions.claimed || {};
@@ -13747,11 +13791,11 @@
 
       ordered.forEach(({ m, cur, isDone, isClaimed }) => {
         const pct = Math.min(100, (cur / m.target) * 100);
-        const chest = DATA.CHESTS[m.rewardChest] || DATA.CHESTS.gold;
+        const chest = DATA.CHESTS[m.rewardChest] || DATA.CHESTS.silver;
         grid.appendChild(createBrawlQuestCard({
           tierClass: 'tier-daily',
           tag: '',
-          subtitle: '일일 퀘스트 · 골드 상자',
+          subtitle: `일일 퀘스트 · ${chest.name}`,
           iconKey: m.iconKey || 'm_play',
           title: m.title,
           progText: `${cur.toLocaleString('ko-KR')}/${m.target.toLocaleString('ko-KR')}${m.unit}`,
@@ -13778,7 +13822,7 @@
       });
     } else if (currentQuestSubtab === 'weekly') {
       if (el.questResetLabel) {
-        el.questResetLabel.innerHTML = `<span class="bsq-cd-pill">${formatHomeQuestCountdown('weekly')}</span><span class="bsq-banner-copy">주간 퀘스트 · 완료 시 다이아 상자 즉시 지급</span>`;
+        el.questResetLabel.innerHTML = `<span class="bsq-cd-pill">${formatHomeQuestCountdown('weekly')}</span><span class="bsq-banner-copy">주간 퀘스트 · 골드 상자 4개 + 고난도 다이아 상자 2개 지급</span>`;
       }
       const prog = save.weeklyMissions.progress || {};
       const claimed = save.weeklyMissions.claimed || {};
@@ -13792,11 +13836,11 @@
 
       ordered.forEach(({ m, cur, isDone, isClaimed }) => {
         const pct = Math.min(100, (cur / m.target) * 100);
-        const chest = DATA.CHESTS[m.rewardChest] || DATA.CHESTS.diamond;
+        const chest = DATA.CHESTS[m.rewardChest] || DATA.CHESTS.gold;
         grid.appendChild(createBrawlQuestCard({
           tierClass: 'tier-weekly',
           tag: '',
-          subtitle: '주간 퀘스트 · 다이아 상자',
+          subtitle: `주간 퀘스트 · ${chest.name}`,
           iconKey: m.iconKey || 'm_play',
           title: m.title,
           progText: `${cur.toLocaleString('ko-KR')}/${m.target.toLocaleString('ko-KR')}${m.unit}`,
@@ -13905,7 +13949,7 @@
 
     const rewardHtml = rewardGems > 0
       ? `<div class="bsq-reward-gem">${uiIcon('gem', 'sm', 'bsq-rw-ico')}<span class="bsq-rw-val">${rewardGems.toLocaleString('ko-KR')}</span></div>`
-      : `<div class="bsq-reward-chest"><img src="${chest.icon}?v=${ASSET_VER}" alt="${chest.name}" class="bsq-rw-chest-img" /><span class="bsq-rw-lbl">${chest.id === 'diamond' ? '다이아' : '골드'}</span></div>`;
+      : `<div class="bsq-reward-chest"><img src="${chest.icon}?v=${ASSET_VER}" alt="${chest.name}" class="bsq-rw-chest-img" /><span class="bsq-rw-lbl">${chest.id === 'diamond' ? '다이아' : (chest.id === 'gold' ? '골드' : (chest.id === 'silver' ? '실버' : '나무'))}</span></div>`;
 
     const statusHtml = isClaimed
       ? `<span class="bsq-state-chip done">${checkSvg}<span>완료</span></span>`

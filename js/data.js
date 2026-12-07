@@ -3,17 +3,17 @@ window.RUN_DATA = (function () {
   const YEAR_DURATION = SEASON_DURATION * 4;
   const MAX_CHAR_LEVEL = 10;
 
-  // 브롤스타즈 스타일 캐릭터 업그레이드 비용 테이블 (Lv.1 -> Lv.10, PP + 골드 소모)
+  // 브롤스타즈 스타일 캐릭터 업그레이드 비용 테이블 (Lv.1 -> Lv.10, 총 7,200 PP + 18,400 G 소모)
   const CHAR_UPGRADE_COSTS = {
-    1: { pp: 20,  gold: 50 },
-    2: { pp: 30,  gold: 100 },
-    3: { pp: 50,  gold: 200 },
-    4: { pp: 80,  gold: 350 },
-    5: { pp: 130, gold: 550 },
-    6: { pp: 210, gold: 800 },
-    7: { pp: 340, gold: 1150 },
-    8: { pp: 550, gold: 1600 },
-    9: { pp: 890, gold: 2200 }
+    1: { pp: 50,   gold: 150  },
+    2: { pp: 100,  gold: 300  },
+    3: { pp: 180,  gold: 550  },
+    4: { pp: 300,  gold: 900  },
+    5: { pp: 480,  gold: 1400 },
+    6: { pp: 750,  gold: 2100 },
+    7: { pp: 1150, gold: 3000 },
+    8: { pp: 1700, gold: 4200 },
+    9: { pp: 2490, gold: 5800 }
   };
 
   const SEASONS = [
@@ -315,22 +315,22 @@ window.RUN_DATA = (function () {
     }
   ];
 
-  // 일일 퀘스트 (매일 초기화 · 완료 시 골드 상자 1개!)
+  // 일일 퀘스트 (매일 초기화 · 실버 상자 3개 + 최종 골드 상자 1개!)
   const DAILY_MISSIONS = [
-    { id: 'daily_dist', metric: 'dist', title: '800m 달리기', icon: '', iconKey: 'm_dist', target: 800, unit: 'm', rewardChest: 'gold' },
-    { id: 'daily_jumps', metric: 'jumps', title: '점프 35회 성공', icon: '', iconKey: 'm_jump', target: 35, unit: '회', rewardChest: 'gold' },
-    { id: 'daily_dodges', metric: 'dodges', title: '장애물 18회 회피', icon: '', iconKey: 'm_dodge', target: 18, unit: '회', rewardChest: 'gold' },
-    { id: 'daily_coins', metric: 'coins', title: '코인 25개 획득', icon: '', iconKey: 'coin', target: 25, unit: '개', rewardChest: 'gold' }
+    { id: 'daily_dist', metric: 'dist', title: '누적 2,500m 달리기', icon: '', iconKey: 'm_dist', target: 2500, unit: 'm', rewardChest: 'silver' },
+    { id: 'daily_jumps', metric: 'jumps', title: '점프 90회 성공', icon: '', iconKey: 'm_jump', target: 90, unit: '회', rewardChest: 'silver' },
+    { id: 'daily_dodges', metric: 'dodges', title: '장애물 55회 회피', icon: '', iconKey: 'm_dodge', target: 55, unit: '회', rewardChest: 'silver' },
+    { id: 'daily_coins', metric: 'coins', title: '코인 100개 획득', icon: '', iconKey: 'coin', target: 100, unit: '개', rewardChest: 'gold' }
   ];
 
-  // 주간 퀘스트 (매주 월요일 초기화 · 일주일 도전 고난도 미션 · 완료 시 다이아 상자 1개!)
+  // 주간 퀘스트 (매주 월요일 초기화 · 골드 상자 4개 + 고난도 다이아 상자 2개!)
   const WEEKLY_MISSIONS = [
-    { id: 'weekly_consec3', metric: 'consecDays', title: '3일 연속 출석하기', icon: '', iconKey: 'm_streak', target: 3, unit: '일', rewardChest: 'diamond' },
-    { id: 'weekly_dist', metric: 'dist', title: '누적 25,000m 달리기', icon: '', iconKey: 'm_dist', target: 25000, unit: 'm', rewardChest: 'diamond' },
-    { id: 'weekly_runs', metric: 'runs', title: '생존 도전 25회 플레이', icon: '', iconKey: 'm_play', target: 25, unit: '회', rewardChest: 'diamond' },
-    { id: 'weekly_dodges', metric: 'dodges', title: '장애물 450회 회피', icon: '', iconKey: 'm_dodge', target: 450, unit: '회', rewardChest: 'diamond' },
-    { id: 'weekly_comp_wins', metric: 'compWins', title: '경쟁전 10승 달성', icon: '', iconKey: 'trophy', target: 10, unit: '승', rewardChest: 'diamond' },
-    { id: 'weekly_year2', metric: 'year2Runs', title: '2년 차 이상 생존 10회', icon: '', iconKey: 'crown', target: 10, unit: '회', rewardChest: 'diamond' }
+    { id: 'weekly_consec3', metric: 'consecDays', title: '5일 연속 출석하기', icon: '', iconKey: 'm_streak', target: 5, unit: '일', rewardChest: 'gold' },
+    { id: 'weekly_dist', metric: 'dist', title: '누적 45,000m 달리기', icon: '', iconKey: 'm_dist', target: 45000, unit: 'm', rewardChest: 'gold' },
+    { id: 'weekly_runs', metric: 'runs', title: '생존 도전 40회 플레이', icon: '', iconKey: 'm_play', target: 40, unit: '회', rewardChest: 'gold' },
+    { id: 'weekly_dodges', metric: 'dodges', title: '장애물 800회 회피', icon: '', iconKey: 'm_dodge', target: 800, unit: '회', rewardChest: 'gold' },
+    { id: 'weekly_comp_wins', metric: 'compWins', title: '경쟁전 15승 달성', icon: '', iconKey: 'trophy', target: 15, unit: '승', rewardChest: 'diamond' },
+    { id: 'weekly_year2', metric: 'year2Runs', title: '2년 차 이상 생존 15회', icon: '', iconKey: 'crown', target: 15, unit: '회', rewardChest: 'diamond' }
   ];
 
   // 스킨 등급 정의 (오직 4등급: 희귀 · 영웅 · 전설 · 신화! 마일리지 교환 가격 & 중복 골드 보상)
@@ -509,9 +509,9 @@ window.RUN_DATA = (function () {
       shopGold: 500,
       shopGems: null,
       ticketCost: 15,
-      goldRange: [100, 250],
-      gemRange: [1, 2],
-      ppRange: [10, 25],
+      goldRange: [60, 140],
+      gemRange: [1, 1],
+      ppRange: [8, 18],
       rates: { gold: 76, rare: 23, epic: 0.5, legendary: 0, mythic: 0, diamond: 0.5 }
     },
     silver: {
@@ -520,13 +520,13 @@ window.RUN_DATA = (function () {
       icon: 'assets/chests/chest_silver_0.png',
       accent: '#82c8ff',
       glow: 'rgba(112, 206, 255, 0.6)',
-      source: '달리기 중 획득 · 연속 출석 · 상점',
+      source: '달리기 중 획득 · 일일 퀘스트 · 연속 출석 · 상점',
       shopGold: 1000,
       shopGems: null,
       ticketCost: 10,
-      goldRange: [250, 500],
-      gemRange: [2, 4],
-      ppRange: [25, 50],
+      goldRange: [140, 280],
+      gemRange: [1, 2],
+      ppRange: [20, 40],
       rates: { gold: 66.5, rare: 30, epic: 1.5, legendary: 0, mythic: 0, diamond: 2 }
     },
     gold: {
@@ -535,13 +535,13 @@ window.RUN_DATA = (function () {
       icon: 'assets/chests/chest_gold_0.png',
       accent: '#ffd845',
       glow: 'rgba(255, 214, 62, 0.72)',
-      source: '달리기 중 획득 · 일일 퀘스트 · 보석 상점(40 보석)',
+      source: '달리기 중 획득 · 퀘스트 · 보석 상점(40 보석)',
       shopGold: null,
       shopGems: 40,
       ticketCost: 5,
-      goldRange: [500, 1000],
-      gemRange: [5, 10],
-      ppRange: [55, 100],
+      goldRange: [280, 560],
+      gemRange: [2, 5],
+      ppRange: [45, 85],
       rates: { gold: 54.5, rare: 30, epic: 10, legendary: 0.5, mythic: 0, diamond: 5 }
     },
     diamond: {
@@ -550,13 +550,13 @@ window.RUN_DATA = (function () {
       icon: 'assets/chests/chest_diamond_0.png',
       accent: '#78e6ff',
       glow: 'rgba(148, 128, 255, 0.78)',
-      source: '달리기 중 희귀 등장 · 주간 퀘스트 · 7일 출석 · 보석 상점(100 보석)',
+      source: '달리기 중 희귀 등장 · 주간 고난도 퀘스트 · 7일 출석 · 보석 상점(100 보석)',
       shopGold: null,
       shopGems: 100,
       ticketCost: 2,
-      goldRange: [1000, 2000],
-      gemRange: [10, 20],
-      ppRange: [120, 220],
+      goldRange: [600, 1150],
+      gemRange: [5, 10],
+      ppRange: [95, 175],
       rates: { gold: 40, rare: 25, epic: 20, legendary: 5, mythic: 0, diamond: 10 }
     }
   };
@@ -566,103 +566,103 @@ window.RUN_DATA = (function () {
   const ATTENDANCE_REWARDS = [
     { day: 1, label: '나무 상자', chest: 'wood', gold: 0, gems: 0, booster: null },
     { day: 2, label: '실버 상자', chest: 'silver', gold: 0, gems: 0, booster: null },
-    { day: 3, label: '나무 상자 + 100G', chest: 'wood', gold: 100, gems: 0, booster: null },
-    { day: 4, label: '골드 상자', chest: 'gold', gold: 0, gems: 0, booster: null },
-    { day: 5, label: '실버 상자 + 보석 2개', chest: 'silver', gold: 0, gems: 2, booster: null },
-    { day: 6, label: '골드 상자 + 보석 3개', chest: 'gold', gold: 0, gems: 3, booster: null },
+    { day: 3, label: '나무 상자 + 80G', chest: 'wood', gold: 80, gems: 0, booster: null },
+    { day: 4, label: '실버 상자', chest: 'silver', gold: 0, gems: 0, booster: null },
+    { day: 5, label: '실버 상자 + 150G', chest: 'silver', gold: 150, gems: 0, booster: null },
+    { day: 6, label: '골드 상자 + 보석 2개', chest: 'gold', gold: 0, gems: 2, booster: null },
     { day: 7, label: '다이아 상자', chest: 'diamond', gold: 0, gems: 0, booster: null }
   ];
 
-  // 장기 마스터리 업적 시스템 (총 69종 · 전 업적 보석 지급 · 고난도 도전 과제 대거 추가!)
+  // 장기 마스터리 업적 시스템 (총 69종 · 전 업적 보석 지급 · 균형 경제 적용)
   const ACHIEVEMENTS = [
-    // 기존 마스터리 업적 17종 (보상 전부 보석으로 전환!)
-    { id: 'ach_dist_30k',       tier: 'normal',  icon: '', iconKey: 'm_dist',   title: '장거리 주자 I',       desc: '누적 30,000m 달리기',                            metric: 'totalDistanceEver',     target: 30000,   rewardGems: 15 },
-    { id: 'ach_dist_150k',      tier: 'hard',    icon: '', iconKey: 'm_dist',   title: '장거리 주자 II',      desc: '누적 150,000m 달리기',                           metric: 'totalDistanceEver',     target: 150000,  rewardGems: 35 },
-    { id: 'ach_dist_500k',      tier: 'extreme', icon: '', iconKey: 'crown',    title: '지구 반 바퀴',        desc: '누적 500,000m 달리기',                           metric: 'totalDistanceEver',     target: 500000,  rewardGems: 80 },
-    { id: 'ach_best_dist_5k',   tier: 'hard',    icon: '', iconKey: 'm_dist',   title: '극한 마라토너 I',     desc: '단일 주행 5,000m 돌파',                          metric: 'bestDistanceM',         target: 5000,    rewardGems: 60 },
-    { id: 'ach_score_30k',      tier: 'normal',  icon: '', iconKey: 'm_play',   title: '하이 스코어러',       desc: '단일 최고 점수 30,000점 돌파',                   metric: 'bestScore',             target: 30000,   rewardGems: 25 },
-    { id: 'ach_score_80k',      tier: 'hard',    icon: '', iconKey: 'crown',    title: '날씨의 지배자',       desc: '단일 최고 점수 80,000점 돌파',                   metric: 'bestScore',             target: 80000,   rewardGems: 70 },
-    { id: 'ach_year_5',         tier: 'hard',    icon: '', iconKey: 'crown',    title: '오계절 초월자',       desc: '단일 주행 5년 차 이상 생존',                     metric: 'bestYear',              target: 5,       rewardGems: 50 },
-    { id: 'ach_plays_100',      tier: 'normal',  icon: '', iconKey: 'm_play',   title: '베테랑 러너',         desc: '누적 100판 플레이',                              metric: 'playCount',             target: 100,     rewardGems: 20 },
-    { id: 'ach_plays_500',      tier: 'hard',    icon: '', iconKey: 'crown',    title: '백전노장',            desc: '누적 500판 플레이',                              metric: 'playCount',             target: 500,     rewardGems: 65 },
-    { id: 'ach_dodges_3000',    tier: 'normal',  icon: '', iconKey: 'm_dodge',  title: '회피의 화신 I',       desc: '누적 장애물 3,000회 회피',                       metric: 'totalDodgesEver',       target: 3000,    rewardGems: 35 },
-    { id: 'ach_combo_50',       tier: 'hard',    icon: '', iconKey: 'm_dodge',  title: '무결점 반사신경 I',   desc: '장애물 50연속 회피 성공',                        metric: 'maxDodgeComboEver',     target: 50,      rewardGems: 50 },
-    { id: 'ach_coins_10k',      tier: 'normal',  icon: '', iconKey: 'crown',    title: '황금 재벌 I',         desc: '누적 코인 10,000개 수집',                        metric: 'totalCoinsEver',        target: 10000,   rewardGems: 30 },
-    { id: 'ach_comp_wins_30',   tier: 'hard',    icon: '', iconKey: 'trophy',   title: '경쟁전 승부사',       desc: '경쟁전 누적 30승 달성',                          metric: 'compWins',              target: 30,      rewardGems: 40 },
-    { id: 'ach_comp_wins_150',  tier: 'extreme', icon: '', iconKey: 'trophy',   title: '트로피 정복자 I',     desc: '경쟁전 누적 150승 달성',                         metric: 'compWins',              target: 150,     rewardGems: 100 },
-    { id: 'ach_att_30',         tier: 'hard',    icon: '', iconKey: 'm_streak', title: '개근의 전설 I',       desc: '누적 30일 출석 달성',                            metric: 'totalAttendanceDays',   target: 30,      rewardGems: 50 },
-    { id: 'ach_chars_all',      tier: 'hard',    icon: '', iconKey: 'crown',    title: 'K-날씨 컬렉터',       desc: '캐릭터 7종 이상 수집',                           metric: 'unlockedCount',         target: 7,       rewardGems: 75 },
-    { id: 'ach_skins_15',       tier: 'hard',    icon: '', iconKey: 'crown',    title: 'K-패셔니스타',        desc: '스킨 15종 이상 수집',                            metric: 'unlockedSkinCount',     target: 15,      rewardGems: 70 },
+    // 기존 마스터리 업적 17종
+    { id: 'ach_dist_30k',       tier: 'normal',  icon: '', iconKey: 'm_dist',   title: '장거리 주자 I',       desc: '누적 30,000m 달리기',                            metric: 'totalDistanceEver',     target: 30000,   rewardGems: 8 },
+    { id: 'ach_dist_150k',      tier: 'hard',    icon: '', iconKey: 'm_dist',   title: '장거리 주자 II',      desc: '누적 150,000m 달리기',                           metric: 'totalDistanceEver',     target: 150000,  rewardGems: 18 },
+    { id: 'ach_dist_500k',      tier: 'extreme', icon: '', iconKey: 'crown',    title: '지구 반 바퀴',        desc: '누적 500,000m 달리기',                           metric: 'totalDistanceEver',     target: 500000,  rewardGems: 35 },
+    { id: 'ach_best_dist_5k',   tier: 'hard',    icon: '', iconKey: 'm_dist',   title: '극한 마라토너 I',     desc: '단일 주행 5,000m 돌파',                          metric: 'bestDistanceM',         target: 5000,    rewardGems: 25 },
+    { id: 'ach_score_30k',      tier: 'normal',  icon: '', iconKey: 'm_play',   title: '하이 스코어러',       desc: '단일 최고 점수 30,000점 돌파',                   metric: 'bestScore',             target: 30000,   rewardGems: 12 },
+    { id: 'ach_score_80k',      tier: 'hard',    icon: '', iconKey: 'crown',    title: '날씨의 지배자',       desc: '단일 최고 점수 80,000점 돌파',                   metric: 'bestScore',             target: 80000,   rewardGems: 30 },
+    { id: 'ach_year_5',         tier: 'hard',    icon: '', iconKey: 'crown',    title: '오계절 초월자',       desc: '단일 주행 5년 차 이상 생존',                     metric: 'bestYear',              target: 5,       rewardGems: 22 },
+    { id: 'ach_plays_100',      tier: 'normal',  icon: '', iconKey: 'm_play',   title: '베테랑 러너',         desc: '누적 100판 플레이',                              metric: 'playCount',             target: 100,     rewardGems: 10 },
+    { id: 'ach_plays_500',      tier: 'hard',    icon: '', iconKey: 'crown',    title: '백전노장',            desc: '누적 500판 플레이',                              metric: 'playCount',             target: 500,     rewardGems: 28 },
+    { id: 'ach_dodges_3000',    tier: 'normal',  icon: '', iconKey: 'm_dodge',  title: '회피의 화신 I',       desc: '누적 장애물 3,000회 회피',                       metric: 'totalDodgesEver',       target: 3000,    rewardGems: 15 },
+    { id: 'ach_combo_50',       tier: 'hard',    icon: '', iconKey: 'm_dodge',  title: '무결점 반사신경 I',   desc: '장애물 50연속 회피 성공',                        metric: 'maxDodgeComboEver',     target: 50,      rewardGems: 22 },
+    { id: 'ach_coins_10k',      tier: 'normal',  icon: '', iconKey: 'crown',    title: '황금 재벌 I',         desc: '누적 코인 10,000개 수집',                        metric: 'totalCoinsEver',        target: 10000,   rewardGems: 12 },
+    { id: 'ach_comp_wins_30',   tier: 'hard',    icon: '', iconKey: 'trophy',   title: '경쟁전 승부사',       desc: '경쟁전 누적 30승 달성',                          metric: 'compWins',              target: 30,      rewardGems: 18 },
+    { id: 'ach_comp_wins_150',  tier: 'extreme', icon: '', iconKey: 'trophy',   title: '트로피 정복자 I',     desc: '경쟁전 누적 150승 달성',                         metric: 'compWins',              target: 150,     rewardGems: 45 },
+    { id: 'ach_att_30',         tier: 'hard',    icon: '', iconKey: 'm_streak', title: '개근의 전설 I',       desc: '누적 30일 출석 달성',                            metric: 'totalAttendanceDays',   target: 30,      rewardGems: 22 },
+    { id: 'ach_chars_all',      tier: 'hard',    icon: '', iconKey: 'crown',    title: 'K-날씨 컬렉터',       desc: '캐릭터 7종 이상 수집',                           metric: 'unlockedCount',         target: 7,       rewardGems: 32 },
+    { id: 'ach_skins_15',       tier: 'hard',    icon: '', iconKey: 'crown',    title: 'K-패셔니스타',        desc: '스킨 15종 이상 수집',                            metric: 'unlockedSkinCount',     target: 15,      rewardGems: 30 },
 
     // 신규 고난도 업적 52종 — 1. 초장거리 · 극한 마라톤 (5)
-    { id: 'ach_best_dist_8k',   tier: 'hard',    icon: '', iconKey: 'm_dist',   title: '극한 마라토너 II',    desc: '단일 주행 8,000m 돌파',                          metric: 'bestDistanceM',         target: 8000,    rewardGems: 90 },
-    { id: 'ach_best_dist_15k',  tier: 'extreme', icon: '', iconKey: 'm_dist',   title: '한반도 종주자',       desc: '단일 주행 15,000m 돌파',                         metric: 'bestDistanceM',         target: 15000,   rewardGems: 160 },
-    { id: 'ach_best_dist_25k',  tier: 'mythic',  icon: '', iconKey: 'crown',    title: '끝없는 지평선',       desc: '단일 주행 25,000m 돌파',                         metric: 'bestDistanceM',         target: 25000,   rewardGems: 260 },
-    { id: 'ach_dist_1m',        tier: 'extreme', icon: '', iconKey: 'm_dist',   title: '백만 미터 돌파',      desc: '누적 1,000,000m 달리기',                         metric: 'totalDistanceEver',     target: 1000000, rewardGems: 150 },
-    { id: 'ach_dist_3m',        tier: 'mythic',  icon: '', iconKey: 'crown',    title: '성층권 질주자',       desc: '누적 3,000,000m 달리기',                         metric: 'totalDistanceEver',     target: 3000000, rewardGems: 280 },
+    { id: 'ach_best_dist_8k',   tier: 'hard',    icon: '', iconKey: 'm_dist',   title: '극한 마라토너 II',    desc: '단일 주행 8,000m 돌파',                          metric: 'bestDistanceM',         target: 8000,    rewardGems: 38 },
+    { id: 'ach_best_dist_15k',  tier: 'extreme', icon: '', iconKey: 'm_dist',   title: '한반도 종주자',       desc: '단일 주행 15,000m 돌파',                         metric: 'bestDistanceM',         target: 15000,   rewardGems: 68 },
+    { id: 'ach_best_dist_25k',  tier: 'mythic',  icon: '', iconKey: 'crown',    title: '끝없는 지평선',       desc: '단일 주행 25,000m 돌파',                         metric: 'bestDistanceM',         target: 25000,   rewardGems: 105 },
+    { id: 'ach_dist_1m',        tier: 'extreme', icon: '', iconKey: 'm_dist',   title: '백만 미터 돌파',      desc: '누적 1,000,000m 달리기',                         metric: 'totalDistanceEver',     target: 1000000, rewardGems: 65 },
+    { id: 'ach_dist_3m',        tier: 'mythic',  icon: '', iconKey: 'crown',    title: '성층권 질주자',       desc: '누적 3,000,000m 달리기',                         metric: 'totalDistanceEver',     target: 3000000, rewardGems: 110 },
 
     // 2. 초고득점 · 극한 장기 생존 (6)
-    { id: 'ach_score_150k',     tier: 'hard',    icon: '', iconKey: 'crown',    title: '기상 레전드',         desc: '단일 최고 점수 150,000점 돌파',                  metric: 'bestScore',             target: 150000,  rewardGems: 100 },
-    { id: 'ach_score_300k',     tier: 'extreme', icon: '', iconKey: 'crown',    title: '하늘의 화신',         desc: '단일 최고 점수 300,000점 돌파',                  metric: 'bestScore',             target: 300000,  rewardGems: 170 },
-    { id: 'ach_score_500k',     tier: 'mythic',  icon: '', iconKey: 'gem',      title: '날씨의 신화',         desc: '단일 최고 점수 500,000점 돌파',                  metric: 'bestScore',             target: 500000,  rewardGems: 280 },
-    { id: 'ach_year_8',         tier: 'hard',    icon: '', iconKey: 'm_play',   title: '팔년 생존가',         desc: '단일 주행 8년 차 이상 생존',                     metric: 'bestYear',              target: 8,       rewardGems: 85 },
-    { id: 'ach_year_12',        tier: 'extreme', icon: '', iconKey: 'crown',    title: '십이지 정복자',       desc: '단일 주행 12년 차 이상 생존',                    metric: 'bestYear',              target: 12,      rewardGems: 145 },
-    { id: 'ach_year_20',        tier: 'mythic',  icon: '', iconKey: 'gem',      title: '영겁의 생존자',       desc: '단일 주행 20년 차 이상 생존',                    metric: 'bestYear',              target: 20,      rewardGems: 260 },
+    { id: 'ach_score_150k',     tier: 'hard',    icon: '', iconKey: 'crown',    title: '기상 레전드',         desc: '단일 최고 점수 150,000점 돌파',                  metric: 'bestScore',             target: 150000,  rewardGems: 40 },
+    { id: 'ach_score_300k',     tier: 'extreme', icon: '', iconKey: 'crown',    title: '하늘의 화신',         desc: '단일 최고 점수 300,000점 돌파',                  metric: 'bestScore',             target: 300000,  rewardGems: 72 },
+    { id: 'ach_score_500k',     tier: 'mythic',  icon: '', iconKey: 'gem',      title: '날씨의 신화',         desc: '단일 최고 점수 500,000점 돌파',                  metric: 'bestScore',             target: 500000,  rewardGems: 115 },
+    { id: 'ach_year_8',         tier: 'hard',    icon: '', iconKey: 'm_play',   title: '팔년 생존가',         desc: '단일 주행 8년 차 이상 생존',                     metric: 'bestYear',              target: 8,       rewardGems: 35 },
+    { id: 'ach_year_12',        tier: 'extreme', icon: '', iconKey: 'crown',    title: '십이지 정복자',       desc: '단일 주행 12년 차 이상 생존',                    metric: 'bestYear',              target: 12,      rewardGems: 62 },
+    { id: 'ach_year_20',        tier: 'mythic',  icon: '', iconKey: 'gem',      title: '영겁의 생존자',       desc: '단일 주행 20년 차 이상 생존',                    metric: 'bestYear',              target: 20,      rewardGems: 105 },
 
     // 3. 노히트 무피격 극한 생존 (4)
-    { id: 'ach_nohit_1k',       tier: 'hard',    icon: '', iconKey: 'heart',    title: '무결점 주행 I',       desc: '피격 0회(노히트) 상태로 1,000m 돌파',            metric: 'bestNoHitDistM',        target: 1000,    rewardGems: 45 },
-    { id: 'ach_nohit_2k5',      tier: 'hard',    icon: '', iconKey: 'heart',    title: '무결점 주행 II',      desc: '피격 0회(노히트) 상태로 2,500m 돌파',            metric: 'bestNoHitDistM',        target: 2500,    rewardGems: 90 },
-    { id: 'ach_nohit_5k',       tier: 'extreme', icon: '', iconKey: 'heart',    title: '철벽의 유령',         desc: '피격 0회(노히트) 상태로 5,000m 돌파',            metric: 'bestNoHitDistM',        target: 5000,    rewardGems: 170 },
-    { id: 'ach_nohit_10k',      tier: 'mythic',  icon: '', iconKey: 'gem',      title: '완벽한 불사신',       desc: '피격 0회(노히트) 상태로 10,000m 돌파',           metric: 'bestNoHitDistM',        target: 10000,   rewardGems: 300 },
+    { id: 'ach_nohit_1k',       tier: 'hard',    icon: '', iconKey: 'heart',    title: '무결점 주행 I',       desc: '피격 0회(노히트) 상태로 1,000m 돌파',            metric: 'bestNoHitDistM',        target: 1000,    rewardGems: 20 },
+    { id: 'ach_nohit_2k5',      tier: 'hard',    icon: '', iconKey: 'heart',    title: '무결점 주행 II',      desc: '피격 0회(노히트) 상태로 2,500m 돌파',            metric: 'bestNoHitDistM',        target: 2500,    rewardGems: 38 },
+    { id: 'ach_nohit_5k',       tier: 'extreme', icon: '', iconKey: 'heart',    title: '철벽의 유령',         desc: '피격 0회(노히트) 상태로 5,000m 돌파',            metric: 'bestNoHitDistM',        target: 5000,    rewardGems: 72 },
+    { id: 'ach_nohit_10k',      tier: 'mythic',  icon: '', iconKey: 'gem',      title: '완벽한 불사신',       desc: '피격 0회(노히트) 상태로 10,000m 돌파',           metric: 'bestNoHitDistM',        target: 10000,   rewardGems: 120 },
 
     // 4. 신의 반사신경 · 연속 회피 & 누적 회피 (6)
-    { id: 'ach_combo_100',      tier: 'hard',    icon: '', iconKey: 'm_dodge',  title: '무결점 반사신경 II',  desc: '장애물 100연속 회피 성공',                       metric: 'maxDodgeComboEver',     target: 100,     rewardGems: 85 },
-    { id: 'ach_combo_200',      tier: 'extreme', icon: '', iconKey: 'm_dodge',  title: '초감각 회피마스터',   desc: '장애물 200연속 회피 성공',                       metric: 'maxDodgeComboEver',     target: 200,     rewardGems: 160 },
-    { id: 'ach_combo_350',      tier: 'mythic',  icon: '', iconKey: 'gem',      title: '시간을 읽는 자',      desc: '장애물 350연속 회피 성공',                       metric: 'maxDodgeComboEver',     target: 350,     rewardGems: 260 },
-    { id: 'ach_dodges_15k',     tier: 'hard',    icon: '', iconKey: 'm_dodge',  title: '회피의 화신 II',      desc: '누적 장애물 15,000회 회피',                      metric: 'totalDodgesEver',       target: 15000,   rewardGems: 70 },
-    { id: 'ach_dodges_50k',     tier: 'extreme', icon: '', iconKey: 'm_dodge',  title: '바람의 그림자',       desc: '누적 장애물 50,000회 회피',                      metric: 'totalDodgesEver',       target: 50000,   rewardGems: 145 },
-    { id: 'ach_dodges_150k',    tier: 'mythic',  icon: '', iconKey: 'crown',    title: '만물 회피의 경지',    desc: '누적 장애물 150,000회 회피',                     metric: 'totalDodgesEver',       target: 150000,  rewardGems: 250 },
+    { id: 'ach_combo_100',      tier: 'hard',    icon: '', iconKey: 'm_dodge',  title: '무결점 반사신경 II',  desc: '장애물 100연속 회피 성공',                       metric: 'maxDodgeComboEver',     target: 100,     rewardGems: 36 },
+    { id: 'ach_combo_200',      tier: 'extreme', icon: '', iconKey: 'm_dodge',  title: '초감각 회피마스터',   desc: '장애물 200연속 회피 성공',                       metric: 'maxDodgeComboEver',     target: 200,     rewardGems: 68 },
+    { id: 'ach_combo_350',      tier: 'mythic',  icon: '', iconKey: 'gem',      title: '시간을 읽는 자',      desc: '장애물 350연속 회피 성공',                       metric: 'maxDodgeComboEver',     target: 350,     rewardGems: 105 },
+    { id: 'ach_dodges_15k',     tier: 'hard',    icon: '', iconKey: 'm_dodge',  title: '회피의 화신 II',      desc: '누적 장애물 15,000회 회피',                      metric: 'totalDodgesEver',       target: 15000,   rewardGems: 30 },
+    { id: 'ach_dodges_50k',     tier: 'extreme', icon: '', iconKey: 'm_dodge',  title: '바람의 그림자',       desc: '누적 장애물 50,000회 회피',                      metric: 'totalDodgesEver',       target: 50000,   rewardGems: 62 },
+    { id: 'ach_dodges_150k',    tier: 'mythic',  icon: '', iconKey: 'crown',    title: '만물 회피의 경지',    desc: '누적 장애물 150,000회 회피',                     metric: 'totalDodgesEver',       target: 150000,  rewardGems: 100 },
 
     // 5. 악천후 카운터 · 패링 · 피버 마스터 (6)
-    { id: 'ach_covid_50',       tier: 'hard',    icon: '', iconKey: 'mask',     title: '방역 수호자 I',       desc: '코로나 바이러스 누적 50회 차단 또는 격파',       metric: 'totalCovidBlocksEver',  target: 50,      rewardGems: 45 },
-    { id: 'ach_covid_250',      tier: 'extreme', icon: '', iconKey: 'mask',     title: '방역 수호자 II',      desc: '코로나 바이러스 누적 250회 차단 또는 격파',      metric: 'totalCovidBlocksEver',  target: 250,     rewardGems: 120 },
-    { id: 'ach_hail_100',       tier: 'hard',    icon: '', iconKey: 'umbrella', title: '우박 방패장인 I',     desc: '겨울 우박 누적 100회 방어 또는 격파',            metric: 'totalHailBlocksEver',   target: 100,     rewardGems: 50 },
-    { id: 'ach_hail_500',       tier: 'extreme', icon: '', iconKey: 'umbrella', title: '우박 방패장인 II',    desc: '겨울 우박 누적 500회 방어 또는 격파',            metric: 'totalHailBlocksEver',   target: 500,     rewardGems: 135 },
-    { id: 'ach_fever_100',      tier: 'hard',    icon: '', iconKey: 'm_fever',  title: '피버 폭주기관차 I',   desc: '피버 모드 누적 100회 발동',                      metric: 'totalFeverEver',        target: 100,     rewardGems: 55 },
-    { id: 'ach_fever_500',      tier: 'extreme', icon: '', iconKey: 'm_fever',  title: '피버 폭주기관차 II',  desc: '피버 모드 누적 500회 발동',                      metric: 'totalFeverEver',        target: 500,     rewardGems: 150 },
+    { id: 'ach_covid_50',       tier: 'hard',    icon: '', iconKey: 'mask',     title: '방역 수호자 I',       desc: '코로나 바이러스 누적 50회 차단 또는 격파',       metric: 'totalCovidBlocksEver',  target: 50,      rewardGems: 20 },
+    { id: 'ach_covid_250',      tier: 'extreme', icon: '', iconKey: 'mask',     title: '방역 수호자 II',      desc: '코로나 바이러스 누적 250회 차단 또는 격파',      metric: 'totalCovidBlocksEver',  target: 250,     rewardGems: 52 },
+    { id: 'ach_hail_100',       tier: 'hard',    icon: '', iconKey: 'umbrella', title: '우박 방패장인 I',     desc: '겨울 우박 누적 100회 방어 또는 격파',            metric: 'totalHailBlocksEver',   target: 100,     rewardGems: 22 },
+    { id: 'ach_hail_500',       tier: 'extreme', icon: '', iconKey: 'umbrella', title: '우박 방패장인 II',    desc: '겨울 우박 누적 500회 방어 또는 격파',            metric: 'totalHailBlocksEver',   target: 500,     rewardGems: 58 },
+    { id: 'ach_fever_100',      tier: 'hard',    icon: '', iconKey: 'm_fever',  title: '피버 폭주기관차 I',   desc: '피버 모드 누적 100회 발동',                      metric: 'totalFeverEver',        target: 100,     rewardGems: 24 },
+    { id: 'ach_fever_500',      tier: 'extreme', icon: '', iconKey: 'm_fever',  title: '피버 폭주기관차 II',  desc: '피버 모드 누적 500회 발동',                      metric: 'totalFeverEver',        target: 500,     rewardGems: 62 },
 
     // 6. 파괴 · 점프 · 단일 코인 폭식 (6)
-    { id: 'ach_smash_200',      tier: 'hard',    icon: '', iconKey: 'm_fever',  title: '장애물 분쇄자 I',     desc: '피버·질주·빙판 슬라이드로 장애물 200개 파괴',    metric: 'totalSmashedEver',      target: 200,     rewardGems: 50 },
-    { id: 'ach_smash_1000',     tier: 'extreme', icon: '', iconKey: 'm_fever',  title: '장애물 분쇄자 II',    desc: '피버·질주·빙판 슬라이드로 장애물 1,000개 파괴',  metric: 'totalSmashedEver',      target: 1000,    rewardGems: 135 },
-    { id: 'ach_jumps_10k',      tier: 'hard',    icon: '', iconKey: 'm_jump',   title: '하늘 도약가 I',       desc: '누적 점프 10,000회 달성',                        metric: 'totalJumpsEver',        target: 10000,   rewardGems: 45 },
-    { id: 'ach_jumps_50k',      tier: 'extreme', icon: '', iconKey: 'm_jump',   title: '하늘 도약가 II',      desc: '누적 점프 50,000회 달성',                        metric: 'totalJumpsEver',        target: 50000,   rewardGems: 125 },
-    { id: 'ach_single_coins_300', tier: 'hard',  icon: '', iconKey: 'crown',    title: '황금 사냥꾼 I',       desc: '단일 주행 코인 300개 이상 수집',                 metric: 'bestSingleCoins',       target: 300,     rewardGems: 60 },
-    { id: 'ach_single_coins_700', tier: 'extreme', icon: '', iconKey: 'crown',  title: '황금 사냥꾼 II',      desc: '단일 주행 코인 700개 이상 수집',                 metric: 'bestSingleCoins',       target: 700,     rewardGems: 150 },
+    { id: 'ach_smash_200',      tier: 'hard',    icon: '', iconKey: 'm_fever',  title: '장애물 분쇄자 I',     desc: '피버·질주·빙판 슬라이드로 장애물 200개 파괴',    metric: 'totalSmashedEver',      target: 200,     rewardGems: 22 },
+    { id: 'ach_smash_1000',     tier: 'extreme', icon: '', iconKey: 'm_fever',  title: '장애물 분쇄자 II',    desc: '피버·질주·빙판 슬라이드로 장애물 1,000개 파괴',  metric: 'totalSmashedEver',      target: 1000,    rewardGems: 58 },
+    { id: 'ach_jumps_10k',      tier: 'hard',    icon: '', iconKey: 'm_jump',   title: '하늘 도약가 I',       desc: '누적 점프 10,000회 달성',                        metric: 'totalJumpsEver',        target: 10000,   rewardGems: 20 },
+    { id: 'ach_jumps_50k',      tier: 'extreme', icon: '', iconKey: 'm_jump',   title: '하늘 도약가 II',      desc: '누적 점프 50,000회 달성',                        metric: 'totalJumpsEver',        target: 50000,   rewardGems: 54 },
+    { id: 'ach_single_coins_300', tier: 'hard',  icon: '', iconKey: 'crown',    title: '황금 사냥꾼 I',       desc: '단일 주행 코인 300개 이상 수집',                 metric: 'bestSingleCoins',       target: 300,     rewardGems: 25 },
+    { id: 'ach_single_coins_700', tier: 'extreme', icon: '', iconKey: 'crown',  title: '황금 사냥꾼 II',      desc: '단일 주행 코인 700개 이상 수집',                 metric: 'bestSingleCoins',       target: 700,     rewardGems: 64 },
 
     // 7. 재벌 & 천판 돌파 지구력 (4)
-    { id: 'ach_coins_50k',      tier: 'hard',    icon: '', iconKey: 'crown',    title: '황금 재벌 II',        desc: '누적 코인 50,000개 수집',                        metric: 'totalCoinsEver',        target: 50000,   rewardGems: 75 },
-    { id: 'ach_coins_200k',     tier: 'extreme', icon: '', iconKey: 'gem',      title: '억만장자 러너',       desc: '누적 코인 200,000개 수집',                       metric: 'totalCoinsEver',        target: 200000,  rewardGems: 175 },
-    { id: 'ach_plays_1000',     tier: 'extreme', icon: '', iconKey: 'm_play',   title: '천전불패 러너',       desc: '누적 1,000판 플레이',                            metric: 'playCount',             target: 1000,    rewardGems: 120 },
-    { id: 'ach_plays_2500',     tier: 'mythic',  icon: '', iconKey: 'crown',    title: '전설의 단골손님',     desc: '누적 2,500판 플레이',                            metric: 'playCount',             target: 2500,    rewardGems: 240 },
+    { id: 'ach_coins_50k',      tier: 'hard',    icon: '', iconKey: 'crown',    title: '황금 재벌 II',        desc: '누적 코인 50,000개 수집',                        metric: 'totalCoinsEver',        target: 50000,   rewardGems: 32 },
+    { id: 'ach_coins_200k',     tier: 'extreme', icon: '', iconKey: 'gem',      title: '억만장자 러너',       desc: '누적 코인 200,000개 수집',                       metric: 'totalCoinsEver',        target: 200000,  rewardGems: 72 },
+    { id: 'ach_plays_1000',     tier: 'extreme', icon: '', iconKey: 'm_play',   title: '천전불패 러너',       desc: '누적 1,000판 플레이',                            metric: 'playCount',             target: 1000,    rewardGems: 52 },
+    { id: 'ach_plays_2500',     tier: 'mythic',  icon: '', iconKey: 'crown',    title: '전설의 단골손님',     desc: '누적 2,500판 플레이',                            metric: 'playCount',             target: 2500,    rewardGems: 95 },
 
     // 8. 경쟁전 아레나 정복 (7)
-    { id: 'ach_comp_wins_300',  tier: 'extreme', icon: '', iconKey: 'trophy',   title: '트로피 정복자 II',    desc: '경쟁전 누적 300승 달성',                         metric: 'compWins',              target: 300,     rewardGems: 150 },
-    { id: 'ach_comp_wins_600',  tier: 'mythic',  icon: '', iconKey: 'trophy',   title: '아레나 절대군주',     desc: '경쟁전 누적 600승 달성',                         metric: 'compWins',              target: 600,     rewardGems: 260 },
-    { id: 'ach_comp_streak_5',  tier: 'hard',    icon: '', iconKey: 'trophy',   title: '연승의 폭풍 I',       desc: '경쟁전 5연승 달성',                              metric: 'bestCompWinStreak',     target: 5,       rewardGems: 55 },
-    { id: 'ach_comp_streak_12', tier: 'extreme', icon: '', iconKey: 'trophy',   title: '연승의 폭풍 II',      desc: '경쟁전 12연승 달성',                             metric: 'bestCompWinStreak',     target: 12,      rewardGems: 150 },
-    { id: 'ach_trophy_1500',    tier: 'hard',    icon: '', iconKey: 'trophy',   title: '챔피언의 증명',       desc: '트로피 1,500점 돌파',                            metric: 'trophies',              target: 1500,    rewardGems: 80 },
-    { id: 'ach_trophy_4000',    tier: 'mythic',  icon: '', iconKey: 'gem',      title: '천상계 랭커',         desc: '트로피 4,000점 돌파',                            metric: 'trophies',              target: 4000,    rewardGems: 220 },
-    { id: 'ach_comp_score_100k', tier: 'extreme', icon: '', iconKey: 'trophy',  title: '경쟁전 압도적 지배',  desc: '경쟁전 단일 최고 점수 100,000점 돌파',           metric: 'compBestScore',         target: 100000,  rewardGems: 140 },
+    { id: 'ach_comp_wins_300',  tier: 'extreme', icon: '', iconKey: 'trophy',   title: '트로피 정복자 II',    desc: '경쟁전 누적 300승 달성',                         metric: 'compWins',              target: 300,     rewardGems: 64 },
+    { id: 'ach_comp_wins_600',  tier: 'mythic',  icon: '', iconKey: 'trophy',   title: '아레나 절대군주',     desc: '경쟁전 누적 600승 달성',                         metric: 'compWins',              target: 600,     rewardGems: 105 },
+    { id: 'ach_comp_streak_5',  tier: 'hard',    icon: '', iconKey: 'trophy',   title: '연승의 폭풍 I',       desc: '경쟁전 5연승 달성',                              metric: 'bestCompWinStreak',     target: 5,       rewardGems: 24 },
+    { id: 'ach_comp_streak_12', tier: 'extreme', icon: '', iconKey: 'trophy',   title: '연승의 폭풍 II',      desc: '경쟁전 12연승 달성',                             metric: 'bestCompWinStreak',     target: 12,      rewardGems: 64 },
+    { id: 'ach_trophy_1500',    tier: 'hard',    icon: '', iconKey: 'trophy',   title: '챔피언의 증명',       desc: '트로피 1,500점 돌파',                            metric: 'trophies',              target: 1500,    rewardGems: 35 },
+    { id: 'ach_trophy_4000',    tier: 'mythic',  icon: '', iconKey: 'gem',      title: '천상계 랭커',         desc: '트로피 4,000점 돌파',                            metric: 'trophies',              target: 4000,    rewardGems: 90 },
+    { id: 'ach_comp_score_100k', tier: 'extreme', icon: '', iconKey: 'trophy',  title: '경쟁전 압도적 지배',  desc: '경쟁전 단일 최고 점수 100,000점 돌파',           metric: 'compBestScore',         target: 100000,  rewardGems: 60 },
 
     // 9. 올컬렉션 · 만렙 육성 · 상자 · 뽑기 · 백일 출석 (8)
-    { id: 'ach_chars_all_8',    tier: 'hard',    icon: '', iconKey: 'crown',    title: 'K-날씨 완전체',       desc: '전체 캐릭터 8종 수집 완료',                      metric: 'unlockedCount',         target: 8,       rewardGems: 100 },
-    { id: 'ach_max_chars_3',    tier: 'hard',    icon: '', iconKey: 'pp',       title: '정예 육성가',         desc: '캐릭터 3종 최고 레벨(Lv.10) 달성',               metric: 'maxLevelCharCount',     target: 3,       rewardGems: 100 },
-    { id: 'ach_max_chars_8',    tier: 'mythic',  icon: '', iconKey: 'pp',       title: '전원 만렙 달성',      desc: '전체 캐릭터 8종 최고 레벨(Lv.10) 달성',          metric: 'maxLevelCharCount',     target: 8,       rewardGems: 300 },
-    { id: 'ach_skins_25',       tier: 'extreme', icon: '', iconKey: 'crown',    title: '궁극의 패셔니스타',   desc: '스킨 25종 이상 수집',                            metric: 'unlockedSkinCount',     target: 25,      rewardGems: 200 },
-    { id: 'ach_mythic_skins_3', tier: 'mythic',  icon: '', iconKey: 'gem',      title: '신화 수집가',         desc: '신화 등급 스킨 3종 전부 수집',                   metric: 'mythicSkinCount',       target: 3,       rewardGems: 260 },
-    { id: 'ach_chests_300',     tier: 'hard',    icon: '', iconKey: 'chest',    title: '보물 사냥꾼',         desc: '상자 누적 300개 개봉',                           metric: 'totalChestsOpened',     target: 300,     rewardGems: 95 },
-    { id: 'ach_gacha_100',      tier: 'extreme', icon: '', iconKey: 'gem',      title: '소환의 대가',         desc: '스킨 뽑기 누적 100회 도전',                      metric: 'totalGachaPulls',       target: 100,     rewardGems: 110 },
-    { id: 'ach_att_100',        tier: 'mythic',  icon: '', iconKey: 'm_streak', title: '백일의 약속',         desc: '누적 100일 출석 달성',                           metric: 'totalAttendanceDays',   target: 100,     rewardGems: 200 }
+    { id: 'ach_chars_all_8',    tier: 'hard',    icon: '', iconKey: 'crown',    title: 'K-날씨 완전체',       desc: '전체 캐릭터 8종 수집 완료',                      metric: 'unlockedCount',         target: 8,       rewardGems: 42 },
+    { id: 'ach_max_chars_3',    tier: 'hard',    icon: '', iconKey: 'pp',       title: '정예 육성가',         desc: '캐릭터 3종 최고 레벨(Lv.10) 달성',               metric: 'maxLevelCharCount',     target: 3,       rewardGems: 45 },
+    { id: 'ach_max_chars_8',    tier: 'mythic',  icon: '', iconKey: 'pp',       title: '전원 만렙 달성',      desc: '전체 캐릭터 8종 최고 레벨(Lv.10) 달성',          metric: 'maxLevelCharCount',     target: 8,       rewardGems: 120 },
+    { id: 'ach_skins_25',       tier: 'extreme', icon: '', iconKey: 'crown',    title: '궁극의 패셔니스타',   desc: '스킨 25종 이상 수집',                            metric: 'unlockedSkinCount',     target: 25,      rewardGems: 82 },
+    { id: 'ach_mythic_skins_3', tier: 'mythic',  icon: '', iconKey: 'gem',      title: '신화 수집가',         desc: '신화 등급 스킨 3종 전부 수집',                   metric: 'mythicSkinCount',       target: 3,       rewardGems: 105 },
+    { id: 'ach_chests_300',     tier: 'hard',    icon: '', iconKey: 'chest',    title: '보물 사냥꾼',         desc: '상자 누적 300개 개봉',                           metric: 'totalChestsOpened',     target: 300,     rewardGems: 40 },
+    { id: 'ach_gacha_100',      tier: 'extreme', icon: '', iconKey: 'gem',      title: '소환의 대가',         desc: '스킨 뽑기 누적 100회 도전',                      metric: 'totalGachaPulls',       target: 100,     rewardGems: 48 },
+    { id: 'ach_att_100',        tier: 'mythic',  icon: '', iconKey: 'm_streak', title: '백일의 약속',         desc: '누적 100일 출석 달성',                           metric: 'totalAttendanceDays',   target: 100,     rewardGems: 85 }
   ];
 
   // 스테이지(연도/계절 최초 도달) 마일스톤 보상
@@ -1029,7 +1029,7 @@ window.RUN_DATA = (function () {
   ];
   const SCORE_ROAD_STEP = 1000;
 
-  // 브롤스타즈 트로피 로드 스타일: 1,000점 간격 최고점수 달성 보상 (무한 확장!)
+  // 브롤스타즈 트로피 로드 스타일: 1,000점 간격 최고점수 달성 보상 (균형 경제 · PP 포함!)
   function getScoreRoadMilestone(scoreVal) {
     const score = Math.max(SCORE_ROAD_STEP, Math.round(scoreVal / SCORE_ROAD_STEP) * SCORE_ROAD_STEP);
     const step = Math.floor(score / SCORE_ROAD_STEP);
@@ -1040,36 +1040,28 @@ window.RUN_DATA = (function () {
     if (step % 10 === 0) {
       return { score, kind: 'chest', chest: 'gold', amount: 1, label: '골드 상자 ×1', tier: 'gold', tag: '특급' };
     }
-    if (step === 5) {
-      return { score, kind: 'chest', chest: 'silver', amount: 1, label: '실버 상자 ×1', tier: 'silver', tag: '마일스톤' };
-    }
     if (step % 5 === 0) {
-      return { score, kind: 'chest', chest: 'gold', amount: 1, label: '골드 상자 ×1', tier: 'gold', tag: '마일스톤' };
+      return { score, kind: 'chest', chest: 'silver', amount: 1, label: '실버 상자 ×1', tier: 'silver', tag: '마일스톤' };
     }
 
     const cycle = step % 4;
     if (cycle === 1) {
-      const goldAmt = 150 + Math.min(850, Math.floor((step - 1) / 2) * 50);
+      const goldAmt = 80 + Math.min(270, Math.floor((step - 1) / 3) * 20);
       return { score, kind: 'gold', amount: goldAmt, label: `${goldAmt.toLocaleString('ko-KR')} G`, tier: 'coin', tag: '골드' };
     }
     if (cycle === 2) {
-      if (step <= 4) {
-        return { score, kind: 'chest', chest: 'wood', amount: 1, label: '나무 상자 ×1', tier: 'wood', tag: '상자' };
-      }
-      return { score, kind: 'chest', chest: 'silver', amount: 1, label: '실버 상자 ×1', tier: 'silver', tag: '상자' };
+      const ppAmt = 25 + Math.min(95, Math.floor(step / 4) * 10);
+      return { score, kind: 'pp', amount: ppAmt, label: `${ppAmt.toLocaleString('ko-KR')} PP`, tier: 'pp', tag: '파워포인트' };
     }
     if (cycle === 3) {
-      const gemAmt = 10 + Math.min(40, Math.floor(step / 4) * 5);
+      const gemAmt = 2 + Math.min(6, Math.floor(step / 10));
       return { score, kind: 'gems', amount: gemAmt, label: `보석 ${gemAmt}개`, tier: 'gem', tag: '보석' };
     }
     // cycle === 0 (4000, 8000, 12000, 16000...)
-    if (step === 4) {
-      return { score, kind: 'gold', amount: 250, label: '250 G', tier: 'coin', tag: '골드' };
+    if (step <= 12) {
+      return { score, kind: 'chest', chest: 'wood', amount: 1, label: '나무 상자 ×1', tier: 'wood', tag: '상자' };
     }
-    if (step === 8) {
-      return { score, kind: 'chest', chest: 'silver', amount: 1, label: '실버 상자 ×1', tier: 'silver', tag: '상자' };
-    }
-    return { score, kind: 'chest', chest: 'gold', amount: 1, label: '골드 상자 ×1', tier: 'gold', tag: '상자' };
+    return { score, kind: 'chest', chest: 'silver', amount: 1, label: '실버 상자 ×1', tier: 'silver', tag: '상자' };
   }
 
   // 보석으로 구매하는 골드 패키지 (보석 10개 ~ 1,000개 구간 · 브롤스타즈 상점 스타일!)
@@ -1096,27 +1088,27 @@ window.RUN_DATA = (function () {
     { id: 'gem_pack_10000', productId: 'com.gunhe7.kweathersurvival.gems10000', name: '보석 10,000개', gems: 10000, krwPrice: 100000, badge: '챔피언 MAX!',  accent: '#ffe047', tier: 'max', pile: 5 }
   ];
 
-  // 브롤스타즈 스타일 시즌 1 패스 (80티어 · 무료 보상: 보석/상자/뽑기권/골드 · 골드패스 ₩9,900 최종 보상: 신화 스킨 얼음황제!)
+  // 브롤스타즈 스타일 시즌 1 패스 (80티어 · 무료/골드 명확한 가치 분리 · 골드패스 ₩9,900 최종 보상: 신화 스킨 얼음황제!)
   const SEASON_PASS = (() => {
     const tiers = [];
     for (let t = 1; t <= 80; t++) {
       let free;
       if (t === 80) {
-        free = { kind: 'chest', chest: 'diamond', amount: 3, label: '다이아 상자 ×3' };
-      } else if (t === 40 || t === 60) {
         free = { kind: 'chest', chest: 'diamond', amount: 1, label: '다이아 상자 ×1' };
-      } else if (t % 10 === 0) {
-        free = { kind: 'ticket', amount: 2, label: '뽑기권 ×2' };
-      } else if (t % 5 === 0) {
+      } else if (t === 40 || t === 60) {
         free = { kind: 'chest', chest: 'gold', amount: 1, label: '골드 상자 ×1' };
-      } else if (t % 3 === 0) {
-        const g = 10 + Math.floor(t / 6) * 5;
+      } else if (t % 10 === 0) {
+        free = { kind: 'ticket', amount: 1, label: '뽑기권 ×1' };
+      } else if (t % 5 === 0) {
+        free = { kind: 'chest', chest: 'silver', amount: 1, label: '실버 상자 ×1' };
+      } else if (t % 4 === 0) {
+        const g = 5 + Math.floor(t / 20) * 3;
         free = { kind: 'gems', amount: g, label: `보석 ${g}개` };
       } else if (t % 2 === 0) {
-        const chestTier = t >= 26 ? 'silver' : 'wood';
+        const chestTier = t >= 46 ? 'silver' : 'wood';
         free = { kind: 'chest', chest: chestTier, amount: 1, label: chestTier === 'silver' ? '실버 상자 ×1' : '나무 상자 ×1' };
       } else {
-        const coins = 200 + Math.floor(t / 2) * 35;
+        const coins = 120 + Math.floor(t / 2) * 20;
         free = { kind: 'gold', amount: coins, label: `${coins.toLocaleString('ko-KR')} G` };
       }
 
@@ -1128,10 +1120,10 @@ window.RUN_DATA = (function () {
       } else if (t === 15 || t === 30 || t === 45 || t === 60) {
         gold = { kind: 'chest', chest: 'diamond', amount: 1, label: '다이아 상자 ×1' };
       } else if (t % 20 === 0 || t % 10 === 0) {
-        const tk = t >= 40 ? 5 : 3;
+        const tk = t >= 40 ? 4 : 2;
         gold = { kind: 'ticket', amount: tk, label: `뽑기권 ×${tk}` };
       } else if (t % 4 === 0) {
-        const g = 35 + Math.floor(t / 8) * 10;
+        const g = 25 + Math.floor(t / 10) * 5;
         gold = { kind: 'gems', amount: g, label: `보석 ${g}개` };
       } else if (t % 3 === 0) {
         gold = { kind: 'chest', chest: 'gold', amount: 1, label: '골드 상자 ×1' };
@@ -1139,7 +1131,7 @@ window.RUN_DATA = (function () {
         const tk = t >= 50 ? 2 : 1;
         gold = { kind: 'ticket', amount: tk, label: `뽑기권 ×${tk}` };
       } else {
-        const coins = 600 + Math.floor(t / 2) * 90;
+        const coins = 500 + Math.floor(t / 2) * 70;
         gold = { kind: 'gold', amount: coins, label: `${coins.toLocaleString('ko-KR')} G` };
       }
 
@@ -1148,10 +1140,10 @@ window.RUN_DATA = (function () {
     return {
       seasonId: 's1',
       title: '시즌 1 : 얼음황제 패스',
-      xpPerTier: 100,
+      xpPerTier: 180,
       maxTier: 80,
-      bonusXpStep: 500,
-      bonusReward: { kind: 'chest', chest: 'diamond', amount: 1, label: '다이아 상자 ×1' },
+      bonusXpStep: 1200,
+      bonusReward: { kind: 'chest', chest: 'gold', amount: 1, label: '골드 상자 ×1' },
       startsAt: GAME_SEASON_EPOCH_MS,
       endsAt: GAME_SEASON_EPOCH_MS + GAME_SEASON_MS, // 한 시즌 60일 고정 (경쟁전과 동일 시작·종료!)
       skipGemCost: 100,
@@ -1162,33 +1154,33 @@ window.RUN_DATA = (function () {
     };
   })();
 
-  // 시즌 패스 전용 일일 미션 (매일 초기화 · 완료 시 패스 경험치 +100~150 XP! 플레이 자체 경험치는 없음)
+  // 시즌 패스 전용 일일 미션 (매일 초기화 · 총 +400 XP/일)
   const PASS_DAILY_MISSIONS = [
-    { id: 'pm_runs_2', metric: 'runs', title: '생존 도전 2회 플레이', iconKey: 'm_play', target: 2, unit: '회', xp: 100 },
-    { id: 'pm_dist_600', metric: 'dist', title: '누적 600m 달리기', iconKey: 'm_dist', target: 600, unit: 'm', xp: 100 },
-    { id: 'pm_coins_60', metric: 'coins', title: '코인 35개 모으기', iconKey: 'coin', target: 35, unit: '개', xp: 100 },
-    { id: 'pm_jumps_30', metric: 'jumps', title: '점프 30회 성공', iconKey: 'm_jump', target: 30, unit: '회', xp: 100 },
-    { id: 'pm_dodges_15', metric: 'dodges', title: '장애물 15회 회피', iconKey: 'm_dodge', target: 15, unit: '회', xp: 150 }
+    { id: 'pm_runs_2', metric: 'runs', title: '생존 도전 4회 플레이', iconKey: 'm_play', target: 4, unit: '회', xp: 75 },
+    { id: 'pm_dist_600', metric: 'dist', title: '누적 2,000m 달리기', iconKey: 'm_dist', target: 2000, unit: 'm', xp: 75 },
+    { id: 'pm_coins_60', metric: 'coins', title: '코인 80개 모으기', iconKey: 'coin', target: 80, unit: '개', xp: 75 },
+    { id: 'pm_jumps_30', metric: 'jumps', title: '점프 80회 성공', iconKey: 'm_jump', target: 80, unit: '회', xp: 75 },
+    { id: 'pm_dodges_15', metric: 'dodges', title: '장애물 45회 회피', iconKey: 'm_dodge', target: 45, unit: '회', xp: 100 }
   ];
 
-  // 시즌 패스 전용 주간 미션 (매주 월요일 00시 초기화 · 무료/골드 패스 모두 수령 가능 · 총 +1,550 XP/주)
+  // 시즌 패스 전용 주간 미션 (매주 월요일 00시 초기화 · 무료/골드 패스 모두 수령 가능 · 총 +1,200 XP/주)
   const PASS_WEEKLY_MISSIONS = [
-    { id: 'pw_runs_12', metric: 'runs', title: '주간 생존 도전 12회 플레이', iconKey: 'm_play', target: 12, unit: '회', xp: 200 },
-    { id: 'pw_dist_5000', metric: 'dist', title: '주간 누적 5,000m 달리기', iconKey: 'm_dist', target: 5000, unit: 'm', xp: 250 },
-    { id: 'pw_coins_250', metric: 'coins', title: '주간 코인 250개 모으기', iconKey: 'coin', target: 250, unit: '개', xp: 200 },
-    { id: 'pw_dodges_120', metric: 'dodges', title: '주간 장애물 120회 회피', iconKey: 'm_dodge', target: 120, unit: '회', xp: 250 },
-    { id: 'pw_year2_3', metric: 'year2Runs', title: '2년차 이상 생존 3회 달성', iconKey: 'umbrella', target: 3, unit: '회', xp: 300 },
-    { id: 'pw_comp_3', metric: 'compWins', title: '주간 경쟁전 3승 달성', iconKey: 'trophy', target: 3, unit: '승', xp: 350 }
+    { id: 'pw_runs_12', metric: 'runs', title: '주간 생존 도전 20회 플레이', iconKey: 'm_play', target: 20, unit: '회', xp: 150 },
+    { id: 'pw_dist_5000', metric: 'dist', title: '주간 누적 12,000m 달리기', iconKey: 'm_dist', target: 12000, unit: 'm', xp: 200 },
+    { id: 'pw_coins_250', metric: 'coins', title: '주간 코인 500개 모으기', iconKey: 'coin', target: 500, unit: '개', xp: 150 },
+    { id: 'pw_dodges_120', metric: 'dodges', title: '주간 장애물 280회 회피', iconKey: 'm_dodge', target: 280, unit: '회', xp: 200 },
+    { id: 'pw_year2_3', metric: 'year2Runs', title: '2년차 이상 생존 6회 달성', iconKey: 'umbrella', target: 6, unit: '회', xp: 250 },
+    { id: 'pw_comp_3', metric: 'compWins', title: '주간 경쟁전 6승 달성', iconKey: 'trophy', target: 6, unit: '승', xp: 250 }
   ];
 
   // 골드 패스 전용 주간 미션 (매주 월요일 00시 초기화 · 진행도는 상시 누적, 골드 패스 보유 시 수령 가능 · 총 +2,400 XP/주)
   const PASS_GOLD_MISSIONS = [
-    { id: 'pg_dist_8000', metric: 'dist', title: '주간 누적 8,000m 질주', iconKey: 'm_dist', target: 8000, unit: 'm', xp: 350, goldOnly: true },
-    { id: 'pg_dodges_220', metric: 'dodges', title: '주간 장애물 220회 완벽 회피', iconKey: 'm_dodge', target: 220, unit: '회', xp: 350, goldOnly: true },
-    { id: 'pg_fevers_8', metric: 'fevers', title: '피버 모드 8회 발동', iconKey: 'm_fever', target: 8, unit: '회', xp: 400, goldOnly: true },
-    { id: 'pg_smashed_25', metric: 'smashed', title: '피버로 장애물 25개 격파', iconKey: 'm_fever', target: 25, unit: '개', xp: 400, goldOnly: true },
-    { id: 'pg_comp_5', metric: 'compWins', title: '주간 경쟁전 5승 달성', iconKey: 'trophy', target: 5, unit: '승', xp: 450, goldOnly: true },
-    { id: 'pg_score_30k', metric: 'bestScoreWeek', title: '단일 최고 점수 30,000점 돌파', iconKey: 'gem', target: 30000, unit: '점', xp: 450, goldOnly: true }
+    { id: 'pg_dist_8000', metric: 'dist', title: '주간 누적 18,000m 질주', iconKey: 'm_dist', target: 18000, unit: 'm', xp: 350, goldOnly: true },
+    { id: 'pg_dodges_220', metric: 'dodges', title: '주간 장애물 450회 완벽 회피', iconKey: 'm_dodge', target: 450, unit: '회', xp: 350, goldOnly: true },
+    { id: 'pg_fevers_8', metric: 'fevers', title: '피버 모드 15회 발동', iconKey: 'm_fever', target: 15, unit: '회', xp: 400, goldOnly: true },
+    { id: 'pg_smashed_25', metric: 'smashed', title: '피버로 장애물 50개 격파', iconKey: 'm_fever', target: 50, unit: '개', xp: 400, goldOnly: true },
+    { id: 'pg_comp_5', metric: 'compWins', title: '주간 경쟁전 10승 달성', iconKey: 'trophy', target: 10, unit: '승', xp: 450, goldOnly: true },
+    { id: 'pg_score_30k', metric: 'bestScoreWeek', title: '단일 최고 점수 45,000점 돌파', iconKey: 'gem', target: 45000, unit: '점', xp: 450, goldOnly: true }
   ];
 
   function isPassSkinReleased(sk, nowMs = Date.now()) {
