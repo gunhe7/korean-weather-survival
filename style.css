@@ -32152,7 +32152,7 @@ body.is-pc-client .ctrl-key-badge {
   box-shadow: var(--mb-bevel-cyan) !important;
 }
 
-.bs-prof-name-strip {
+.bs-prof-name-strip:not(.has-rank-frame) {
   border-color: var(--mb-ink) !important;
   background: var(--mb-sheen-card), var(--mb-grad-navy) !important;
   box-shadow:
@@ -39629,6 +39629,415 @@ body.is-pc-client .ctrl-key-badge {
     width: 38px !important;
     height: 36px !important;
   }
+}
+
+/* ==========================================================================
+   HOME PROFILE BAR & LONG NICKNAME ZERO-CLIP AUTO-FIT (v20261121hd220)
+   ========================================================================== */
+
+/* Crisp 4-way dark outline on rainbow nicknames so bright yellow/pink stays sharp on all banners */
+.nick-rainbow {
+  filter:
+    drop-shadow(1px 0 0 #071022)
+    drop-shadow(-1px 0 0 #071022)
+    drop-shadow(0 1.2px 0 #071022)
+    drop-shadow(0 -0.8px 0 #071022) !important;
+}
+
+/* 1. Home Screen Profile Bar — Clean Alignment & Room for Long Nicknames */
+.bs-prof-body {
+  max-width: 304px;
+}
+
+.bs-prof-name-row {
+  justify-content: flex-start;
+  gap: 5px;
+}
+
+.bs-prof-name-strip:not(.has-rank-frame) .prov-chip {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.bs-prof-name {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  line-height: 1.18;
+  padding: 1px 2px;
+}
+
+/* Equipped 1st/2nd/3rd Rank Nameplate in Home Profile Bar — Zero Navy Box Bleed & Dead-Center Ribbon Fit */
+.bs-prof-name-strip.has-rank-frame {
+  position: relative !important;
+  z-index: 5 !important;
+  width: 222px !important;
+  height: 35px !important;
+  margin-left: 9px !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+  overflow: visible !important;
+  filter: drop-shadow(0 2.5px 4px rgba(4, 10, 26, 0.62)) !important;
+}
+
+.bs-prof-name-strip.has-rank-frame.np-md {
+  width: 234px !important;
+}
+
+.bs-prof-name-strip.has-rank-frame.np-lg,
+.bs-prof-name-strip.has-rank-frame.np-xl {
+  width: 248px !important;
+}
+
+.bs-prof-name-strip.has-rank-frame:active {
+  transform: translateY(1px) scale(0.98) !important;
+}
+
+.bs-prof-name-strip.has-rank-frame .hdr-frame-bg {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill !important;
+  display: block !important;
+  pointer-events: none !important;
+}
+
+/* Align tier crest + nickname squarely inside the actual ribbon band (26%..81% Y, 39.5%..87.5% X) */
+.bs-prof-name-strip.has-rank-frame .bs-prof-unskew {
+  transform: none !important;
+  position: absolute !important;
+  left: 39.5% !important;
+  right: 12.5% !important;
+  top: 26% !important;
+  bottom: 19% !important;
+  width: auto !important;
+  height: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  padding: 0 2px !important;
+  overflow: hidden !important;
+}
+
+.bs-prof-name-strip.has-rank-frame .hdr-prof-tier-ico {
+  width: 14px !important;
+  height: 14px !important;
+  margin-right: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+.bs-prof-name-strip.has-rank-frame .bs-prof-name {
+  font-size: 12.5px;
+  line-height: 1.12 !important;
+  text-align: center !important;
+  padding: 1px 2px !important;
+  max-width: 100%;
+  flex: 0 1 auto !important;
+}
+
+.bs-prof-name-strip.has-rank-frame.np-md .bs-prof-name {
+  font-size: 11.2px;
+}
+
+.bs-prof-name-strip.has-rank-frame.np-lg .bs-prof-name {
+  font-size: 10px;
+}
+
+.bs-prof-name-strip.has-rank-frame.np-xl .bs-prof-name {
+  font-size: 9px;
+}
+
+.bs-prof-name-strip.has-rank-frame .prov-chip {
+  display: none !important;
+}
+
+/* Compact Mobile Landscape / Narrow Portrait Header */
+@media (max-height: 440px), (orientation: portrait) and (max-width: 520px) {
+  .bs-prof-body {
+    max-width: 256px;
+  }
+  .bs-prof-name-strip.has-rank-frame {
+    width: 196px !important;
+    height: 31px !important;
+    margin-left: 8px !important;
+  }
+  .bs-prof-name-strip.has-rank-frame.np-md {
+    width: 208px !important;
+  }
+  .bs-prof-name-strip.has-rank-frame.np-lg,
+  .bs-prof-name-strip.has-rank-frame.np-xl {
+    width: 220px !important;
+  }
+  .bs-prof-name-strip.has-rank-frame .hdr-prof-tier-ico {
+    width: 12px !important;
+    height: 12px !important;
+  }
+  .bs-prof-name-strip.has-rank-frame .bs-prof-name {
+    font-size: 11px;
+  }
+  .bs-prof-name-strip.has-rank-frame.np-md .bs-prof-name {
+    font-size: 10px;
+  }
+  .bs-prof-name-strip.has-rank-frame.np-lg .bs-prof-name {
+    font-size: 9px;
+  }
+  .bs-prof-name-strip.has-rank-frame.np-xl .bs-prof-name {
+    font-size: 8.2px;
+  }
+}
+
+/* Desktop / Large Tablet Header */
+@media (min-width: 740px) and (min-height: 620px) {
+  .bs-prof-body {
+    max-width: 376px;
+  }
+  .bs-prof-name-strip.has-rank-frame {
+    width: 268px !important;
+    height: 43px !important;
+    margin-left: 10px !important;
+  }
+  .bs-prof-name-strip.has-rank-frame.np-md {
+    width: 282px !important;
+  }
+  .bs-prof-name-strip.has-rank-frame.np-lg,
+  .bs-prof-name-strip.has-rank-frame.np-xl {
+    width: 300px !important;
+  }
+  .bs-prof-name-strip.has-rank-frame .hdr-prof-tier-ico {
+    width: 17px !important;
+    height: 17px !important;
+  }
+  .bs-prof-name-strip.has-rank-frame .bs-prof-name {
+    font-size: 15px;
+  }
+  .bs-prof-name-strip.has-rank-frame.np-md .bs-prof-name {
+    font-size: 13.5px;
+  }
+  .bs-prof-name-strip.has-rank-frame.np-lg .bs-prof-name {
+    font-size: 12px;
+  }
+  .bs-prof-name-strip.has-rank-frame.np-xl .bs-prof-name {
+    font-size: 10.5px;
+  }
+}
+
+/* 2. Rank Nameplates Everywhere (.sm / .md / .lg) — Zero Left/Right Clipping for Long Nicknames */
+.rank-nameplate {
+  max-width: 100%;
+}
+
+.rank-row-name .rank-nameplate.sm {
+  flex: 0 1 auto;
+  min-width: 112px;
+}
+
+.rank-nameplate .rnp-bg {
+  object-fit: fill !important;
+}
+
+.rank-nameplate .rnp-txt {
+  left: 39.5% !important;
+  right: 12.5% !important;
+  top: 26% !important;
+  bottom: 19% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+  padding: 0 2px !important;
+}
+
+/* Block inner wrapper prevents flex justify-content:center from chopping both left & right edges */
+.rank-nameplate .rnp-txt-inner {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  line-height: 1.12;
+  padding: 1px 2px;
+  font-family: var(--font-ui);
+  font-weight: 900;
+  letter-spacing: -0.25px;
+  color: #ffffff;
+  text-shadow:
+    -1.2px -1.2px 0 #071022,
+     1.2px -1.2px 0 #071022,
+    -1.2px  1.2px 0 #071022,
+     1.2px  1.2px 0 #071022,
+     0px    1.6px 0 #071022;
+}
+
+/* Ranking Rows / Friends / Party (.sm) */
+.rank-nameplate.sm {
+  width: 184px;
+  height: 30px;
+}
+.rank-nameplate.sm.np-md {
+  width: 198px;
+}
+.rank-nameplate.sm.np-lg {
+  width: 212px;
+}
+.rank-nameplate.sm.np-xl {
+  width: 224px;
+}
+.rank-nameplate.sm .rnp-txt-inner {
+  font-size: 11px;
+}
+.rank-nameplate.sm.np-md .rnp-txt-inner {
+  font-size: 10px;
+}
+.rank-nameplate.sm.np-lg .rnp-txt-inner {
+  font-size: 9px;
+}
+.rank-nameplate.sm.np-xl .rnp-txt-inner {
+  font-size: 8.2px;
+}
+
+/* Podium & Frame Picker (.md) */
+.rank-nameplate.md {
+  width: 164px;
+  height: 27px;
+}
+.rank-nameplate.md.np-md {
+  width: 174px;
+}
+.rank-nameplate.md.np-lg,
+.rank-nameplate.md.np-xl {
+  width: 186px;
+}
+.rank-nameplate.md .rnp-txt-inner {
+  font-size: 10px;
+}
+.rank-nameplate.md.np-md .rnp-txt-inner {
+  font-size: 9.2px;
+}
+.rank-nameplate.md.np-lg .rnp-txt-inner {
+  font-size: 8.4px;
+}
+.rank-nameplate.md.np-xl .rnp-txt-inner {
+  font-size: 7.6px;
+}
+
+/* Profile Edit Preview (.lg) */
+.rank-nameplate.lg {
+  width: 248px;
+  height: 40px;
+}
+.rank-nameplate.lg.np-md {
+  width: 262px;
+}
+.rank-nameplate.lg.np-lg,
+.rank-nameplate.lg.np-xl {
+  width: 276px;
+}
+.rank-nameplate.lg .rnp-txt-inner {
+  font-size: 14px;
+}
+.rank-nameplate.lg.np-md .rnp-txt-inner {
+  font-size: 12.5px;
+}
+.rank-nameplate.lg.np-lg .rnp-txt-inner {
+  font-size: 11px;
+}
+.rank-nameplate.lg.np-xl .rnp-txt-inner {
+  font-size: 9.8px;
+}
+
+@media (max-width: 560px), (orientation: landscape) and (max-height: 520px) {
+  .rank-nameplate.sm {
+    width: 146px;
+    height: 24px;
+  }
+  .rank-nameplate.sm.np-md {
+    width: 158px;
+  }
+  .rank-nameplate.sm.np-lg {
+    width: 168px;
+  }
+  .rank-nameplate.sm.np-xl {
+    width: 178px;
+  }
+  .rank-nameplate.sm .rnp-txt-inner {
+    font-size: 9.5px;
+  }
+  .rank-nameplate.sm.np-md .rnp-txt-inner {
+    font-size: 8.8px;
+  }
+  .rank-nameplate.sm.np-lg .rnp-txt-inner {
+    font-size: 8px;
+  }
+  .rank-nameplate.sm.np-xl .rnp-txt-inner {
+    font-size: 7.4px;
+  }
+  .rank-nameplate.md {
+    width: 138px;
+    height: 23px;
+  }
+  .rank-nameplate.md.np-lg,
+  .rank-nameplate.md.np-xl {
+    width: 152px;
+  }
+  .rank-nameplate.md .rnp-txt-inner {
+    font-size: 8.8px;
+  }
+  .rank-nameplate.md.np-lg .rnp-txt-inner {
+    font-size: 7.8px;
+  }
+  .rank-nameplate.md.np-xl .rnp-txt-inner {
+    font-size: 7.2px;
+  }
+}
+
+@media (min-width: 740px) and (min-height: 620px) {
+  .rank-nameplate.md {
+    width: 190px;
+    height: 31px;
+  }
+  .rank-nameplate.md.np-md {
+    width: 204px;
+  }
+  .rank-nameplate.md.np-lg,
+  .rank-nameplate.md.np-xl {
+    width: 218px;
+  }
+  .rank-nameplate.md .rnp-txt-inner {
+    font-size: 11.5px;
+  }
+  .rank-nameplate.md.np-md .rnp-txt-inner {
+    font-size: 10.5px;
+  }
+  .rank-nameplate.md.np-lg .rnp-txt-inner {
+    font-size: 9.5px;
+  }
+  .rank-nameplate.md.np-xl .rnp-txt-inner {
+    font-size: 8.6px;
+  }
+}
+
+/* Give Podium Plain Nicknames More Horizontal Room */
+.podium-plain-name {
+  max-width: 156px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.podium-plain-name .np-nick-txt {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 

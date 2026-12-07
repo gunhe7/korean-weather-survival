@@ -5470,16 +5470,124 @@
     node.style.color = isRainbow ? '' : safeColor;
   }
 
+  function getNicknameVisualUnits(nickname) {
+    const str = String(nickname || '');
+    let units = 0;
+    for (const ch of str) {
+      if (/[\u1100-\uD7AF\u3000-\u9FFF\uAC00-\uD7A3\uFF00-\uFFEF]/.test(ch)) units += 1.0;
+      else if (/[A-Z0-9MW@#%&]/.test(ch)) units += 0.72;
+      else if (/\s/.test(ch)) units += 0.35;
+      else units += 0.56;
+    }
+    return Math.max(1, units);
+  }
+
+  function getNameplateLengthClass(nickname) {
+    const units = getNicknameVisualUnits(nickname);
+    if (units > 9.8) return 'np-xl';
+    if (units > 7.4) return 'np-lg';
+    if (units > 5.4) return 'np-md';
+    return '';
+  }
+
+  let _nickFitRaf = 0;
+  function fitSingleNickNode(node, availW, minFontPx, origin = 'center center') {
+    if (!node || !Number.isFinite(availW) || availW <= 12) return;
+    node.style.fontSize = '';
+    node.style.transform = '';
+    node.style.transformOrigin = '';
+    node.style.maxWidth = '';
+    const naturalW = node.scrollWidth;
+    if (naturalW <= availW) return;
+    const basePx = parseFloat(window.getComputedStyle(node).fontSize) || 12;
+    const targetPx = Math.max(minFontPx, Math.floor(basePx * ((availW - 2) / naturalW) * 10) / 10);
+    node.style.fontSize = `${targetPx}px`;
+    const afterW = node.scrollWidth;
+    if (afterW > availW) {
+      const sx = Math.max(0.68, Math.min(1, (availW - 1) / afterW));
+      node.style.maxWidth = 'none';
+      node.style.transformOrigin = origin;
+      node.style.transform = `scaleX(${sx.toFixed(3)})`;
+    }
+  }
+
+  function fitNicknameTextNodes() {
+    // 1. Fit Home Header Profile Name (both default strip and equipped 1st/2nd/3rd rank frame)
+    if (el.hdrProfileName && el.hdrProfileName.offsetParent !== null) {
+      const row = el.hdrProfileName.parentElement;
+      const strip = el.btnHeaderProfileName;
+      if (row && row.clientWidth > 20) {
+        const isFramed = Boolean(strip && strip.classList.contains('has-rank-frame'));
+        const rowStyle = window.getComputedStyle(row);
+        const padL = parseFloat(rowStyle.paddingLeft) || 0;
+        const padR = parseFloat(rowStyle.paddingRight) || 0;
+        const gap = parseFloat(rowStyle.columnGap || rowStyle.gap) || 4;
+        let used = padL + padR + 4;
+        let visibleSibs = 0;
+        Array.from(row.children).forEach((child) => {
+          if (child === el.hdrProfileName) return;
+          const st = window.getComputedStyle(child);
+          if (st.display === 'none' || st.visibility === 'hidden') return;
+          used += child.getBoundingClientRect().width;
+          visibleSibs += 1;
+        });
+        used += gap * visibleSibs;
+        const availW = Math.max(36, row.clientWidth - used);
+        fitSingleNickNode(el.hdrProfileName, availW, isFramed ? 8 : 9.5, isFramed ? 'center center' : 'left center');
+      }
+    }
+
+    // 2. Fit all visible Rank Nameplate banners (ranking rows, podium, friends, profile modal)
+    document.querySelectorAll('.rank-nameplate .rnp-txt-inner').forEach((inner) => {
+      const slot = inner.parentElement;
+      if (!slot || slot.clientWidth <= 12) return;
+      const plate = slot.closest('.rank-nameplate');
+      const minPx = plate && plate.classList.contains('lg') ? 8.5 : 7.2;
+      fitSingleNickNode(inner, slot.clientWidth - 2, minPx, 'center center');
+    });
+
+    // 3. Fit Podium plain names (when top 3 player has no rank nameplate equipped)
+    document.querySelectorAll('.podium-plain-name .np-nick-txt').forEach((node) => {
+      const box = node.parentElement;
+      if (!box || box.clientWidth <= 16) return;
+      const st = window.getComputedStyle(box);
+      const pad = (parseFloat(st.paddingLeft) || 0) + (parseFloat(st.paddingRight) || 0) + 2;
+      fitSingleNickNode(node, box.clientWidth - pad, 8, 'center center');
+    });
+  }
+
+  function scheduleNicknameFit() {
+    if (_nickFitRaf) return;
+    _nickFitRaf = window.requestAnimationFrame(() => {
+      _nickFitRaf = 0;
+      fitNicknameTextNodes();
+    });
+  }
+
+  if (typeof window !== 'undefined') {
+    let _nickResizeTimer = 0;
+    window.addEventListener('resize', () => {
+      if (_nickResizeTimer) clearTimeout(_nickResizeTimer);
+      _nickResizeTimer = setTimeout(scheduleNicknameFit, 90);
+    }, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(scheduleNicknameFit).catch(() => {});
+    }
+  }
+
   function renderNameplateHtml(nickname, nameFrame, nameColor, sizeClass = 'sm', extraPlainClass = '') {
-    const safeNick = escapeNickHtml(nickname || '날씨러너');
+    const rawNick = String(nickname || '날씨러너');
+    const safeNick = escapeNickHtml(rawNick);
     const safeColor = sanitizeColorHexOrRainbow(nameColor);
     const isRainbow = safeColor === 'rainbow';
     const isDefaultWhite = !isRainbow && safeColor === '#ffffff';
     const colorAttr = (isRainbow || isDefaultWhite) ? '' : `style="color:${safeColor};"`;
     const rainbowCls = isRainbow ? ' nick-rainbow' : '';
     const frameMeta = getNameFrameMeta(nameFrame);
+    scheduleNicknameFit();
     if (frameMeta && frameMeta.img) {
-      return `<span class="rank-nameplate ${frameMeta.id} ${sizeClass}"><img src="${frameMeta.img}?v=${RANK_ART_VER}" alt="" class="rnp-bg" /><span class="rnp-txt${isDefaultWhite ? ' np-default-white' : ''}${rainbowCls}" ${colorAttr}>${safeNick}</span></span>`;
+      const lenCls = getNameplateLengthClass(rawNick);
+      return `<span class="rank-nameplate ${frameMeta.id} ${sizeClass}${lenCls ? ` ${lenCls}` : ''}"><img src="${frameMeta.img}?v=${RANK_ART_VER}" alt="" class="rnp-bg" /><span class="rnp-txt"><span class="rnp-txt-inner${isDefaultWhite ? ' np-default-white' : ''}${rainbowCls}" ${colorAttr}>${safeNick}</span></span></span>`;
     }
     const innerSpan = `<span class="np-nick-txt${isDefaultWhite ? ' np-default-white' : ' np-custom-color'}${rainbowCls}" ${colorAttr}>${safeNick}</span>`;
     return extraPlainClass ? `<span class="${escapeNickHtml(extraPlainClass)}">${innerSpan}</span>` : innerSpan;
@@ -5544,11 +5652,15 @@
 
     setProviderChip(el.hdrProfileBadge, auth.provider, true);
     const activeFrame = (prof.unlockedFrames.includes(prof.nameFrame) && getNameFrameMeta(prof.nameFrame)) ? getNameFrameMeta(prof.nameFrame) : null;
+    const hdrLenCls = getNameplateLengthClass(nick);
     if (el.btnHeaderProfileName) {
       el.btnHeaderProfileName.classList.toggle('has-rank-frame', Boolean(activeFrame && activeFrame.img));
-      el.btnHeaderProfileName.classList.remove('frame-rank_1', 'frame-rank_2', 'frame-rank_3');
+      el.btnHeaderProfileName.classList.remove('frame-rank_1', 'frame-rank_2', 'frame-rank_3', 'np-md', 'np-lg', 'np-xl');
       if (activeFrame && activeFrame.img) {
         el.btnHeaderProfileName.classList.add(`frame-${activeFrame.id}`);
+      }
+      if (hdrLenCls) {
+        el.btnHeaderProfileName.classList.add(hdrLenCls);
       }
     }
     if (el.hdrProfileFrameBg) {
@@ -5563,6 +5675,7 @@
       el.hdrProfileName.textContent = nick;
       applyNameColorStyle(el.hdrProfileName, prof.nameColor);
     }
+    scheduleNicknameFit();
 
     setProviderChip(el.settingsAccountBadge, auth.provider, false);
     if (el.settingsAccountName) el.settingsAccountName.textContent = nick;
@@ -15122,6 +15235,7 @@
     setDynamicDockCollapsed(false);
     if (tab !== 'rank') stopRankPodiumFx();
     refreshAllMenus();
+    scheduleNicknameFit();
     if (tab === 'rank') startRankPodiumFx();
     if (!run || !run.active) {
       try {
