@@ -1052,8 +1052,8 @@
     homeCompDuoRow: document.getElementById('home-comp-duo-row'),
     homeCompDuoName: document.getElementById('home-comp-duo-name'),
     btnHomeCompDuoInvite: document.getElementById('btn-home-comp-duo-invite'),
-    btnHomeCompDuoChat: document.getElementById('btn-home-comp-duo-chat'),
-    homeCompDuoChatBadge: document.getElementById('home-comp-duo-chat-badge'),
+    btnHomeCompChatBubble: document.getElementById('btn-home-comp-chat-bubble'),
+    homeCompChatBubbleBadge: document.getElementById('home-comp-chat-bubble-badge'),
     btnHomeCompDuoLeave: document.getElementById('btn-home-comp-duo-leave'),
     homeWeatherPanel: document.getElementById('home-weather-panel'),
     btnHomeWmDetail: document.getElementById('btn-home-wm-detail'),
@@ -1073,6 +1073,9 @@
     homeMeChatBubble: document.getElementById('home-me-chat-bubble'),
     homePartnerChatBubble: document.getElementById('home-partner-chat-bubble'),
     homePartnerStatusPill: document.getElementById('home-partner-status-pill'),
+    homePartnerTierBadge: document.getElementById('home-partner-tier-badge'),
+    homePartnerTierImg: document.getElementById('home-partner-tier-img'),
+    homePartnerTierName: document.getElementById('home-partner-tier-name'),
     homePartnerName: document.getElementById('home-partner-name'),
     homePartnerHeroAura: document.getElementById('home-partner-hero-aura'),
     homePartnerHeroImg: document.getElementById('home-partner-hero-img'),
@@ -7881,6 +7884,10 @@
     }
     if (el.homeCompPanel) el.homeCompPanel.setAttribute('aria-hidden', String(valid !== 'competitive'));
     if (el.homeWeatherPanel) el.homeWeatherPanel.setAttribute('aria-hidden', String(valid !== 'today_weather'));
+    const appShell = document.getElementById('mobile-app');
+    if (appShell) {
+      appShell.classList.toggle('is-home-comp-mode', currentTab === 'home' && valid === 'competitive');
+    }
 
     if (valid === 'today_weather') {
       refreshLiveWeatherUI(false);
@@ -7902,6 +7909,10 @@
     const mode = selectedGameMode || 'normal';
     if (el.homeLobbyPane && el.homeLobbyPane.dataset.homeMode !== mode) {
       el.homeLobbyPane.dataset.homeMode = mode;
+    }
+    const appShellMode = document.getElementById('mobile-app');
+    if (appShellMode) {
+      appShellMode.classList.toggle('is-home-comp-mode', currentTab === 'home' && mode === 'competitive');
     }
     if (el.homeCompPanel) el.homeCompPanel.setAttribute('aria-hidden', String(mode !== 'competitive'));
     if (el.homeWeatherPanel) el.homeWeatherPanel.setAttribute('aria-hidden', String(mode !== 'today_weather'));
@@ -10274,6 +10285,9 @@
     if (el.homeMeChatBubble && selectedGameMode === 'competitive' && selectedCompMode === '2v2') {
       el.homeMeChatBubble.textContent = msgText;
       el.homeMeChatBubble.classList.remove('hidden');
+      el.homeMeChatBubble.style.animation = 'none';
+      void el.homeMeChatBubble.offsetWidth;
+      el.homeMeChatBubble.style.animation = '';
     }
     compDuoState.myBubbleTimer = setTimeout(() => {
       compDuoState.myBubbleTimer = null;
@@ -10292,6 +10306,9 @@
     if (el.homePartnerChatBubble && selectedGameMode === 'competitive' && selectedCompMode === '2v2') {
       el.homePartnerChatBubble.textContent = msgText;
       el.homePartnerChatBubble.classList.remove('hidden');
+      el.homePartnerChatBubble.style.animation = 'none';
+      void el.homePartnerChatBubble.offsetWidth;
+      el.homePartnerChatBubble.style.animation = '';
     }
     compDuoState.bubbleTimer = setTimeout(() => {
       compDuoState.bubbleTimer = null;
@@ -10311,14 +10328,14 @@
       el.compDuoChatBadge.classList.toggle('hidden', cnt <= 0 || compDuoState.chatOpen || !isReadyParty);
       if (cnt > 0) el.compDuoChatBadge.textContent = cnt > 9 ? '9+' : String(cnt);
     }
-    if (el.btnHomeCompDuoChat) {
-      el.btnHomeCompDuoChat.classList.toggle('hidden', !isReadyParty);
-      el.btnHomeCompDuoChat.classList.toggle('active', Boolean(compDuoState.chatOpen && isReadyParty));
+    if (el.btnHomeCompChatBubble) {
+      el.btnHomeCompChatBubble.classList.toggle('hidden', !isReadyParty);
+      el.btnHomeCompChatBubble.classList.toggle('active', Boolean(compDuoState.chatOpen && isReadyParty));
     }
-    if (el.homeCompDuoChatBadge) {
+    if (el.homeCompChatBubbleBadge) {
       const cnt = Math.max(0, compDuoState.unreadChatCount || 0);
-      el.homeCompDuoChatBadge.classList.toggle('hidden', cnt <= 0 || compDuoState.chatOpen || !isReadyParty);
-      if (cnt > 0) el.homeCompDuoChatBadge.textContent = cnt > 9 ? '9+' : String(cnt);
+      el.homeCompChatBubbleBadge.classList.toggle('hidden', cnt <= 0 || compDuoState.chatOpen || !isReadyParty);
+      if (cnt > 0) el.homeCompChatBubbleBadge.textContent = cnt > 9 ? '9+' : String(cnt);
     }
     if (el.compDuoChatDrawer) {
       const showDrawer = Boolean(isReadyParty && compDuoState.chatOpen);
@@ -10533,6 +10550,15 @@
           }
           if (el.homePartnerName) {
             el.homePartnerName.textContent = compDuoState.partnerNick || '팀원';
+          }
+          const pTier = DATA.getCompTier(Math.max(0, Math.floor(compDuoState.partnerTrophies || 0)));
+          if (el.homePartnerTierImg && pTier) {
+            el.homePartnerTierImg.src = getTierImgUrl(pTier);
+            el.homePartnerTierImg.alt = pTier.name;
+          }
+          if (el.homePartnerTierName && pTier) {
+            el.homePartnerTierName.textContent = pTier.name;
+            el.homePartnerTierName.style.color = pTier.color;
           }
           if (el.homePartnerHeroImg && pChar) {
             const pSrc = getCharShowcaseFrameSrc(pChar, pSkin, performance.now() / 1000 + 0.35, true);
@@ -10826,7 +10852,8 @@
           const nextPartnerPlayReady = partnerNode.status === 'play_ready' || partnerNode.status === 'queueing';
           const charChanged = (partnerNode.charId && partnerNode.charId !== compDuoState.partnerCharId)
             || ((partnerNode.skinId || null) !== (compDuoState.partnerSkinId || null))
-            || (partnerNode.nickname && partnerNode.nickname !== compDuoState.partnerNick);
+            || (partnerNode.nickname && partnerNode.nickname !== compDuoState.partnerNick)
+            || (Number.isFinite(Number(partnerNode.trophies)) && Number(partnerNode.trophies) !== Number(compDuoState.partnerTrophies));
           if (partnerNode.charId) compDuoState.partnerCharId = partnerNode.charId;
           compDuoState.partnerSkinId = partnerNode.skinId || null;
           if (Number.isFinite(Number(partnerNode.trophies))) compDuoState.partnerTrophies = Number(partnerNode.trophies);
@@ -10865,7 +10892,7 @@
           compDuoState.partnerChatMsgs = remoteMsgs.slice(-16);
           if (latestNewMsg) {
             SFX.coin(1);
-            if (currentTab === 'comp') {
+            if (currentTab === 'comp' || (currentTab === 'home' && selectedGameMode === 'competitive')) {
               showPartnerSpeechBubble(latestNewMsg.m);
             }
             renderCompDuoChatUI();
@@ -16570,6 +16597,7 @@
     const appShell = document.getElementById('mobile-app');
     if (appShell) {
       appShell.classList.toggle('is-home-bg', tab === 'home');
+      appShell.classList.toggle('is-home-comp-mode', tab === 'home' && selectedGameMode === 'competitive');
       appShell.classList.toggle('is-comp-lobby', tab === 'comp');
       appShell.classList.toggle('is-shop-tab', tab === 'shop');
       appShell.classList.toggle('is-chars-tab', tab === 'chars');
@@ -21015,8 +21043,8 @@
         openCompDuoChat();
       });
     }
-    if (el.btnHomeCompDuoChat) {
-      el.btnHomeCompDuoChat.addEventListener('click', () => {
+    if (el.btnHomeCompChatBubble) {
+      el.btnHomeCompChatBubble.addEventListener('click', () => {
         toggleCompDuoChat();
       });
     }

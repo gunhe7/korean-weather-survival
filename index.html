@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/world/bg_sky_spring.jpg?v=20261121hd100" />
-  <link rel="stylesheet" href="style.css?v=20261121hd244" />
+  <link rel="stylesheet" href="style.css?v=20261121hd245" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -188,6 +188,65 @@
     <!-- Live 60fps Multi-Layer Parallax Moving World Canvas on Home Lobby -->
     <canvas id="home-world-canvas" class="lobby-world-canvas home-world-canvas" aria-hidden="true"></canvas>
 
+    <!-- Blazing Phone-Edge Flame Frame (Shown ONLY on Competitive Home Screen!) -->
+    <div id="home-comp-edge-fire" class="home-comp-edge-fire" aria-hidden="true">
+      <div class="hcef-rim"></div>
+      <svg class="hcef-edge-flame bottom" viewBox="0 0 800 56" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="hcefFlameBotG" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#ff2e0a" stop-opacity="0.92"/>
+            <stop offset="48%" stop-color="#ff8514" stop-opacity="0.54"/>
+            <stop offset="100%" stop-color="#ffe55c" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M0 56 L0 32 Q42 8 88 30 Q140 6 196 28 Q254 4 312 30 Q370 6 426 28 Q484 4 542 30 Q602 6 660 28 Q720 8 766 26 L800 18 L800 56 Z" fill="url(#hcefFlameBotG)"/>
+      </svg>
+      <svg class="hcef-edge-flame top" viewBox="0 0 800 44" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="hcefFlameTopG" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ff3812" stop-opacity="0.82"/>
+            <stop offset="52%" stop-color="#ff8a18" stop-opacity="0.38"/>
+            <stop offset="100%" stop-color="#ffe55c" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M0 0 L0 20 Q56 38 118 18 Q184 40 250 18 Q318 38 386 16 Q456 38 524 18 Q592 38 662 18 Q730 36 800 18 L800 0 Z" fill="url(#hcefFlameTopG)"/>
+      </svg>
+      <svg class="hcef-edge-flame left" viewBox="0 0 46 400" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="hcefFlameLeftG" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ff300c" stop-opacity="0.88"/>
+            <stop offset="52%" stop-color="#ff8814" stop-opacity="0.44"/>
+            <stop offset="100%" stop-color="#ffe55c" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M0 0 L24 0 Q42 46 20 96 Q44 152 18 206 Q42 260 20 314 Q40 360 18 400 L0 400 Z" fill="url(#hcefFlameLeftG)"/>
+      </svg>
+      <svg class="hcef-edge-flame right" viewBox="0 0 46 400" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="hcefFlameRightG" x1="100%" y1="0%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#ff300c" stop-opacity="0.88"/>
+            <stop offset="52%" stop-color="#ff8814" stop-opacity="0.44"/>
+            <stop offset="100%" stop-color="#ffe55c" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M46 0 L22 0 Q4 52 26 104 Q2 160 28 214 Q4 268 26 322 Q6 364 28 400 L46 400 Z" fill="url(#hcefFlameRightG)"/>
+      </svg>
+      <span class="hcef-spark e1"></span>
+      <span class="hcef-spark e2"></span>
+      <span class="hcef-spark e3"></span>
+      <span class="hcef-spark e4"></span>
+      <span class="hcef-spark e5"></span>
+      <span class="hcef-spark e6"></span>
+      <span class="hcef-spark e7"></span>
+      <span class="hcef-spark e8"></span>
+      <span class="hcef-spark e9"></span>
+      <span class="hcef-spark e10"></span>
+      <span class="hcef-spark e11"></span>
+      <span class="hcef-spark e12"></span>
+      <span class="hcef-spark e13"></span>
+      <span class="hcef-spark e14"></span>
+    </div>
+
     <!-- ================= UNIFIED SCROLL SHELL (HEADER + TABS SCROLL TOGETHER) ================= -->
     <div id="app-scroll-shell">
     <!-- ================= TOP RESOURCE BAR ================= -->
@@ -354,7 +413,13 @@
                 <div id="home-partner-filled" class="home-partner-filled hidden">
                   <button id="home-partner-chat-bubble" class="comp-partner-bubble hidden" type="button" title="채팅 열기"></button>
                   <div class="comp-partner-overhead home-partner-overhead">
-                    <span id="home-partner-status-pill" class="comp-partner-status-pill">2대2 팀원</span>
+                    <div class="home-partner-pills-row">
+                      <span id="home-partner-tier-badge" class="home-partner-tier-badge">
+                        <img id="home-partner-tier-img" src="assets/tiers/tier_bronze.png?v=20261121hd156" alt="" class="home-partner-tier-ico" />
+                        <span id="home-partner-tier-name">브론즈 5</span>
+                      </span>
+                      <span id="home-partner-status-pill" class="comp-partner-status-pill">2대2 팀원</span>
+                    </div>
                     <div id="home-partner-name" class="comp-partner-name">팀원</div>
                   </div>
                   <div class="home-partner-hero-wrap">
@@ -371,6 +436,24 @@
 
           <!-- Dynamic Right-Side Home Competitive Tier Panel (Shown smoothly when Competitive mode is selected!) -->
           <aside id="home-comp-panel" class="home-mode-panel home-comp-panel" aria-label="경쟁전 티어 정보" aria-hidden="true">
+            <!-- Brawl Stars Style Speech-Bubble Chat Button directly to the LEFT of the Competitive Tier Panel! -->
+            <button id="btn-home-comp-chat-bubble" class="hcp-brawl-chat-btn hidden" type="button" aria-label="2대2 파티 채팅 열기" title="팀 채팅 열기">
+              <svg class="hcp-brawl-chat-svg" viewBox="0 0 48 44" width="42" height="38" aria-hidden="true">
+                <defs>
+                  <linearGradient id="brawlChatFill" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="56%" stop-color="#eaf4ff"/>
+                    <stop offset="100%" stop-color="#bfd9ff"/>
+                  </linearGradient>
+                </defs>
+                <path d="M24 3C11.8 3 3 10.6 3 20.4c0 5.3 2.7 10 7.1 13.2L7.4 41l9.8-3.8c2.1.5 4.4.8 6.8.8 12.2 0 21-7.6 21-17.6S36.2 3 24 3z" fill="url(#brawlChatFill)" stroke="#071022" stroke-width="3.6" stroke-linejoin="round"/>
+                <circle cx="15.5" cy="20.2" r="3.1" fill="#174494"/>
+                <circle cx="24" cy="20.2" r="3.1" fill="#174494"/>
+                <circle cx="32.5" cy="20.2" r="3.1" fill="#174494"/>
+              </svg>
+              <span id="home-comp-chat-bubble-badge" class="hcp-brawl-chat-badge hidden">0</span>
+            </button>
+
             <div class="hcp-head-row">
               <span class="hcp-season-chip">
                 <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#ff5470" stroke="#071022" stroke-width="1.6"/><path d="M8 4.2v4l2.5 1.5" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -430,7 +513,6 @@
               </div>
               <div class="hcp-duo-btns">
                 <button id="btn-home-comp-duo-invite" class="hcp-duo-btn invite" type="button">친구 초대</button>
-                <button id="btn-home-comp-duo-chat" class="hcp-duo-btn chat hidden" type="button">채팅 <span id="home-comp-duo-chat-badge" class="hcp-chat-badge hidden">0</span></button>
                 <button id="btn-home-comp-duo-leave" class="hcp-duo-btn leave hidden" type="button">나가기</button>
               </div>
             </div>
@@ -2929,15 +3011,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd243"></script>
-  <script src="js/game.js?v=20261121hd243"></script>
+  <script src="js/game.js?v=20261121hd245"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd244') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd244');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd245') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd245');
         } catch {}
         swReloading = true;
         location.reload();
