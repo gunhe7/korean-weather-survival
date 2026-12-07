@@ -11486,13 +11486,20 @@
         finished: false
       };
 
-      // Brawl Stars style full-screen VS battle intro -> diagonal curtain wipe -> 3,2,1 countdown into the track!
-      playCompStartTransition(matchCfg, () => {
-        const startNowMs = Date.now();
-        matchCfg.startedAt = startNowMs;
-        matchCfg.endsAt = startNowMs + dur * 1000;
-        startRun({ mode: 'competitive', compMatch: matchCfg, fromCompIntro: true, countdownDelayMs: 260 });
-      });
+      // Apple fluid lobby object departure -> Brawl Stars VS battle intro -> 3,2,1 countdown into the track!
+      const beginCompIntroAndRun = () => {
+        playCompStartTransition(matchCfg, () => {
+          const startNowMs = Date.now();
+          matchCfg.startedAt = startNowMs;
+          matchCfg.endsAt = startNowMs + dur * 1000;
+          startRun({ mode: 'competitive', compMatch: matchCfg, fromCompIntro: true, countdownDelayMs: 260 });
+        });
+      };
+      if (!inSkirmishRun && currentTab === 'comp') {
+        launchCompMatchWithAppleTransition(beginCompIntroAndRun);
+      } else {
+        beginCompIntroAndRun();
+      }
     };
 
     const applyQueueSnapshot = async (entries, serverNow) => {
@@ -14042,7 +14049,7 @@
     const tierCls = `tier-${ch.auraType || 'basic'}`;
 
     el.homeHeroStage.className = `bs-home-stage ${tierCls}${unlocked ? '' : ' locked'}`;
-    const homePose = (skin && skin.customIdleFrames) ? 'idle' : 'run';
+    const homePose = 'run';
     const charSprVer = getCharSpriteVer(anim.skin);
     const initHomeFrame = `assets/chars/${anim.skin}_${homePose}_0.png?v=${charSprVer}`;
     const readyHomeInit = getPreloadedHomeHeroSrc(initHomeFrame, skin);
@@ -14169,7 +14176,7 @@
     }
     const ch = DATA.CHARACTERS[previewCharIdx] || DATA.CHARACTERS[0];
     const skin = getEquippedSkin(ch.id);
-    const src = getCharShowcaseFrameSrc(ch, skin, t, false);
+    const src = getCharShowcaseFrameSrc(ch, skin, t, true);
     const readySrc = getPreloadedHomeHeroSrc(src, skin);
     if (readySrc && readySrc !== lastHomeHeroSrc) {
       lastHomeHeroSrc = readySrc;
@@ -15690,8 +15697,87 @@
     }
   }
 
+  // ===================== APPLE FLUID LAUNCH TRANSITIONS (HOME & COMP -> RUN) =====================
+  const lobbyLaunchState = {
+    active: false,
+    timers: []
+  };
+
+  function cancelLobbyLaunchTransition() {
+    lobbyLaunchState.active = false;
+    while (lobbyLaunchState.timers.length) {
+      clearTimeout(lobbyLaunchState.timers.pop());
+    }
+    const appShell = document.getElementById('mobile-app');
+    if (appShell) appShell.classList.remove('is-launching-run');
+    const viewComp = document.getElementById('view-comp');
+    if (viewComp) viewComp.classList.remove('is-comp-launching');
+    if (el.viewRun) el.viewRun.classList.remove('run-apple-enter');
+  }
+
+  function launchRunWithAppleTransition(opts = {}) {
+    if (lobbyLaunchState.active) return;
+    let reducedMotion = false;
+    try {
+      reducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch {}
+    const appShell = document.getElementById('mobile-app');
+    if (!appShell || currentTab !== 'home' || reducedMotion) {
+      startRun(opts);
+      return;
+    }
+
+    cancelLobbyLaunchTransition();
+    lobbyLaunchState.active = true;
+
+    // Preload run sprites immediately during the Apple departure animation so Frame 1 is instant!
+    try {
+      const ch = getCharDef(save.selectedChar);
+      const skin = getEquippedSkin(ch.id);
+      const twMods = opts.mode === 'today_weather' ? getActiveLiveWeatherMods() : null;
+      const initSeasonId = twMods ? twMods.seasonId : 'spring';
+      if (Renderer && Renderer.preloadForRun) Renderer.preloadForRun(ch, skin, initSeasonId);
+    } catch {}
+
+    appShell.classList.add('is-launching-run');
+
+    lobbyLaunchState.timers.push(setTimeout(() => {
+      lobbyLaunchState.active = false;
+      startRun({ ...opts, fromAppleLaunch: true });
+      lobbyLaunchState.timers.push(setTimeout(() => {
+        appShell.classList.remove('is-launching-run');
+      }, 540));
+    }, 600));
+  }
+
+  function launchCompMatchWithAppleTransition(onLaunch) {
+    if (typeof onLaunch !== 'function') return;
+    let reducedMotion = false;
+    try {
+      reducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch {}
+    const viewComp = document.getElementById('view-comp');
+    if (!viewComp || currentTab !== 'comp' || reducedMotion) {
+      onLaunch();
+      return;
+    }
+
+    cancelLobbyLaunchTransition();
+    lobbyLaunchState.active = true;
+    viewComp.classList.add('is-comp-launching');
+
+    lobbyLaunchState.timers.push(setTimeout(() => {
+      lobbyLaunchState.active = false;
+      onLaunch();
+      lobbyLaunchState.timers.push(setTimeout(() => {
+        viewComp.classList.remove('is-comp-launching');
+      }, 520));
+    }, 580));
+  }
+
   function switchTab(tab) {
     SFX.click();
+    cancelLobbyLaunchTransition();
     const prevTab = currentTab;
     const hdrSnap = captureDynamicHeaderSnapshot(prevTab, tab);
     currentTab = tab;
@@ -16234,7 +16320,18 @@
     updateCompPendingPill();
     if (el.tutCompleteOverlay) el.tutCompleteOverlay.classList.add('hidden');
     el.pauseOverlay.classList.add('hidden');
-    el.viewRun.classList.remove('hidden');
+    if (opts && opts.fromAppleLaunch) {
+      el.viewRun.classList.remove('run-apple-enter');
+      el.viewRun.classList.remove('hidden');
+      void el.viewRun.offsetWidth;
+      el.viewRun.classList.add('run-apple-enter');
+      lobbyLaunchState.timers.push(setTimeout(() => {
+        if (el.viewRun) el.viewRun.classList.remove('run-apple-enter');
+      }, 640));
+    } else {
+      el.viewRun.classList.remove('run-apple-enter');
+      el.viewRun.classList.remove('hidden');
+    }
     applyControlLayout();
     if (Renderer && Renderer.syncViewport) Renderer.syncViewport(el.runCanvas);
     else if (Renderer && Renderer.invalidateCanvasSize) Renderer.invalidateCanvasSize();
@@ -19058,6 +19155,7 @@
 
   function exitRunToHome() {
     SFX.click();
+    cancelLobbyLaunchTransition();
     SFX.setWeatherAmbient('clear');
     SFX.setAmbientPaused(false);
     SFX.setBgmMode('menu');
@@ -20042,7 +20140,7 @@
           save.selectedChar = ch.id;
           persistSave();
         }
-        startRun({ mode: 'today_weather' });
+        launchRunWithAppleTransition({ mode: 'today_weather' });
       });
     }
 
@@ -20063,7 +20161,7 @@
         try { tryAutoLockLandscape(true); } catch {}
         closeModeSelectModal();
         selectedGameMode = 'normal';
-        startRun({ mode: 'normal' });
+        launchRunWithAppleTransition({ mode: 'normal' });
       });
     }
     if (el.btnSelectModeComp) {
@@ -20079,7 +20177,7 @@
         try { tryAutoLockLandscape(true); } catch {}
         closeModeSelectModal();
         selectedGameMode = 'today_weather';
-        startRun({ mode: 'today_weather' });
+        launchRunWithAppleTransition({ mode: 'today_weather' });
       });
     }
     if (el.btnModeOpenRank) {

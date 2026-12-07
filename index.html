@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd236" />
+  <link rel="stylesheet" href="style.css?v=20261121hd237" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -185,6 +185,11 @@
       </div>
     </div>
 
+    <!-- Live In-Game Moving Ground Track on Home Lobby (100% Edge-to-Edge) -->
+    <div id="home-live-ground" class="home-live-ground" aria-hidden="true">
+      <div class="live-ground-strip"></div>
+    </div>
+
     <!-- ================= UNIFIED SCROLL SHELL (HEADER + TABS SCROLL TOGETHER) ================= -->
     <div id="app-scroll-shell">
     <!-- ================= TOP RESOURCE BAR ================= -->
@@ -324,6 +329,7 @@
                 <img id="home-hero-img" src="assets/chars/yellow_run_0.png?v=20261121hd192" alt="선택 캐릭터" class="bs-hero-img running-hero" />
                 <span class="bs-run-dust d1" aria-hidden="true"></span>
                 <span class="bs-run-dust d2" aria-hidden="true"></span>
+                <span class="bs-run-dust d3" aria-hidden="true"></span>
                 <div class="bs-podium-ring">
                   <div class="bs-podium-inner"></div>
                 </div>
@@ -541,6 +547,7 @@
                       <img id="comp-lobby-hero-img" src="assets/chars/yellow_run_0.png?v=20261121hd192" alt="출전 캐릭터" class="comp-hero-img running-hero" />
                       <span class="bs-run-dust d1" aria-hidden="true"></span>
                       <span class="bs-run-dust d2" aria-hidden="true"></span>
+                      <span class="bs-run-dust d3" aria-hidden="true"></span>
                       <div class="comp-ob-track-floor" aria-hidden="true"></div>
                     </button>
                   </div>
@@ -576,6 +583,10 @@
                         <div class="comp-partner-floor ready" aria-hidden="true"></div>
                       </div>
                     </div>
+                  </div>
+                  <!-- Continuous Moving Blazing Championship Ground Track Under Running Heroes -->
+                  <div id="comp-live-ground" class="comp-live-ground" aria-hidden="true">
+                    <div class="live-ground-strip"></div>
                   </div>
                 </div>
 
@@ -2787,15 +2798,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd223"></script>
-  <script src="js/game.js?v=20261121hd235"></script>
+  <script src="js/game.js?v=20261121hd237"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd236') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd236');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd237') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd237');
         } catch {}
         swReloading = true;
         location.reload();
