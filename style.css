@@ -41738,11 +41738,14 @@ body {
     inset 0 2px 0 rgba(255, 255, 255, 0.58) !important;
 }
 
-/* Variant 2: Glossy Brawl Gold (Buy / Claim / Confirm / Upgrade / Gold Actions) */
+/* Variant 2: Glossy Brawl Gold (Buy / Claim / Confirm / Upgrade / Gold Actions)
+   Always use pure white text + crisp dark outline so buttons never collide into dark blobs! */
 .cr-gold-btn:not(.brawl-main-cta):not(.iap-buy-btn):not(.weather-play-cta),
 .bs-set-action-btn.gold,
 .bs-buy-btn.gold,
-.bs-buy-btn.cash,
+#view-shop .bs-buy-btn.gold,
+#skin-exchange-overlay .bs-buy-btn.gold,
+#char-skins-overlay .bs-buy-btn.gold,
 .comp-ob-stack-btn.gold,
 .ow-res-btn.primary,
 .ow-qb-main,
@@ -41759,17 +41762,19 @@ body {
 .rank-link-btn,
 .bs-shop-tab.gold-tab.active,
 .rank-mode-tab.today.active {
-  background: linear-gradient(180deg, #fff159 0%, #ffb40a 60%, #de7f00 100%) !important;
-  color: #291100 !important;
+  background: linear-gradient(180deg, #ffe84d 0%, #ffb00a 58%, #de7b00 100%) !important;
+  color: #ffffff !important;
   border-color: #070e24 !important;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.58) !important;
+  text-shadow: var(--bs-outline-sm) !important;
   box-shadow:
     0 3px 0 #070e24,
     0 0 12px rgba(255, 204, 42, 0.36),
-    inset 0 2px 0 rgba(255, 255, 255, 0.75) !important;
+    inset 0 2px 0 rgba(255, 255, 255, 0.72) !important;
 }
 
-/* Variant 3: Glossy Emerald Green (On / Resume / Accept / Pull / Equipped) */
+/* Variant 3: Glossy Emerald Green (Cash / On / Resume / Accept / Pull / Equipped) */
+.bs-buy-btn.cash,
+#view-shop .bs-buy-btn.cash,
 .bs-set-toggle.on,
 .bs-set-action-btn.emerald,
 .bs-fr-act-btn.accept,
@@ -41780,7 +41785,7 @@ body {
   background: linear-gradient(180deg, #4ade80 0%, #16a34a 60%, #117a37 100%) !important;
   color: #ffffff !important;
   border-color: #070e24 !important;
-  text-shadow: 0 1.5px 0 #052e16 !important;
+  text-shadow: var(--bs-outline-sm) !important;
   box-shadow:
     0 3px 0 #070e24,
     0 0 10px rgba(56, 224, 122, 0.34),
@@ -41843,8 +41848,9 @@ body {
 }
 
 .rank-mode-tab.today.active .rmt-sub {
-  background: rgba(41, 17, 0, 0.24);
-  color: #291100;
+  background: rgba(7, 14, 36, 0.45);
+  color: #ffe966;
+  text-shadow: none !important;
 }
 
 /* Give tab bars clean breathing room so skewed edges & 3px bottom lip never clip */
@@ -41974,14 +41980,14 @@ button.hidden {
 }
 
 #view-shop .bs-shop-tab.gold-tab.active {
-  background: linear-gradient(180deg, #fff159 0%, #ffb40a 60%, #de7f00 100%) !important;
-  color: #291100 !important;
+  background: linear-gradient(180deg, #ffe84d 0%, #ffb00a 58%, #de7b00 100%) !important;
+  color: #ffffff !important;
   border-color: #070e24 !important;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.58) !important;
+  text-shadow: var(--bs-outline-sm) !important;
   box-shadow:
     0 3px 0 #070e24,
     0 0 12px rgba(255, 204, 42, 0.36),
-    inset 0 2px 0 rgba(255, 255, 255, 0.75) !important;
+    inset 0 2px 0 rgba(255, 255, 255, 0.72) !important;
 }
 
 #view-shop .bs-shop-tab.gacha-tab.active {
@@ -42014,22 +42020,26 @@ button.hidden {
   box-shadow: 0 1px 0 #070e24 !important;
 }
 
-#view-shop .bs-buy-btn.gold {
-  background: linear-gradient(180deg, #fff159 0%, #ffb40a 60%, #de7f00 100%) !important;
-  color: #291100 !important;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.58) !important;
+#view-shop .bs-buy-btn.gold,
+#skin-exchange-overlay .bs-buy-btn.gold,
+#char-skins-overlay .bs-buy-btn.gold {
+  background: linear-gradient(180deg, #ffe84d 0%, #ffb00a 58%, #de7b00 100%) !important;
+  color: #ffffff !important;
+  text-shadow: var(--bs-outline-sm) !important;
 }
 
-#view-shop .bs-buy-btn.gem {
+#view-shop .bs-buy-btn.gem,
+#skin-exchange-overlay .bs-buy-btn.gem,
+#char-skins-overlay .bs-buy-btn.gem {
   background: linear-gradient(180deg, #35bcff 0%, #1582f2 60%, #0d61cc 100%) !important;
   color: #ffffff !important;
-  text-shadow: 0 1.5px 0 #071430 !important;
+  text-shadow: var(--bs-outline-sm) !important;
 }
 
 #view-shop .bs-buy-btn.cash {
   background: linear-gradient(180deg, #4ade80 0%, #16a34a 60%, #117a37 100%) !important;
   color: #ffffff !important;
-  text-shadow: 0 1.5px 0 #052e16 !important;
+  text-shadow: var(--bs-outline-sm) !important;
 }
 
 #view-shop .bs-buy-btn.done,

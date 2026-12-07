@@ -1,4 +1,4 @@
-const CACHE_NAME = 'k-weather-survival-v20261121hd227';
+const CACHE_NAME = 'k-weather-survival-v20261121hd228';
 const ASSET_CACHE_NAME = 'k-weather-survival-assets-v1';
 const CORE_ASSETS = [
   './',
