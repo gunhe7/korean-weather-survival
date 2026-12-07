@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd229" />
+  <link rel="stylesheet" href="style.css?v=20261121hd230" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -220,6 +220,18 @@
         </div>
       </div>
 
+      <!-- Shop-Only Fixed Top Controls (Shown ONLY on Shop Tab alongside Currencies) -->
+      <div class="bs-shop-topbar" aria-label="상점 카테고리 바">
+        <div class="bs-shop-tabs" role="tablist" aria-label="상점 카테고리">
+          <button class="subtab-btn bs-shop-tab gacha-tab active" data-shoptab="gacha" type="button"><span class="bs-stab-in"><img src="assets/ui/gacha_ticket.png?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 뽑기</span></button>
+          <button class="subtab-btn bs-shop-tab chests-tab" data-shoptab="chests" type="button"><span class="bs-stab-in"><img src="assets/icons/ico_chest.png?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 상자</span></button>
+          <button class="subtab-btn bs-shop-tab gold-tab" data-shoptab="gold" type="button"><span class="bs-stab-in"><img src="assets/design/item_coin.png?v=20261121hd41" alt="" class="ui-ico ui-ico-sm" /> 골드</span></button>
+          <button class="subtab-btn bs-shop-tab gems-tab" data-shoptab="gems" type="button"><span class="bs-stab-in"><img src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 보석</span></button>
+          <button class="subtab-btn bs-shop-tab items-tab" data-shoptab="items" type="button"><span class="bs-stab-in"><img src="assets/ui/nick_change_ticket.png?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 아이템</span></button>
+        </div>
+        <button id="btn-shop-prob" class="bs-prob-btn" type="button"><span class="bs-stab-in">확률</span></button>
+      </div>
+
       <div class="header-currencies">
         <button id="btn-pp-shop" class="res-pill pp-res-pill" type="button" title="상자에서 PP(파워 포인트) 획득">
           <img src="assets/icons/ico_pp.svg?v=20261121hd164" alt="PP" class="pp-ico ui-ico ui-ico-md" />
@@ -342,18 +354,8 @@
         </div>
       </section>
 
-      <!-- 2. BRAWL STARS SHOP SCREEN (GACHA + CHESTS + GOLD + GEMS) -->
+      <!-- 2. BRAWL STARS SHOP SCREEN (GACHA + CHESTS + GOLD + GEMS + ITEMS) -->
       <section id="view-shop" class="tab-view bs-shop-view">
-        <div class="bs-shop-topbar">
-          <div class="bs-shop-tabs" role="tablist" aria-label="상점 카테고리">
-            <button class="subtab-btn bs-shop-tab gacha-tab active" data-shoptab="gacha" type="button"><span class="bs-stab-in"><img src="assets/ui/gacha_ticket.png?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 뽑기</span></button>
-            <button class="subtab-btn bs-shop-tab chests-tab" data-shoptab="chests" type="button"><span class="bs-stab-in"><img src="assets/icons/ico_chest.png?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 상자</span></button>
-            <button class="subtab-btn bs-shop-tab gold-tab" data-shoptab="gold" type="button"><span class="bs-stab-in"><img src="assets/design/item_coin.png?v=20261121hd41" alt="" class="ui-ico ui-ico-sm" /> 골드</span></button>
-            <button class="subtab-btn bs-shop-tab gems-tab" data-shoptab="gems" type="button"><span class="bs-stab-in"><img src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 보석</span></button>
-            <button class="subtab-btn bs-shop-tab items-tab" data-shoptab="items" type="button"><span class="bs-stab-in"><img src="assets/ui/nick_change_ticket.png?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 아이템</span></button>
-          </div>
-          <button id="btn-shop-prob" class="bs-prob-btn" type="button"><span class="bs-stab-in">확률</span></button>
-        </div>
         <div id="shop-items-list" class="bs-shop-stage"></div>
       </section>
 
@@ -2779,15 +2781,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd223"></script>
-  <script src="js/game.js?v=20261121hd229"></script>
+  <script src="js/game.js?v=20261121hd230"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd229') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd229');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd230') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd230');
         } catch {}
         swReloading = true;
         location.reload();

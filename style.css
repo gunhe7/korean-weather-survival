@@ -41869,14 +41869,16 @@ button.hidden {
 }
 
 /* ==========================================================================
-   UNIFIED FULL-PAGE SCROLL SHELL & MOBILE SHOP FIX (v20261121hd229)
-   1. #app-scroll-shell scrolls #app-header + tabs + content together as ONE page
-      so nothing ever clips under the header or shop category bar while scrolling.
-   2. Keeps Home & Competitive lobbies locked 100% full-viewport (non-scrolling).
-   3. Preserves unclipped nickname ticket card & unified crisp white button text.
+   UNIFIED SCROLL SHELL & DEDICATED FIXED SHOP TOP BAR (v20261121hd230)
+   1. Shop Tab (#mobile-app.is-shop-tab): Hides Profile & Settings, fixes ONE
+      single top bar with Shop Tabs + 확률 + Currencies (PP/Gold/Gems) at the
+      very top, and scrolls ONLY the shop content (#tab-container) underneath.
+   2. Characters / Missions / Ranking: Unified full-page scroll (#app-scroll-shell)
+      so #app-header and content move smoothly together without top clipping.
+   3. Home & Competitive Lobbies: Full-viewport non-scrolling stages.
    ========================================================================== */
 
-/* 1. Unified Scroll Shell (#app-header + #tab-container move together!) */
+/* 1. Unified Scroll Shell & Per-Tab Scroll Modes */
 #app-scroll-shell {
   flex: 1 1 0%;
   min-height: 0;
@@ -41889,23 +41891,27 @@ button.hidden {
   overscroll-behavior-y: contain;
 }
 
-#app-scroll-shell::-webkit-scrollbar {
+#app-scroll-shell::-webkit-scrollbar,
+#mobile-app.is-shop-tab #tab-container::-webkit-scrollbar {
   width: 6px;
 }
 
-#app-scroll-shell::-webkit-scrollbar-track {
+#app-scroll-shell::-webkit-scrollbar-track,
+#mobile-app.is-shop-tab #tab-container::-webkit-scrollbar-track {
   background: rgba(6, 14, 30, 0.3);
   border-radius: 999px;
 }
 
-#app-scroll-shell::-webkit-scrollbar-thumb {
+#app-scroll-shell::-webkit-scrollbar-thumb,
+#mobile-app.is-shop-tab #tab-container::-webkit-scrollbar-thumb {
   background: rgba(114, 178, 255, 0.45);
   border-radius: 999px;
 }
 
-/* Home Lobby & Competitive Lobby remain full-height non-scrolling stages */
+/* Home, Competitive & Shop lock outer shell (Home/Comp no-scroll; Shop scrolls inner #tab-container only!) */
 #mobile-app.is-home-bg #app-scroll-shell,
-#mobile-app.is-comp-lobby #app-scroll-shell {
+#mobile-app.is-comp-lobby #app-scroll-shell,
+#mobile-app.is-shop-tab #app-scroll-shell {
   overflow: hidden !important;
 }
 
@@ -41916,16 +41922,86 @@ button.hidden {
   overflow: hidden !important;
 }
 
-/* All Scrollable Tabs (Shop, Characters, Missions, Ranking): single unified flow! */
-#mobile-app:not(.is-home-bg):not(.is-comp-lobby) #app-header {
+/* Characters / Missions / Ranking: Header + Content scroll together as ONE page */
+#mobile-app:not(.is-home-bg):not(.is-comp-lobby):not(.is-shop-tab) #app-header {
   flex: 0 0 auto !important;
 }
 
-#mobile-app:not(.is-home-bg):not(.is-comp-lobby) #tab-container {
+#mobile-app:not(.is-home-bg):not(.is-comp-lobby):not(.is-shop-tab) #tab-container {
   flex: 1 0 auto !important;
   height: auto !important;
   min-height: 0 !important;
   overflow: visible !important;
+}
+
+/* Shop Topbar lives in #app-header and is hidden on all non-shop tabs */
+#app-header .bs-shop-topbar {
+  display: none !important;
+}
+
+/* 2. Shop Tab Dedicated Single-Row Fixed Top Bar (No Profile, No Settings!) */
+#mobile-app.is-shop-tab #app-header {
+  flex: 0 0 auto !important;
+  position: relative;
+  z-index: 12;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: calc(var(--safe-top) + 6px) max(14px, var(--safe-right)) 6px max(14px, var(--safe-left)) !important;
+  background: linear-gradient(180deg, rgba(8, 20, 44, 0.88) 0%, rgba(10, 26, 56, 0.64) 76%, rgba(10, 26, 56, 0) 100%) !important;
+}
+
+#mobile-app.is-shop-tab #app-header .hdr-left-group,
+#mobile-app.is-shop-tab #app-header .header-actions {
+  display: none !important;
+}
+
+#mobile-app.is-shop-tab #app-header .bs-shop-topbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+#mobile-app.is-shop-tab #app-header .bs-shop-tabs {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  overflow-x: auto !important;
+  scrollbar-width: none;
+  padding: 3px 5px 5px !important;
+}
+
+#mobile-app.is-shop-tab #app-header .bs-shop-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+#mobile-app.is-shop-tab #app-header .header-currencies {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding-left: 10px !important;
+}
+
+/* Scroll ONLY shop items area underneath the fixed Shop header */
+#mobile-app.is-shop-tab #tab-container {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding-top: 2px !important;
 }
 
 #view-shop.bs-shop-view.active {
@@ -41939,30 +42015,6 @@ button.hidden {
   gap: 0 !important;
 }
 
-#view-shop .bs-shop-topbar {
-  flex: 0 0 auto !important;
-  position: relative;
-  z-index: 5;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 8px !important;
-  margin: 0 0 6px !important;
-  padding: 2px 2px 0 !important;
-  overflow: visible !important;
-}
-
-#view-shop .bs-shop-tabs {
-  display: flex !important;
-  align-items: center !important;
-  gap: 7px !important;
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  overflow-x: auto !important;
-  scrollbar-width: none;
-  padding: 3px 6px 6px !important;
-}
-
 #view-shop .bs-shop-stage {
   flex: 0 0 auto !important;
   height: auto !important;
@@ -41972,13 +42024,21 @@ button.hidden {
   gap: 10px;
 }
 
-/* 2. High-Specificity Unified Brawl Glossy Skewed Shop Tabs & Buy Buttons */
-#view-shop .bs-shop-tab,
-#view-shop #btn-shop-prob.bs-prob-btn {
+/* 3. High-Specificity Unified Brawl Glossy Skewed Shop Tabs & Buy Buttons */
+#app-header .bs-shop-tab,
+#app-header #btn-shop-prob.bs-prob-btn {
+  flex: 0 0 auto !important;
+  padding: 6.5px 12px !important;
   border-radius: 7px !important;
   border: 2.4px solid #070e24 !important;
   background: linear-gradient(180deg, #273e82 0%, #162559 100%) !important;
   color: #d6e8ff !important;
+  font-family: var(--font-ui) !important;
+  font-size: 12.5px !important;
+  font-weight: 900 !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  cursor: pointer;
   text-shadow: 0 1.4px 0 #070e24 !important;
   transform: skewX(-6deg) !important;
   box-shadow:
@@ -41987,36 +42047,46 @@ button.hidden {
   transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease !important;
 }
 
-#view-shop #btn-shop-prob.bs-prob-btn {
+#app-header #btn-shop-prob.bs-prob-btn {
   color: #ffe866 !important;
+  padding: 6.5px 11px !important;
 }
 
-#view-shop .bs-shop-tab .bs-stab-in,
-#view-shop #btn-shop-prob.bs-prob-btn .bs-stab-in {
+#app-header .bs-shop-tab .bs-stab-in,
+#app-header #btn-shop-prob.bs-prob-btn .bs-stab-in {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
   transform: skewX(6deg) !important;
 }
 
-#view-shop .bs-shop-tab:active:not(:disabled),
-#view-shop #btn-shop-prob.bs-prob-btn:active:not(:disabled) {
+#app-header .bs-shop-tab:hover:not(:disabled),
+#app-header #btn-shop-prob.bs-prob-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+#app-header .bs-shop-tab:active:not(:disabled),
+#app-header #btn-shop-prob.bs-prob-btn:active:not(:disabled) {
   transform: skewX(-6deg) translateY(2px) !important;
   box-shadow: 0 1px 0 #070e24 !important;
 }
 
-#view-shop .bs-shop-tab.active,
-#view-shop .bs-shop-tab.chests-tab.active,
-#view-shop .bs-shop-tab.gems-tab.active,
-#view-shop .bs-shop-tab.items-tab.active {
+#app-header .bs-shop-tab.active,
+#app-header .bs-shop-tab.chests-tab.active,
+#app-header .bs-shop-tab.gems-tab.active,
+#app-header .bs-shop-tab.items-tab.active {
   background: linear-gradient(180deg, #35bcff 0%, #1582f2 60%, #0d61cc 100%) !important;
   color: #ffffff !important;
   border-color: #070e24 !important;
-  text-shadow: 0 1.5px 0 #071430 !important;
+  text-shadow: var(--bs-outline-sm) !important;
   box-shadow:
     0 3px 0 #070e24,
     0 0 12px rgba(48, 184, 255, 0.36),
     inset 0 2px 0 rgba(255, 255, 255, 0.58) !important;
 }
 
-#view-shop .bs-shop-tab.gold-tab.active {
+#app-header .bs-shop-tab.gold-tab.active {
   background: linear-gradient(180deg, #ffe84d 0%, #ffb00a 58%, #de7b00 100%) !important;
   color: #ffffff !important;
   border-color: #070e24 !important;
@@ -42027,11 +42097,11 @@ button.hidden {
     inset 0 2px 0 rgba(255, 255, 255, 0.72) !important;
 }
 
-#view-shop .bs-shop-tab.gacha-tab.active {
+#app-header .bs-shop-tab.gacha-tab.active {
   background: linear-gradient(180deg, #b866ff 0%, #7d2ce6 60%, #5818b0 100%) !important;
   color: #ffffff !important;
   border-color: #070e24 !important;
-  text-shadow: 0 1.5px 0 #1f0545 !important;
+  text-shadow: var(--bs-outline-sm) !important;
   box-shadow:
     0 3px 0 #070e24,
     0 0 12px rgba(176, 92, 255, 0.38),
@@ -42088,7 +42158,7 @@ button.hidden {
   opacity: 0.72;
 }
 
-/* 3. Fix Nickname Change Ticket Artwork & Offer Stage Clipping (All Viewports!) */
+/* 4. Fix Nickname Change Ticket Artwork & Offer Stage Clipping (All Viewports!) */
 #view-shop .bs-shop-grid.items-showcase {
   grid-template-columns: minmax(0, 390px);
   justify-content: center;
@@ -42112,30 +42182,62 @@ button.hidden {
   object-fit: contain !important;
 }
 
-/* Mobile Landscape (iPhone / Galaxy <= 480px height): Zero Clipping on Tabs & Ticket Card */
+/* Mobile Landscape (iPhone / Galaxy <= 480px height): Ultra-Crisp Single-Row Fixed Shop Top Bar */
 @media (max-height: 480px) {
+  #mobile-app.is-shop-tab #app-header {
+    padding: calc(var(--safe-top) + 3px) max(10px, var(--safe-right)) 3px max(10px, var(--safe-left)) !important;
+    gap: 6px !important;
+  }
+
+  #mobile-app.is-shop-tab #app-header .bs-shop-topbar {
+    gap: 5px !important;
+  }
+
+  #mobile-app.is-shop-tab #app-header .bs-shop-tabs {
+    gap: 5px !important;
+    padding: 2px 4px 4px !important;
+  }
+
+  #app-header .bs-shop-tab {
+    padding: 4.5px 9px !important;
+    font-size: 11px !important;
+  }
+
+  #app-header #btn-shop-prob.bs-prob-btn {
+    padding: 4.5px 8.5px !important;
+    font-size: 11px !important;
+  }
+
+  #mobile-app.is-shop-tab #app-header .header-currencies {
+    gap: 10px !important;
+    padding-left: 8px !important;
+  }
+
+  #mobile-app.is-shop-tab #app-header .res-pill.pp-res-pill,
+  #mobile-app.is-shop-tab #app-header .res-pill.gold-res-pill,
+  #mobile-app.is-shop-tab #app-header .res-pill.gem-res-pill {
+    height: 27px !important;
+    min-width: 72px !important;
+    padding: 0 3px 0 17px !important;
+    font-size: 12.5px !important;
+  }
+
+  #mobile-app.is-shop-tab #app-header .res-pill .pp-ico,
+  #mobile-app.is-shop-tab #app-header .res-pill .coin-sprite,
+  #mobile-app.is-shop-tab #app-header .res-pill .gem-ico {
+    left: -10px !important;
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  #mobile-app.is-shop-tab #app-header .res-pill .res-plus {
+    width: 19px !important;
+    height: 19px !important;
+    font-size: 13px !important;
+  }
+
   #view-shop.bs-shop-view.active {
     padding: 2px 8px 68px !important;
-  }
-
-  #view-shop .bs-shop-topbar {
-    margin-bottom: 4px !important;
-    padding: 1px 2px 0 !important;
-  }
-
-  #view-shop .bs-shop-tabs {
-    gap: 5px !important;
-    padding: 2px 5px 5px !important;
-  }
-
-  #view-shop .bs-shop-tab {
-    padding: 4.5px 10px !important;
-    font-size: 11.5px !important;
-  }
-
-  #view-shop #btn-shop-prob.bs-prob-btn {
-    padding: 4.5px 10px !important;
-    font-size: 11.5px !important;
   }
 
   #view-shop .bs-shop-stage {
@@ -42170,7 +42272,7 @@ button.hidden {
     max-height: 46px !important;
   }
 
-  /* Nickname Change Ticket: Full Unclipped Ticket + Fits Comfortably on 390px Landscape! */
+  /* Nickname Change Ticket: Full Unclipped Ticket + Fits Comfortably on Mobile Landscape! */
   #view-shop .bs-shop-grid.items-showcase {
     grid-template-columns: minmax(0, 360px) !important;
     padding: 2px 4px !important;
@@ -42186,15 +42288,15 @@ button.hidden {
   }
 
   #view-shop .bs-offer-stage.nick-ticket-stage {
-    height: 86px !important;
+    height: 92px !important;
     padding: 4px 0 !important;
   }
 
   #view-shop .bs-offer-img.nick-ticket-art {
     width: auto !important;
     height: auto !important;
-    max-width: 126px !important;
-    max-height: 70px !important;
+    max-width: 134px !important;
+    max-height: 76px !important;
   }
 
   #view-shop .bs-offer-card.nick-ticket-card .bs-offer-bigval {
@@ -42212,6 +42314,33 @@ button.hidden {
   #view-shop .bs-offer-card.nick-ticket-card .bs-buy-btn {
     padding: 4.5px 8px !important;
     font-size: 11.5px !important;
+  }
+}
+
+/* Mobile Portrait: Neat 2-Row Fixed Shop Header (Currencies Top-Right + Category Tabs Row) */
+@media (orientation: portrait) and (max-width: 739px) {
+  #mobile-app.is-shop-tab #app-header {
+    flex-wrap: wrap !important;
+    row-gap: 4px !important;
+    padding: calc(var(--safe-top) + 6px) max(10px, var(--safe-right)) 4px max(10px, var(--safe-left)) !important;
+  }
+
+  #mobile-app.is-shop-tab #app-header .header-currencies {
+    order: 1 !important;
+    width: 100% !important;
+    justify-content: flex-end !important;
+    gap: 10px !important;
+    padding-left: 0 !important;
+  }
+
+  #mobile-app.is-shop-tab #app-header .bs-shop-topbar {
+    order: 2 !important;
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+
+  #mobile-app.is-shop-tab #app-header .bs-shop-tabs {
+    flex: 1 1 auto !important;
   }
 }
 
@@ -42233,7 +42362,35 @@ button.hidden {
   }
 }
 
+/* iPad & Desktop Large Screens: Keep Single-Row Shop Header Balanced & Uncrowded */
 @media (min-width: 740px) and (min-height: 620px) {
+  #mobile-app.is-shop-tab #app-header .header-currencies {
+    gap: 15px !important;
+  }
+
+  #mobile-app.is-shop-tab #app-header .res-pill.pp-res-pill,
+  #mobile-app.is-shop-tab #app-header .res-pill.gold-res-pill,
+  #mobile-app.is-shop-tab #app-header .res-pill.gem-res-pill {
+    height: 36px !important;
+    min-width: 96px !important;
+    padding: 0 5px 0 24px !important;
+    font-size: 15px !important;
+  }
+
+  #mobile-app.is-shop-tab #app-header .res-pill .pp-ico,
+  #mobile-app.is-shop-tab #app-header .res-pill .coin-sprite,
+  #mobile-app.is-shop-tab #app-header .res-pill .gem-ico {
+    left: -13px !important;
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  #mobile-app.is-shop-tab #app-header .res-pill .res-plus {
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 16px !important;
+  }
+
   #view-shop.bs-shop-view.active {
     padding-bottom: 114px !important;
   }

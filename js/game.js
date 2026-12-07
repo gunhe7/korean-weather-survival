@@ -15358,6 +15358,7 @@
     if (appShell) {
       appShell.classList.toggle('is-home-bg', tab === 'home');
       appShell.classList.toggle('is-comp-lobby', tab === 'comp');
+      appShell.classList.toggle('is-shop-tab', tab === 'shop');
     }
     document.querySelectorAll('.nav-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.tab === tab);
