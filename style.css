@@ -41437,6 +41437,95 @@ body {
   }
 }
 
+/* ==========================================================================
+   MOBILE RANKING OVERFLOW FIX & HIGH-CONTRAST TROPHY NUMBERS (v20261121hd225)
+   ========================================================================== */
+
+/* 1. Prevent horizontal drift/clipping on #tab-container & #view-rank */
+#tab-container {
+  overflow-x: hidden !important;
+}
+
+#view-rank {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+
+.rank-podium-stage {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.rank-row {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* On phones (portrait & landscape <= 960px wide), use a clean full-width single column
+   so medals, tier badges, rank nameplates, and trophy scores never overflow or shift left! */
+@media (max-width: 960px) {
+  .rank-board-list {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 7px !important;
+  }
+}
+
+/* On wide desktop/tablet landscape (> 960px), use safe minmax(0, 1fr) 2-column grid */
+@media (min-width: 961px) and (orientation: landscape) and (max-height: 600px) {
+  .rank-board-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+}
+
+/* 2. High-Contrast Trophy Numbers & Labels on Light Ranking Cards (#view-rank & #comp-rank-overlay) */
+.rank-row .comp-trophy-val {
+  color: #0e2249 !important;
+  text-shadow: none !important;
+  font-size: 18px !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.02em;
+}
+
+.rank-row .comp-trophy-score span {
+  color: #425c8a !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+
+.rank-row.me .comp-trophy-val {
+  color: #7a3500 !important;
+}
+
+.rank-row.me .comp-trophy-score span {
+  color: #855010 !important;
+}
+
+.rank-row .rank-row-score {
+  color: #0e2c6b !important;
+}
+
+.rank-row.me .rank-row-score {
+  color: #7a3500 !important;
+}
+
+@media (max-width: 860px), (max-height: 480px) {
+  .rank-row .comp-trophy-val {
+    font-size: 16px !important;
+  }
+  .rank-row .comp-trophy-score span {
+    font-size: 9.5px !important;
+  }
+}
+
 
 
 
