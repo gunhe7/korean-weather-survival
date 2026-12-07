@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/world/bg_sky_spring.jpg?v=20261121hd100" />
-  <link rel="stylesheet" href="style.css?v=20261121hd241" />
+  <link rel="stylesheet" href="style.css?v=20261121hd242" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -264,9 +264,9 @@
 
     <!-- ================= MAIN CONTENT AREA (TABS) ================= -->
     <main id="tab-container">
-      <!-- 1. BRAWL STARS STYLE HOME SCREEN (OPEN PEDESTAL + RIGHT WEATHER BUTTON BELOW SETTINGS + PLAY) -->
+      <!-- 1. BRAWL STARS STYLE HOME SCREEN (UNIFIED MODE-MORPHING LOBBY + MODE BAR ABOVE PLAY) -->
       <section id="view-home" class="tab-view active">
-        <div id="home-lobby-pane" class="bs-home-lobby">
+        <div id="home-lobby-pane" class="bs-home-lobby" data-home-mode="normal">
           <!-- Soft Low-Opacity Drifting Cherry Blossom Petals (Default Home BG) -->
           <div id="home-petals-layer" class="home-petals-layer" aria-hidden="true"></div>
           <!-- Moonlight Han River Night Rain & Ripple Layer (Moonlight Home BG) -->
@@ -335,7 +335,94 @@
             </div>
           </div>
 
-          <!-- Brawl Stars Slanted Bottom Action Controls (Chest Vault + Play) -->
+          <!-- Dynamic Right-Side Home Competitive Tier Panel (Shown smoothly when Competitive mode is selected!) -->
+          <aside id="home-comp-panel" class="home-mode-panel home-comp-panel" aria-label="경쟁전 티어 정보" aria-hidden="true">
+            <div class="hcp-head-row">
+              <span class="hcp-season-chip">
+                <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#ff5470" stroke="#071022" stroke-width="1.6"/><path d="M8 4.2v4l2.5 1.5" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <strong id="home-comp-season-timer">시즌 진행 중</strong>
+              </span>
+              <div class="hcp-head-actions">
+                <div class="hcp-mode-toggle" role="tablist" aria-label="경쟁전 인원 선택">
+                  <button id="btn-home-comp-1v1" class="hcp-mtab active" type="button" role="tab" aria-selected="true">1대1</button>
+                  <button id="btn-home-comp-2v2" class="hcp-mtab" type="button" role="tab" aria-selected="false">2대2</button>
+                </div>
+                <button id="btn-home-comp-rewards" class="hcp-reward-btn" type="button" title="8단계 티어 및 시즌 보상">티어·보상</button>
+              </div>
+            </div>
+
+            <button id="btn-home-comp-emblem" class="hcp-tier-hero" type="button" title="티어 로드맵 및 시즌 보상 보기">
+              <div id="home-comp-emblem-wrap" class="hcp-emblem-stage">
+                <div class="hcp-emblem-diamond" aria-hidden="true"></div>
+                <div class="hcp-emblem-glow" aria-hidden="true"></div>
+                <img id="home-comp-tier-img" src="assets/tiers/tier_bronze.png?v=20261121hd156" alt="현재 티어" class="hcp-emblem-img" />
+              </div>
+              <div class="hcp-tier-meta">
+                <span class="hcp-tier-kicker">현재 경쟁 티어</span>
+                <strong id="home-comp-tier-name" class="hcp-tier-name">브론즈 5</strong>
+                <div class="hcp-trophy-row">
+                  <img src="assets/icons/ico_trophy.png?v=20261121hd168" alt="" class="ui-ico ui-ico-sm comp-trophy-ico" />
+                  <strong id="home-comp-trophy-big">0</strong>
+                  <span class="hcp-trophy-unit">트로피</span>
+                </div>
+                <span id="home-comp-record" class="hcp-record-line">0승 / 0전 · 최고 0점</span>
+              </div>
+            </button>
+
+            <div class="hcp-prog-box">
+              <div class="hcp-prog-ends">
+                <span class="hcp-end cur">
+                  <img id="home-comp-cur-ico" src="assets/tiers/tier_bronze.png?v=20261121hd156" alt="" class="hcp-mini-ico" />
+                  <strong id="home-comp-cur-lbl">브론즈 5</strong>
+                </span>
+                <span id="home-comp-pct" class="hcp-pct">0%</span>
+                <span class="hcp-end next">
+                  <strong id="home-comp-next-lbl">브론즈 4</strong>
+                  <img id="home-comp-next-ico" src="assets/tiers/tier_bronze.png?v=20261121hd156" alt="" class="hcp-mini-ico" />
+                </span>
+              </div>
+              <div class="hcp-prog-track">
+                <div id="home-comp-prog-fill" class="hcp-prog-fill" style="width: 0%"></div>
+                <strong id="home-comp-prog-val" class="hcp-prog-val">0 / 300</strong>
+              </div>
+              <div id="home-comp-remain-txt" class="hcp-remain-txt">브론즈 4 승급까지 300 트로피 남음</div>
+            </div>
+
+            <!-- Compact 2v2 Party Controls (Shown only when 2v2 is active in Home Competitive mode) -->
+            <div id="home-comp-duo-row" class="hcp-duo-row hidden">
+              <div class="hcp-duo-info">
+                <span class="hcp-duo-tag">2대2</span>
+                <strong id="home-comp-duo-name" class="hcp-duo-name">친구 초대 가능</strong>
+              </div>
+              <div class="hcp-duo-btns">
+                <button id="btn-home-comp-duo-invite" class="hcp-duo-btn invite" type="button">친구 초대</button>
+                <button id="btn-home-comp-duo-chat" class="hcp-duo-btn chat hidden" type="button">채팅 <span id="home-comp-duo-chat-badge" class="hcp-chat-badge hidden">0</span></button>
+                <button id="btn-home-comp-duo-leave" class="hcp-duo-btn leave hidden" type="button">나가기</button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Dynamic Right-Side Home Today's Weather Panel (Shown smoothly when Today's Weather mode is selected!) -->
+          <aside id="home-weather-panel" class="home-mode-panel home-weather-panel" aria-label="오늘의 날씨 모드 정보" aria-hidden="true">
+            <div class="hwp-head-row">
+              <span class="hwp-live-pill"><span class="live-dot"></span>LIVE 기상청</span>
+              <button id="btn-home-wm-detail" class="hcp-reward-btn" type="button">날씨 상세</button>
+            </div>
+            <div class="hwp-hero-row">
+              <div id="home-wm-temp" class="hwp-temp-big">--°C</div>
+              <div class="hwp-meta">
+                <strong id="home-wm-city" class="hwp-city">서울 실시간 날씨</strong>
+                <span id="home-wm-cond" class="hwp-cond">맑음 · 봄 날씨</span>
+              </div>
+            </div>
+            <div id="home-wm-buffs" class="hwp-buff-row">
+              <span class="hwp-buff-chip">점수 ×1.00</span>
+              <span class="hwp-buff-chip gold">골드 ×1.00</span>
+            </div>
+            <div id="home-wm-best" class="hwp-best-strip">오늘 최고 기록 · 0점</div>
+          </aside>
+
+          <!-- Brawl Stars Slanted Bottom Action Controls (Chest Vault + Right Mode Selector Above Play!) -->
           <div class="bs-home-actions">
             <button id="btn-home-vault" class="bs-brawler-btn bs-vault-home-btn" type="button" aria-label="상자 보관함 열기">
               <span class="bs-btn-inner">
@@ -348,12 +435,27 @@
               <span id="home-vault-dot" class="bs-vault-dot hidden" aria-hidden="true">0</span>
             </button>
 
-            <button id="btn-play-start" class="bs-play-btn" type="button">
-              <span class="bs-btn-inner bs-play-inner">
-                <span class="bs-play-main" id="btn-play-label">플레이</span>
-                <span class="bs-play-sub" id="btn-play-sub">우비 소년</span>
-              </span>
-            </button>
+            <div class="bs-home-play-col">
+              <button id="btn-home-mode-select" class="bs-home-mode-btn mode-normal" type="button" aria-label="게임 모드 변경">
+                <span class="bs-btn-inner bs-home-mode-inner">
+                  <span class="bs-home-mode-left">
+                    <span class="bs-home-mode-dot" aria-hidden="true"></span>
+                    <strong id="home-mode-btn-title" class="bs-home-mode-title">일반 모드</strong>
+                  </span>
+                  <span class="bs-home-mode-right">
+                    <span id="home-mode-btn-sub" class="bs-home-mode-sub">사계절</span>
+                    <svg class="bs-home-mode-chev" viewBox="0 0 14 14" width="11" height="11" aria-hidden="true"><path d="M3 5.2L7 9.2l4-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </span>
+              </button>
+
+              <button id="btn-play-start" class="bs-play-btn" type="button">
+                <span class="bs-btn-inner bs-play-inner">
+                  <span class="bs-play-main" id="btn-play-label">플레이</span>
+                  <span class="bs-play-sub" id="btn-play-sub">우비 소년</span>
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -752,31 +854,6 @@
                 <span id="comp-lobby-start-sub" class="comp-ob-play-sub">1대1 크로스 플레이 매칭</span>
               </button>
             </div>
-          </div>
-
-          <!-- 2v2 Party Live Chat Drawer (Floating Brawl Stars Style Chat Box!) -->
-          <div id="comp-duo-chat-drawer" class="comp-duo-chat-drawer hidden" role="dialog" aria-label="2대2 파티 채팅">
-            <div class="comp-chat-head">
-              <div class="comp-chat-head-l">
-                <span class="comp-chat-live-dot" aria-hidden="true"></span>
-                <strong id="comp-chat-partner-title">2대2 파티 채팅</strong>
-              </div>
-              <button id="btn-close-comp-chat" class="modal-x-btn comp-chat-close" type="button" aria-label="채팅 닫기">
-                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
-              </button>
-            </div>
-            <div id="comp-chat-messages" class="comp-chat-messages"></div>
-            <div class="comp-chat-quick-row">
-              <button type="button" class="comp-chat-qbtn" data-qmsg="준비 완료!">준비 완료!</button>
-              <button type="button" class="comp-chat-qbtn" data-qmsg="가보자!">가보자!</button>
-              <button type="button" class="comp-chat-qbtn" data-qmsg="잠시만요">잠시만요</button>
-              <button type="button" class="comp-chat-qbtn" data-qmsg="캐릭터 바꿀게요">캐릭터 변경</button>
-              <button type="button" class="comp-chat-qbtn" data-qmsg="굿게임!">굿게임!</button>
-            </div>
-            <form id="comp-chat-form" class="comp-chat-form">
-              <input id="comp-chat-input" class="comp-chat-input" type="text" maxlength="60" placeholder="팀원에게 메시지 입력..." autocomplete="off" />
-              <button id="btn-comp-chat-send" class="comp-chat-send-btn" type="submit">전송</button>
-            </form>
           </div>
         </div>
       </section>
@@ -2444,7 +2521,7 @@
                 <div class="bs-ev-simple-body">
                   <div class="bs-ev-simple-sub">사계절 60초 순환 생존</div>
                   <div id="mode-normal-best-row" class="bs-ev-simple-best">최고 0점</div>
-                  <div class="bs-ev-simple-play normal">플레이</div>
+                  <div id="mode-normal-cta" class="bs-ev-simple-play normal">선택하기</div>
                 </div>
               </button>
               <button id="btn-mode-open-rank" class="bs-ev-simple-foot" type="button">트로피 랭킹 보기</button>
@@ -2519,9 +2596,9 @@
                         <span id="mode-comp-trophy-row" class="bs-ev-simple-best"><img src="assets/icons/ico_trophy.png?v=20261121hd168" alt="" class="ui-ico ui-ico-sm comp-trophy-ico" /> 0 트로피</span>
                       </div>
                     </div>
-                    <div class="bs-ev-simple-play comp">
+                    <div id="mode-comp-cta-wrap" class="bs-ev-simple-play comp">
                       <span class="comp-play-sheen" aria-hidden="true"></span>
-                      <span class="comp-play-txt">경쟁전 입장</span>
+                      <span id="mode-comp-cta" class="comp-play-txt">선택하기</span>
                     </div>
                   </div>
                 </button>
@@ -2539,7 +2616,7 @@
                 <div class="bs-ev-simple-body">
                   <div id="mode-card-weather-line" class="bs-ev-simple-sub">실시간 기상청 날씨 반영</div>
                   <div id="mode-today-best-row" class="bs-ev-simple-best">오늘 최고 0점</div>
-                  <div class="bs-ev-simple-play today">플레이</div>
+                  <div id="mode-today-cta" class="bs-ev-simple-play today">선택하기</div>
                 </div>
               </button>
               <button id="btn-mode-open-weather" class="bs-ev-simple-foot" type="button">날씨 상세 보기</button>
@@ -2744,6 +2821,31 @@
       </div>
     </div>
 
+    <!-- 2v2 Party Live Chat Drawer (Accessible from Unified Home Competitive Mode!) -->
+    <div id="comp-duo-chat-drawer" class="comp-duo-chat-drawer hidden" role="dialog" aria-label="2대2 파티 채팅">
+      <div class="comp-chat-head">
+        <div class="comp-chat-head-l">
+          <span class="comp-chat-live-dot" aria-hidden="true"></span>
+          <strong id="comp-chat-partner-title">2대2 파티 채팅</strong>
+        </div>
+        <button id="btn-close-comp-chat" class="modal-x-btn comp-chat-close" type="button" aria-label="채팅 닫기">
+          <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div id="comp-chat-messages" class="comp-chat-messages"></div>
+      <div class="comp-chat-quick-row">
+        <button type="button" class="comp-chat-qbtn" data-qmsg="준비 완료!">준비 완료!</button>
+        <button type="button" class="comp-chat-qbtn" data-qmsg="가보자!">가보자!</button>
+        <button type="button" class="comp-chat-qbtn" data-qmsg="잠시만요">잠시만요</button>
+        <button type="button" class="comp-chat-qbtn" data-qmsg="캐릭터 바꿀게요">캐릭터 변경</button>
+        <button type="button" class="comp-chat-qbtn" data-qmsg="굿게임!">굿게임!</button>
+      </div>
+      <form id="comp-chat-form" class="comp-chat-form">
+        <input id="comp-chat-input" class="comp-chat-input" type="text" maxlength="60" placeholder="팀원에게 메시지 입력..." autocomplete="off" />
+        <button id="btn-comp-chat-send" class="comp-chat-send-btn" type="submit">전송</button>
+      </form>
+    </div>
+
     <!-- Floating 2v2 Friend Team Invite Notification Banner -->
     <div id="comp-duo-req-banner" class="comp-duo-req-banner hidden" role="alert">
       <div class="comp-duo-req-txt">
@@ -2792,16 +2894,16 @@
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
-  <script src="js/renderer.js?v=20261121hd241"></script>
-  <script src="js/game.js?v=20261121hd241"></script>
+  <script src="js/renderer.js?v=20261121hd242"></script>
+  <script src="js/game.js?v=20261121hd242"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd241') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd241');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd242') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd242');
         } catch {}
         swReloading = true;
         location.reload();

@@ -1026,6 +1026,46 @@
     btnPrevChar: document.getElementById('btn-prev-char'),
     btnNextChar: document.getElementById('btn-next-char'),
 
+    homeLobbyPane: document.getElementById('home-lobby-pane'),
+    btnHomeModeSelect: document.getElementById('btn-home-mode-select'),
+    homeModeBtnTitle: document.getElementById('home-mode-btn-title'),
+    homeModeBtnSub: document.getElementById('home-mode-btn-sub'),
+    homeCompPanel: document.getElementById('home-comp-panel'),
+    homeCompSeasonTimer: document.getElementById('home-comp-season-timer'),
+    btnHomeComp1v1: document.getElementById('btn-home-comp-1v1'),
+    btnHomeComp2v2: document.getElementById('btn-home-comp-2v2'),
+    btnHomeCompRewards: document.getElementById('btn-home-comp-rewards'),
+    btnHomeCompEmblem: document.getElementById('btn-home-comp-emblem'),
+    homeCompEmblemWrap: document.getElementById('home-comp-emblem-wrap'),
+    homeCompTierImg: document.getElementById('home-comp-tier-img'),
+    homeCompTierName: document.getElementById('home-comp-tier-name'),
+    homeCompTrophyBig: document.getElementById('home-comp-trophy-big'),
+    homeCompRecord: document.getElementById('home-comp-record'),
+    homeCompCurIco: document.getElementById('home-comp-cur-ico'),
+    homeCompCurLbl: document.getElementById('home-comp-cur-lbl'),
+    homeCompPct: document.getElementById('home-comp-pct'),
+    homeCompNextLbl: document.getElementById('home-comp-next-lbl'),
+    homeCompNextIco: document.getElementById('home-comp-next-ico'),
+    homeCompProgFill: document.getElementById('home-comp-prog-fill'),
+    homeCompProgVal: document.getElementById('home-comp-prog-val'),
+    homeCompRemainTxt: document.getElementById('home-comp-remain-txt'),
+    homeCompDuoRow: document.getElementById('home-comp-duo-row'),
+    homeCompDuoName: document.getElementById('home-comp-duo-name'),
+    btnHomeCompDuoInvite: document.getElementById('btn-home-comp-duo-invite'),
+    btnHomeCompDuoChat: document.getElementById('btn-home-comp-duo-chat'),
+    homeCompDuoChatBadge: document.getElementById('home-comp-duo-chat-badge'),
+    btnHomeCompDuoLeave: document.getElementById('btn-home-comp-duo-leave'),
+    homeWeatherPanel: document.getElementById('home-weather-panel'),
+    btnHomeWmDetail: document.getElementById('btn-home-wm-detail'),
+    homeWmTemp: document.getElementById('home-wm-temp'),
+    homeWmCity: document.getElementById('home-wm-city'),
+    homeWmCond: document.getElementById('home-wm-cond'),
+    homeWmBuffs: document.getElementById('home-wm-buffs'),
+    homeWmBest: document.getElementById('home-wm-best'),
+    modeNormalCta: document.getElementById('mode-normal-cta'),
+    modeCompCta: document.getElementById('mode-comp-cta'),
+    modeTodayCta: document.getElementById('mode-today-cta'),
+
     btnPlayStart: document.getElementById('btn-play-start'),
     btnPlayLabel: document.getElementById('btn-play-label'),
     btnPlaySub: document.getElementById('btn-play-sub'),
@@ -7737,6 +7777,9 @@
     if (el.modeSelectOverlay && !el.modeSelectOverlay.classList.contains('hidden')) {
       renderModeSelectModal();
     }
+    if (currentTab === 'home') {
+      renderHomeModeUI();
+    }
   }
 
   function renderModeSelectModal() {
@@ -7766,10 +7809,206 @@
     }
 
     const mods = getActiveLiveWeatherMods();
-    if (!mods) return;
-    const snap = mods.snapshot;
-    if (el.modeCardWeatherLine) {
-      el.modeCardWeatherLine.textContent = `${snap.cityName} ${Math.round(snap.tempC)}°C · ${mods.desc.label}`;
+    if (el.modeCardWeatherLine && mods && mods.snapshot) {
+      el.modeCardWeatherLine.textContent = `${mods.snapshot.cityName} ${Math.round(mods.snapshot.tempC)}°C · ${mods.desc.label}`;
+    }
+
+    const modeMap = [
+      { key: 'normal', btn: el.btnSelectModeNormal, cta: el.modeNormalCta },
+      { key: 'competitive', btn: el.btnSelectModeComp, cta: el.modeCompCta },
+      { key: 'today_weather', btn: el.btnSelectModeToday, cta: el.modeTodayCta }
+    ];
+    modeMap.forEach(({ key, btn, cta }) => {
+      const isCur = selectedGameMode === key;
+      const card = btn ? btn.closest('.bs-event-card') : null;
+      if (card) card.classList.toggle('is-active-mode', isCur);
+      if (cta) cta.textContent = isCur ? '선택됨' : '선택하기';
+    });
+  }
+
+  // ===================== UNIFIED HOME MODE MORPHING (NORMAL / COMPETITIVE / TODAY'S WEATHER) =====================
+  const homeSeasonBlend = {
+    prevSeasonId: null,
+    targetSeasonId: 'spring',
+    startMs: 0,
+    durationMs: 650
+  };
+
+  function getDesiredHomeSeasonId() {
+    if (selectedGameMode === 'today_weather') {
+      const tw = getActiveLiveWeatherMods();
+      return (tw && tw.seasonId) ? tw.seasonId : 'spring';
+    }
+    return 'spring';
+  }
+
+  function triggerHomeSeasonCrossfade(nextSeasonId) {
+    const safeNext = nextSeasonId || 'spring';
+    if (homeSeasonBlend.targetSeasonId === safeNext) return;
+    homeSeasonBlend.prevSeasonId = homeSeasonBlend.targetSeasonId;
+    homeSeasonBlend.targetSeasonId = safeNext;
+    homeSeasonBlend.startMs = performance.now();
+    if (Renderer && Renderer.preloadSeason) Renderer.preloadSeason(safeNext);
+  }
+
+  function selectHomeGameMode(mode, opts = {}) {
+    const valid = (mode === 'competitive' || mode === 'today_weather') ? mode : 'normal';
+    const changed = selectedGameMode !== valid;
+    selectedGameMode = valid;
+    triggerHomeSeasonCrossfade(getDesiredHomeSeasonId());
+
+    if (el.homeLobbyPane) {
+      el.homeLobbyPane.dataset.homeMode = valid;
+      if (opts && opts.animate && changed) {
+        el.homeLobbyPane.classList.remove('mode-switching');
+        void el.homeLobbyPane.offsetWidth;
+        el.homeLobbyPane.classList.add('mode-switching');
+        setTimeout(() => {
+          if (el.homeLobbyPane) el.homeLobbyPane.classList.remove('mode-switching');
+        }, 720);
+      }
+    }
+    if (el.homeCompPanel) el.homeCompPanel.setAttribute('aria-hidden', String(valid !== 'competitive'));
+    if (el.homeWeatherPanel) el.homeWeatherPanel.setAttribute('aria-hidden', String(valid !== 'today_weather'));
+
+    if (valid === 'today_weather') {
+      refreshLiveWeatherUI(false);
+    }
+    renderHomeModeUI();
+    updateCompLobbyMatchStateUI();
+    renderCompModeAndDuoUI();
+    renderCompDuoChatUI();
+  }
+
+  function openHomeCompetitiveMode(opts = {}) {
+    selectHomeGameMode('competitive', opts);
+    if (currentTab !== 'home') {
+      switchTab('home');
+    }
+  }
+
+  function renderHomeModeUI() {
+    const mode = selectedGameMode || 'normal';
+    if (el.homeLobbyPane && el.homeLobbyPane.dataset.homeMode !== mode) {
+      el.homeLobbyPane.dataset.homeMode = mode;
+    }
+    if (el.homeCompPanel) el.homeCompPanel.setAttribute('aria-hidden', String(mode !== 'competitive'));
+    if (el.homeWeatherPanel) el.homeWeatherPanel.setAttribute('aria-hidden', String(mode !== 'today_weather'));
+
+    const ch = DATA.CHARACTERS[previewCharIdx] || DATA.CHARACTERS[0];
+    const unlocked = isCharUnlocked(ch.id);
+    const myTrophies = Math.max(0, Math.floor(save.trophies || 0));
+    const tier = DATA.getCompTier(myTrophies);
+    const sInfo = DATA.getGameSeasonInfo ? DATA.getGameSeasonInfo() : null;
+    const mods = getActiveLiveWeatherMods();
+    const is2v2 = selectedCompMode === '2v2';
+
+    // 1. Mode Switcher Button Directly Above Play
+    if (el.btnHomeModeSelect) {
+      el.btnHomeModeSelect.classList.toggle('mode-normal', mode === 'normal');
+      el.btnHomeModeSelect.classList.toggle('mode-today', mode === 'today_weather');
+      el.btnHomeModeSelect.classList.toggle('mode-comp', mode === 'competitive');
+    }
+    if (el.homeModeBtnTitle && el.homeModeBtnSub) {
+      if (mode === 'competitive') {
+        el.homeModeBtnTitle.textContent = '경쟁전';
+        el.homeModeBtnSub.textContent = is2v2 ? '2대2 팀전' : '1대1 개인전';
+      } else if (mode === 'today_weather') {
+        el.homeModeBtnTitle.textContent = '오늘의 날씨';
+        el.homeModeBtnSub.textContent = (mods && mods.snapshot)
+          ? `${Math.round(mods.snapshot.tempC)}°C · ${mods.desc.label}`
+          : 'LIVE 날씨';
+      } else {
+        el.homeModeBtnTitle.textContent = '일반 모드';
+        el.homeModeBtnSub.textContent = '사계절';
+      }
+    }
+
+    // 2. Play Button Theme & Subtitle
+    if (el.btnPlayStart) {
+      el.btnPlayStart.classList.toggle('mode-normal', mode === 'normal');
+      el.btnPlayStart.classList.toggle('mode-today', mode === 'today_weather');
+      el.btnPlayStart.classList.toggle('mode-comp', mode === 'competitive');
+      if (mode !== 'competitive') {
+        el.btnPlayStart.classList.remove('is-locked', 'is-result-ready', 'is-queueing');
+      }
+    }
+    if (unlocked && mode !== 'competitive') {
+      if (el.btnPlayLabel) el.btnPlayLabel.textContent = '플레이';
+      if (el.btnPlaySub) {
+        el.btnPlaySub.textContent = mode === 'today_weather'
+          ? `오늘의 날씨 · ${ch.name}`
+          : ch.name;
+      }
+    }
+
+    // 3. Home Right-Side Competitive Tier Panel
+    if (el.homeCompSeasonTimer && sInfo) {
+      el.homeCompSeasonTimer.textContent = sInfo.countdownText || `SEASON ${sInfo.seasonNo}`;
+    }
+    if (el.homeCompEmblemWrap) el.homeCompEmblemWrap.style.setProperty('--tier-color', tier.color);
+    if (el.homeCompTierImg) {
+      el.homeCompTierImg.src = getTierImgUrl(tier);
+      el.homeCompTierImg.alt = tier.name;
+    }
+    if (el.homeCompTierName) {
+      el.homeCompTierName.textContent = tier.name;
+      el.homeCompTierName.style.color = tier.color;
+    }
+    if (el.homeCompTrophyBig) el.homeCompTrophyBig.textContent = myTrophies.toLocaleString('ko-KR');
+    if (el.homeCompRecord) {
+      el.homeCompRecord.textContent = `${save.compWins || 0}승 / ${save.compMatches || 0}전 · 최고 ${(save.compBestScore || 0).toLocaleString('ko-KR')}점`;
+    }
+    const pctNum = Math.max(0, Math.min(100, Math.round(tier.progressPct || 0)));
+    if (el.homeCompCurIco) {
+      el.homeCompCurIco.src = getTierImgUrl(tier);
+      el.homeCompCurIco.alt = tier.name;
+    }
+    if (el.homeCompCurLbl) el.homeCompCurLbl.textContent = tier.name;
+    if (el.homeCompPct) {
+      el.homeCompPct.textContent = tier.next ? `${pctNum}%` : 'MAX';
+      el.homeCompPct.style.color = tier.color;
+    }
+    if (el.homeCompNextLbl) el.homeCompNextLbl.textContent = tier.next ? tier.next.name : '챔피언 1';
+    if (el.homeCompNextIco) {
+      const nextT = tier.next || tier;
+      el.homeCompNextIco.src = getTierImgUrl(nextT);
+      el.homeCompNextIco.alt = nextT.name;
+    }
+    if (el.homeCompProgFill) {
+      el.homeCompProgFill.style.width = `${tier.next ? pctNum : 100}%`;
+      el.homeCompProgFill.style.background = `linear-gradient(90deg, ${tier.color}, #ffe866)`;
+    }
+    if (el.homeCompProgVal) {
+      el.homeCompProgVal.textContent = tier.next
+        ? `${(tier.inDivTrophies || 0).toLocaleString('ko-KR')} / ${tier.divSpan || 300}`
+        : `${myTrophies.toLocaleString('ko-KR')} MAX`;
+    }
+    if (el.homeCompRemainTxt) {
+      el.homeCompRemainTxt.textContent = tier.next
+        ? `${tier.next.name} 승급까지 ${Math.max(0, (tier.divSpan || 300) - (tier.inDivTrophies || 0)).toLocaleString('ko-KR')} 트로피 남음`
+        : '최고 티어 챔피언 1 달성!';
+    }
+
+    // 4. Home Right-Side Today's Weather Panel
+    if (mods && mods.snapshot) {
+      const snap = mods.snapshot;
+      if (el.homeWmTemp) el.homeWmTemp.textContent = `${Math.round(snap.tempC)}°C`;
+      if (el.homeWmCity) el.homeWmCity.textContent = `${snap.cityName} 실시간 날씨`;
+      if (el.homeWmCond) {
+        const sObj = (DATA.SEASONS || []).find((x) => x.id === mods.seasonId);
+        el.homeWmCond.textContent = `${mods.desc.label} · ${sObj ? sObj.name : '봄'} 배경`;
+      }
+      if (el.homeWmBuffs) {
+        const sMult = Number(mods.scoreMult || 1).toFixed(2);
+        const gMult = Number(mods.goldMult || 1).toFixed(2);
+        el.homeWmBuffs.innerHTML = `<span class="hwp-buff-chip">점수 ×${sMult}</span><span class="hwp-buff-chip gold">골드 ×${gMult}</span>`;
+      }
+    }
+    if (el.homeWmBest) {
+      const todayKey = getKstDateKey();
+      const dayBest = (save.todayWeatherBest && save.todayWeatherBest.date === todayKey) ? (save.todayWeatherBest.score || 0) : 0;
+      el.homeWmBest.textContent = `오늘 최고 기록 · ${dayBest.toLocaleString('ko-KR')}점`;
     }
   }
 
@@ -8632,6 +8871,10 @@
       updateHomeWeatherMiniSummary();
       updateHomeFriendsButton();
       renderHomeCharStage();
+      renderHomeModeUI();
+      updateCompLobbyMatchStateUI();
+      renderCompModeAndDuoUI();
+      renderCompDuoChatUI();
     }
     else if (currentTab === 'shop') renderShopList();
     else if (currentTab === 'chars') renderCharList();
@@ -9271,7 +9514,18 @@
       if (el.compLobbySeasonTag) el.compLobbySeasonTag.textContent = `SEASON ${sInfo.seasonNo}`;
       if (el.compLobbySeasonTimer) el.compLobbySeasonTimer.textContent = sInfo.countdownText;
       if (el.compLobbySettleTimer) el.compLobbySettleTimer.textContent = sInfo.countdownText;
+      if (el.homeCompSeasonTimer) el.homeCompSeasonTimer.textContent = sInfo.countdownText;
     }
+
+    const syncHomeCompPlayBtn = (mainTxt, subTxt, stateCls) => {
+      if (selectedGameMode !== 'competitive' || !el.btnPlayStart) return;
+      const ch = DATA.CHARACTERS[previewCharIdx] || DATA.CHARACTERS[0];
+      if (!isCharUnlocked(ch.id)) return;
+      el.btnPlayStart.classList.remove('is-locked', 'is-result-ready', 'is-queueing');
+      if (stateCls) el.btnPlayStart.classList.add(stateCls);
+      if (el.btnPlayLabel) el.btnPlayLabel.textContent = mainTxt;
+      if (el.btnPlaySub) el.btnPlaySub.textContent = subTxt;
+    };
 
     if (activeMatch && !activeMatch.settled) {
       const remSec = Math.max(1, Math.ceil((activeMatch.endsAt - Date.now()) / 1000));
@@ -9286,6 +9540,7 @@
       }
       if (el.compLobbyStartMain) el.compLobbyStartMain.textContent = '경기 진행 중';
       if (el.compLobbyStartSub) el.compLobbyStartSub.textContent = `종료까지 ${remSec}초 · 1경기 제한`;
+      syncHomeCompPlayBtn('경기 진행 중', `종료까지 ${remSec}초`, 'is-locked');
       if (el.compLobbyLockLabel) el.compLobbyLockLabel.textContent = '경기 종료 전 매칭 불가';
       if (el.compLobbyLockFill) {
         el.compLobbyLockFill.style.width = `${elapsedPct}%`;
@@ -9309,6 +9564,7 @@
       }
       if (el.compLobbyStartMain) el.compLobbyStartMain.textContent = '결과 확인!';
       if (el.compLobbyStartSub) el.compLobbyStartSub.textContent = '경기 종료 · 보상 수령 후 재매칭';
+      syncHomeCompPlayBtn('결과 확인!', '보상 수령 후 재매칭', 'is-result-ready');
       if (el.compLobbyLockLabel) el.compLobbyLockLabel.textContent = '결과 확인 후 매칭 가능';
       if (el.compLobbyLockFill) {
         el.compLobbyLockFill.style.width = '100%';
@@ -9343,9 +9599,16 @@
           ? '곧 경기가 시작됩니다'
           : `${qMm}:${qSs} · 눌러서 현황 보기`;
       }
+      syncHomeCompPlayBtn(
+        compQueueState.launching ? '매칭 완료!' : `매칭 (${qCnt}/${qTotal})`,
+        compQueueState.launching ? '곧 경기 시작!' : `${qModeLbl} · ${qMm}:${qSs}`,
+        'is-queueing'
+      );
       return;
     }
 
+    const modeSubLbl = selectedCompMode === '2v2' ? '2대2 팀 경쟁전' : '1대1 경쟁전';
+    syncHomeCompPlayBtn('플레이', modeSubLbl, '');
     if (el.btnCompLobbyStart) {
       el.btnCompLobbyStart.classList.remove('is-locked', 'is-result-ready', 'is-queueing', 'is-duo-ready', 'is-partner-ready');
     }
@@ -10015,6 +10278,15 @@
       el.compDuoChatBadge.classList.toggle('hidden', cnt <= 0 || compDuoState.chatOpen || !isReadyParty);
       if (cnt > 0) el.compDuoChatBadge.textContent = cnt > 9 ? '9+' : String(cnt);
     }
+    if (el.btnHomeCompDuoChat) {
+      el.btnHomeCompDuoChat.classList.toggle('hidden', !isReadyParty);
+      el.btnHomeCompDuoChat.classList.toggle('active', Boolean(compDuoState.chatOpen && isReadyParty));
+    }
+    if (el.homeCompDuoChatBadge) {
+      const cnt = Math.max(0, compDuoState.unreadChatCount || 0);
+      el.homeCompDuoChatBadge.classList.toggle('hidden', cnt <= 0 || compDuoState.chatOpen || !isReadyParty);
+      if (cnt > 0) el.homeCompDuoChatBadge.textContent = cnt > 9 ? '9+' : String(cnt);
+    }
     if (el.compDuoChatDrawer) {
       const showDrawer = Boolean(isReadyParty && compDuoState.chatOpen);
       el.compDuoChatDrawer.classList.toggle('hidden', !showDrawer);
@@ -10163,6 +10435,39 @@
     if (el.btnCompMode2v2) {
       el.btnCompMode2v2.classList.toggle('active', is2v2);
       el.btnCompMode2v2.setAttribute('aria-selected', String(is2v2));
+    }
+    if (el.btnHomeComp1v1) {
+      el.btnHomeComp1v1.classList.toggle('active', !is2v2);
+      el.btnHomeComp1v1.classList.toggle('is-locked', inParty);
+      el.btnHomeComp1v1.setAttribute('aria-selected', String(!is2v2));
+    }
+    if (el.btnHomeComp2v2) {
+      el.btnHomeComp2v2.classList.toggle('active', is2v2);
+      el.btnHomeComp2v2.setAttribute('aria-selected', String(is2v2));
+    }
+    if (el.homeCompDuoRow) {
+      el.homeCompDuoRow.classList.toggle('hidden', !is2v2);
+    }
+    if (el.homeCompDuoName) {
+      if (compDuoState.status === 'ready' && compDuoState.partnerNick) {
+        el.homeCompDuoName.textContent = compDuoState.partnerPlayReady
+          ? `${compDuoState.partnerNick} · 준비 완료`
+          : `${compDuoState.partnerNick} 합류`;
+      } else if (compDuoState.status === 'inviting' && compDuoState.partnerNick) {
+        el.homeCompDuoName.textContent = `${compDuoState.partnerNick} 초대 중`;
+      } else {
+        el.homeCompDuoName.textContent = '솔로 매칭 또는 친구 초대';
+      }
+    }
+    if (el.btnHomeCompDuoInvite) {
+      el.btnHomeCompDuoInvite.classList.toggle('hidden', inParty);
+    }
+    if (el.btnHomeCompDuoLeave) {
+      el.btnHomeCompDuoLeave.classList.toggle('hidden', !inParty);
+      el.btnHomeCompDuoLeave.textContent = compDuoState.status === 'inviting' ? '취소' : '나가기';
+    }
+    if (selectedGameMode === 'competitive' && el.homeModeBtnSub) {
+      el.homeModeBtnSub.textContent = is2v2 ? '2대2 팀전' : '1대1 개인전';
     }
     // Footer duo panel shows compact party status + Leave Party button ONLY when in a 2v2 party
     if (el.compDuoPanel) {
@@ -10317,7 +10622,7 @@
     compDuoState.incomingInvite = null;
     SFX.chestJackpot();
     await syncCompDuoNow('ready');
-    switchTab('comp');
+    openHomeCompetitiveMode({ animate: true });
     renderCompModeAndDuoUI();
     updateCompLobbyMatchStateUI();
     showToast(`[${compDuoState.partnerNick}] 님과 2대2 팀이 결성되었습니다! 채팅과 PLAY 준비를 이용해 보세요.`);
@@ -11505,7 +11810,7 @@
           startRun({ mode: 'competitive', compMatch: matchCfg, fromCompIntro: true, countdownDelayMs: 260 });
         });
       };
-      if (!inSkirmishRun && currentTab === 'comp') {
+      if (!inSkirmishRun && (currentTab === 'home' || currentTab === 'comp')) {
         launchCompMatchWithAppleTransition(beginCompIntroAndRun);
       } else {
         beginCompIntroAndRun();
@@ -12948,7 +13253,7 @@
       el.pauseOverlay.classList.add('hidden');
       el.gameoverOverlay.classList.add('hidden');
       el.viewRun.classList.add('hidden');
-      switchTab('comp');
+      openHomeCompetitiveMode({ animate: false });
 
       if (!othersStillRunning) {
         showCompFinalResultModal(matchRecord);
@@ -14096,8 +14401,12 @@
 
     if (unlocked) {
       el.btnPlayStart.disabled = false;
-      el.btnPlayLabel.textContent = '플레이';
-      el.btnPlaySub.textContent = ch.name;
+      if (selectedGameMode !== 'competitive') {
+        el.btnPlayLabel.textContent = '플레이';
+        el.btnPlaySub.textContent = selectedGameMode === 'today_weather'
+          ? `오늘의 날씨 · ${ch.name}`
+          : ch.name;
+      }
     } else {
       el.btnPlayStart.disabled = false;
       el.btnPlayLabel.textContent = '캐릭터 해금';
@@ -14373,11 +14682,29 @@
 
     if (isHome) {
       const theme = getActiveHomeBgId();
+      const desiredSeason = getDesiredHomeSeasonId();
+      if (desiredSeason !== homeSeasonBlend.targetSeasonId) {
+        triggerHomeSeasonCrossfade(desiredSeason);
+      }
+      let blendF = 1;
+      let prevS = null;
+      if (theme !== 'moonlight_han' && homeSeasonBlend.prevSeasonId) {
+        const bp = Math.max(0, Math.min(1, (performance.now() - homeSeasonBlend.startMs) / homeSeasonBlend.durationMs));
+        if (bp >= 1) {
+          homeSeasonBlend.prevSeasonId = null;
+          blendF = 1;
+        } else {
+          prevS = homeSeasonBlend.prevSeasonId;
+          blendF = evalAppleBezier(bp, 0.25, 0.1, 0.25, 1.0);
+        }
+      }
       Renderer.renderLobbyWorld(canvasEl, {
         dt,
         t,
         scroll: lobbyWorldScroll,
-        seasonId: 'spring',
+        seasonId: theme === 'moonlight_han' ? 'spring' : homeSeasonBlend.targetSeasonId,
+        prevSeasonId: prevS,
+        seasonBlend: blendF,
         theme,
         groundRatio
       });
@@ -16008,14 +16335,70 @@
     try {
       reducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     } catch {}
+    const appShell = document.getElementById('mobile-app');
     const viewComp = document.getElementById('view-comp');
-    if (!viewComp || currentTab !== 'comp' || reducedMotion) {
+    if (reducedMotion || (currentTab !== 'comp' && currentTab !== 'home')) {
       onLaunch();
       return;
     }
 
     cancelLobbyLaunchTransition();
     lobbyLaunchState.active = true;
+
+    // Unified Home Competitive Mode Launch!
+    if (currentTab === 'home' && appShell) {
+      let finishedHomeComp = false;
+      const finalizeHomeComp = () => {
+        if (finishedHomeComp) return;
+        finishedHomeComp = true;
+        lobbyLaunchState.active = false;
+        onLaunch();
+        lobbyLaunchState.timers.push(setTimeout(() => {
+          resetLobbyMorphVisuals();
+          appShell.classList.remove('is-launching-run');
+        }, 420));
+      };
+      const canvasEl = el.homeWorldCanvas;
+      const anchorEl = el.btnHomeCharInfo;
+      const heroEl = el.homeHeroImg;
+      const cRect = canvasEl ? canvasEl.getBoundingClientRect() : null;
+      const aRect = anchorEl ? anchorEl.getBoundingClientRect() : null;
+      if (cRect && aRect && cRect.width >= 20 && cRect.height >= 20 && Renderer && typeof Renderer.getRunScreenMetrics === 'function') {
+        const runM = Renderer.getRunScreenMetrics(cRect.width, cRect.height);
+        const startHeroH = heroEl ? Math.max(64, heroEl.offsetHeight || heroEl.clientHeight || 168) : 168;
+        const startCenterX = (aRect.left + aRect.right) * 0.5 - cRect.left;
+        const startBottomY = aRect.bottom - cRect.top;
+        const startGroundCssY = Math.max(cRect.height * 0.46, Math.min(cRect.height * 0.88, startBottomY - startHeroH * 0.070));
+        lastHomeGroundRatio = startGroundCssY / cRect.height;
+
+        lobbyMorphState.active = true;
+        lobbyMorphState.kind = 'home';
+        lobbyMorphState.startMs = performance.now();
+        lobbyMorphState.durationMs = 640;
+        lobbyMorphState.startGroundCssY = startGroundCssY;
+        lobbyMorphState.targetGroundCssY = runM.groundCssY;
+        lobbyMorphState.targetDx = runM.playerCssX - startCenterX;
+        lobbyMorphState.targetDy = runM.groundCssY - startBottomY;
+        lobbyMorphState.targetScale = Math.max(0.14, Math.min(1.2, runM.charCssH / startHeroH));
+        lobbyMorphState.prevSeasonId = null;
+        lobbyMorphState.targetSeasonId = 'spring';
+        lobbyMorphState.targetEl = anchorEl;
+        lobbyMorphState.onComplete = finalizeHomeComp;
+        if (anchorEl) anchorEl.style.willChange = 'transform';
+
+        appShell.classList.add('is-launching-run');
+        lobbyLaunchState.timers.push(setTimeout(finalizeHomeComp, lobbyMorphState.durationMs + 220));
+      } else {
+        appShell.classList.add('is-launching-run');
+        lobbyLaunchState.timers.push(setTimeout(finalizeHomeComp, 600));
+      }
+      return;
+    }
+
+    if (!viewComp) {
+      onLaunch();
+      return;
+    }
 
     let finished = false;
     const finalizeCompLaunch = () => {
@@ -20288,14 +20671,14 @@
       el.btnCompResRank.addEventListener('click', () => {
         stopCompResultAnim();
         exitRunToHome();
-        switchTab('comp');
+        openHomeCompetitiveMode({ animate: false });
       });
     }
     if (el.btnCompResRematch) {
       el.btnCompResRematch.addEventListener('click', () => {
         stopCompResultAnim();
         exitRunToHome();
-        switchTab('comp');
+        openHomeCompetitiveMode({ animate: false });
         startCompetitiveMatchmaking();
       });
     }
@@ -20468,13 +20851,62 @@
       el.btnWeatherPlayToday.addEventListener('click', () => {
         SFX.click();
         closeWeatherModal();
-        selectedGameMode = 'today_weather';
+        selectHomeGameMode('today_weather', { animate: false });
         const ch = DATA.CHARACTERS[previewCharIdx] || DATA.CHARACTERS[0];
         if (isCharUnlocked(ch.id)) {
           save.selectedChar = ch.id;
           persistSave();
         }
         launchRunWithAppleTransition({ mode: 'today_weather' });
+      });
+    }
+
+    // Unified Home Mode Selector Button (Right Above Play) + Right-Side Mode Panel Controls
+    if (el.btnHomeModeSelect) {
+      el.btnHomeModeSelect.addEventListener('click', () => {
+        openModeSelectModal();
+      });
+    }
+    if (el.btnHomeComp1v1) {
+      el.btnHomeComp1v1.addEventListener('click', () => {
+        SFX.click();
+        setCompMode('1v1');
+      });
+    }
+    if (el.btnHomeComp2v2) {
+      el.btnHomeComp2v2.addEventListener('click', () => {
+        SFX.click();
+        setCompMode('2v2');
+      });
+    }
+    if (el.btnHomeCompRewards) {
+      el.btnHomeCompRewards.addEventListener('click', () => {
+        openCompRewardsModal();
+      });
+    }
+    if (el.btnHomeCompEmblem) {
+      el.btnHomeCompEmblem.addEventListener('click', () => {
+        openCompRewardsModal();
+      });
+    }
+    if (el.btnHomeCompDuoInvite) {
+      el.btnHomeCompDuoInvite.addEventListener('click', () => {
+        openCompDuoInviteModal();
+      });
+    }
+    if (el.btnHomeCompDuoChat) {
+      el.btnHomeCompDuoChat.addEventListener('click', () => {
+        toggleCompDuoChat();
+      });
+    }
+    if (el.btnHomeCompDuoLeave) {
+      el.btnHomeCompDuoLeave.addEventListener('click', () => {
+        leaveCompDuoParty(false);
+      });
+    }
+    if (el.btnHomeWmDetail) {
+      el.btnHomeWmDetail.addEventListener('click', () => {
+        openWeatherModal();
       });
     }
 
@@ -20492,26 +20924,22 @@
     if (el.btnSelectModeNormal) {
       el.btnSelectModeNormal.addEventListener('click', () => {
         SFX.click();
-        try { tryAutoLockLandscape(true); } catch {}
         closeModeSelectModal();
-        selectedGameMode = 'normal';
-        launchRunWithAppleTransition({ mode: 'normal' });
+        selectHomeGameMode('normal', { animate: true });
       });
     }
     if (el.btnSelectModeComp) {
       el.btnSelectModeComp.addEventListener('click', () => {
+        SFX.click();
         closeModeSelectModal();
-        selectedGameMode = 'competitive';
-        switchTab('comp');
+        selectHomeGameMode('competitive', { animate: true });
       });
     }
     if (el.btnSelectModeToday) {
       el.btnSelectModeToday.addEventListener('click', () => {
         SFX.click();
-        try { tryAutoLockLandscape(true); } catch {}
         closeModeSelectModal();
-        selectedGameMode = 'today_weather';
-        launchRunWithAppleTransition({ mode: 'today_weather' });
+        selectHomeGameMode('today_weather', { animate: true });
       });
     }
     if (el.btnModeOpenRank) {
@@ -21493,7 +21921,13 @@
         }
         save.selectedChar = ch.id;
         persistSave();
-        openModeSelectModal();
+        if (selectedGameMode === 'competitive') {
+          startCompetitiveMatchmaking();
+        } else if (selectedGameMode === 'today_weather') {
+          launchRunWithAppleTransition({ mode: 'today_weather' });
+        } else {
+          launchRunWithAppleTransition({ mode: 'normal' });
+        }
       } catch (err) {
         showToast(`시작 오류: ${(err && err.message) || '다시 시도해주세요'}`);
       }
