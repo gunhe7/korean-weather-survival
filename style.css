@@ -6183,7 +6183,7 @@ input:focus-visible {
 
 /* 1. Smooth Native-App Tab Transition & Custom Scrollbars */
 .tab-view.active {
-  animation: scTabIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: scTabIn 0.36s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes scTabIn {
