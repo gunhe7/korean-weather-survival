@@ -43592,6 +43592,7 @@ button.hidden {
 /* 1. Bottom-Right Play Column: Mode Switcher Pill Directly Above Play Button */
 #view-home .bs-home-actions {
   align-items: flex-end !important;
+  z-index: 24 !important;
 }
 
 .bs-home-play-col {
@@ -43787,6 +43788,7 @@ button.hidden {
   will-change: transform;
 }
 
+#home-lobby-pane .bs-home-left-dock,
 #home-lobby-pane .bs-home-right-dock {
   transition:
     transform 0.62s var(--apple-tuck),
@@ -43796,18 +43798,26 @@ button.hidden {
 }
 
 #home-lobby-pane[data-home-mode="competitive"] #home-hero-stage {
-  transform: translate3d(-13vw, 0, 0);
+  transform: translate3d(-16vw, 0, 0);
 }
 
 #home-lobby-pane[data-home-mode="competitive"].is-home-2v2 #home-hero-stage {
-  transform: translate3d(-14.5vw, 0, 0);
+  transform: translate3d(-19vw, 0, 0);
 }
 
 #home-lobby-pane[data-home-mode="today_weather"] #home-hero-stage {
-  transform: translate3d(-11vw, 0, 0);
+  transform: translate3d(-14vw, 0, 0);
 }
 
-/* Slide Weather & Friends Dock completely off-screen to the right (beats legacy opacity:1 !important!) */
+/* Slide Season Pass (left) and Weather & Friends (right) completely off-screen in Competitive & Weather modes! */
+#home-lobby-pane[data-home-mode="competitive"] .bs-home-left-dock,
+#home-lobby-pane[data-home-mode="today_weather"] .bs-home-left-dock {
+  transform: translate3d(calc(-100% - 48px), 0, 0) !important;
+  opacity: 0 !important;
+  filter: blur(2px) !important;
+  pointer-events: none !important;
+}
+
 #home-lobby-pane[data-home-mode="competitive"] .bs-home-right-dock,
 #home-lobby-pane[data-home-mode="today_weather"] .bs-home-right-dock {
   transform: translate3d(calc(100% + 48px), 0, 0) !important;
@@ -43820,13 +43830,14 @@ button.hidden {
 .home-mode-panel {
   position: absolute;
   right: 12px;
-  top: 6px;
+  top: 4px;
   z-index: 12;
-  width: clamp(268px, 37vw, 358px);
+  width: clamp(256px, 34vw, 344px);
+  max-height: calc(100% - 108px);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
+  gap: 7px;
+  padding: 9px 11px;
   border-radius: 18px;
   border: 3px solid #071022;
   background:
@@ -44360,77 +44371,157 @@ button.hidden {
   }
 
   .bs-home-mode-btn {
-    min-height: 29px;
-    padding: 4px 10px;
-    border-width: 2.5px;
+    min-height: 27px;
+    padding: 3px 10px;
+    border-width: 2.4px;
     border-radius: 10px;
   }
 
   .bs-home-mode-title {
-    font-size: 12px;
+    font-size: 11.5px;
   }
 
   .bs-home-mode-sub {
-    font-size: 9.5px;
-    padding: 1.5px 5px;
+    font-size: 9px;
+    padding: 1px 5px;
   }
 
   .home-mode-panel {
     right: 10px;
     top: 2px;
-    width: clamp(244px, 39vw, 316px);
-    padding: 7px 9px;
-    gap: 5px;
-    border-radius: 15px;
-    border-width: 2.5px;
+    width: clamp(232px, 33vw, 282px);
+    max-height: calc(100% - 96px);
+    padding: 5px 8px;
+    gap: 4px;
+    border-radius: 14px;
+    border-width: 2.4px;
   }
 
-  .hcp-tier-hero {
-    padding: 6px 8px;
-    gap: 9px;
+  .hcp-season-chip {
+    padding: 2px 6px;
+    font-size: 9.5px;
+    border-width: 1.6px;
   }
 
-  .hcp-emblem-stage {
-    width: 68px;
-    height: 68px;
-  }
-
-  .hcp-emblem-diamond {
-    width: 50px;
-    height: 50px;
-    border-radius: 11px;
-  }
-
-  .hcp-emblem-img {
-    width: 64px;
-    height: 64px;
-  }
-
-  .hcp-tier-name {
-    font-size: 18px;
-  }
-
-  .hcp-trophy-row strong {
-    font-size: 15.5px;
-  }
-
-  .hcp-prog-box {
-    padding: 5px 7px;
-    gap: 3px;
-  }
-
-  .hcp-prog-track {
-    height: 15px;
-  }
-
-  .hcp-prog-val,
-  .hcp-remain-txt,
-  .hcp-end {
+  .hcp-mtab {
+    padding: 2px 6px;
     font-size: 9.5px;
   }
 
+  .hcp-reward-btn {
+    padding: 2.5px 6px;
+    font-size: 9.5px;
+    border-width: 1.6px;
+  }
+
+  .hcp-tier-hero {
+    padding: 4px 7px;
+    gap: 8px;
+    border-radius: 11px;
+    border-width: 2px;
+  }
+
+  .hcp-tier-kicker {
+    display: none;
+  }
+
+  .hcp-emblem-stage {
+    width: 56px;
+    height: 56px;
+  }
+
+  .hcp-emblem-diamond {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    border-width: 2px;
+  }
+
+  .hcp-emblem-img {
+    width: 54px;
+    height: 54px;
+  }
+
+  .hcp-tier-name {
+    font-size: 16.5px;
+  }
+
+  .hcp-trophy-row strong {
+    font-size: 14.5px;
+  }
+
+  .hcp-trophy-unit {
+    font-size: 9.5px;
+  }
+
+  .hcp-record-line {
+    font-size: 9px;
+  }
+
+  .hcp-prog-box {
+    padding: 4px 7px;
+    gap: 2px;
+    border-radius: 9px;
+    border-width: 1.8px;
+  }
+
+  .hcp-mini-ico {
+    width: 14px;
+    height: 14px;
+  }
+
+  .hcp-prog-track {
+    height: 13px;
+    border-width: 1.6px;
+  }
+
+  .hcp-prog-val,
+  .hcp-end,
+  .hcp-pct {
+    font-size: 9px;
+  }
+
+  .hcp-remain-txt {
+    display: none;
+  }
+
+  .hcp-duo-row {
+    padding: 3px 6px;
+    border-radius: 8px;
+    border-width: 1.6px;
+  }
+
+  .hcp-duo-name,
+  .hcp-duo-btn {
+    font-size: 9.5px;
+  }
+
+  .hcp-duo-btn {
+    padding: 2px 6px;
+  }
+
+  .hwp-hero-row {
+    padding: 5px 8px;
+    gap: 8px;
+  }
+
   .hwp-temp-big {
-    font-size: 25px;
+    font-size: 22px;
+  }
+
+  .hwp-city {
+    font-size: 12px;
+  }
+
+  .hwp-cond,
+  .hwp-buff-chip,
+  .hwp-best-strip {
+    font-size: 9.5px;
+  }
+
+  .hwp-buff-chip,
+  .hwp-best-strip {
+    padding: 3px 6px;
   }
 }
 
