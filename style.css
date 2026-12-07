@@ -41526,6 +41526,342 @@ body {
   }
 }
 
+/* ==========================================================================
+   UNIFIED BRAWL STARS GLOSSY SKEWED BUTTON SYSTEM (v20261121hd226)
+   Applies across tabs, subtabs, utility pills, modal & list buttons
+   (Excludes major hero PLAY/Mode CTAs, nav dock sprites, HUD gear/currency pills, and X close buttons)
+   ========================================================================== */
+
+/* Shared Base Material — Royal Navy Glossy Bevel + Skewed Comic Frame */
+.bs-shop-tab,
+.rank-mode-tab,
+.prof-tab-btn,
+.bs-ftab-btn,
+.comp-mode-pill,
+.sp-sc-act-btn,
+.bs-hdr-pill,
+.bs-refresh-btn,
+.weather-refresh-btn,
+.bs-prob-btn,
+.gacha-pill-btn,
+.bs-set-action-btn,
+.bs-set-toggle,
+.intro-switch-btn,
+.bs-tag-act-btn,
+.prof-nt-buy-btn,
+.prof-bg-act-btn,
+.login-nick-save,
+.bs-friend-add-btn,
+.bs-fr-act-btn,
+.comp-duo-btn,
+.comp-chat-qbtn,
+.comp-chat-send-btn,
+.comp-ow-detail-btn,
+.comp-ob-stack-btn,
+.comp-spectate-leave-btn,
+.bs-fgb-btn,
+.bs-pause-action,
+.ow-res-btn,
+.ow-qb-main,
+.ow-qb-cancel,
+.tut-skip-btn,
+.tut-done-btn,
+.gacha-wish-skip-btn,
+.grv-skip-btn,
+.chest-store-btn,
+.sp-skip-cancel-btn,
+.sp-skip-confirm-btn,
+.sp-sc-cinematic-btn,
+.sp-sc-go-btn,
+.sp-gold-upsell-btn,
+.vault-open-btn,
+.vault-open-all-btn,
+.vault-go-gacha-btn,
+.bs-buy-btn,
+.bs-char-skin-btn,
+.bs-upgrade-cta,
+.gacha-green-btn,
+.cr-blue-btn,
+.cr-gold-btn:not(.brawl-main-cta):not(.iap-buy-btn):not(.weather-play-cta),
+.cr-gem-btn:not(.brawl-main-cta),
+.rank-link-btn {
+  border-radius: 7px !important;
+  border: 2.4px solid #070e24 !important;
+  background: linear-gradient(180deg, #273e82 0%, #162559 100%) !important;
+  color: #d6e8ff !important;
+  text-shadow: 0 1.4px 0 #070e24 !important;
+  transform: skewX(-6deg) !important;
+  box-shadow:
+    0 3px 0 #070e24,
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.24) !important;
+  transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+/* Tactile Hover & Press Sink */
+.bs-shop-tab:hover:not(:disabled),
+.rank-mode-tab:hover:not(:disabled),
+.prof-tab-btn:hover:not(:disabled),
+.bs-ftab-btn:hover:not(:disabled),
+.comp-mode-pill:hover:not(:disabled),
+.sp-sc-act-btn:hover:not(:disabled),
+.bs-hdr-pill:hover:not(:disabled),
+.bs-refresh-btn:hover:not(:disabled),
+.bs-prob-btn:hover:not(:disabled),
+.gacha-pill-btn:hover:not(:disabled),
+.bs-set-action-btn:hover:not(:disabled),
+.bs-set-toggle:hover:not(:disabled),
+.intro-switch-btn:hover:not(:disabled),
+.bs-tag-act-btn:hover:not(:disabled),
+.prof-nt-buy-btn:hover:not(:disabled),
+.prof-bg-act-btn:hover:not(:disabled),
+.login-nick-save:hover:not(:disabled),
+.bs-friend-add-btn:hover:not(:disabled),
+.bs-fr-act-btn:hover:not(:disabled),
+.comp-duo-btn:hover:not(:disabled),
+.comp-chat-qbtn:hover:not(:disabled),
+.comp-chat-send-btn:hover:not(:disabled),
+.comp-ow-detail-btn:hover:not(:disabled),
+.comp-ob-stack-btn:hover:not(:disabled),
+.comp-spectate-leave-btn:hover:not(:disabled),
+.bs-fgb-btn:hover:not(:disabled),
+.bs-pause-action:hover:not(:disabled),
+.ow-res-btn:hover:not(:disabled),
+.ow-qb-main:hover:not(:disabled),
+.ow-qb-cancel:hover:not(:disabled),
+.tut-skip-btn:hover:not(:disabled),
+.tut-done-btn:hover:not(:disabled),
+.gacha-wish-skip-btn:hover:not(:disabled),
+.grv-skip-btn:hover:not(:disabled),
+.chest-store-btn:hover:not(:disabled),
+.sp-skip-cancel-btn:hover:not(:disabled),
+.sp-skip-confirm-btn:hover:not(:disabled),
+.sp-sc-cinematic-btn:hover:not(:disabled),
+.sp-sc-go-btn:hover:not(:disabled),
+.sp-gold-upsell-btn:hover:not(:disabled),
+.vault-open-btn:hover:not(:disabled),
+.vault-open-all-btn:hover:not(:disabled),
+.vault-go-gacha-btn:hover:not(:disabled),
+.bs-buy-btn:hover:not(:disabled),
+.bs-char-skin-btn:hover:not(:disabled),
+.bs-upgrade-cta:hover:not(:disabled),
+.gacha-green-btn:hover:not(:disabled),
+.cr-blue-btn:hover:not(:disabled),
+.cr-gold-btn:not(.brawl-main-cta):not(.iap-buy-btn):not(.weather-play-cta):hover:not(:disabled),
+.cr-gem-btn:not(.brawl-main-cta):hover:not(:disabled),
+.rank-link-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.bs-shop-tab:active:not(:disabled),
+.rank-mode-tab:active:not(:disabled),
+.prof-tab-btn:active:not(:disabled),
+.bs-ftab-btn:active:not(:disabled),
+.comp-mode-pill:active:not(:disabled),
+.sp-sc-act-btn:active:not(:disabled),
+.bs-hdr-pill:active:not(:disabled),
+.bs-refresh-btn:active:not(:disabled),
+.bs-prob-btn:active:not(:disabled),
+.gacha-pill-btn:active:not(:disabled),
+.bs-set-action-btn:active:not(:disabled),
+.bs-set-toggle:active:not(:disabled),
+.intro-switch-btn:active:not(:disabled),
+.bs-tag-act-btn:active:not(:disabled),
+.prof-nt-buy-btn:active:not(:disabled),
+.prof-bg-act-btn:active:not(:disabled),
+.login-nick-save:active:not(:disabled),
+.bs-friend-add-btn:active:not(:disabled),
+.bs-fr-act-btn:active:not(:disabled),
+.comp-duo-btn:active:not(:disabled),
+.comp-chat-qbtn:active:not(:disabled),
+.comp-chat-send-btn:active:not(:disabled),
+.comp-ow-detail-btn:active:not(:disabled),
+.comp-ob-stack-btn:active:not(:disabled),
+.comp-spectate-leave-btn:active:not(:disabled),
+.bs-fgb-btn:active:not(:disabled),
+.bs-pause-action:active:not(:disabled),
+.ow-res-btn:active:not(:disabled),
+.ow-qb-main:active:not(:disabled),
+.ow-qb-cancel:active:not(:disabled),
+.tut-skip-btn:active:not(:disabled),
+.tut-done-btn:active:not(:disabled),
+.gacha-wish-skip-btn:active:not(:disabled),
+.grv-skip-btn:active:not(:disabled),
+.chest-store-btn:active:not(:disabled),
+.sp-skip-cancel-btn:active:not(:disabled),
+.sp-skip-confirm-btn:active:not(:disabled),
+.sp-sc-cinematic-btn:active:not(:disabled),
+.sp-sc-go-btn:active:not(:disabled),
+.sp-gold-upsell-btn:active:not(:disabled),
+.vault-open-btn:active:not(:disabled),
+.vault-open-all-btn:active:not(:disabled),
+.vault-go-gacha-btn:active:not(:disabled),
+.bs-buy-btn:active:not(:disabled),
+.bs-char-skin-btn:active:not(:disabled),
+.bs-upgrade-cta:active:not(:disabled),
+.gacha-green-btn:active:not(:disabled),
+.cr-blue-btn:active:not(:disabled),
+.cr-gold-btn:not(.brawl-main-cta):not(.iap-buy-btn):not(.weather-play-cta):active:not(:disabled),
+.cr-gem-btn:not(.brawl-main-cta):active:not(:disabled),
+.rank-link-btn:active:not(:disabled) {
+  transform: skewX(-6deg) translateY(2px) !important;
+  box-shadow: 0 1px 0 #070e24 !important;
+}
+
+/* Variant 1: Active / Primary Vivid Glossy Sky-Blue (EXACT match to active Quest Tab!) */
+.bs-shop-tab.active,
+.rank-mode-tab.active,
+.prof-tab-btn.active,
+.bs-ftab-btn.active,
+.comp-mode-pill.active,
+.sp-sc-act-btn.active,
+.cr-blue-btn,
+.bs-set-action-btn.sky,
+.bs-set-action-btn.blue,
+.bs-tag-act-btn.copy,
+.bs-char-skin-btn,
+.comp-chat-send-btn,
+.comp-duo-btn.invite,
+.comp-duo-btn.chat,
+.bs-pause-action.settings,
+.intro-switch-btn.sync,
+.vault-open-all-btn,
+.bs-buy-btn.gem,
+.cr-gem-btn:not(.brawl-main-cta),
+.prof-bg-act-btn.is-equip {
+  background: linear-gradient(180deg, #35bcff 0%, #1582f2 60%, #0d61cc 100%) !important;
+  color: #ffffff !important;
+  border-color: #070e24 !important;
+  text-shadow: 0 1.5px 0 #071430 !important;
+  box-shadow:
+    0 3px 0 #070e24,
+    0 0 12px rgba(48, 184, 255, 0.36),
+    inset 0 2px 0 rgba(255, 255, 255, 0.58) !important;
+}
+
+/* Variant 2: Glossy Brawl Gold (Buy / Claim / Confirm / Upgrade / Gold Actions) */
+.cr-gold-btn:not(.brawl-main-cta):not(.iap-buy-btn):not(.weather-play-cta),
+.bs-set-action-btn.gold,
+.bs-buy-btn.gold,
+.bs-buy-btn.cash,
+.comp-ob-stack-btn.gold,
+.ow-res-btn.primary,
+.ow-qb-main,
+.sp-gold-upsell-btn,
+.sp-skip-confirm-btn,
+.sp-sc-go-btn,
+.vault-open-btn.ready,
+.vault-go-gacha-btn,
+.prof-nt-buy-btn,
+.login-nick-save,
+.bs-friend-add-btn,
+.bs-upgrade-cta:not(.max),
+.prof-bg-act-btn.is-buy,
+.rank-link-btn,
+.bs-shop-tab.gold-tab.active,
+.rank-mode-tab.today.active {
+  background: linear-gradient(180deg, #fff159 0%, #ffb40a 60%, #de7f00 100%) !important;
+  color: #291100 !important;
+  border-color: #070e24 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.58) !important;
+  box-shadow:
+    0 3px 0 #070e24,
+    0 0 12px rgba(255, 204, 42, 0.36),
+    inset 0 2px 0 rgba(255, 255, 255, 0.75) !important;
+}
+
+/* Variant 3: Glossy Emerald Green (On / Resume / Accept / Pull / Equipped) */
+.bs-set-toggle.on,
+.bs-set-action-btn.emerald,
+.bs-fr-act-btn.accept,
+.bs-pause-action.resume,
+.gacha-green-btn,
+.bs-tag-act-btn.share,
+.prof-bg-act-btn.is-eq {
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 60%, #117a37 100%) !important;
+  color: #ffffff !important;
+  border-color: #070e24 !important;
+  text-shadow: 0 1.5px 0 #052e16 !important;
+  box-shadow:
+    0 3px 0 #070e24,
+    0 0 10px rgba(56, 224, 122, 0.34),
+    inset 0 2px 0 rgba(255, 255, 255, 0.55) !important;
+}
+
+/* Variant 4: Glossy Royal Purple (Mileage / Mythic / Gacha / Cinematic) */
+.bs-buy-btn.mileage,
+.sp-sc-cinematic-btn,
+.bs-shop-tab.gacha-tab.active {
+  background: linear-gradient(180deg, #b866ff 0%, #7d2ce6 60%, #5818b0 100%) !important;
+  color: #ffffff !important;
+  border-color: #070e24 !important;
+  text-shadow: 0 1.5px 0 #1f0545 !important;
+  box-shadow:
+    0 3px 0 #070e24,
+    0 0 12px rgba(176, 92, 255, 0.38),
+    inset 0 2px 0 rgba(255, 255, 255, 0.5) !important;
+}
+
+/* Variant 5: Glossy Crimson Red (Danger / Quit / Decline / Leave / Logout) */
+.bs-set-action-btn.danger,
+.bs-fr-act-btn.decline,
+.bs-pause-action.quit,
+.comp-duo-btn.leave,
+.comp-spectate-leave-btn,
+.intro-switch-btn.logout {
+  background: linear-gradient(180deg, #ff6370 0%, #e11d38 62%, #ad1126 100%) !important;
+  color: #ffffff !important;
+  border-color: #070e24 !important;
+  text-shadow: 0 1.5px 0 #3d050d !important;
+  box-shadow:
+    0 3px 0 #070e24,
+    inset 0 2px 0 rgba(255, 255, 255, 0.46) !important;
+}
+
+/* Disabled / Empty / Max State */
+.vault-open-btn.empty,
+.bs-upgrade-cta.max,
+.bs-buy-btn:disabled,
+.cr-gold-btn:disabled,
+.cr-blue-btn:disabled {
+  background: linear-gradient(180deg, #253459 0%, #17213d 100%) !important;
+  color: #8aa2cc !important;
+  text-shadow: 0 1px 0 #070e24 !important;
+  box-shadow: 0 2.5px 0 #070e24, inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  opacity: 0.72;
+  cursor: default;
+}
+
+/* Clean Sub-Pill Styling inside Tabs (Matches "실버·골드" / "골드·다이아" Pill!) */
+.rank-mode-tab .rmt-sub {
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(7, 14, 36, 0.42);
+  color: #ffe966;
+  margin-left: 3px;
+}
+
+.rank-mode-tab.today.active .rmt-sub {
+  background: rgba(41, 17, 0, 0.24);
+  color: #291100;
+}
+
+/* Give tab bars clean breathing room so skewed edges & 3px bottom lip never clip */
+.rank-mode-tabs,
+.bs-shop-tabs,
+.prof-tabs,
+.bs-ftabs,
+.comp-mode-toggle {
+  padding: 2px 4px 5px;
+  overflow: visible;
+}
+
+/* Always guarantee .hidden hides any unified button cleanly */
+button.hidden {
+  display: none !important;
+}
+
 
 
 
