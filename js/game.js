@@ -15349,8 +15349,321 @@
     if (el.bottomNav) el.bottomNav.classList.toggle('dock-collapsed', next);
   }
 
+  // ===================== APPLE DYNAMIC ISLAND HEADER FLIP & SPRING MOTION =====================
+  const dynHeaderState = {
+    anims: [],
+    cleanups: []
+  };
+
+  function clearDynPinnedStyles(node) {
+    if (!node) return;
+    node.classList.remove('dyn-hdr-exiting', 'dyn-exit-item', 'dyn-exit-child');
+    node.removeAttribute('data-dyn-from');
+    node.style.left = '';
+    node.style.top = '';
+    node.style.width = '';
+    node.style.height = '';
+    node.style.transformOrigin = '';
+    node.style.willChange = '';
+  }
+
+  function cleanupDynamicHeaderMotion() {
+    while (dynHeaderState.anims.length) {
+      const a = dynHeaderState.anims.pop();
+      try { a.cancel(); } catch {}
+    }
+    while (dynHeaderState.cleanups.length) {
+      const fn = dynHeaderState.cleanups.pop();
+      try { fn(); } catch {}
+    }
+    const hdr = document.getElementById('app-header');
+    if (hdr) {
+      try { if (hdr.getAnimations) hdr.getAnimations().forEach((a) => a.cancel()); } catch {}
+      clearDynPinnedStyles(hdr);
+      getDynamicHeaderSlots(hdr).forEach(({ node }) => {
+        try { if (node.getAnimations) node.getAnimations().forEach((a) => a.cancel()); } catch {}
+        clearDynPinnedStyles(node);
+      });
+    }
+    if (el.tabContainer) {
+      try { if (el.tabContainer.getAnimations) el.tabContainer.getAnimations().forEach((a) => a.cancel()); } catch {}
+      el.tabContainer.style.willChange = '';
+    }
+  }
+
+  function getDynamicHeaderSlots(hdr) {
+    if (!hdr) return [];
+    return [
+      { key: 'prof', node: hdr.querySelector('.hdr-left-group') },
+      { key: 'shopBar', node: hdr.querySelector('.bs-shop-topbar') },
+      { key: 'currencies', node: hdr.querySelector('.header-currencies') },
+      { key: 'actions', node: hdr.querySelector('.header-actions') }
+    ].filter((s) => Boolean(s.node));
+  }
+
+  function captureDynamicHeaderSnapshot(prevTab, nextTab) {
+    if (!prevTab || prevTab === nextTab) return null;
+    if (typeof Element === 'undefined' || typeof Element.prototype.animate !== 'function') return null;
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+    } catch {}
+    const hdr = document.getElementById('app-header');
+    const shell = el.appScrollShell;
+    if (!hdr || !shell) return null;
+
+    const hdrStyle = getComputedStyle(hdr);
+    const hdrRect = hdr.getBoundingClientRect();
+    const hdrVisible = !hdr.classList.contains('dyn-hdr-exiting') && hdrStyle.display !== 'none' && hdrRect.width > 4 && hdrRect.height > 4;
+    const tabRect = el.tabContainer ? el.tabContainer.getBoundingClientRect() : null;
+    const slots = {};
+
+    getDynamicHeaderSlots(hdr).forEach(({ key, node }) => {
+      const st = getComputedStyle(node);
+      const r = node.getBoundingClientRect();
+      const vis = hdrVisible && !node.classList.contains('dyn-exit-item') && !node.classList.contains('dyn-exit-child') && st.display !== 'none' && r.width > 4 && r.height > 4;
+      slots[key] = { node, visible: vis, rect: vis ? r : null };
+    });
+
+    // Cancel any previous in-flight transition cleanly AFTER reading live visual coordinates!
+    cleanupDynamicHeaderMotion();
+
+    return {
+      prevTab,
+      nextTab,
+      hdr,
+      shell,
+      hdrVisible,
+      hdrRect: hdrVisible ? hdrRect : null,
+      tabRect,
+      slots
+    };
+  }
+
+  function trackDynAnim(anim, onDone) {
+    if (!anim) {
+      if (onDone) onDone();
+      return;
+    }
+    let finished = false;
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      const idx = dynHeaderState.anims.indexOf(anim);
+      if (idx >= 0) dynHeaderState.anims.splice(idx, 1);
+      const cIdx = dynHeaderState.cleanups.indexOf(done);
+      if (cIdx >= 0) dynHeaderState.cleanups.splice(cIdx, 1);
+      if (onDone) onDone();
+    };
+    dynHeaderState.anims.push(anim);
+    if (onDone) dynHeaderState.cleanups.push(done);
+    anim.onfinish = done;
+    anim.oncancel = done;
+  }
+
+  function playDynamicHeaderMotion(snap) {
+    if (!snap || !snap.hdr || !snap.shell) return;
+    const { hdr, shell, slots } = snap;
+    const newShellRect = shell.getBoundingClientRect();
+    const newHdrStyle = getComputedStyle(hdr);
+    const newHdrRect = hdr.getBoundingClientRect();
+    const newHdrVisible = newHdrStyle.display !== 'none' && newHdrRect.width > 4 && newHdrRect.height > 4;
+    const newTabRect = el.tabContainer ? el.tabContainer.getBoundingClientRect() : null;
+
+    const afterSlots = {};
+    getDynamicHeaderSlots(hdr).forEach(({ key, node }) => {
+      const st = getComputedStyle(node);
+      const r = node.getBoundingClientRect();
+      const vis = newHdrVisible && st.display !== 'none' && r.width > 4 && r.height > 4;
+      afterSlots[key] = { node, visible: vis, rect: vis ? r : null };
+    });
+
+    const exitKeyframes = [
+      { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1, filter: 'blur(0px)' },
+      { transform: 'translate3d(0, -24px, 0) scale(0.84, 0.72)', opacity: 0, filter: 'blur(1.5px)' }
+    ];
+    const enterKeyframes = [
+      { transform: 'translate3d(0, -24px, 0) scale(0.84, 0.74)', opacity: 0, filter: 'blur(1.5px)', offset: 0 },
+      { transform: 'translate3d(0, 2px, 0) scale(1.018, 1.022)', opacity: 1, filter: 'blur(0px)', offset: 0.66 },
+      { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1, filter: 'blur(0px)', offset: 1 }
+    ];
+
+    if (snap.hdrVisible && newHdrVisible) {
+      // CASE 1: Header stays visible (Home <-> Shop <-> Chars) — FLIP glide currencies + Dynamic Island pop/tuck others!
+      let enterIdx = 0;
+      let exitIdx = 0;
+      Object.keys(slots).forEach((key) => {
+        const before = slots[key];
+        const after = afterSlots[key];
+        if (!before || !after) return;
+        const node = before.node;
+
+        if (before.visible && after.visible && before.rect && after.rect) {
+          // Shared Element (e.g. .header-currencies): Smooth Apple Dynamic Island FLIP glide & elastic scale!
+          const dx = (before.rect.left + before.rect.width * 0.5) - (after.rect.left + after.rect.width * 0.5);
+          const dy = (before.rect.top + before.rect.height * 0.5) - (after.rect.top + after.rect.height * 0.5);
+          const sx = Math.max(0.62, Math.min(1.55, before.rect.width / Math.max(1, after.rect.width)));
+          const sy = Math.max(0.62, Math.min(1.55, before.rect.height / Math.max(1, after.rect.height)));
+          if (Math.abs(dx) > 1.5 || Math.abs(dy) > 1.5 || Math.abs(sx - 1) > 0.02 || Math.abs(sy - 1) > 0.02) {
+            node.style.transformOrigin = 'center center';
+            node.style.willChange = 'transform';
+            const overX = -dx * 0.045;
+            const overY = -dy * 0.045;
+            const overSx = 1 + (1 - sx) * 0.05;
+            const overSy = 1 + (1 - sy) * 0.05;
+            const anim = node.animate([
+              { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, offset: 0 },
+              { transform: `translate3d(${overX.toFixed(1)}px, ${overY.toFixed(1)}px, 0) scale(${overSx.toFixed(3)}, ${overSy.toFixed(3)})`, offset: 0.66 },
+              { transform: 'translate3d(0, 0, 0) scale(1, 1)', offset: 1 }
+            ], {
+              duration: 460,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              fill: 'none'
+            });
+            trackDynAnim(anim, () => {
+              node.style.transformOrigin = '';
+              node.style.willChange = '';
+            });
+          }
+        } else if (before.visible && !after.visible && before.rect) {
+          // Exiting item (Profile, Settings, or Shop Bar): Pin in place & retract upward into top bezel!
+          node.classList.add('dyn-exit-item');
+          node.style.left = `${(before.rect.left - newHdrRect.left).toFixed(1)}px`;
+          node.style.top = `${(before.rect.top - newHdrRect.top).toFixed(1)}px`;
+          node.style.width = `${before.rect.width.toFixed(1)}px`;
+          node.style.height = `${before.rect.height.toFixed(1)}px`;
+          node.style.transformOrigin = 'center top';
+          node.style.willChange = 'transform, opacity, filter';
+          const anim = node.animate(exitKeyframes, {
+            duration: 270,
+            delay: exitIdx * 20,
+            easing: 'cubic-bezier(0.38, 0.02, 0.58, 1)',
+            fill: 'forwards'
+          });
+          exitIdx += 1;
+          trackDynAnim(anim, () => {
+            clearDynPinnedStyles(node);
+            try { anim.cancel(); } catch {}
+          });
+        } else if (!before.visible && after.visible) {
+          // Entering item (Shop Bar, or Profile/Settings returning to Home): Spring out downward from top bezel!
+          node.style.transformOrigin = 'center top';
+          node.style.willChange = 'transform, opacity, filter';
+          const anim = node.animate(enterKeyframes, {
+            duration: 430,
+            delay: enterIdx * 24,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'backwards'
+          });
+          enterIdx += 1;
+          trackDynAnim(anim, () => {
+            node.style.transformOrigin = '';
+            node.style.willChange = '';
+          });
+        }
+      });
+    } else if (snap.hdrVisible && !newHdrVisible && snap.hdrRect) {
+      // CASE 2: Entire Header retracts into top bezel (Home/Shop/Chars -> Missions/Rank/Comp)
+      const exitingSlots = Object.keys(slots)
+        .map((k) => slots[k])
+        .filter((s) => s && s.visible && s.rect);
+      if (exitingSlots.length > 0) {
+        hdr.classList.add('dyn-hdr-exiting');
+        hdr.setAttribute('data-dyn-from', snap.prevTab);
+        hdr.style.left = `${(snap.hdrRect.left - newShellRect.left).toFixed(1)}px`;
+        hdr.style.top = `${(snap.hdrRect.top - newShellRect.top).toFixed(1)}px`;
+        hdr.style.width = `${snap.hdrRect.width.toFixed(1)}px`;
+        hdr.style.height = `${snap.hdrRect.height.toFixed(1)}px`;
+
+        let remaining = exitingSlots.length;
+        const childAnims = [];
+        const bgAnim = hdr.animate([
+          { opacity: 1 },
+          { opacity: 0 }
+        ], {
+          duration: 240,
+          easing: 'ease-out',
+          fill: 'forwards'
+        });
+        trackDynAnim(bgAnim, null);
+
+        const finishHeaderExit = () => {
+          remaining -= 1;
+          if (remaining <= 0) {
+            clearDynPinnedStyles(hdr);
+            exitingSlots.forEach((s) => clearDynPinnedStyles(s.node));
+            try { bgAnim.cancel(); } catch {}
+            childAnims.forEach((a) => { try { a.cancel(); } catch {} });
+          }
+        };
+
+        exitingSlots.forEach((s, idx) => {
+          const node = s.node;
+          node.classList.add('dyn-exit-child');
+          node.style.left = `${(s.rect.left - snap.hdrRect.left).toFixed(1)}px`;
+          node.style.top = `${(s.rect.top - snap.hdrRect.top).toFixed(1)}px`;
+          node.style.width = `${s.rect.width.toFixed(1)}px`;
+          node.style.height = `${s.rect.height.toFixed(1)}px`;
+          node.style.transformOrigin = 'center top';
+          node.style.willChange = 'transform, opacity, filter';
+          const anim = node.animate([
+            { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1, filter: 'blur(0px)' },
+            { transform: 'translate3d(0, -28px, 0) scale(0.82, 0.7)', opacity: 0, filter: 'blur(1.6px)' }
+          ], {
+            duration: 280,
+            delay: idx * 22,
+            easing: 'cubic-bezier(0.38, 0.02, 0.58, 1)',
+            fill: 'forwards'
+          });
+          childAnims.push(anim);
+          trackDynAnim(anim, finishHeaderExit);
+        });
+      }
+    } else if (!snap.hdrVisible && newHdrVisible) {
+      // CASE 3: Entire Header springs out downward from top bezel (Missions/Rank/Comp -> Home/Shop/Chars)
+      const enteringSlots = Object.keys(afterSlots)
+        .map((k) => afterSlots[k])
+        .filter((s) => s && s.visible);
+      enteringSlots.forEach((s, idx) => {
+        const node = s.node;
+        node.style.transformOrigin = 'center top';
+        node.style.willChange = 'transform, opacity, filter';
+        const anim = node.animate(enterKeyframes, {
+          duration: 440,
+          delay: idx * 26,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'backwards'
+        });
+        trackDynAnim(anim, () => {
+          node.style.transformOrigin = '';
+          node.style.willChange = '';
+        });
+      });
+    }
+
+    // Smooth vertical sheet glide on #tab-container when header height changes (zero layout jump!)
+    if (snap.tabRect && newTabRect && el.tabContainer) {
+      const deltaY = Math.max(-96, Math.min(96, snap.tabRect.top - newTabRect.top));
+      if (Math.abs(deltaY) > 2) {
+        el.tabContainer.style.willChange = 'transform';
+        const tabAnim = el.tabContainer.animate([
+          { transform: `translate3d(0, ${deltaY.toFixed(1)}px, 0)` },
+          { transform: 'translate3d(0, 0, 0)' }
+        ], {
+          duration: 410,
+          easing: 'cubic-bezier(0.22, 1.05, 0.36, 1)',
+          fill: 'none'
+        });
+        trackDynAnim(tabAnim, () => {
+          el.tabContainer.style.willChange = '';
+        });
+      }
+    }
+  }
+
   function switchTab(tab) {
     SFX.click();
+    const prevTab = currentTab;
+    const hdrSnap = captureDynamicHeaderSnapshot(prevTab, tab);
     currentTab = tab;
     if (dockAutoHideTimer) {
       clearTimeout(dockAutoHideTimer);
@@ -15389,6 +15702,7 @@
     setDynamicDockCollapsed(false);
     if (tab !== 'rank') stopRankPodiumFx();
     refreshAllMenus();
+    playDynamicHeaderMotion(hdrSnap);
     scheduleNicknameFit();
     if (tab === 'rank') startRankPodiumFx();
     if (!run || !run.active) {

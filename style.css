@@ -42622,6 +42622,92 @@ button.hidden {
   }
 }
 
+/* ==========================================================================
+   APPLE DYNAMIC ISLAND HEADER TRANSITION LAYER (v20261121hd232)
+   Keeps #app-scroll-shell & #app-header as positioned anchors so exiting
+   header groups retract cleanly into the top bezel without layout shift,
+   while shared currencies glide smoothly via FLIP spring physics.
+   ========================================================================== */
+
+#app-scroll-shell {
+  position: relative;
+}
+
+#app-header {
+  position: relative;
+  z-index: 12;
+}
+
+/* Single exiting header slot while #app-header remains visible (Home <-> Shop <-> Chars) */
+#mobile-app #app-scroll-shell #app-header > .dyn-exit-item {
+  display: flex !important;
+  align-items: center !important;
+  position: absolute !important;
+  pointer-events: none !important;
+  z-index: 38 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Full header retracting into top bezel (Home/Shop/Chars -> Missions/Rank/Comp) */
+#mobile-app #app-scroll-shell #app-header.dyn-hdr-exiting {
+  display: block !important;
+  position: absolute !important;
+  pointer-events: none !important;
+  z-index: 38 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+#mobile-app #app-scroll-shell #app-header.dyn-hdr-exiting > :not(.dyn-exit-child) {
+  display: none !important;
+}
+
+#mobile-app #app-scroll-shell #app-header.dyn-hdr-exiting > .dyn-exit-child {
+  display: flex !important;
+  align-items: center !important;
+  position: absolute !important;
+  pointer-events: none !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Preserve exact flex row inside exiting shop topbar after .is-shop-tab is removed */
+#mobile-app #app-scroll-shell #app-header > .bs-shop-topbar.dyn-exit-item,
+#mobile-app #app-scroll-shell #app-header.dyn-hdr-exiting > .bs-shop-topbar.dyn-exit-child {
+  gap: 6px !important;
+  justify-content: flex-start !important;
+  overflow: visible !important;
+}
+
+#mobile-app #app-scroll-shell #app-header > .bs-shop-topbar.dyn-exit-item .bs-shop-tabs,
+#mobile-app #app-scroll-shell #app-header.dyn-hdr-exiting > .bs-shop-topbar.dyn-exit-child .bs-shop-tabs {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  padding: 3px 5px 5px !important;
+}
+
+/* Preserve exact compact shop currency pill size during Shop -> Missions/Rank exit */
+@media (max-height: 480px) {
+  #mobile-app #app-scroll-shell #app-header.dyn-hdr-exiting[data-dyn-from="shop"] .header-currencies {
+    gap: 10px !important;
+    padding-left: 8px !important;
+  }
+  #mobile-app #app-scroll-shell #app-header.dyn-hdr-exiting[data-dyn-from="shop"] .res-pill.pp-res-pill,
+  #mobile-app #app-scroll-shell #app-header.dyn-hdr-exiting[data-dyn-from="shop"] .res-pill.gold-res-pill,
+  #mobile-app #app-scroll-shell #app-header.dyn-hdr-exiting[data-dyn-from="shop"] .res-pill.gem-res-pill {
+    height: 27px !important;
+    min-width: 72px !important;
+    padding: 0 3px 0 17px !important;
+    font-size: 12.5px !important;
+  }
+}
+
 
 
 
