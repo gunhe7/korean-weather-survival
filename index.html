@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/home_bg.jpg?v=20261121hd156" />
-  <link rel="stylesheet" href="style.css?v=20261121hd230" />
+  <link rel="stylesheet" href="style.css?v=20261121hd231" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -381,79 +381,85 @@
           </div>
         </div>
 
-        <!-- Reset Timer Banner -->
-        <div class="bs-pity-bar bsq-status-strip">
-          <span id="quest-reset-label" class="pity-chip timer">매일 초기화</span>
-        </div>
+        <div id="bsq-scroll-body" class="bsq-scroll-body">
+          <!-- Reset Timer Banner -->
+          <div class="bs-pity-bar bsq-status-strip">
+            <span id="quest-reset-label" class="pity-chip timer">매일 초기화</span>
+          </div>
 
-        <!-- Brawl Stars Quest Cards Grid -->
-        <div id="bs-quest-grid" class="bs-quest-grid bsq-board"></div>
+          <!-- Brawl Stars Quest Cards Grid -->
+          <div id="bs-quest-grid" class="bs-quest-grid bsq-board"></div>
+        </div>
       </section>
 
       <!-- 5. ONLINE REAL-TIME 3-MODE RANKING TAB (경쟁전 트로피 / 일반모드 주간 / 오늘의 날씨 일간) -->
       <section id="view-rank" class="tab-view">
-        <div class="rank-live-header">
-          <div class="rank-live-title-row">
-            <h2 id="rank-screen-title">경쟁전 트로피 랭킹</h2>
-            <span id="rank-live-pill" class="rank-live-pill"><span class="live-dot"></span>LIVE</span>
-            <span id="rank-online-count" class="rank-online-cnt hidden"></span>
-            <span id="rank-last-winner" class="rank-last-winner hidden"></span>
+        <div class="rank-fixed-top">
+          <div class="rank-live-header">
+            <div class="rank-live-title-row">
+              <h2 id="rank-screen-title">경쟁전 트로피 랭킹</h2>
+              <span id="rank-live-pill" class="rank-live-pill"><span class="live-dot"></span>LIVE</span>
+              <span id="rank-online-count" class="rank-online-cnt hidden"></span>
+              <span id="rank-last-winner" class="rank-last-winner hidden"></span>
+            </div>
+            <button id="btn-rank-refresh" class="bs-hdr-pill prob bs-refresh-btn" type="button" aria-label="랭킹 갱신">
+              <svg class="bs-refresh-svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path d="M20 12a8 8 0 1 1-2.35-5.65L20 8.7" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M20 4.2v4.6h-4.6" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>갱신</span>
+            </button>
           </div>
-          <button id="btn-rank-refresh" class="bs-hdr-pill prob bs-refresh-btn" type="button" aria-label="랭킹 갱신">
-            <svg class="bs-refresh-svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-              <path d="M20 12a8 8 0 1 1-2.35-5.65L20 8.7" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M20 4.2v4.6h-4.6" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span>갱신</span>
-          </button>
-        </div>
 
-        <!-- 3-Mode Ranking Switcher: 경쟁전 트로피 / 일반모드 주간 / 오늘의 날씨 일간 (순위 열람 전용) -->
-        <div class="rank-mode-tabs three-tabs" role="tablist" aria-label="랭킹 모드 선택">
-          <button id="btn-rank-mode-comp" class="rank-mode-tab comp active" type="button" role="tab" aria-selected="true">경쟁전 <span class="rmt-sub">트로피 순위</span></button>
-          <button id="btn-rank-mode-normal" class="rank-mode-tab" type="button" role="tab" aria-selected="false">일반모드 <span class="rmt-sub">주간 초기화</span></button>
-          <button id="btn-rank-mode-today" class="rank-mode-tab today" type="button" role="tab" aria-selected="false">오늘의 날씨 <span class="rmt-sub">매일 초기화</span></button>
-        </div>
-
-        <!-- Prize / Daily Reset Strip (Visible on 일반모드 & 오늘의 날씨 tabs!) -->
-        <div class="rank-prize-banner compact-strip hidden">
-          <div class="rank-prize-left">
-            <img id="rank-prize-crown" src="assets/icons/ico_crown.svg?v=20261121hd156" alt="" class="rank-prize-crown ui-ico ui-ico-md" />
-            <span id="rank-prize-inline-text" class="rank-prize-inline"><span id="rank-week-label">주간</span> 1위 <strong>5,000<img src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="ui-ico ui-ico-xs" /></strong> · 2위 <strong>3,000</strong> · 3위 <strong>1,000</strong></span>
-            <span class="rank-timer-chip"><strong id="rank-week-countdown">0일 00:00:00</strong></span>
-          </div>
-          <div id="rank-guest-banner-sub" class="rank-guest-inline hidden">
-            <span class="rank-guest-tag">게스트 미등록</span>
-            <button id="btn-rank-link-account-sub" class="cr-gold-btn rank-link-btn" type="button">Google 연동</button>
+          <!-- 3-Mode Ranking Switcher: 경쟁전 트로피 / 일반모드 주간 / 오늘의 날씨 일간 (순위 열람 전용) -->
+          <div class="rank-mode-tabs three-tabs" role="tablist" aria-label="랭킹 모드 선택">
+            <button id="btn-rank-mode-comp" class="rank-mode-tab comp active" type="button" role="tab" aria-selected="true">경쟁전 <span class="rmt-sub">트로피 순위</span></button>
+            <button id="btn-rank-mode-normal" class="rank-mode-tab" type="button" role="tab" aria-selected="false">일반모드 <span class="rmt-sub">주간 초기화</span></button>
+            <button id="btn-rank-mode-today" class="rank-mode-tab today" type="button" role="tab" aria-selected="false">오늘의 날씨 <span class="rmt-sub">매일 초기화</span></button>
           </div>
         </div>
 
-        <div class="rank-my-card comp-rank-my-card">
-          <div class="rank-my-top">
-            <img id="rank-my-tier-img" src="assets/tiers/tier_bronze.png?v=20261121hd156" alt="내 티어" class="rank-my-tier-img" />
-            <img id="rank-my-avatar" src="assets/chars/port_yellow.png?v=20261121hd192" alt="내 캐릭터" class="rank-my-img" />
-            <div class="rank-my-meta">
-              <div class="rank-my-title">
-                <span id="rank-my-title-label">내 트로피 순위</span>
-                <strong id="rank-my-pos">-위</strong>
-                <span id="rank-my-tier-pill" class="comp-tier-badge">브론즈</span>
+        <div id="rank-scroll-body" class="rank-scroll-body">
+          <!-- Prize / Daily Reset Strip (Visible on 일반모드 & 오늘의 날씨 tabs!) -->
+          <div class="rank-prize-banner compact-strip hidden">
+            <div class="rank-prize-left">
+              <img id="rank-prize-crown" src="assets/icons/ico_crown.svg?v=20261121hd156" alt="" class="rank-prize-crown ui-ico ui-ico-md" />
+              <span id="rank-prize-inline-text" class="rank-prize-inline"><span id="rank-week-label">주간</span> 1위 <strong>5,000<img src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="ui-ico ui-ico-xs" /></strong> · 2위 <strong>3,000</strong> · 3위 <strong>1,000</strong></span>
+              <span class="rank-timer-chip"><strong id="rank-week-countdown">0일 00:00:00</strong></span>
+            </div>
+            <div id="rank-guest-banner-sub" class="rank-guest-inline hidden">
+              <span class="rank-guest-tag">게스트 미등록</span>
+              <button id="btn-rank-link-account-sub" class="cr-gold-btn rank-link-btn" type="button">Google 연동</button>
+            </div>
+          </div>
+
+          <div class="rank-my-card comp-rank-my-card">
+            <div class="rank-my-top">
+              <img id="rank-my-tier-img" src="assets/tiers/tier_bronze.png?v=20261121hd156" alt="내 티어" class="rank-my-tier-img" />
+              <img id="rank-my-avatar" src="assets/chars/port_yellow.png?v=20261121hd192" alt="내 캐릭터" class="rank-my-img" />
+              <div class="rank-my-meta">
+                <div class="rank-my-title">
+                  <span id="rank-my-title-label">내 트로피 순위</span>
+                  <strong id="rank-my-pos">-위</strong>
+                  <span id="rank-my-tier-pill" class="comp-tier-badge">브론즈</span>
+                </div>
+                <div class="rank-my-sub" id="rank-my-score-line">0 트로피 · 0승 / 0전 · 경쟁 최고 0점</div>
               </div>
-              <div class="rank-my-sub" id="rank-my-score-line">0 트로피 · 0승 / 0전 · 경쟁 최고 0점</div>
+              <div id="rank-guest-banner" class="rank-guest-inline hidden">
+                <button id="btn-rank-link-account" class="cr-gold-btn rank-link-btn" type="button">Google 연동</button>
+              </div>
             </div>
-            <div id="rank-guest-banner" class="rank-guest-inline hidden">
-              <button id="btn-rank-link-account" class="cr-gold-btn rank-link-btn" type="button">Google 연동</button>
+            <div class="rank-stats-grid">
+              <div class="rank-stat-pill"><span id="rank-stat-lbl-1">현재 티어</span><strong id="rank-stat-tier">브론즈</strong></div>
+              <div class="rank-stat-pill"><span id="rank-stat-lbl-2">보유 트로피</span><strong id="rank-stat-trophies"><img src="assets/icons/ico_trophy.png?v=20261121hd168" alt="" class="ui-ico ui-ico-sm comp-trophy-ico" /> 0</strong></div>
+              <div class="rank-stat-pill"><span id="rank-stat-lbl-3">1위 우승</span><strong id="rank-stat-wins">0승</strong></div>
+              <div class="rank-stat-pill"><span id="rank-stat-lbl-4">경쟁 최고점</span><strong id="rank-stat-compbest">0점</strong></div>
             </div>
           </div>
-          <div class="rank-stats-grid">
-            <div class="rank-stat-pill"><span id="rank-stat-lbl-1">현재 티어</span><strong id="rank-stat-tier">브론즈</strong></div>
-            <div class="rank-stat-pill"><span id="rank-stat-lbl-2">보유 트로피</span><strong id="rank-stat-trophies"><img src="assets/icons/ico_trophy.png?v=20261121hd168" alt="" class="ui-ico ui-ico-sm comp-trophy-ico" /> 0</strong></div>
-            <div class="rank-stat-pill"><span id="rank-stat-lbl-3">1위 우승</span><strong id="rank-stat-wins">0승</strong></div>
-            <div class="rank-stat-pill"><span id="rank-stat-lbl-4">경쟁 최고점</span><strong id="rank-stat-compbest">0점</strong></div>
-          </div>
-        </div>
 
-        <div id="rank-podium-stage" class="rank-podium-stage hidden"></div>
-        <div id="rank-board-list" class="rank-board-list"></div>
+          <div id="rank-podium-stage" class="rank-podium-stage hidden"></div>
+          <div id="rank-board-list" class="rank-board-list"></div>
+        </div>
       </section>
 
       <!-- 6. DEDICATED COMPETITIVE LOBBY TAB (카트라이더 러시플러스 스타일 x 브롤스타즈 디자인) -->
@@ -2781,15 +2787,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd223"></script>
-  <script src="js/game.js?v=20261121hd230"></script>
+  <script src="js/game.js?v=20261121hd231"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd230') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd230');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd231') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd231');
         } catch {}
         swReloading = true;
         location.reload();

@@ -821,6 +821,8 @@
     btnRotateLock: document.getElementById('btn-rotate-lock'),
     appScrollShell: document.getElementById('app-scroll-shell'),
     tabContainer: document.getElementById('tab-container'),
+    bsqScrollBody: document.getElementById('bsq-scroll-body'),
+    rankScrollBody: document.getElementById('rank-scroll-body'),
     bottomNav: document.getElementById('bottom-nav'),
 
     introOverlay: document.getElementById('intro-overlay'),
@@ -8678,6 +8680,8 @@
       el.btnRankModeToday.classList.toggle('active', isToday);
       el.btnRankModeToday.setAttribute('aria-selected', String(isToday));
     }
+    if (el.rankScrollBody) el.rankScrollBody.scrollTop = 0;
+    setDynamicDockCollapsed(false);
     renderRankingTab();
   }
 
@@ -15359,6 +15363,9 @@
       appShell.classList.toggle('is-home-bg', tab === 'home');
       appShell.classList.toggle('is-comp-lobby', tab === 'comp');
       appShell.classList.toggle('is-shop-tab', tab === 'shop');
+      appShell.classList.toggle('is-chars-tab', tab === 'chars');
+      appShell.classList.toggle('is-missions-tab', tab === 'missions');
+      appShell.classList.toggle('is-rank-tab', tab === 'rank');
     }
     document.querySelectorAll('.nav-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.tab === tab);
@@ -15372,6 +15379,12 @@
     }
     if (tab === 'shop' && el.shopItemsList) {
       el.shopItemsList.scrollTop = 0;
+    }
+    if (tab === 'missions' && el.bsqScrollBody) {
+      el.bsqScrollBody.scrollTop = 0;
+    }
+    if (tab === 'rank' && el.rankScrollBody) {
+      el.rankScrollBody.scrollTop = 0;
     }
     setDynamicDockCollapsed(false);
     if (tab !== 'rank') stopRankPodiumFx();
@@ -19580,7 +19593,9 @@
     }, 1000);
     setInterval(() => {
       if (currentTab === 'rank' && (!run || !run.active)) {
-        renderRankingTab();
+        if (el.rankScrollBody) el.rankScrollBody.scrollTop = 0;
+    setDynamicDockCollapsed(false);
+    renderRankingTab();
       }
     }, 5000);
     setInterval(() => {
@@ -19848,6 +19863,8 @@
         SFX.click();
         currentQuestSubtab = btn.dataset.qtab;
         renderBrawlQuests();
+        if (el.bsqScrollBody) el.bsqScrollBody.scrollTop = 0;
+        setDynamicDockCollapsed(false);
       });
     });
 
