@@ -15478,18 +15478,34 @@
     });
 
     const exitKeyframes = [
-      { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1, filter: 'blur(0px)', offset: 0 },
-      { transform: 'translate3d(0, -10px, 0) scale(0.94, 0.88)', opacity: 0.78, filter: 'blur(0.4px)', offset: 0.42 },
-      { transform: 'translate3d(0, -32px, 0) scale(0.80, 0.68)', opacity: 0, filter: 'blur(1.8px)', offset: 1 }
+      { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1, filter: 'blur(0px)' },
+      { transform: 'translate3d(0, -34px, 0) scale(0.80, 0.68)', opacity: 0, filter: 'blur(2px)' }
     ];
     const enterKeyframes = [
-      { transform: 'translate3d(0, -30px, 0) scale(0.82, 0.70)', opacity: 0, filter: 'blur(1.8px)', offset: 0 },
-      { transform: 'translate3d(0, 2.5px, 0) scale(1.016, 1.02)', opacity: 1, filter: 'blur(0px)', offset: 0.58 },
-      { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1, filter: 'blur(0px)', offset: 1 }
+      {
+        transform: 'translate3d(0, -32px, 0) scale(0.82, 0.70)',
+        opacity: 0,
+        filter: 'blur(2px)',
+        offset: 0,
+        easing: 'cubic-bezier(0.26, 0.08, 0.20, 1)'
+      },
+      {
+        transform: 'translate3d(0, 3px, 0) scale(1.016, 1.02)',
+        opacity: 1,
+        filter: 'blur(0px)',
+        offset: 0.66,
+        easing: 'cubic-bezier(0.34, 0, 0.36, 1)'
+      },
+      {
+        transform: 'translate3d(0, 0, 0) scale(1, 1)',
+        opacity: 1,
+        filter: 'blur(0px)',
+        offset: 1
+      }
     ];
 
     if (snap.hdrVisible && newHdrVisible) {
-      // CASE 1: Header stays visible (Home <-> Shop <-> Chars) — FLIP glide currencies + Dynamic Island pop/tuck others!
+      // CASE 1: Header stays visible (Home <-> Shop <-> Chars) — Unhurried Apple FLIP glide + Dynamic Island pop/tuck!
       let enterIdx = 0;
       let exitIdx = 0;
       Object.keys(slots).forEach((key) => {
@@ -15499,7 +15515,7 @@
         const node = before.node;
 
         if (before.visible && after.visible && before.rect && after.rect) {
-          // Shared Element (e.g. .header-currencies): Smooth Apple Dynamic Island FLIP glide & elastic scale!
+          // Shared Element (.header-currencies): Balanced S-curve Apple Dynamic Island glide (860ms, per-keyframe easing!)
           const dx = (before.rect.left + before.rect.width * 0.5) - (after.rect.left + after.rect.width * 0.5);
           const dy = (before.rect.top + before.rect.height * 0.5) - (after.rect.top + after.rect.height * 0.5);
           const sx = Math.max(0.62, Math.min(1.55, before.rect.width / Math.max(1, after.rect.width)));
@@ -15507,17 +15523,27 @@
           if (Math.abs(dx) > 1.5 || Math.abs(dy) > 1.5 || Math.abs(sx - 1) > 0.02 || Math.abs(sy - 1) > 0.02) {
             node.style.transformOrigin = 'center center';
             node.style.willChange = 'transform';
-            const overX = -dx * 0.032;
-            const overY = -dy * 0.032;
-            const overSx = 1 + (1 - sx) * 0.04;
-            const overSy = 1 + (1 - sy) * 0.04;
+            const overX = -dx * 0.026;
+            const overY = -dy * 0.026;
+            const overSx = 1 + (1 - sx) * 0.035;
+            const overSy = 1 + (1 - sy) * 0.035;
             const anim = node.animate([
-              { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`, offset: 0 },
-              { transform: `translate3d(${overX.toFixed(1)}px, ${overY.toFixed(1)}px, 0) scale(${overSx.toFixed(3)}, ${overSy.toFixed(3)})`, offset: 0.62 },
-              { transform: 'translate3d(0, 0, 0) scale(1, 1)', offset: 1 }
+              {
+                transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
+                offset: 0,
+                easing: 'cubic-bezier(0.28, 0.08, 0.22, 1)'
+              },
+              {
+                transform: `translate3d(${overX.toFixed(1)}px, ${overY.toFixed(1)}px, 0) scale(${overSx.toFixed(3)}, ${overSy.toFixed(3)})`,
+                offset: 0.72,
+                easing: 'cubic-bezier(0.32, 0, 0.36, 1)'
+              },
+              {
+                transform: 'translate3d(0, 0, 0) scale(1, 1)',
+                offset: 1
+              }
             ], {
-              duration: 680,
-              easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+              duration: 860,
               fill: 'none'
             });
             trackDynAnim(anim, () => {
@@ -15526,7 +15552,7 @@
             });
           }
         } else if (before.visible && !after.visible && before.rect) {
-          // Exiting item (Profile, Settings, or Shop Bar): Pin in place & retract upward into top bezel!
+          // Exiting item (Profile, Settings, or Shop Bar): Pin in place & retract upward smoothly into top bezel!
           node.classList.add('dyn-exit-item');
           node.style.left = `${(before.rect.left - newHdrRect.left).toFixed(1)}px`;
           node.style.top = `${(before.rect.top - newHdrRect.top).toFixed(1)}px`;
@@ -15535,9 +15561,9 @@
           node.style.transformOrigin = 'center top';
           node.style.willChange = 'transform, opacity, filter';
           const anim = node.animate(exitKeyframes, {
-            duration: 450,
-            delay: exitIdx * 42,
-            easing: 'cubic-bezier(0.32, 0.08, 0.24, 1)',
+            duration: 520,
+            delay: exitIdx * 50,
+            easing: 'cubic-bezier(0.36, 0.06, 0.26, 1)',
             fill: 'forwards'
           });
           exitIdx += 1;
@@ -15546,13 +15572,12 @@
             try { anim.cancel(); } catch {}
           });
         } else if (!before.visible && after.visible) {
-          // Entering item (Shop Bar, or Profile/Settings returning to Home): Spring out downward from top bezel!
+          // Entering item (Shop Bar, or Profile/Settings returning to Home): Spring out smoothly from top bezel!
           node.style.transformOrigin = 'center top';
           node.style.willChange = 'transform, opacity, filter';
           const anim = node.animate(enterKeyframes, {
-            duration: 640,
-            delay: enterIdx * 48,
-            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            duration: 720,
+            delay: enterIdx * 55,
             fill: 'backwards'
           });
           enterIdx += 1;
@@ -15597,9 +15622,9 @@
           node.style.transformOrigin = 'center top';
           node.style.willChange = 'transform, opacity, filter';
           const anim = node.animate(exitKeyframes, {
-            duration: 470,
-            delay: idx * 45,
-            easing: 'cubic-bezier(0.32, 0.08, 0.24, 1)',
+            duration: 540,
+            delay: idx * 52,
+            easing: 'cubic-bezier(0.36, 0.06, 0.26, 1)',
             fill: 'forwards'
           });
           childAnims.push(anim);
@@ -15616,15 +15641,32 @@
         node.style.transformOrigin = 'center top';
         node.style.willChange = 'transform, opacity, filter';
         const anim = node.animate(enterKeyframes, {
-          duration: 640,
-          delay: idx * 50,
-          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          duration: 720,
+          delay: idx * 55,
           fill: 'backwards'
         });
         trackDynAnim(anim, () => {
           node.style.transformOrigin = '';
           node.style.willChange = '';
         });
+      });
+    }
+
+    // Dynamic Island spring emerge on Missions / Ranking fixed top toolbars too!
+    const incomingSubHeader = snap.nextTab === 'missions'
+      ? document.querySelector('#view-missions .bsq-toolbar')
+      : (snap.nextTab === 'rank' ? document.querySelector('#view-rank .rank-fixed-top') : null);
+    if (incomingSubHeader) {
+      incomingSubHeader.style.transformOrigin = 'center top';
+      incomingSubHeader.style.willChange = 'transform, opacity, filter';
+      const subAnim = incomingSubHeader.animate(enterKeyframes, {
+        duration: 680,
+        delay: 40,
+        fill: 'backwards'
+      });
+      trackDynAnim(subAnim, () => {
+        incomingSubHeader.style.transformOrigin = '';
+        incomingSubHeader.style.willChange = '';
       });
     }
 
@@ -15637,8 +15679,8 @@
           { transform: `translate3d(0, ${deltaY.toFixed(1)}px, 0)` },
           { transform: 'translate3d(0, 0, 0)' }
         ], {
-          duration: 600,
-          easing: 'cubic-bezier(0.18, 1, 0.3, 1)',
+          duration: 700,
+          easing: 'cubic-bezier(0.24, 0.08, 0.20, 1)',
           fill: 'none'
         });
         trackDynAnim(tabAnim, () => {

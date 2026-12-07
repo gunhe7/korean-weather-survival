@@ -15790,7 +15790,7 @@ input:focus-visible {
   border-left: 5px solid #ffd842 !important;
   background: linear-gradient(180deg, #1f4ea8 0%, #102a66 100%) !important;
   box-shadow: 0 4.5px 0 #071022, 0 10px 24px rgba(3, 10, 26, 0.56) !important;
-  transform: translateX(-50%) skewX(-6deg) !important;
+  transform: translateX(-50%) skewX(-6deg);
   text-shadow: 0 1.6px 0 #071022;
 }
 
@@ -40057,9 +40057,9 @@ body.is-pc-client .ctrl-key-badge {
   border: 2.8px solid #070e24 !important;
   background: transparent !important;
   box-shadow: 0 4.5px 0 #070e24, 0 8px 16px rgba(6, 4, 24, 0.45) !important;
-  transform: skewX(-5deg) !important;
+  transform: skewX(-5deg);
   overflow: visible !important;
-  transition: transform 0.13s ease, filter 0.13s ease, box-shadow 0.13s ease !important;
+  transition: transform 0.30s cubic-bezier(0.24, 1.06, 0.32, 1), filter 0.26s ease, box-shadow 0.30s ease !important;
 }
 
 .bsq-board .bsq-card::before,
@@ -42830,6 +42830,241 @@ button.hidden {
       #000000 16px,
       #000000 100%
     );
+  }
+}
+
+/* ==========================================================================
+   APP-WIDE APPLE FLUID SPRING MOTION SYSTEM (v20261121hd235)
+   Unifies tab transitions, modals/sheets, bottom Dynamic Dock, cards, toasts,
+   and progress bars to Apple iOS Dynamic Island fluid spring pacing.
+   (Keeps in-game runner controls instant for zero-latency gameplay!)
+   ========================================================================== */
+
+:root {
+  --apple-spring: cubic-bezier(0.24, 1.06, 0.32, 1);
+  --apple-fluid: cubic-bezier(0.26, 0.08, 0.22, 1);
+  --apple-tuck: cubic-bezier(0.36, 0.06, 0.26, 1);
+}
+
+/* 1. Tab Screen Fluid Entrance */
+@keyframes appleTabFluidIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.tab-view.active {
+  animation: appleTabFluidIn 0.56s var(--apple-fluid) !important;
+}
+
+/* 2. Apple Dynamic Island Floating Bottom Navigation Dock */
+#bottom-nav.pixel-nav-bar {
+  transition:
+    transform 0.62s var(--apple-spring),
+    opacity 0.44s var(--apple-fluid),
+    filter 0.44s var(--apple-fluid) !important;
+}
+
+#bottom-nav.pixel-nav-bar.dock-collapsed {
+  transform: translateX(-50%) translateY(calc(100% + 28px)) scale(0.84) !important;
+  opacity: 0 !important;
+  filter: blur(1.5px);
+}
+
+#bottom-nav.pixel-nav-bar .nav-btn,
+#bottom-nav.pixel-nav-bar .nav-spr-stack {
+  transition: transform 0.44s var(--apple-spring), filter 0.34s var(--apple-fluid) !important;
+}
+
+/* 3. Modals, Sheets & Fullscreen Overlays — Apple Spring Pop & Glass Backdrop */
+@keyframes appleBackdropIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes appleModalFluidPop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.91);
+    filter: blur(2px);
+  }
+  66% {
+    opacity: 1;
+    transform: translate3d(0, -2.5px, 0) scale(1.012);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+.modal-overlay:not(.hidden),
+.login-overlay:not(.hidden) {
+  animation: appleBackdropIn 0.42s var(--apple-fluid);
+}
+
+.cr-modal,
+.krr-att-modal,
+.bs-exchange-modal,
+.brawl-detail-modal,
+.vault-modal,
+.login-card,
+.sp-v3-shell,
+.sr-bs-shell,
+.bs-char-detail-shell {
+  animation: appleModalFluidPop 0.60s var(--apple-fluid) !important;
+}
+
+/* 4. Global Toast Pill — Dynamic Island Drop-In */
+@keyframes appleToastFluidIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-22px) scale(0.86) skewX(-6deg);
+    filter: blur(1.5px);
+  }
+  65% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(2px) scale(1.02) skewX(-6deg);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1) skewX(-6deg);
+    filter: blur(0px);
+  }
+}
+
+.global-toast:not(.hidden) {
+  animation: appleToastFluidIn 0.56s var(--apple-fluid) backwards !important;
+}
+
+/* 5. Smooth Cascading Card Entrances (Shop, Characters, Quests, Ranking) */
+@keyframes appleCardRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes appleSkewCardRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.96) skewX(-5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) skewX(-5deg);
+  }
+}
+
+#shop-items-list > .bs-gacha-screen,
+#shop-items-list > .bs-shop-section,
+#shop-items-list .bs-offer-card,
+#char-list > .bs-rcard,
+#rank-board-list > .rank-row {
+  animation: appleCardRise 0.54s var(--apple-fluid) backwards;
+}
+
+#bs-quest-grid > .bsq-card {
+  animation: appleSkewCardRise 0.54s var(--apple-fluid) backwards;
+}
+
+#shop-items-list .bs-offer-card:nth-child(2),
+#char-list > .bs-rcard:nth-child(2),
+#bs-quest-grid > .bsq-card:nth-child(2),
+#rank-board-list > .rank-row:nth-child(2) { animation-delay: 0.04s; }
+
+#shop-items-list .bs-offer-card:nth-child(3),
+#char-list > .bs-rcard:nth-child(3),
+#bs-quest-grid > .bsq-card:nth-child(3),
+#rank-board-list > .rank-row:nth-child(3) { animation-delay: 0.08s; }
+
+#shop-items-list .bs-offer-card:nth-child(4),
+#char-list > .bs-rcard:nth-child(4),
+#bs-quest-grid > .bsq-card:nth-child(4),
+#rank-board-list > .rank-row:nth-child(4) { animation-delay: 0.12s; }
+
+#shop-items-list .bs-offer-card:nth-child(5),
+#char-list > .bs-rcard:nth-child(5),
+#bs-quest-grid > .bsq-card:nth-child(5),
+#rank-board-list > .rank-row:nth-child(5) { animation-delay: 0.16s; }
+
+#shop-items-list .bs-offer-card:nth-child(n+6),
+#char-list > .bs-rcard:nth-child(n+6),
+#bs-quest-grid > .bsq-card:nth-child(n+6),
+#rank-board-list > .rank-row:nth-child(n+6) { animation-delay: 0.20s; }
+
+/* 6. Plush Apple Spring Tactile Response on UI Buttons, Tabs & Progress Bars */
+#app-header .bs-shop-tab,
+#app-header #btn-shop-prob.bs-prob-btn,
+#app-header .res-pill,
+.bsq-view .bs-qtab,
+.rank-mode-tab,
+.prof-tab-btn,
+.bs-ftab-btn,
+.comp-mode-pill,
+.bs-buy-btn,
+.bs-set-toggle,
+.bs-set-action-btn,
+.bs-play-btn,
+.bs-brawler-btn,
+.bs-right-dock-btn,
+.bs-side-arrow,
+.bs-prof-avatar-box,
+.bs-prof-name-strip,
+.bs-prof-score-btn {
+  transition:
+    transform 0.30s var(--apple-spring),
+    filter 0.26s var(--apple-fluid),
+    box-shadow 0.30s var(--apple-fluid),
+    background 0.30s var(--apple-fluid) !important;
+}
+
+.bs-prof-trophy-fill,
+.bsq-prog-fill,
+.bs-rcard-bar > i,
+.sr-bs-rail-fill,
+.sp-v3-xp-fill {
+  transition: width 0.72s var(--apple-fluid) !important;
+}
+
+/* 7. Accessibility: Respect OS Reduced Motion Preference */
+@media (prefers-reduced-motion: reduce) {
+  .tab-view.active,
+  .modal-overlay:not(.hidden),
+  .login-overlay:not(.hidden),
+  .cr-modal,
+  .krr-att-modal,
+  .bs-exchange-modal,
+  .brawl-detail-modal,
+  .vault-modal,
+  .login-card,
+  .sp-v3-shell,
+  .sr-bs-shell,
+  .bs-char-detail-shell,
+  .global-toast:not(.hidden),
+  #shop-items-list > .bs-gacha-screen,
+  #shop-items-list > .bs-shop-section,
+  #shop-items-list .bs-offer-card,
+  #char-list > .bs-rcard,
+  #bs-quest-grid > .bsq-card,
+  #rank-board-list > .rank-row {
+    animation: none !important;
   }
 }
 
