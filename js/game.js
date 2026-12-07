@@ -7036,7 +7036,7 @@
     try {
       SFX.introJingle();
       SFX.startBgm();
-      SFX.setBgmMode('menu');
+      SFX.setBgmMode(getLobbyBgmMode());
     } catch {}
     el.introOverlay.classList.add('leaving');
     try { tryAutoLockLandscape(true); } catch {}
@@ -7876,6 +7876,11 @@
     if (Renderer && Renderer.preloadSeason) Renderer.preloadSeason(safeNext);
   }
 
+  function getLobbyBgmMode(tabOverride = null) {
+    const tab = tabOverride || currentTab;
+    return (tab === 'comp' || (tab === 'home' && selectedGameMode === 'competitive')) ? 'comp' : 'menu';
+  }
+
   function selectHomeGameMode(mode, opts = {}) {
     const valid = (mode === 'competitive' || mode === 'today_weather') ? mode : 'normal';
     const changed = selectedGameMode !== valid;
@@ -7907,6 +7912,12 @@
     updateCompLobbyMatchStateUI();
     renderCompModeAndDuoUI();
     renderCompDuoChatUI();
+    if ((!run || !run.active) && (!el.introOverlay || el.introOverlay.classList.contains('hidden'))) {
+      try {
+        SFX.startBgm();
+        SFX.setBgmMode(getLobbyBgmMode());
+      } catch {}
+    }
   }
 
   function openHomeCompetitiveMode(opts = {}) {
@@ -13330,7 +13341,7 @@
     el.runCanvasWrap.classList.remove('fever-active');
     SFX.setWeatherAmbient('clear');
     SFX.setAmbientPaused(false);
-    SFX.setBgmMode('menu');
+    SFX.setBgmMode(getLobbyBgmMode());
 
     settleCompetitiveMatch(lockedScore, lockedGold, { leftEarly: false, fromSpectateLeave: Boolean(manualLeave) });
   }
@@ -13499,7 +13510,7 @@
     el.runCanvasWrap.classList.remove('fever-active');
     SFX.setWeatherAmbient('clear');
     SFX.setAmbientPaused(false);
-    SFX.setBgmMode('menu');
+    SFX.setBgmMode(getLobbyBgmMode());
 
     ensureTodayMissions();
     commitRunMissionProgress();
@@ -16716,7 +16727,7 @@
     if (!run || !run.active) {
       try {
         SFX.startBgm();
-        SFX.setBgmMode(tab === 'comp' ? 'comp' : 'menu');
+        SFX.setBgmMode(getLobbyBgmMode(tab));
       } catch {}
     }
   }
@@ -19462,7 +19473,7 @@
     el.runCanvasWrap.classList.remove('fever-active');
     SFX.setWeatherAmbient('clear');
     SFX.setAmbientPaused(false);
-    SFX.setBgmMode('menu');
+    SFX.setBgmMode(getLobbyBgmMode());
     SFX.fail();
     triggerCameraShake(8, 0.3);
   }
@@ -19993,7 +20004,7 @@
     el.runCanvasWrap.classList.remove('fever-active');
     SFX.setWeatherAmbient('clear');
     SFX.setAmbientPaused(false);
-    SFX.setBgmMode('menu');
+    SFX.setBgmMode(getLobbyBgmMode());
 
     ensureTodayMissions();
     commitRunMissionProgress();
@@ -20088,7 +20099,7 @@
     cancelLobbyLaunchTransition();
     SFX.setWeatherAmbient('clear');
     SFX.setAmbientPaused(false);
-    SFX.setBgmMode('menu');
+    SFX.setBgmMode(getLobbyBgmMode());
     if (run && run.isTutorial) {
       if (!save.tutorialDone) {
         save.tutorialDone = true;
@@ -22219,7 +22230,7 @@
       window.removeEventListener('pointerdown', unlockBgmOnGesture);
       try {
         SFX.startBgm();
-        if (!run || !run.active) SFX.setBgmMode(currentTab === 'comp' ? 'comp' : 'menu');
+        if (!run || !run.active) SFX.setBgmMode(getLobbyBgmMode());
       } catch {}
     }
     let firstGestureLandscapeTried = false;
@@ -22469,7 +22480,7 @@
       if (el.introOverlay && el.introOverlay.classList.contains('hidden') && (!run || !run.active)) {
         try {
           SFX.startBgm();
-          SFX.setBgmMode(currentTab === 'comp' ? 'comp' : 'menu');
+          SFX.setBgmMode(getLobbyBgmMode());
         } catch {}
       }
     });

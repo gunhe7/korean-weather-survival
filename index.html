@@ -3023,15 +3023,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd246"></script>
-  <script src="js/game.js?v=20261121hd246"></script>
+  <script src="js/game.js?v=20261121hd247"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd246') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd246');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd247') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd247');
         } catch {}
         swReloading = true;
         location.reload();
