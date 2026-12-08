@@ -44847,6 +44847,35 @@ button.hidden {
   text-shadow: var(--bs-outline-sm);
 }
 
+.home-partner-leave-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 999px;
+  border: 2px solid #071022;
+  background: linear-gradient(180deg, #ff566a 0%, #cf1b32 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 0 #071022, inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.2s var(--apple-spring), filter 0.16s ease;
+}
+
+.home-partner-leave-x:active {
+  transform: translateY(1.5px) scale(0.92);
+}
+
+@media (max-height: 480px) {
+  .home-partner-leave-x {
+    width: 18px;
+    height: 18px;
+    border-width: 1.8px;
+  }
+}
+
 /* Keep speech bubbles crisp & unclipped above both runners on Home */
 #view-home #home-me-chat-bubble,
 #view-home #home-partner-chat-bubble {

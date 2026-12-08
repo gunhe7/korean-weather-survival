@@ -1058,12 +1058,9 @@
     homeCompProgFill: document.getElementById('home-comp-prog-fill'),
     homeCompProgVal: document.getElementById('home-comp-prog-val'),
     homeCompRemainTxt: document.getElementById('home-comp-remain-txt'),
-    homeCompDuoRow: document.getElementById('home-comp-duo-row'),
-    homeCompDuoName: document.getElementById('home-comp-duo-name'),
-    btnHomeCompDuoInvite: document.getElementById('btn-home-comp-duo-invite'),
     btnHomeCompChatBubble: document.getElementById('btn-home-comp-chat-bubble'),
     homeCompChatBubbleBadge: document.getElementById('home-comp-chat-bubble-badge'),
-    btnHomeCompDuoLeave: document.getElementById('btn-home-comp-duo-leave'),
+    btnHomePartnerLeave: document.getElementById('btn-home-partner-leave'),
     homeWeatherPanel: document.getElementById('home-weather-panel'),
     btnHomeWmDetail: document.getElementById('btn-home-wm-detail'),
     homeWmTemp: document.getElementById('home-wm-temp'),
@@ -10824,26 +10821,9 @@
       const shouldAnim = homeCompLiquidToggle.initialized && Math.abs(homeCompLiquidToggle.targetPos - targetVal) > 0.01;
       syncHomeCompModeThumb(selectedCompMode, shouldAnim);
     }
-    if (el.homeCompDuoRow) {
-      el.homeCompDuoRow.classList.toggle('hidden', !is2v2);
-    }
-    if (el.homeCompDuoName) {
-      if (compDuoState.status === 'ready' && compDuoState.partnerNick) {
-        el.homeCompDuoName.textContent = compDuoState.partnerPlayReady
-          ? `${compDuoState.partnerNick} · 준비 완료`
-          : `${compDuoState.partnerNick} 합류`;
-      } else if (compDuoState.status === 'inviting' && compDuoState.partnerNick) {
-        el.homeCompDuoName.textContent = `${compDuoState.partnerNick} 초대 중`;
-      } else {
-        el.homeCompDuoName.textContent = '솔로 매칭 또는 친구 초대';
-      }
-    }
-    if (el.btnHomeCompDuoInvite) {
-      el.btnHomeCompDuoInvite.classList.toggle('hidden', inParty);
-    }
-    if (el.btnHomeCompDuoLeave) {
-      el.btnHomeCompDuoLeave.classList.toggle('hidden', !inParty);
-      el.btnHomeCompDuoLeave.textContent = compDuoState.status === 'inviting' ? '취소' : '나가기';
+    if (el.btnHomePartnerLeave) {
+      el.btnHomePartnerLeave.setAttribute('aria-label', compDuoState.status === 'inviting' ? '초대 취소' : '파티 나가기');
+      el.btnHomePartnerLeave.title = compDuoState.status === 'inviting' ? '초대 취소' : '파티 나가기';
     }
     if (selectedGameMode === 'competitive' && el.homeModeBtnSub) {
       el.homeModeBtnSub.textContent = is2v2 ? '2대2 팀전' : '1대1 개인전';
@@ -21392,11 +21372,6 @@
         openCompRewardsModal();
       });
     }
-    if (el.btnHomeCompDuoInvite) {
-      el.btnHomeCompDuoInvite.addEventListener('click', () => {
-        openCompDuoInviteModal();
-      });
-    }
     if (el.btnHomeStageInvite) {
       el.btnHomeStageInvite.addEventListener('click', () => {
         openCompDuoInviteModal();
@@ -21417,8 +21392,8 @@
         toggleCompDuoChat();
       });
     }
-    if (el.btnHomeCompDuoLeave) {
-      el.btnHomeCompDuoLeave.addEventListener('click', () => {
+    if (el.btnHomePartnerLeave) {
+      el.btnHomePartnerLeave.addEventListener('click', () => {
         leaveCompDuoParty(false);
       });
     }

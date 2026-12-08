@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/world/bg_sky_spring.jpg?v=20261121hd100" />
-  <link rel="stylesheet" href="style.css?v=20261121hd251" />
+  <link rel="stylesheet" href="style.css?v=20261121hd252" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -431,6 +431,9 @@
                         <span id="home-partner-tier-name">브론즈 5</span>
                       </span>
                       <span id="home-partner-status-pill" class="comp-partner-status-pill">2대2 팀원</span>
+                      <button id="btn-home-partner-leave" class="home-partner-leave-x" type="button" aria-label="파티 나가기" title="초대 취소 · 파티 나가기">
+                        <svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/></svg>
+                      </button>
                     </div>
                     <div id="home-partner-name" class="comp-partner-name">팀원</div>
                   </div>
@@ -516,18 +519,6 @@
                 <strong id="home-comp-prog-val" class="hcp-prog-val">0 / 300</strong>
               </div>
               <div id="home-comp-remain-txt" class="hcp-remain-txt">브론즈 4 승급까지 300 트로피 남음</div>
-            </div>
-
-            <!-- Compact 2v2 Party Controls (Shown only when 2v2 is active in Home Competitive mode) -->
-            <div id="home-comp-duo-row" class="hcp-duo-row hidden">
-              <div class="hcp-duo-info">
-                <span class="hcp-duo-tag">2대2</span>
-                <strong id="home-comp-duo-name" class="hcp-duo-name">친구 초대 가능</strong>
-              </div>
-              <div class="hcp-duo-btns">
-                <button id="btn-home-comp-duo-invite" class="hcp-duo-btn invite" type="button">친구 초대</button>
-                <button id="btn-home-comp-duo-leave" class="hcp-duo-btn leave hidden" type="button">나가기</button>
-              </div>
             </div>
           </aside>
 
@@ -3024,15 +3015,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd246"></script>
-  <script src="js/game.js?v=20261121hd251"></script>
+  <script src="js/game.js?v=20261121hd252"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd251') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd251');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd252') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd252');
         } catch {}
         swReloading = true;
         location.reload();
