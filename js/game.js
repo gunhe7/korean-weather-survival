@@ -11024,14 +11024,17 @@
 
   function updateCompOwQueueBarUI() {
     const q = compQueueState;
+    const appShell = document.getElementById('mobile-app');
     if (!q || q.cancelled) {
+      if (appShell) appShell.classList.remove('is-comp-queueing');
       if (el.compOwQueueBar) {
         el.compOwQueueBar.classList.add('hidden');
         el.compOwQueueBar.classList.remove('is-found');
       }
-      if (currentTab === 'comp') updateCompLobbyMatchStateUI();
+      if (currentTab === 'comp' || currentTab === 'home') updateCompLobbyMatchStateUI();
       return;
     }
+    if (appShell) appShell.classList.add('is-comp-queueing');
     const modeLbl = q.compMode === '2v2' ? '2대2' : '1대1';
     const totalSlots = q.totalSlots || (q.compMode === '2v2' ? 4 : 2);
     const curCnt = Math.min(totalSlots, (q.players || []).length || 1);
@@ -11060,7 +11063,7 @@
     if (el.btnOwQueueCancel) {
       el.btnOwQueueCancel.disabled = Boolean(q.launching);
     }
-    if (currentTab === 'comp') updateCompLobbyMatchStateUI();
+    if (currentTab === 'comp' || currentTab === 'home') updateCompLobbyMatchStateUI();
   }
 
   function openCompMatchOverlay() {

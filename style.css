@@ -45109,26 +45109,29 @@ button.hidden {
   }
 }
 
-/* 8. MATCHMAKING QUEUE BAR: CLEAR TOP HEADER BAR & CLEAN STRAIGHT SEAM (v20261121hd248) */
+/* 8. MATCHMAKING QUEUE BAR: CLEAN TOP-CENTER OVERLAY WITH ZERO OVERLAP (v20261121hd249) */
 #comp-ow-queue-bar.ow-queue-bar {
   position: absolute !important;
-  top: calc(var(--safe-top, 0px) + 64px) !important;
+  top: calc(var(--safe-top, 0px) + 8px) !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
   transition: opacity 0.34s var(--apple-fluid), transform 0.34s var(--apple-fluid);
 }
 
-/* On Competitive Home (landscape), sit neatly in the wide-open upper-left sky below Profile (zero header/panel/chat overlap!) */
-#mobile-app.is-home-bg.is-home-comp-mode #comp-ow-queue-bar.ow-queue-bar {
-  left: max(14px, var(--safe-left, 0px)) !important;
-  transform: none !important;
+/* Smoothly tuck Home top currencies away while the top-center matchmaking bar is shown so they never peek behind it! */
+#mobile-app.is-home-bg #app-header .header-currencies {
+  transition: opacity 0.34s var(--apple-fluid), transform 0.42s var(--apple-spring);
 }
 
-/* Legacy #view-comp hides #app-header, so top-center stays clear */
-#mobile-app.is-comp-lobby #comp-ow-queue-bar.ow-queue-bar {
-  top: max(6px, var(--safe-top, 0px)) !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
+#mobile-app.is-home-bg.is-comp-queueing #app-header .header-currencies {
+  opacity: 0 !important;
+  transform: translate3d(0, -18px, 0) scale(0.92) !important;
+  pointer-events: none !important;
+}
+
+/* When browsing other tabs (Shop/Chars/Missions/Rank) while queueing, sit centered right under their toolbar */
+#mobile-app:not(.is-home-bg):not(.is-comp-lobby) #comp-ow-queue-bar.ow-queue-bar {
+  top: calc(var(--safe-top, 0px) + 56px) !important;
 }
 
 #mobile-app.is-launching-run #comp-ow-queue-bar.ow-queue-bar {
@@ -45171,34 +45174,31 @@ button.hidden {
 
 @media (max-height: 500px) {
   #comp-ow-queue-bar.ow-queue-bar {
-    top: calc(var(--safe-top, 0px) + 56px) !important;
+    top: calc(var(--safe-top, 0px) + 5px) !important;
   }
 
-  #mobile-app.is-comp-lobby #comp-ow-queue-bar.ow-queue-bar {
-    top: max(4px, var(--safe-top, 0px)) !important;
+  #mobile-app:not(.is-home-bg):not(.is-comp-lobby) #comp-ow-queue-bar.ow-queue-bar {
+    top: calc(var(--safe-top, 0px) + 48px) !important;
   }
 }
 
 @media (min-width: 740px) and (min-height: 620px) {
   #comp-ow-queue-bar.ow-queue-bar {
-    top: calc(var(--safe-top, 0px) + 92px) !important;
+    top: calc(var(--safe-top, 0px) + 14px) !important;
   }
 
-  #mobile-app.is-home-bg.is-home-comp-mode #comp-ow-queue-bar.ow-queue-bar {
-    left: max(20px, var(--safe-left, 0px)) !important;
-  }
-
-  #mobile-app.is-comp-lobby #comp-ow-queue-bar.ow-queue-bar {
-    top: max(8px, var(--safe-top, 0px)) !important;
+  #mobile-app:not(.is-home-bg):not(.is-comp-lobby) #comp-ow-queue-bar.ow-queue-bar {
+    top: calc(var(--safe-top, 0px) + 84px) !important;
   }
 }
 
 @media (orientation: portrait) and (max-width: 739px) {
-  #comp-ow-queue-bar.ow-queue-bar,
-  #mobile-app.is-home-bg.is-home-comp-mode #comp-ow-queue-bar.ow-queue-bar {
-    top: calc(var(--safe-top, 0px) + 96px) !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
+  #comp-ow-queue-bar.ow-queue-bar {
+    top: calc(var(--safe-top, 0px) + 54px) !important;
+  }
+
+  #mobile-app:not(.is-home-bg):not(.is-comp-lobby) #comp-ow-queue-bar.ow-queue-bar {
+    top: calc(var(--safe-top, 0px) + 92px) !important;
   }
 }
 
