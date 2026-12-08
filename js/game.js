@@ -11325,11 +11325,26 @@
   function updateCompOwQueueBarUI() {
     const q = compQueueState;
     const appShell = document.getElementById('mobile-app');
+    const bar = el.compOwQueueBar;
     if (!q || q.cancelled) {
       if (appShell) appShell.classList.remove('is-comp-queueing');
-      if (el.compOwQueueBar) {
-        el.compOwQueueBar.classList.add('hidden');
-        el.compOwQueueBar.classList.remove('is-found');
+      if (bar && !bar.classList.contains('hidden')) {
+        const instantHide = Boolean(cachedReducedMotion || (appShell && appShell.classList.contains('is-launching-run')) || (run && run.active));
+        if (instantHide) {
+          if (bar._dropletCloseTimer) {
+            clearTimeout(bar._dropletCloseTimer);
+            bar._dropletCloseTimer = null;
+          }
+          bar.classList.remove('is-droplet-closing', 'is-found');
+          bar.classList.add('hidden');
+        } else if (!bar._dropletCloseTimer) {
+          bar.classList.add('is-droplet-closing');
+          bar._dropletCloseTimer = setTimeout(() => {
+            bar._dropletCloseTimer = null;
+            bar.classList.remove('is-droplet-closing', 'is-found');
+            bar.classList.add('hidden');
+          }, 240);
+        }
       }
       if (currentTab === 'comp' || currentTab === 'home') updateCompLobbyMatchStateUI();
       return;
@@ -11338,9 +11353,13 @@
     const modeLbl = q.compMode === '2v2' ? '2대2' : '1대1';
     const totalSlots = q.totalSlots || (q.compMode === '2v2' ? 4 : 2);
     const curCnt = Math.min(totalSlots, (q.players || []).length || 1);
-    if (el.compOwQueueBar) {
-      el.compOwQueueBar.classList.remove('hidden');
-      el.compOwQueueBar.classList.toggle('is-found', Boolean(q.launching));
+    if (bar) {
+      if (bar._dropletCloseTimer) {
+        clearTimeout(bar._dropletCloseTimer);
+        bar._dropletCloseTimer = null;
+      }
+      bar.classList.remove('is-droplet-closing', 'hidden');
+      bar.classList.toggle('is-found', Boolean(q.launching));
     }
     if (el.owQueueTitle) {
       el.owQueueTitle.textContent = q.launching ? `${modeLbl} 매칭 완료!` : `${modeLbl} 경쟁전 매칭 중`;
