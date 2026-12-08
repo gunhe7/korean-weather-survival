@@ -10520,10 +10520,10 @@
     const curX = x1 + (x2 - x1) * p;
     const curW = w1 + (w2 - w1) * Math.max(0, Math.min(1, p));
 
-    // Apple Liquid Glass optical swell + velocity-driven elastic squash & stretch
-    const stretch = Math.min(0.24, speed * 0.036);
-    const scaleX = 1 + s * 0.16 + stretch;
-    const scaleY = 1 + s * 0.34 - stretch * 0.28;
+    // Thick liquid-paint swell + viscous volume-preserving squash & stretch
+    const stretch = Math.min(0.28, speed * 0.044);
+    const scaleX = 1 + s * 0.14 + stretch;
+    const scaleY = 1 + s * 0.30 - stretch * 0.32;
 
     thumbEl.style.width = `${curW.toFixed(2)}px`;
     thumbEl.style.transform = `translate3d(${curX.toFixed(2)}px, 0, 0) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
