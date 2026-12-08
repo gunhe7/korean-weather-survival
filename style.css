@@ -45467,6 +45467,357 @@ button.hidden {
   }
 }
 
+/* 10. UNIFIED BRAWL STARS GLOSSY ROYAL-NAVY DESIGN FOR SEASON PASS MYTHIC SHOWCASE (v20261121hd255) */
+/* Replaces mismatched thin dark-glass boxes/buttons with the game's exact #071022 thick ink outline, 3D bevel & candy sheen! */
+
+/* 10-1. Top-Left Mythic Crest Badges & Replay Button */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-mythic-ribbon {
+  padding: 4px 12px !important;
+  border-radius: 999px !important;
+  border: 2.5px solid #071022 !important;
+  background:
+    var(--mb-sheen-btn),
+    linear-gradient(180deg, #ff4b6e 0%, #c81238 100%) !important;
+  color: #ffffff !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.03em !important;
+  text-shadow: var(--bs-outline-sm) !important;
+  box-shadow:
+    0 3px 0 #071022,
+    0 6px 14px rgba(200, 18, 56, 0.36),
+    inset 0 2px 0 rgba(255, 224, 176, 0.52) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-char-sub {
+  display: inline-flex;
+  align-items: center;
+  padding: 3.5px 10px;
+  border-radius: 999px;
+  border: 2.2px solid #071022;
+  background: linear-gradient(180deg, rgba(28, 56, 124, 0.94) 0%, rgba(12, 26, 66, 0.96) 100%);
+  color: #d8efff;
+  font-size: 11px;
+  font-weight: 900;
+  text-shadow: var(--bs-outline-sm);
+  box-shadow: 0 2.5px 0 #071022, inset 0 1.5px 0 rgba(168, 224, 255, 0.32);
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-cine-pill,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-cine-pill:hover,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-cine-pill:active {
+  height: 28px !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
+  border: 2.4px solid #071022 !important;
+  background:
+    var(--mb-sheen-btn),
+    linear-gradient(180deg, #43b4ff 0%, #1978e3 100%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: #ffffff !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  text-shadow: var(--bs-outline-sm) !important;
+  box-shadow:
+    0 3px 0 #071022,
+    inset 0 2px 0 rgba(255, 255, 255, 0.56) !important;
+  transform: none !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-cine-pill:active {
+  transform: translateY(2px) scale(0.96) !important;
+  box-shadow: 0 1px 0 #071022 !important;
+}
+
+/* 10-2. Bottom-Left Mode Caption Pill & Action / VFX Dock (Matches Home Royal-Navy Tray!) */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-caption {
+  padding: 5px 12px !important;
+  border-radius: 10px !important;
+  border: 2.4px solid #071022 !important;
+  background: linear-gradient(180deg, rgba(26, 54, 122, 0.95) 0%, rgba(12, 26, 64, 0.97) 100%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: #eef7ff !important;
+  font-size: 11.5px !important;
+  font-weight: 900 !important;
+  text-shadow: var(--bs-outline-sm) !important;
+  box-shadow:
+    0 3px 0 #071022,
+    inset 0 1.5px 0 rgba(168, 224, 255, 0.36) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-dock {
+  padding: 7px 10px !important;
+  border-radius: 16px !important;
+  border: 3px solid #071022 !important;
+  background:
+    var(--mb-sheen-card),
+    linear-gradient(180deg, rgba(36, 72, 152, 0.95) 0%, rgba(20, 44, 102, 0.97) 58%, rgba(12, 26, 66, 0.98) 100%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow:
+    0 5px 0 #071022,
+    0 12px 26px rgba(4, 12, 34, 0.52),
+    inset 0 2.5px 0 rgba(168, 224, 255, 0.44),
+    inset 0 -3.5px 0 rgba(6, 15, 38, 0.56) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-sep {
+  width: 2.5px !important;
+  height: 30px !important;
+  border-radius: 999px;
+  background: rgba(7, 16, 34, 0.65) !important;
+  box-shadow: 1px 0 0 rgba(168, 224, 255, 0.22);
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-motions .sp-sc-act-btn {
+  border-radius: 10px !important;
+  border: 2.4px solid #071022 !important;
+  background: linear-gradient(180deg, #274896 0%, #152b64 100%) !important;
+  color: #dcecff !important;
+  text-shadow: var(--bs-outline-sm) !important;
+  box-shadow:
+    0 3px 0 #071022,
+    inset 0 1.5px 0 rgba(176, 222, 255, 0.34) !important;
+  transform: none !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-motions .sp-sc-act-btn:active {
+  transform: translateY(2px) scale(0.96) !important;
+  box-shadow: 0 1px 0 #071022 !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-motions .sp-sc-act-btn.active {
+  background:
+    var(--mb-sheen-btn),
+    linear-gradient(180deg, #43bcff 0%, #197ce8 100%) !important;
+  border-color: #071022 !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 3px 0 #071022,
+    0 0 12px rgba(67, 188, 255, 0.45),
+    inset 0 2px 0 rgba(255, 255, 255, 0.62) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-vfx-orb {
+  border-radius: 11px !important;
+  border: 2.4px solid #071022 !important;
+  background: linear-gradient(180deg, #24438e 0%, #12265c 100%) !important;
+  box-shadow:
+    0 3px 0 #071022,
+    inset 0 1.5px 0 rgba(176, 222, 255, 0.30) !important;
+  transform: none !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-vfx-orb span {
+  color: #dcecff !important;
+  font-weight: 900 !important;
+  text-shadow: var(--bs-outline-sm) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-vfx-orb:active {
+  transform: translateY(2px) scale(0.96) !important;
+  box-shadow: 0 1px 0 #071022 !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-vfx-orb.active {
+  border-color: #071022 !important;
+  background:
+    var(--mb-sheen-btn),
+    linear-gradient(180deg, #ffe24a 0%, #f59c0b 100%) !important;
+  box-shadow:
+    0 3px 0 #071022,
+    0 0 14px rgba(255, 206, 46, 0.50),
+    inset 0 2px 0 rgba(255, 255, 255, 0.68) !important;
+  transform: translateY(-2px) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-vfx-orb.active span {
+  color: #ffffff !important;
+}
+
+/* 10-3. Right-Side Gold Pass Package Card (Matches #home-comp-panel Glossy Royal-Navy Card!) */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-offer {
+  border-radius: 18px !important;
+  border: 3px solid #071022 !important;
+  background:
+    var(--mb-sheen-card),
+    linear-gradient(180deg, rgba(36, 72, 152, 0.95) 0%, rgba(20, 44, 102, 0.97) 58%, rgba(12, 26, 66, 0.98) 100%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow:
+    0 5px 0 #071022,
+    0 14px 30px rgba(4, 12, 34, 0.56),
+    inset 0 2.5px 0 rgba(168, 224, 255, 0.46),
+    inset 0 -4px 0 rgba(6, 15, 38, 0.56) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-kicker {
+  text-shadow: 0 1.5px 0 #071022;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-title {
+  text-shadow: var(--bs-outline-sm);
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-mult {
+  padding: 3.5px 10px !important;
+  border-radius: 999px !important;
+  border: 2.2px solid #071022 !important;
+  background:
+    var(--mb-sheen-btn),
+    linear-gradient(180deg, #ff4b6e 0%, #c81238 100%) !important;
+  color: #ffffff !important;
+  text-shadow: var(--bs-outline-sm) !important;
+  box-shadow:
+    0 2.5px 0 #071022,
+    inset 0 1.5px 0 rgba(255, 224, 180, 0.50) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-loot .sp-sc-loot-pill {
+  padding: 6px 9px !important;
+  border-radius: 10px !important;
+  border: 2.2px solid #071022 !important;
+  background: linear-gradient(180deg, rgba(16, 36, 86, 0.94) 0%, rgba(9, 22, 54, 0.98) 100%) !important;
+  color: #f2f8ff !important;
+  font-weight: 900 !important;
+  text-shadow: var(--bs-outline-sm) !important;
+  box-shadow:
+    0 2.5px 0 #071022,
+    inset 0 1.5px 0 rgba(168, 224, 255, 0.24) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-loot .sp-sc-loot-pill.skin {
+  border-color: #071022 !important;
+  background:
+    var(--mb-sheen-btn),
+    linear-gradient(180deg, #df204a 0%, #8f0c2e 100%) !important;
+  color: #fff6c8 !important;
+  box-shadow:
+    0 2.5px 0 #071022,
+    inset 0 1.5px 0 rgba(255, 224, 146, 0.48) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-perks {
+  border-radius: 12px !important;
+  border: 2.2px solid #071022 !important;
+  background: rgba(7, 17, 44, 0.84) !important;
+  box-shadow: inset 0 2px 6px rgba(2, 6, 18, 0.52) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-perk-line {
+  font-weight: 800;
+  text-shadow: 0 1px 0 #071022;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-buy {
+  border-radius: 13px !important;
+  border: 2.8px solid #071022 !important;
+  background:
+    var(--mb-sheen-btn),
+    linear-gradient(180deg, #ffeb4f 0%, #ffb20e 56%, #e38200 100%) !important;
+  color: #ffffff !important;
+  text-shadow: var(--bs-outline-md) !important;
+  box-shadow:
+    0 4px 0 #071022,
+    0 8px 18px rgba(255, 178, 22, 0.36),
+    inset 0 2px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-buy:active {
+  transform: translateY(2px) scale(0.98) !important;
+  box-shadow: 0 2px 0 #071022 !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-owned:not(.hidden) {
+  padding: 7px 9px !important;
+  border-radius: 12px !important;
+  border: 2.4px solid #071022 !important;
+  background: linear-gradient(180deg, #1b7844 0%, #0e4a28 100%) !important;
+  box-shadow:
+    0 3px 0 #071022,
+    inset 0 1.5px 0 rgba(134, 255, 182, 0.38) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-owned .sp-sc-owned-pill {
+  color: #ecfff3 !important;
+  font-weight: 900 !important;
+  text-shadow: var(--bs-outline-sm) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-owned .sp-sc-go-btn,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-owned .sp-sc-go-btn:hover,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-owned .sp-sc-go-btn:active {
+  padding: 6px 12px !important;
+  border-radius: 9px !important;
+  border: 2.4px solid #071022 !important;
+  background:
+    var(--mb-sheen-btn),
+    linear-gradient(180deg, #ffdf48 0%, #f59c0b 100%) !important;
+  color: #ffffff !important;
+  font-weight: 900 !important;
+  text-shadow: var(--bs-outline-sm) !important;
+  box-shadow:
+    0 3px 0 #071022,
+    inset 0 2px 0 rgba(255, 255, 255, 0.65) !important;
+  transform: none !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-owned .sp-sc-go-btn:active {
+  transform: translateY(2px) scale(0.96) !important;
+  box-shadow: 0 1px 0 #071022 !important;
+}
+
+/* 10-4. Unified Royal-Navy Bottom Sub-Nav Bar */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-bottomnav {
+  border-top: 2.5px solid #071022 !important;
+  background: linear-gradient(180deg, #1a3576 0%, #0c1b44 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(162, 218, 255, 0.24) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-navtab {
+  color: #b4d0f8 !important;
+  text-shadow: var(--bs-outline-sm) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-navtab.active {
+  color: #ffe854 !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-navtab.mythic-tab.active {
+  color: #ff9ab2 !important;
+}
+
+@media (max-height: 460px), (max-width: 900px) {
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-dock {
+    padding: 5px 8px !important;
+    border-radius: 13px !important;
+    border-width: 2.4px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-offer {
+    border-radius: 14px !important;
+    border-width: 2.5px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-sc-caption {
+    padding: 3.5px 9px !important;
+    font-size: 10px !important;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-char-sub {
+    padding: 2.5px 8px;
+    font-size: 9.5px;
+  }
+
+  #season-pass-overlay.sp-v3-fullscreen .sp-v3-cine-pill {
+    height: 24px !important;
+    padding: 0 9px !important;
+    font-size: 10px !important;
+  }
+}
+
 
 
 
