@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/world/bg_sky_spring.jpg?v=20261121hd100" />
-  <link rel="stylesheet" href="style.css?v=20261121hd249" />
+  <link rel="stylesheet" href="style.css?v=20261121hd250" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -472,7 +472,8 @@
                 <strong id="home-comp-season-timer">시즌 진행 중</strong>
               </span>
               <div class="hcp-head-actions">
-                <div class="hcp-mode-toggle" role="tablist" aria-label="경쟁전 인원 선택">
+                <div id="home-comp-mode-toggle" class="hcp-mode-toggle" role="tablist" aria-label="경쟁전 인원 선택">
+                  <span id="home-comp-mode-thumb" class="hcp-mode-thumb" aria-hidden="true"></span>
                   <button id="btn-home-comp-1v1" class="hcp-mtab active" type="button" role="tab" aria-selected="true">1대1</button>
                   <button id="btn-home-comp-2v2" class="hcp-mtab" type="button" role="tab" aria-selected="false">2대2</button>
                 </div>
@@ -3023,15 +3024,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd246"></script>
-  <script src="js/game.js?v=20261121hd249"></script>
+  <script src="js/game.js?v=20261121hd250"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd249') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd249');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd250') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd250');
         } catch {}
         swReloading = true;
         location.reload();

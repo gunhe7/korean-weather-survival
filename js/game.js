@@ -1039,6 +1039,8 @@
     homeModeBtnSub: document.getElementById('home-mode-btn-sub'),
     homeCompPanel: document.getElementById('home-comp-panel'),
     homeCompSeasonTimer: document.getElementById('home-comp-season-timer'),
+    homeCompModeToggle: document.getElementById('home-comp-mode-toggle'),
+    homeCompModeThumb: document.getElementById('home-comp-mode-thumb'),
     btnHomeComp1v1: document.getElementById('btn-home-comp-1v1'),
     btnHomeComp2v2: document.getElementById('btn-home-comp-2v2'),
     btnHomeCompRewards: document.getElementById('btn-home-comp-rewards'),
@@ -5716,6 +5718,7 @@
     let _nickResizeTimer = 0;
     window.addEventListener('resize', () => {
       invalidateLobbyLayoutCache();
+      if (typeof syncHomeCompModeThumb === 'function') syncHomeCompModeThumb(selectedCompMode, false);
       if (_nickResizeTimer) clearTimeout(_nickResizeTimer);
       _nickResizeTimer = setTimeout(scheduleNicknameFit, 90);
     }, { passive: true });
@@ -7912,6 +7915,9 @@
     updateCompLobbyMatchStateUI();
     renderCompModeAndDuoUI();
     renderCompDuoChatUI();
+    if (valid === 'competitive') {
+      requestAnimationFrame(() => syncHomeCompModeThumb(selectedCompMode, false));
+    }
     if ((!run || !run.active) && (!el.introOverlay || el.introOverlay.classList.contains('hidden'))) {
       try {
         SFX.startBgm();
@@ -10474,6 +10480,264 @@
     };
   }
 
+  // Apple Liquid Glass Damped-Spring Sliding Lens Controller for 1v1 <-> 2v2 Toggle
+  const homeCompLiquidToggle = {
+    pos: 0,           // 0 = 1v1, 1 = 2v2
+    vel: 0,
+    targetPos: 0,
+    swell: 0,         // 0 = resting original gold pill, 1 = lifted liquid-glass droplet lens
+    swellVel: 0,
+    targetSwell: 0,
+    tapHoldUntil: 0,
+    dragging: false,
+    moved: false,
+    pointerId: null,
+    downX: 0,
+    suppressClick: false,
+    rafId: 0,
+    lastTs: 0,
+    initialized: false
+  };
+
+  function paintHomeCompLiquidThumb() {
+    const toggleEl = el.homeCompModeToggle;
+    const thumbEl = el.homeCompModeThumb;
+    const b1 = el.btnHomeComp1v1;
+    const b2 = el.btnHomeComp2v2;
+    if (!toggleEl || !thumbEl || !b1 || !b2) return;
+
+    const w1 = b1.offsetWidth;
+    const w2 = b2.offsetWidth;
+    if (w1 <= 0 || w2 <= 0) return;
+
+    const x1 = b1.offsetLeft;
+    const x2 = b2.offsetLeft;
+    const p = homeCompLiquidToggle.pos;
+    const s = Math.max(0, Math.min(1.25, homeCompLiquidToggle.swell));
+    const speed = Math.abs(homeCompLiquidToggle.vel);
+
+    // Sub-pixel position + width interpolation between 1v1 and 2v2 buttons
+    const curX = x1 + (x2 - x1) * p;
+    const curW = w1 + (w2 - w1) * Math.max(0, Math.min(1, p));
+
+    // Apple Liquid Glass optical swell + velocity-driven elastic squash & stretch
+    const stretch = Math.min(0.24, speed * 0.036);
+    const scaleX = 1 + s * 0.16 + stretch;
+    const scaleY = 1 + s * 0.34 - stretch * 0.28;
+
+    thumbEl.style.width = `${curW.toFixed(2)}px`;
+    thumbEl.style.transform = `translate3d(${curX.toFixed(2)}px, 0, 0) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+    thumbEl.style.setProperty('--lg-swell', Math.min(1, s).toFixed(3));
+    // Shift inner specular highlight along travel direction
+    const sheenShift = Math.max(-18, Math.min(18, homeCompLiquidToggle.vel * 2.2));
+    thumbEl.style.setProperty('--lg-sheen-x', `${sheenShift.toFixed(1)}%`);
+
+    const isGlassActive = s > 0.045 || homeCompLiquidToggle.dragging;
+    thumbEl.classList.toggle('is-liquid-glass', isGlassActive);
+    toggleEl.classList.toggle('is-liquid-active', isGlassActive);
+
+    // Live lens focus preview while dragging or gliding
+    const preview2v2 = homeCompLiquidToggle.dragging ? (p >= 0.5) : (homeCompLiquidToggle.targetPos >= 0.5);
+    b1.classList.toggle('is-lens-focus', isGlassActive && !preview2v2);
+    b2.classList.toggle('is-lens-focus', isGlassActive && preview2v2);
+    if (homeCompLiquidToggle.dragging) {
+      b1.classList.toggle('active', !preview2v2);
+      b2.classList.toggle('active', preview2v2);
+    }
+  }
+
+  function stepHomeCompLiquidToggle(ts) {
+    const st = homeCompLiquidToggle;
+    const dt = st.lastTs ? Math.min(0.035, Math.max(0.004, (ts - st.lastTs) / 1000)) : 0.016;
+    st.lastTs = ts;
+
+    if (!st.dragging && st.tapHoldUntil > 0 && ts >= st.tapHoldUntil) {
+      st.tapHoldUntil = 0;
+      st.targetSwell = 0;
+    }
+
+    // Damped spring for horizontal glide (Apple snappy overshoot & silky liquid settle)
+    const posK = st.dragging ? 520 : 285;
+    const posD = st.dragging ? 32 : 20.5;
+    const posAcc = (st.targetPos - st.pos) * posK - st.vel * posD;
+    st.vel += posAcc * dt;
+    st.pos += st.vel * dt;
+
+    // Damped spring for optical lens swell / compression
+    const swK = st.targetSwell > 0.5 ? 420 : 260;
+    const swD = st.targetSwell > 0.5 ? 24 : 20;
+    const swAcc = (st.targetSwell - st.swell) * swK - st.swellVel * swD;
+    st.swellVel += swAcc * dt;
+    st.swell += st.swellVel * dt;
+
+    paintHomeCompLiquidThumb();
+
+    const settled = !st.dragging
+      && st.tapHoldUntil === 0
+      && Math.abs(st.targetPos - st.pos) < 0.0018
+      && Math.abs(st.vel) < 0.004
+      && Math.abs(st.targetSwell - st.swell) < 0.004
+      && Math.abs(st.swellVel) < 0.006;
+
+    if (settled) {
+      st.pos = st.targetPos;
+      st.vel = 0;
+      st.swell = st.targetSwell;
+      st.swellVel = 0;
+      st.rafId = 0;
+      st.lastTs = 0;
+      paintHomeCompLiquidThumb();
+      return;
+    }
+    st.rafId = requestAnimationFrame(stepHomeCompLiquidToggle);
+  }
+
+  function kickHomeCompLiquidRaf() {
+    if (!homeCompLiquidToggle.rafId) {
+      homeCompLiquidToggle.lastTs = 0;
+      homeCompLiquidToggle.rafId = requestAnimationFrame(stepHomeCompLiquidToggle);
+    }
+  }
+
+  function syncHomeCompModeThumb(mode, animate = true) {
+    const target = mode === '2v2' ? 1 : 0;
+    const st = homeCompLiquidToggle;
+    const shouldAnimate = Boolean(animate && st.initialized && !cachedReducedMotion);
+    st.targetPos = target;
+
+    if (!shouldAnimate) {
+      st.pos = target;
+      st.vel = 0;
+      st.swell = 0;
+      st.swellVel = 0;
+      st.targetSwell = 0;
+      st.tapHoldUntil = 0;
+      if (st.rafId) {
+        cancelAnimationFrame(st.rafId);
+        st.rafId = 0;
+      }
+      st.initialized = true;
+      paintHomeCompLiquidThumb();
+      return;
+    }
+
+    st.initialized = true;
+    const moving = Math.abs(st.pos - target) > 0.02;
+    if (moving && !st.dragging) {
+      // Liquid Glass tap burst: lift into refractive bubble while gliding, then compress into resting gold pill
+      st.targetSwell = 1;
+      st.swellVel = Math.max(st.swellVel, 3.6);
+      st.tapHoldUntil = performance.now() + 210;
+    } else if (!st.dragging) {
+      st.targetSwell = 0;
+      st.tapHoldUntil = 0;
+    }
+    kickHomeCompLiquidRaf();
+  }
+
+  function initHomeCompLiquidToggle() {
+    const toggleEl = el.homeCompModeToggle;
+    if (!toggleEl || toggleEl.dataset.liquidBound === '1') return;
+    toggleEl.dataset.liquidBound = '1';
+
+    const calcDragPos = (clientX) => {
+      const b1 = el.btnHomeComp1v1;
+      const b2 = el.btnHomeComp2v2;
+      if (!b1 || !b2) return homeCompLiquidToggle.targetPos;
+      const r1 = b1.getBoundingClientRect();
+      const r2 = b2.getBoundingClientRect();
+      const c1 = r1.left + r1.width * 0.5;
+      const c2 = r2.left + r2.width * 0.5;
+      const span = Math.max(12, c2 - c1);
+      const raw = (clientX - c1) / span;
+      // Soft Apple rubber-band resistance beyond 0..1 edges
+      if (raw < 0) return raw * 0.24;
+      if (raw > 1) return 1 + (raw - 1) * 0.24;
+      return raw;
+    };
+
+    toggleEl.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      const st = homeCompLiquidToggle;
+      st.initialized = true;
+      st.dragging = true;
+      st.moved = false;
+      st.pointerId = e.pointerId;
+      st.downX = e.clientX;
+      st.tapHoldUntil = 0;
+      st.targetSwell = 1;
+      st.swellVel = Math.max(st.swellVel, 3.2);
+      try { toggleEl.setPointerCapture(e.pointerId); } catch {}
+      kickHomeCompLiquidRaf();
+    });
+
+    toggleEl.addEventListener('pointermove', (e) => {
+      const st = homeCompLiquidToggle;
+      if (!st.dragging || (st.pointerId !== null && e.pointerId !== st.pointerId)) return;
+      if (!st.moved && Math.abs(e.clientX - st.downX) > 4) {
+        st.moved = true;
+      }
+      if (st.moved) {
+        st.targetPos = calcDragPos(e.clientX);
+        kickHomeCompLiquidRaf();
+      }
+    });
+
+    const finishDrag = (e, cancelled) => {
+      const st = homeCompLiquidToggle;
+      if (!st.dragging) return;
+      if (st.pointerId !== null && e && e.pointerId !== undefined && e.pointerId !== st.pointerId) return;
+      const wasMoved = st.moved;
+      const pid = st.pointerId;
+      st.dragging = false;
+      st.moved = false;
+      st.pointerId = null;
+      try { if (pid !== null && toggleEl.hasPointerCapture(pid)) toggleEl.releasePointerCapture(pid); } catch {}
+
+      if (cancelled) {
+        st.targetSwell = 0;
+        syncHomeCompModeThumb(selectedCompMode, true);
+        renderCompModeAndDuoUI();
+        return;
+      }
+
+      let desired = selectedCompMode;
+      if (wasMoved) {
+        desired = st.targetPos >= 0.5 ? '2v2' : '1v1';
+      } else if (e) {
+        const hitBtn = e.target && e.target.closest ? e.target.closest('.hcp-mtab') : null;
+        if (hitBtn === el.btnHomeComp2v2) desired = '2v2';
+        else if (hitBtn === el.btnHomeComp1v1) desired = '1v1';
+        else desired = calcDragPos(e.clientX) >= 0.5 ? '2v2' : '1v1';
+      }
+
+      st.suppressClick = true;
+      setTimeout(() => { st.suppressClick = false; }, 120);
+
+      if (desired !== selectedCompMode) {
+        SFX.click();
+        setCompMode(desired);
+        if (wasMoved || selectedCompMode !== desired) {
+          st.targetSwell = 0;
+          st.tapHoldUntil = 0;
+          syncHomeCompModeThumb(selectedCompMode, true);
+          st.targetSwell = 0;
+          st.tapHoldUntil = 0;
+          if (selectedCompMode !== desired) renderCompModeAndDuoUI();
+        }
+      } else {
+        st.targetSwell = 0;
+        st.tapHoldUntil = 0;
+        syncHomeCompModeThumb(selectedCompMode, true);
+        renderCompModeAndDuoUI();
+      }
+    };
+
+    toggleEl.addEventListener('pointerup', (e) => finishDrag(e, false));
+    toggleEl.addEventListener('pointercancel', (e) => finishDrag(e, true));
+    syncHomeCompModeThumb(selectedCompMode, false);
+  }
+
   function setCompMode(mode) {
     const next = mode === '2v2' ? '2v2' : '1v1';
     if (compQueueState && !compQueueState.cancelled) {
@@ -10489,6 +10753,7 @@
     selectedCompMode = next;
     renderCompModeAndDuoUI();
     updateCompLobbyMatchStateUI();
+    syncHomeCompModeThumb(next, true);
   }
 
   function renderMyHomePartyOverhead() {
@@ -10553,6 +10818,11 @@
     if (el.btnHomeComp2v2) {
       el.btnHomeComp2v2.classList.toggle('active', is2v2);
       el.btnHomeComp2v2.setAttribute('aria-selected', String(is2v2));
+    }
+    if (!homeCompLiquidToggle.dragging) {
+      const targetVal = is2v2 ? 1 : 0;
+      const shouldAnim = homeCompLiquidToggle.initialized && Math.abs(homeCompLiquidToggle.targetPos - targetVal) > 0.01;
+      syncHomeCompModeThumb(selectedCompMode, shouldAnim);
     }
     if (el.homeCompDuoRow) {
       el.homeCompDuoRow.classList.toggle('hidden', !is2v2);
@@ -21097,14 +21367,17 @@
         openModeSelectModal();
       });
     }
+    initHomeCompLiquidToggle();
     if (el.btnHomeComp1v1) {
       el.btnHomeComp1v1.addEventListener('click', () => {
+        if (homeCompLiquidToggle.suppressClick) return;
         SFX.click();
         setCompMode('1v1');
       });
     }
     if (el.btnHomeComp2v2) {
       el.btnHomeComp2v2.addEventListener('click', () => {
+        if (homeCompLiquidToggle.suppressClick) return;
         SFX.click();
         setCompMode('2v2');
       });
