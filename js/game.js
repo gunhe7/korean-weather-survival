@@ -2952,7 +2952,7 @@
       el.btnGachaResAgain.onclick = () => performSkinGacha(count);
     }
 
-    el.gachaResultOverlay.classList.remove('hidden');
+    openOverlayChewy(el.gachaResultOverlay);
   }
 
   function openGachaHistoryModal() {
@@ -2979,7 +2979,7 @@
         `;
       }).join('');
     }
-    el.gachaHistoryOverlay.classList.remove('hidden');
+    openOverlayChewy(el.gachaHistoryOverlay);
   }
 
   function pickSkinOrDupGold(rarity, pityTriggered) {
@@ -3288,7 +3288,7 @@
         </ul>
       </div>
     `;
-    el.probOverlay.classList.remove('hidden');
+    openOverlayChewy(el.probOverlay);
   }
 
   function canClaimAttendanceToday() {
@@ -3755,7 +3755,7 @@
     if (!el.scoreRoadOverlay) return;
     SFX.click();
     renderScoreRoadModal();
-    el.scoreRoadOverlay.classList.remove('hidden');
+    openOverlayChewy(el.scoreRoadOverlay);
   }
 
   // ===================== BRAWL STARS STYLE SEASON PASS ENGINE =====================
@@ -5198,7 +5198,7 @@
     if (!el.seasonPassOverlay) return;
     SFX.click();
     renderSeasonPassModal();
-    el.seasonPassOverlay.classList.remove('hidden');
+    openOverlayChewy(el.seasonPassOverlay);
     startSpShowcaseLoop();
   }
 
@@ -5370,7 +5370,7 @@
       }
     }
 
-    el.vaultBatchOverlay.classList.remove('hidden');
+    openOverlayChewy(el.vaultBatchOverlay);
   }
 
   function renderVaultModal() {
@@ -5469,7 +5469,7 @@
     if (!el.vaultOverlay) return;
     SFX.click();
     renderVaultModal();
-    el.vaultOverlay.classList.remove('hidden');
+    openOverlayChewy(el.vaultOverlay);
   }
 
   const RANK_ART_VER = '20261121hd78';
@@ -6134,7 +6134,7 @@
     }
     renderNickChangeTicketUI();
     renderProfileEditModal();
-    el.profileEditOverlay.classList.remove('hidden');
+    openOverlayChewy(el.profileEditOverlay);
   }
 
   function openLoginOverlay() {
@@ -6144,7 +6144,7 @@
     if (el.loginNicknameInput) {
       el.loginNicknameInput.value = (save.auth && save.auth.nickname) || '';
     }
-    el.loginOverlay.classList.remove('hidden');
+    openOverlayChewy(el.loginOverlay);
   }
 
   function hasMeaningfulProgress(raw) {
@@ -7534,7 +7534,7 @@
         ? `₩${pack.krwPrice.toLocaleString('ko-KR')} 골드 패스 활성화`
         : `₩${pack.krwPrice.toLocaleString('ko-KR')} 결제하기`;
     }
-    el.iapOverlay.classList.remove('hidden');
+    openOverlayChewy(el.iapOverlay);
   }
 
   async function confirmIapPurchase() {
@@ -8061,26 +8061,69 @@
     }
   }
 
+  // ===================== APPLE CHEWY SPRING OVERLAY OPEN / CLOSE ENGINE =====================
+  function cancelOverlayChewyClose(overlayEl) {
+    if (!overlayEl) return;
+    if (overlayEl._appleCloseTimer) {
+      clearTimeout(overlayEl._appleCloseTimer);
+      overlayEl._appleCloseTimer = null;
+    }
+    overlayEl.classList.remove('is-apple-closing');
+  }
+
+  function openOverlayChewy(overlayEl) {
+    if (!overlayEl) return;
+    cancelOverlayChewyClose(overlayEl);
+    overlayEl.classList.remove('hidden');
+  }
+
+  function closeOverlayChewy(overlayEl, afterDone = null) {
+    if (!overlayEl || overlayEl.classList.contains('hidden')) {
+      if (typeof afterDone === 'function') afterDone();
+      return;
+    }
+    if (cachedReducedMotion) {
+      cancelOverlayChewyClose(overlayEl);
+      overlayEl.classList.add('hidden');
+      if (typeof afterDone === 'function') afterDone();
+      return;
+    }
+    if (overlayEl._appleCloseTimer) return;
+    overlayEl.classList.add('is-apple-closing');
+    overlayEl._appleCloseTimer = setTimeout(() => {
+      overlayEl._appleCloseTimer = null;
+      overlayEl.classList.remove('is-apple-closing');
+      overlayEl.classList.add('hidden');
+      if (typeof afterDone === 'function') afterDone();
+    }, 200);
+  }
+
+  function forceHideOverlayInstant(overlayEl) {
+    if (!overlayEl) return;
+    cancelOverlayChewyClose(overlayEl);
+    overlayEl.classList.add('hidden');
+  }
+
   function openModeSelectModal() {
     SFX.click();
     renderModeSelectModal();
-    if (el.modeSelectOverlay) el.modeSelectOverlay.classList.remove('hidden');
+    openOverlayChewy(el.modeSelectOverlay);
     refreshLiveWeatherUI(false);
   }
 
   function closeModeSelectModal() {
-    if (el.modeSelectOverlay) el.modeSelectOverlay.classList.add('hidden');
+    closeOverlayChewy(el.modeSelectOverlay);
   }
 
   function openWeatherModal() {
     SFX.click();
     renderHomeWeatherTab();
-    if (el.weatherOverlay) el.weatherOverlay.classList.remove('hidden');
+    openOverlayChewy(el.weatherOverlay);
     refreshLiveWeatherUI(false);
   }
 
   function closeWeatherModal() {
-    if (el.weatherOverlay) el.weatherOverlay.classList.add('hidden');
+    closeOverlayChewy(el.weatherOverlay);
   }
 
   // ===================== OVERWATCH-STYLE BATTLETAG & FRIENDS SYSTEM =====================
@@ -8732,7 +8775,7 @@
       currentFriendsTab = 'incoming';
     }
     renderFriendsModal();
-    if (el.friendsOverlay) el.friendsOverlay.classList.remove('hidden');
+    openOverlayChewy(el.friendsOverlay);
     if (isMyAccountLinkedForFriends()) {
       try { await syncMyFriendProfile({ silent: true }); } catch {}
     }
@@ -8740,7 +8783,7 @@
   }
 
   function closeFriendsModal() {
-    if (el.friendsOverlay) el.friendsOverlay.classList.add('hidden');
+    closeOverlayChewy(el.friendsOverlay);
   }
 
   function getWeatherHeroSvg(mods) {
@@ -9956,22 +9999,22 @@
     const myTier = DATA.getCompTier(Math.max(0, Math.floor(save.trophies || 0)));
     inspectedCompTierIdx = myTier.index;
     renderCompTierRoadmap();
-    if (el.compRewardsOverlay) el.compRewardsOverlay.classList.remove('hidden');
+    openOverlayChewy(el.compRewardsOverlay);
   }
 
   function closeCompRewardsModal() {
-    if (el.compRewardsOverlay) el.compRewardsOverlay.classList.add('hidden');
+    closeOverlayChewy(el.compRewardsOverlay);
   }
 
   // In-Tab Competitive Character & Skin Quick Picker (Stays inside #view-comp!)
   function openCompCharModal() {
     SFX.click();
     renderCompCharModal();
-    if (el.compCharOverlay) el.compCharOverlay.classList.remove('hidden');
+    openOverlayChewy(el.compCharOverlay);
   }
 
   function closeCompCharModal() {
-    if (el.compCharOverlay) el.compCharOverlay.classList.add('hidden');
+    closeOverlayChewy(el.compCharOverlay);
   }
 
   function renderCompCharModal() {
@@ -10069,12 +10112,12 @@
   let compRkModalSeq = 0;
   function openCompRankModal() {
     SFX.click();
-    if (el.compRankOverlay) el.compRankOverlay.classList.remove('hidden');
+    openOverlayChewy(el.compRankOverlay);
     renderCompRankModal();
   }
 
   function closeCompRankModal() {
-    if (el.compRankOverlay) el.compRankOverlay.classList.add('hidden');
+    closeOverlayChewy(el.compRankOverlay);
   }
 
   async function renderCompRankModal() {
@@ -10367,7 +10410,8 @@
     }
     if (el.compDuoChatDrawer) {
       const showDrawer = Boolean(isReadyParty && compDuoState.chatOpen);
-      el.compDuoChatDrawer.classList.toggle('hidden', !showDrawer);
+      if (showDrawer) openOverlayChewy(el.compDuoChatDrawer);
+      else closeOverlayChewy(el.compDuoChatDrawer);
     }
     if (el.compChatPartnerTitle) {
       el.compChatPartnerTitle.textContent = compDuoState.partnerNick
@@ -11118,13 +11162,13 @@
       return;
     }
     renderCompDuoFriendList();
-    if (el.compDuoInviteOverlay) el.compDuoInviteOverlay.classList.remove('hidden');
+    openOverlayChewy(el.compDuoInviteOverlay);
     await refreshFriendsDirectory({ silent: true });
     renderCompDuoFriendList();
   }
 
   function closeCompDuoInviteModal() {
-    if (el.compDuoInviteOverlay) el.compDuoInviteOverlay.classList.add('hidden');
+    closeOverlayChewy(el.compDuoInviteOverlay);
   }
 
   async function pollCompDuoUpdates() {
@@ -11327,7 +11371,7 @@
 
   function minimizeCompMatchOverlay() {
     if (compQueueState && compQueueState.launching) return;
-    if (el.compMatchOverlay) el.compMatchOverlay.classList.add('hidden');
+    closeOverlayChewy(el.compMatchOverlay);
     updateCompOwQueueBarUI();
   }
 
@@ -11353,7 +11397,7 @@
       el.compTierOverlay,
       el.compCharOverlay
     ].forEach((ov) => {
-      if (ov) ov.classList.add('hidden');
+      forceHideOverlayInstant(ov);
     });
   }
 
@@ -14452,7 +14496,7 @@
 
     if (autoPopup) {
       renderAttendanceUI(lastAutoAttReward);
-      if (el.attendanceOverlay) el.attendanceOverlay.classList.remove('hidden');
+      openOverlayChewy(el.attendanceOverlay);
       showToast(`${rw.day}일차 출석 보상 지급 완료! (${rw.label})`);
       return;
     }
@@ -15219,27 +15263,27 @@
     detailCharIdx = ((idx % DATA.CHARACTERS.length) + DATA.CHARACTERS.length) % DATA.CHARACTERS.length;
     lastDetailHeroSrc = '';
     renderCharDetailModal();
-    el.charDetailOverlay.classList.remove('hidden');
+    openOverlayChewy(el.charDetailOverlay);
   }
 
   function closeCharDetail() {
     SFX.click();
     detailCharIdx = null;
     lastDetailHeroSrc = '';
-    if (el.charSkinsOverlay) el.charSkinsOverlay.classList.add('hidden');
-    el.charDetailOverlay.classList.add('hidden');
+    forceHideOverlayInstant(el.charSkinsOverlay);
+    closeOverlayChewy(el.charDetailOverlay);
   }
 
   function openCharSkinsModal() {
     if (detailCharIdx === null) return;
     SFX.click();
     renderCharSkinsModal();
-    if (el.charSkinsOverlay) el.charSkinsOverlay.classList.remove('hidden');
+    openOverlayChewy(el.charSkinsOverlay);
   }
 
   function closeCharSkinsModal() {
     SFX.click();
-    if (el.charSkinsOverlay) el.charSkinsOverlay.classList.add('hidden');
+    closeOverlayChewy(el.charSkinsOverlay);
   }
 
   function renderCharSkinsModal() {
@@ -15741,12 +15785,12 @@
   function openSkinExchangeModal() {
     SFX.click();
     renderSkinExchangeModal();
-    if (el.skinExchangeOverlay) el.skinExchangeOverlay.classList.remove('hidden');
+    openOverlayChewy(el.skinExchangeOverlay);
   }
 
   function closeSkinExchangeModal() {
     SFX.click();
-    if (el.skinExchangeOverlay) el.skinExchangeOverlay.classList.add('hidden');
+    closeOverlayChewy(el.skinExchangeOverlay);
   }
 
   function renderSkinExchangeModal() {
@@ -16491,28 +16535,31 @@
     });
 
     const exitKeyframes = [
-      { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1, filter: 'blur(0px)' },
-      { transform: 'translate3d(0, -34px, 0) scale(0.80, 0.68)', opacity: 0, filter: 'blur(2px)' }
+      { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
+      { transform: 'translate3d(0, -32px, 0) scale(0.80, 0.68)', opacity: 0 }
     ];
     const enterKeyframes = [
       {
-        transform: 'translate3d(0, -32px, 0) scale(0.82, 0.70)',
+        transform: 'translate3d(0, -30px, 0) scale(0.80, 0.68)',
         opacity: 0,
-        filter: 'blur(2px)',
         offset: 0,
-        easing: 'cubic-bezier(0.26, 0.08, 0.20, 1)'
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
       },
       {
-        transform: 'translate3d(0, 3px, 0) scale(1.016, 1.02)',
+        transform: 'translate3d(0, 4.5px, 0) scale(1.045, 1.055)',
         opacity: 1,
-        filter: 'blur(0px)',
-        offset: 0.66,
-        easing: 'cubic-bezier(0.34, 0, 0.36, 1)'
+        offset: 0.56,
+        easing: 'cubic-bezier(0.32, 0, 0.42, 1)'
+      },
+      {
+        transform: 'translate3d(0, -1.2px, 0) scale(0.988, 0.986)',
+        opacity: 1,
+        offset: 0.80,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
       },
       {
         transform: 'translate3d(0, 0, 0) scale(1, 1)',
         opacity: 1,
-        filter: 'blur(0px)',
         offset: 1
       }
     ];
@@ -16536,27 +16583,32 @@
           if (Math.abs(dx) > 1.5 || Math.abs(dy) > 1.5 || Math.abs(sx - 1) > 0.02 || Math.abs(sy - 1) > 0.02) {
             node.style.transformOrigin = 'center center';
             node.style.willChange = 'transform';
-            const overX = -dx * 0.026;
-            const overY = -dy * 0.026;
-            const overSx = 1 + (1 - sx) * 0.035;
-            const overSy = 1 + (1 - sy) * 0.035;
+            const overX = -dx * 0.068;
+            const overY = -dy * 0.068;
+            const overSx = 1 + (1 - sx) * 0.085;
+            const overSy = 1 + (1 - sy) * 0.085;
             const anim = node.animate([
               {
                 transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
                 offset: 0,
-                easing: 'cubic-bezier(0.28, 0.08, 0.22, 1)'
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
               },
               {
                 transform: `translate3d(${overX.toFixed(1)}px, ${overY.toFixed(1)}px, 0) scale(${overSx.toFixed(3)}, ${overSy.toFixed(3)})`,
-                offset: 0.72,
-                easing: 'cubic-bezier(0.32, 0, 0.36, 1)'
+                offset: 0.60,
+                easing: 'cubic-bezier(0.32, 0, 0.42, 1)'
+              },
+              {
+                transform: `translate3d(${(-overX * 0.28).toFixed(1)}px, ${(-overY * 0.28).toFixed(1)}px, 0) scale(${(1 - (overSx - 1) * 0.25).toFixed(3)}, ${(1 - (overSy - 1) * 0.25).toFixed(3)})`,
+                offset: 0.82,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
               },
               {
                 transform: 'translate3d(0, 0, 0) scale(1, 1)',
                 offset: 1
               }
             ], {
-              duration: 860,
+              duration: 560,
               fill: 'none'
             });
             trackDynAnim(anim, () => {
@@ -16574,9 +16626,9 @@
           node.style.transformOrigin = 'center top';
           node.style.willChange = 'transform, opacity, filter';
           const anim = node.animate(exitKeyframes, {
-            duration: 520,
-            delay: exitIdx * 50,
-            easing: 'cubic-bezier(0.36, 0.06, 0.26, 1)',
+            duration: 340,
+            delay: exitIdx * 32,
+            easing: 'cubic-bezier(0.42, 0, 0.72, 0.14)',
             fill: 'forwards'
           });
           exitIdx += 1;
@@ -16587,10 +16639,10 @@
         } else if (!before.visible && after.visible) {
           // Entering item (Shop Bar, or Profile/Settings returning to Home): Spring out smoothly from top bezel!
           node.style.transformOrigin = 'center top';
-          node.style.willChange = 'transform, opacity, filter';
+          node.style.willChange = 'transform, opacity';
           const anim = node.animate(enterKeyframes, {
-            duration: 720,
-            delay: enterIdx * 55,
+            duration: 520,
+            delay: enterIdx * 38,
             fill: 'backwards'
           });
           enterIdx += 1;
@@ -16635,9 +16687,9 @@
           node.style.transformOrigin = 'center top';
           node.style.willChange = 'transform, opacity, filter';
           const anim = node.animate(exitKeyframes, {
-            duration: 540,
-            delay: idx * 52,
-            easing: 'cubic-bezier(0.36, 0.06, 0.26, 1)',
+            duration: 360,
+            delay: idx * 34,
+            easing: 'cubic-bezier(0.42, 0, 0.72, 0.14)',
             fill: 'forwards'
           });
           childAnims.push(anim);
@@ -16652,10 +16704,10 @@
       enteringSlots.forEach((s, idx) => {
         const node = s.node;
         node.style.transformOrigin = 'center top';
-        node.style.willChange = 'transform, opacity, filter';
+        node.style.willChange = 'transform, opacity';
         const anim = node.animate(enterKeyframes, {
-          duration: 720,
-          delay: idx * 55,
+          duration: 520,
+          delay: idx * 38,
           fill: 'backwards'
         });
         trackDynAnim(anim, () => {
@@ -16671,10 +16723,10 @@
       : (snap.nextTab === 'rank' ? document.querySelector('#view-rank .rank-fixed-top') : null);
     if (incomingSubHeader) {
       incomingSubHeader.style.transformOrigin = 'center top';
-      incomingSubHeader.style.willChange = 'transform, opacity, filter';
+      incomingSubHeader.style.willChange = 'transform, opacity';
       const subAnim = incomingSubHeader.animate(enterKeyframes, {
-        duration: 680,
-        delay: 40,
+        duration: 500,
+        delay: 24,
         fill: 'backwards'
       });
       trackDynAnim(subAnim, () => {
@@ -16683,17 +16735,17 @@
       });
     }
 
-    // Smooth vertical sheet glide on #tab-container when header height changes (zero layout jump!)
+    // Smooth bouncy vertical sheet glide on #tab-container when header height changes (zero layout jump!)
     if (snap.tabRect && newTabRect && el.tabContainer) {
       const deltaY = Math.max(-96, Math.min(96, snap.tabRect.top - newTabRect.top));
       if (Math.abs(deltaY) > 2) {
         el.tabContainer.style.willChange = 'transform';
         const tabAnim = el.tabContainer.animate([
-          { transform: `translate3d(0, ${deltaY.toFixed(1)}px, 0)` },
-          { transform: 'translate3d(0, 0, 0)' }
+          { transform: `translate3d(0, ${deltaY.toFixed(1)}px, 0)`, offset: 0, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+          { transform: `translate3d(0, ${(-deltaY * 0.08).toFixed(1)}px, 0)`, offset: 0.64, easing: 'cubic-bezier(0.32, 0, 0.42, 1)' },
+          { transform: 'translate3d(0, 0, 0)', offset: 1 }
         ], {
-          duration: 700,
-          easing: 'cubic-bezier(0.24, 0.08, 0.20, 1)',
+          duration: 500,
           fill: 'none'
         });
         trackDynAnim(tabAnim, () => {
@@ -16927,6 +16979,8 @@
     }
   }
 
+  const TAB_NAV_ORDER = ['shop', 'missions', 'home', 'chars', 'rank'];
+
   function switchTab(tab) {
     SFX.click();
     cancelLobbyLaunchTransition();
@@ -16937,8 +16991,20 @@
       clearTimeout(dockAutoHideTimer);
       dockAutoHideTimer = null;
     }
-    document.querySelectorAll('.tab-view').forEach((v) => v.classList.remove('active'));
-    document.getElementById(`view-${tab}`).classList.add('active');
+    const prevIdx = TAB_NAV_ORDER.indexOf(prevTab);
+    const nextIdx = TAB_NAV_ORDER.indexOf(tab);
+    const tabDir = (prevIdx >= 0 && nextIdx >= 0 && prevIdx !== nextIdx)
+      ? (nextIdx > prevIdx ? 'right' : 'left')
+      : 'none';
+    document.querySelectorAll('.tab-view').forEach((v) => {
+      v.classList.remove('active');
+      delete v.dataset.tabDir;
+    });
+    const nextView = document.getElementById(`view-${tab}`);
+    if (nextView) {
+      if (tabDir !== 'none') nextView.dataset.tabDir = tabDir;
+      nextView.classList.add('active');
+    }
     const appShell = document.getElementById('mobile-app');
     if (appShell) {
       appShell.classList.toggle('is-home-bg', tab === 'home');
@@ -20580,12 +20646,12 @@
     if (el.btnCloseProfileEdit) {
       el.btnCloseProfileEdit.addEventListener('click', () => {
         SFX.click();
-        if (el.profileEditOverlay) el.profileEditOverlay.classList.add('hidden');
+        closeOverlayChewy(el.profileEditOverlay);
       });
     }
     if (el.profileEditOverlay) {
       el.profileEditOverlay.addEventListener('click', (e) => {
-        if (e.target === el.profileEditOverlay) el.profileEditOverlay.classList.add('hidden');
+        if (e.target === el.profileEditOverlay) closeOverlayChewy(el.profileEditOverlay);
       });
     }
     document.querySelectorAll('.prof-tab-btn').forEach((btn) => {
@@ -20613,12 +20679,12 @@
     if (el.btnCloseScoreRoad) {
       el.btnCloseScoreRoad.addEventListener('click', () => {
         SFX.click();
-        if (el.scoreRoadOverlay) el.scoreRoadOverlay.classList.add('hidden');
+        closeOverlayChewy(el.scoreRoadOverlay);
       });
     }
     if (el.scoreRoadOverlay) {
       el.scoreRoadOverlay.addEventListener('click', (e) => {
-        if (e.target === el.scoreRoadOverlay) el.scoreRoadOverlay.classList.add('hidden');
+        if (e.target === el.scoreRoadOverlay) closeOverlayChewy(el.scoreRoadOverlay);
       });
     }
     if (el.btnScoreRoadClaimAll) {
@@ -20638,7 +20704,7 @@
         }
         closeSeasonPassSkipModal();
         stopSpShowcaseLoop();
-        if (el.seasonPassOverlay) el.seasonPassOverlay.classList.add('hidden');
+        closeOverlayChewy(el.seasonPassOverlay);
       });
     }
     if (el.btnCloseSeasonPass) {
@@ -20646,7 +20712,7 @@
         SFX.click();
         closeSeasonPassSkipModal();
         stopSpShowcaseLoop();
-        if (el.seasonPassOverlay) el.seasonPassOverlay.classList.add('hidden');
+        closeOverlayChewy(el.seasonPassOverlay);
       });
     }
     if (el.seasonPassOverlay) {
@@ -20654,7 +20720,7 @@
         if (e.target === el.seasonPassOverlay) {
           closeSeasonPassSkipModal();
           stopSpShowcaseLoop();
-          el.seasonPassOverlay.classList.add('hidden');
+          closeOverlayChewy(el.seasonPassOverlay);
         }
       });
     }
@@ -20824,7 +20890,7 @@
     if (el.btnCloseLogin) {
       el.btnCloseLogin.addEventListener('click', () => {
         SFX.click();
-        el.loginOverlay.classList.add('hidden');
+        closeOverlayChewy(el.loginOverlay);
       });
     }
     if (el.loginOverlay) {
@@ -20866,7 +20932,7 @@
       el.btnCloseIap.addEventListener('click', () => {
         SFX.click();
         pendingGemPack = null;
-        el.iapOverlay.classList.add('hidden');
+        closeOverlayChewy(el.iapOverlay);
       });
     }
     if (el.btnIapCancel) {
@@ -21461,12 +21527,12 @@
     if (el.btnCloseVault) {
       el.btnCloseVault.addEventListener('click', () => {
         SFX.click();
-        if (el.vaultOverlay) el.vaultOverlay.classList.add('hidden');
+        closeOverlayChewy(el.vaultOverlay);
       });
     }
     if (el.vaultOverlay) {
       el.vaultOverlay.addEventListener('click', (e) => {
-        if (e.target === el.vaultOverlay) el.vaultOverlay.classList.add('hidden');
+        if (e.target === el.vaultOverlay) closeOverlayChewy(el.vaultOverlay);
       });
     }
     if (el.btnVaultOpenAll) {
@@ -21484,7 +21550,7 @@
     }
     const closeVaultBatch = () => {
       SFX.click();
-      if (el.vaultBatchOverlay) el.vaultBatchOverlay.classList.add('hidden');
+      closeOverlayChewy(el.vaultBatchOverlay);
     };
     if (el.btnVaultBatchClose) el.btnVaultBatchClose.addEventListener('click', closeVaultBatch);
     if (el.btnVaultBatchX) el.btnVaultBatchX.addEventListener('click', closeVaultBatch);
@@ -21520,28 +21586,28 @@
     if (el.btnGachaResClose) {
       el.btnGachaResClose.addEventListener('click', () => {
         SFX.click();
-        if (el.gachaResultOverlay) el.gachaResultOverlay.classList.add('hidden');
+        closeOverlayChewy(el.gachaResultOverlay);
       });
     }
     if (el.gachaResultOverlay) {
       el.gachaResultOverlay.addEventListener('click', (e) => {
         if (e.target === el.gachaResultOverlay) {
           SFX.click();
-          el.gachaResultOverlay.classList.add('hidden');
+          closeOverlayChewy(el.gachaResultOverlay);
         }
       });
     }
     if (el.btnCloseGachaHistory) {
       el.btnCloseGachaHistory.addEventListener('click', () => {
         SFX.click();
-        if (el.gachaHistoryOverlay) el.gachaHistoryOverlay.classList.add('hidden');
+        closeOverlayChewy(el.gachaHistoryOverlay);
       });
     }
     if (el.gachaHistoryOverlay) {
       el.gachaHistoryOverlay.addEventListener('click', (e) => {
         if (e.target === el.gachaHistoryOverlay) {
           SFX.click();
-          el.gachaHistoryOverlay.classList.add('hidden');
+          closeOverlayChewy(el.gachaHistoryOverlay);
         }
       });
     }
@@ -21571,12 +21637,12 @@
     if (el.btnCloseProb) {
       el.btnCloseProb.addEventListener('click', () => {
         SFX.click();
-        el.probOverlay.classList.add('hidden');
+        closeOverlayChewy(el.probOverlay);
       });
     }
     if (el.probOverlay) {
       el.probOverlay.addEventListener('click', (e) => {
-        if (e.target === el.probOverlay) el.probOverlay.classList.add('hidden');
+        if (e.target === el.probOverlay) closeOverlayChewy(el.probOverlay);
       });
     }
 
@@ -21594,7 +21660,7 @@
 
     // 7-Day Attendance Reward Modal (auto-opens & grants on Home entry)
     function closeAttendanceOverlay() {
-      el.attendanceOverlay.classList.add('hidden');
+      closeOverlayChewy(el.attendanceOverlay);
       if (lastAutoAttReward && lastAutoAttReward.rw && lastAutoAttReward.rw.chest && !lastAutoAttReward.chestOpened) {
         const cDef = DATA.CHESTS[lastAutoAttReward.rw.chest];
         showToast(`${(cDef && cDef.name) || '출석 상자'}가 상자 보관함에 저장되었습니다!`);
@@ -21615,11 +21681,11 @@
     // Achievements Modal
     el.btnCloseAchievements.addEventListener('click', () => {
       SFX.click();
-      el.achievementsOverlay.classList.add('hidden');
+      closeOverlayChewy(el.achievementsOverlay);
     });
     el.achievementsOverlay.addEventListener('click', (e) => {
       if (e.target === el.achievementsOverlay) {
-        el.achievementsOverlay.classList.add('hidden');
+        closeOverlayChewy(el.achievementsOverlay);
       }
     });
 
@@ -21657,13 +21723,13 @@
       SFX.click();
       renderSettingsUI();
       refreshPreloadStatus();
-      el.settingsOverlay.classList.remove('hidden');
+      openOverlayChewy(el.settingsOverlay);
     }
     el.btnOpenSettings.addEventListener('click', openSettingsModal);
     el.btnPauseSettings.addEventListener('click', openSettingsModal);
     el.btnCloseSettings.addEventListener('click', () => {
       SFX.click();
-      el.settingsOverlay.classList.add('hidden');
+      closeOverlayChewy(el.settingsOverlay);
     });
 
     // ===================== RESOURCE PRE-DOWNLOAD MANAGER (ZERO-LAG ASSET CACHE) =====================
