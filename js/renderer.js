@@ -1488,12 +1488,12 @@ window.RunRenderer = (function () {
       ctx.globalAlpha = alpha;
       if (p.isStar) {
         ctx.fillStyle = '#ffe966';
-        ctx.fillRect(Math.floor(p.x) - 3, Math.floor(p.y) - 1, 6, 2);
-        ctx.fillRect(Math.floor(p.x) - 1, Math.floor(p.y) - 3, 2, 6);
+        ctx.fillRect(p.x - 3, p.y - 1, 6, 2);
+        ctx.fillRect(p.x - 1, p.y - 3, 2, 6);
       } else {
         ctx.fillStyle = '#fff3df';
         ctx.beginPath();
-        ctx.arc(Math.floor(p.x), Math.floor(p.y), p.r * (0.6 + (1 - alpha) * 0.7), 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.r * (0.6 + (1 - alpha) * 0.7), 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
@@ -1915,7 +1915,7 @@ window.RunRenderer = (function () {
     drawFloodWaterBack(ctx, run, t);
 
     (run.features || []).forEach((f) => {
-      const x = Math.floor(f.x);
+      const x = f.x;
       ctx.imageSmoothingEnabled = true;
 
       if (f.kind === 'spring_pad') {
@@ -1933,7 +1933,7 @@ window.RunRenderer = (function () {
         const treatSpr = getSprite(run.seasonId === 'summer' ? 'sp_watermelon' : 'sp_icecream');
         if (pSpr) ctx.drawImage(pSpr, x + 6, GROUND_Y - 62, 60, 62);
         if (treatSpr && !f.triggered) {
-          const bob = Math.round(Math.sin(t * 7) * 3);
+          const bob = Math.sin(t * 7) * 3;
           ctx.drawImage(treatSpr, x + 48, GROUND_Y - 30 + bob, 24, 24);
         }
       } else if (f.kind === 'shade_tree' || f.kind === 'shade_palm' || f.kind === 'shade_parasol') {
@@ -1944,8 +1944,8 @@ window.RunRenderer = (function () {
         const spr = getSprite(sprKey);
         if (spr) {
           const sh = f.kind === 'shade_parasol' ? 62 : 84;
-          const sw = Math.round(sh * (spr.naturalWidth / spr.naturalHeight));
-          ctx.drawImage(spr, Math.floor(x + (f.w - sw) / 2), GROUND_Y - sh + 4, sw, sh);
+          const sw = sh * (spr.naturalWidth / spr.naturalHeight);
+          ctx.drawImage(spr, x + (f.w - sw) / 2, GROUND_Y - sh + 4, sw, sh);
         }
         ctx.fillStyle = '#a8ecff';
         ctx.font = '800 9px "BithumbGothic", "Malgun Gothic", sans-serif';
@@ -2426,11 +2426,11 @@ window.RunRenderer = (function () {
     if (!dog) return;
     const hop = Math.abs(Math.sin(t * 12 + 0.8)) * 2.5;
     const h = customH;
-    const w = Math.round(h * (dog.naturalWidth / dog.naturalHeight));
+    const w = h * (dog.naturalWidth / dog.naturalHeight);
     ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
-    ctx.fillRect(Math.floor(x - w * 0.35), Math.floor(y - 1), Math.floor(w * 0.7), 3);
+    ctx.fillRect(x - w * 0.35, y - 1, w * 0.7, 3);
     ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(dog, Math.floor(x - w / 2), Math.floor(y - h - hop), w, h);
+    ctx.drawImage(dog, x - w / 2, y - h - hop, w, h);
   }
 
   // ===================== UPLOADED 7-STATE PIXEL K-CHARACTER SPRITE RENDERER =====================
@@ -2794,8 +2794,8 @@ window.RunRenderer = (function () {
     }
 
     const col = charDef.colors || {};
-    const cx = Math.floor(x);
-    const cy = Math.floor(y);
+    const cx = x;
+    const cy = y;
     const isProne = sliding || dead;
 
     // Grounded semi-transparent elliptical contact shadow (stays anchored on ground/platform & scales smoothly with jump height!)
@@ -3405,11 +3405,11 @@ window.RunRenderer = (function () {
       return;
     }
 
-    const x = Math.floor(ob.x);
-    let y = Math.floor(ob.y);
+    const x = ob.x;
+    let y = ob.y;
 
     if (ob.lane === 'air') {
-      y += Math.round(Math.sin(t * 9 + ob.x * 0.04) * 3);
+      y += Math.sin(t * 9 + ob.x * 0.04) * 3;
     }
 
     // Top glossy rounded warning badge while winter icicles hang before dropping
@@ -3565,19 +3565,19 @@ window.RunRenderer = (function () {
   function drawItemBubbleBack(ctx, x, y, r, tintRgba) {
     const spr = getBubbleBackSprite(tintRgba);
     const drawSz = r * (64 / 26);
-    ctx.drawImage(spr, Math.floor(x - drawSz / 2), Math.floor(y - drawSz / 2), Math.round(drawSz), Math.round(drawSz));
+    ctx.drawImage(spr, x - drawSz / 2, y - drawSz / 2, drawSz, drawSz);
   }
 
   function drawItemBubbleFront(ctx, x, y, r, rimColor) {
     const spr = getBubbleFrontSprite(rimColor);
     const drawSz = r * (64 / 26);
-    ctx.drawImage(spr, Math.floor(x - drawSz / 2), Math.floor(y - drawSz / 2), Math.round(drawSz), Math.round(drawSz));
+    ctx.drawImage(spr, x - drawSz / 2, y - drawSz / 2, drawSz, drawSz);
   }
 
   // ===================== DESIGN SHEET COINS & BUBBLE-TRAPPED ITEMS =====================
   function drawItem(ctx, it, t) {
-    const x = Math.floor(it.x);
-    const y = Math.floor(it.y + Math.sin(t * 7 + it.x * 0.05) * 2.5);
+    const x = it.x;
+    const y = it.y + Math.sin(t * 7 + it.x * 0.05) * 2.5;
     ctx.imageSmoothingEnabled = true;
 
     if (it.kind === 'coin' || it.kind === 'big_coin') {
@@ -3598,10 +3598,10 @@ window.RunRenderer = (function () {
           ctx.save();
           ctx.translate(x, y);
           ctx.scale(-1, 1);
-          ctx.drawImage(spr, Math.floor(-sz / 2), Math.floor(-sz / 2), sz, sz);
+          ctx.drawImage(spr, -sz / 2, -sz / 2, sz, sz);
           ctx.restore();
         } else {
-          ctx.drawImage(spr, Math.floor(x - sz / 2), Math.floor(y - sz / 2), sz, sz);
+          ctx.drawImage(spr, x - sz / 2, y - sz / 2, sz, sz);
         }
       } else {
         ctx.fillStyle = '#ffd447';
@@ -3646,7 +3646,7 @@ window.RunRenderer = (function () {
       const spr = getSprite(`chest_${tierKey}_0`) || getSprite('ui_chest');
       if (spr) {
         const cSz = tierKey === 'diamond' ? 30 : (tierKey === 'gold' ? 29 : 27);
-        ctx.drawImage(spr, Math.floor(x - cSz / 2), Math.floor(y - cSz / 2), cSz, cSz);
+        ctx.drawImage(spr, x - cSz / 2, y - cSz / 2, cSz, cSz);
       }
       if (tierKey === 'diamond' || tierKey === 'gold') {
         const spAlpha = 0.55 + Math.sin(t * 10 + x) * 0.4;
@@ -4107,8 +4107,8 @@ window.RunRenderer = (function () {
       const fRatio = Math.max(0, Math.min(1, (run.floodExposeTimer || 0) / Math.max(0.5, run.floodExposeLimit || 2.4)));
       const bw = 42;
       const bh = 6;
-      const bx = Math.floor(run.playerX - bw / 2);
-      const by = Math.floor(run.playerY - (run.sliding ? 34 : 68));
+      const bx = run.playerX - bw / 2;
+      const by = run.playerY - (run.sliding ? 34 : 68);
       const isCrit = fRatio >= 0.62;
       ctx.save();
       drawRoundRect(ctx, bx - 1.5, by - 1.5, bw + 3, bh + 3, 4);
@@ -4290,8 +4290,11 @@ window.RunRenderer = (function () {
     return true;
   }
 
+  let lastHomePreviewT = null;
   function renderHomePreview(ctx, charDef, t, forcedSeasonIdx = null) {
     const pw = 380, ph = 180, gy = 148;
+    const prevDt = lastHomePreviewT === null ? (1 / 120) : Math.max(0.001, Math.min(0.05, t - lastHomePreviewT));
+    lastHomePreviewT = t;
     ctx.imageSmoothingEnabled = true;
     const rawIdx = forcedSeasonIdx !== null ? forcedSeasonIdx : Math.floor(Math.max(0, Number(t) || 0) / 6);
     const seasons = (window.RUN_DATA && window.RUN_DATA.SEASONS) || [];
@@ -4308,7 +4311,7 @@ window.RunRenderer = (function () {
       running: true,
       scaleHeight: 70
     }, t);
-    drawParticles(ctx, pw, ph, seasonId, 0.016, t, 'clear');
+    drawParticles(ctx, pw, ph, seasonId, prevDt, t, 'clear');
   }
 
   return {

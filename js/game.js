@@ -2090,8 +2090,11 @@
 
       try { SFX.skinRevealCharge(isMythic); } catch {}
 
+      let lastRevealMs = performance.now();
       function frame(nowMs) {
         if (activeRevealAnim !== sess || sess.index !== idx) return;
+        const frameDt = Math.max(0.001, Math.min(0.05, (nowMs - lastRevealMs) / 1000));
+        lastRevealMs = nowMs;
         const t = (nowMs - sess.startMs) / 1000;
 
         if (!sess.revealed && t >= CHARGE_T) {
@@ -2335,8 +2338,8 @@
           // Continuous rising violet/gold mystical embers along the bottom
           for (let i = 0; i < embers.length; i++) {
             const em = embers[i];
-            em.y += em.vy * 0.016;
-            em.x += (em.vx + Math.sin(t * 2.5 + em.phase) * 28) * 0.016;
+            em.y += em.vy * frameDt;
+            em.x += (em.vx + Math.sin(t * 2.5 + em.phase) * 28) * frameDt;
             if (em.y < -20) {
               em.y = H + 12 + Math.random() * 40;
               em.x = Math.random() * W;
@@ -2536,8 +2539,11 @@
 
     try { SFX.wishLaunch(); } catch {}
 
+    let lastWishMs = startMs;
     function frame(nowMs) {
       if (activeWishAnim !== sess) return;
+      const frameDt = Math.max(0.001, Math.min(0.05, (nowMs - lastWishMs) / 1000));
+      lastWishMs = nowMs;
       const t = (nowMs - startMs) / 1000;
       if (t >= END_T) {
         finishActiveWishAnimation(false);
@@ -2824,9 +2830,9 @@
       ctx.globalCompositeOperation = 'lighter';
       for (let i = trailSparks.length - 1; i >= 0; i--) {
         const sp = trailSparks[i];
-        sp.x += sp.vx * 0.016;
-        sp.y += sp.vy * 0.016;
-        sp.life -= 0.016;
+        sp.x += sp.vx * frameDt;
+        sp.y += sp.vy * frameDt;
+        sp.life -= frameDt;
         if (sp.life <= 0) {
           trailSparks.splice(i, 1);
           continue;
@@ -10589,7 +10595,7 @@
 
   function stepHomeCompLiquidToggle(ts) {
     const st = homeCompLiquidToggle;
-    const dt = st.lastTs ? Math.min(0.035, Math.max(0.004, (ts - st.lastTs) / 1000)) : 0.016;
+    const dt = st.lastTs ? Math.min(0.035, Math.max(0.001, (ts - st.lastTs) / 1000)) : (1 / 120);
     st.lastTs = ts;
 
     if (!st.dragging && st.tapHoldUntil > 0 && ts >= st.tapHoldUntil) {
@@ -14921,7 +14927,7 @@
     if (el.compMatchOverlay && !el.compMatchOverlay.classList.contains('hidden')) return;
     if (el.introOverlay && !el.introOverlay.classList.contains('hidden')) return;
     if (el.loginOverlay && !el.loginOverlay.classList.contains('hidden')) return;
-    if (t - lastHomeAnimUpdate < 0.055) return;
+    if (t - lastHomeAnimUpdate < 0.008) return;
     lastHomeAnimUpdate = t;
     if (isComp) {
       const ch = getCharDef(save.selectedChar);
@@ -16536,26 +16542,20 @@
 
     const exitKeyframes = [
       { transform: 'translate3d(0, 0, 0) scale(1, 1)', opacity: 1 },
-      { transform: 'translate3d(0, -32px, 0) scale(0.80, 0.68)', opacity: 0 }
+      { transform: 'translate3d(0, -34px, 0) scale(0.80, 0.68)', opacity: 0 }
     ];
     const enterKeyframes = [
       {
-        transform: 'translate3d(0, -30px, 0) scale(0.80, 0.68)',
+        transform: 'translate3d(0, -32px, 0) scale(0.82, 0.70)',
         opacity: 0,
         offset: 0,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+        easing: 'cubic-bezier(0.26, 0.08, 0.20, 1)'
       },
       {
-        transform: 'translate3d(0, 4.5px, 0) scale(1.045, 1.055)',
+        transform: 'translate3d(0, 3px, 0) scale(1.016, 1.02)',
         opacity: 1,
-        offset: 0.56,
-        easing: 'cubic-bezier(0.32, 0, 0.42, 1)'
-      },
-      {
-        transform: 'translate3d(0, -1.2px, 0) scale(0.988, 0.986)',
-        opacity: 1,
-        offset: 0.80,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+        offset: 0.66,
+        easing: 'cubic-bezier(0.34, 0, 0.36, 1)'
       },
       {
         transform: 'translate3d(0, 0, 0) scale(1, 1)',
@@ -16583,32 +16583,27 @@
           if (Math.abs(dx) > 1.5 || Math.abs(dy) > 1.5 || Math.abs(sx - 1) > 0.02 || Math.abs(sy - 1) > 0.02) {
             node.style.transformOrigin = 'center center';
             node.style.willChange = 'transform';
-            const overX = -dx * 0.068;
-            const overY = -dy * 0.068;
-            const overSx = 1 + (1 - sx) * 0.085;
-            const overSy = 1 + (1 - sy) * 0.085;
+            const overX = -dx * 0.026;
+            const overY = -dy * 0.026;
+            const overSx = 1 + (1 - sx) * 0.035;
+            const overSy = 1 + (1 - sy) * 0.035;
             const anim = node.animate([
               {
                 transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
                 offset: 0,
-                easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+                easing: 'cubic-bezier(0.28, 0.08, 0.22, 1)'
               },
               {
                 transform: `translate3d(${overX.toFixed(1)}px, ${overY.toFixed(1)}px, 0) scale(${overSx.toFixed(3)}, ${overSy.toFixed(3)})`,
-                offset: 0.60,
-                easing: 'cubic-bezier(0.32, 0, 0.42, 1)'
-              },
-              {
-                transform: `translate3d(${(-overX * 0.28).toFixed(1)}px, ${(-overY * 0.28).toFixed(1)}px, 0) scale(${(1 - (overSx - 1) * 0.25).toFixed(3)}, ${(1 - (overSy - 1) * 0.25).toFixed(3)})`,
-                offset: 0.82,
-                easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+                offset: 0.72,
+                easing: 'cubic-bezier(0.32, 0, 0.36, 1)'
               },
               {
                 transform: 'translate3d(0, 0, 0) scale(1, 1)',
                 offset: 1
               }
             ], {
-              duration: 560,
+              duration: 760,
               fill: 'none'
             });
             trackDynAnim(anim, () => {
@@ -16626,9 +16621,9 @@
           node.style.transformOrigin = 'center top';
           node.style.willChange = 'transform, opacity, filter';
           const anim = node.animate(exitKeyframes, {
-            duration: 340,
-            delay: exitIdx * 32,
-            easing: 'cubic-bezier(0.42, 0, 0.72, 0.14)',
+            duration: 480,
+            delay: exitIdx * 45,
+            easing: 'cubic-bezier(0.36, 0.06, 0.26, 1)',
             fill: 'forwards'
           });
           exitIdx += 1;
@@ -16641,8 +16636,8 @@
           node.style.transformOrigin = 'center top';
           node.style.willChange = 'transform, opacity';
           const anim = node.animate(enterKeyframes, {
-            duration: 520,
-            delay: enterIdx * 38,
+            duration: 660,
+            delay: enterIdx * 48,
             fill: 'backwards'
           });
           enterIdx += 1;
@@ -16687,9 +16682,9 @@
           node.style.transformOrigin = 'center top';
           node.style.willChange = 'transform, opacity, filter';
           const anim = node.animate(exitKeyframes, {
-            duration: 360,
-            delay: idx * 34,
-            easing: 'cubic-bezier(0.42, 0, 0.72, 0.14)',
+            duration: 500,
+            delay: idx * 46,
+            easing: 'cubic-bezier(0.36, 0.06, 0.26, 1)',
             fill: 'forwards'
           });
           childAnims.push(anim);
@@ -16706,8 +16701,8 @@
         node.style.transformOrigin = 'center top';
         node.style.willChange = 'transform, opacity';
         const anim = node.animate(enterKeyframes, {
-          duration: 520,
-          delay: idx * 38,
+          duration: 660,
+          delay: idx * 48,
           fill: 'backwards'
         });
         trackDynAnim(anim, () => {
@@ -16725,8 +16720,8 @@
       incomingSubHeader.style.transformOrigin = 'center top';
       incomingSubHeader.style.willChange = 'transform, opacity';
       const subAnim = incomingSubHeader.animate(enterKeyframes, {
-        duration: 500,
-        delay: 24,
+        duration: 620,
+        delay: 34,
         fill: 'backwards'
       });
       trackDynAnim(subAnim, () => {
@@ -16735,17 +16730,17 @@
       });
     }
 
-    // Smooth bouncy vertical sheet glide on #tab-container when header height changes (zero layout jump!)
+    // Smooth vertical sheet glide on #tab-container when header height changes (zero layout jump!)
     if (snap.tabRect && newTabRect && el.tabContainer) {
       const deltaY = Math.max(-96, Math.min(96, snap.tabRect.top - newTabRect.top));
       if (Math.abs(deltaY) > 2) {
         el.tabContainer.style.willChange = 'transform';
         const tabAnim = el.tabContainer.animate([
-          { transform: `translate3d(0, ${deltaY.toFixed(1)}px, 0)`, offset: 0, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-          { transform: `translate3d(0, ${(-deltaY * 0.08).toFixed(1)}px, 0)`, offset: 0.64, easing: 'cubic-bezier(0.32, 0, 0.42, 1)' },
-          { transform: 'translate3d(0, 0, 0)', offset: 1 }
+          { transform: `translate3d(0, ${deltaY.toFixed(1)}px, 0)` },
+          { transform: 'translate3d(0, 0, 0)' }
         ], {
-          duration: 500,
+          duration: 620,
+          easing: 'cubic-bezier(0.24, 0.08, 0.20, 1)',
           fill: 'none'
         });
         trackDynAnim(tabAnim, () => {
@@ -16979,8 +16974,6 @@
     }
   }
 
-  const TAB_NAV_ORDER = ['shop', 'missions', 'home', 'chars', 'rank'];
-
   function switchTab(tab) {
     SFX.click();
     cancelLobbyLaunchTransition();
@@ -16991,20 +16984,8 @@
       clearTimeout(dockAutoHideTimer);
       dockAutoHideTimer = null;
     }
-    const prevIdx = TAB_NAV_ORDER.indexOf(prevTab);
-    const nextIdx = TAB_NAV_ORDER.indexOf(tab);
-    const tabDir = (prevIdx >= 0 && nextIdx >= 0 && prevIdx !== nextIdx)
-      ? (nextIdx > prevIdx ? 'right' : 'left')
-      : 'none';
-    document.querySelectorAll('.tab-view').forEach((v) => {
-      v.classList.remove('active');
-      delete v.dataset.tabDir;
-    });
-    const nextView = document.getElementById(`view-${tab}`);
-    if (nextView) {
-      if (tabDir !== 'none') nextView.dataset.tabDir = tabDir;
-      nextView.classList.add('active');
-    }
+    document.querySelectorAll('.tab-view').forEach((v) => v.classList.remove('active'));
+    document.getElementById(`view-${tab}`).classList.add('active');
     const appShell = document.getElementById('mobile-app');
     if (appShell) {
       appShell.classList.toggle('is-home-bg', tab === 'home');
@@ -20472,7 +20453,7 @@
   function loop(ts) {
     requestAnimationFrame(loop);
     const nowTs = Number.isFinite(ts) ? ts : performance.now();
-    const rawDt = lastTs === null ? 0.016 : (nowTs - lastTs) / 1000;
+    const rawDt = lastTs === null ? (1 / 120) : (nowTs - lastTs) / 1000;
     const dt = Math.max(0, Math.min(0.05, rawDt));
     lastTs = nowTs;
     const t = nowTs / 1000;
