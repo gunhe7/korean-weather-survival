@@ -47311,8 +47311,8 @@ button.hidden {
 }
 
 /* =========================================================================
-   13. PERSISTENT IN-RUN WEATHER REPRESENTATIVE LOGO (Logo-Only Color Liquid Orb · hd263)
-   Appears cleanly on left edge after initial weather callout fades, stays while effect lasts
+   13. PERSISTENT IN-RUN WEATHER REPRESENTATIVE LOGOS (Multi-Weather Color Liquid Orbs · hd264)
+   Supports 1, 2, or more overlapping weather effects cleanly side-by-side on left edge!
    ========================================================================= */
 @keyframes runWeatherLogoIn {
   0% {
@@ -47336,11 +47336,24 @@ button.hidden {
   left: 2px;
   top: 4px;
   z-index: 16;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+}
+
+#run-hud .run-hud-below-row .run-weather-logo.hidden {
+  display: none !important;
+}
+
+#run-hud .run-hud-below-row .run-weather-logo-orb {
+  position: relative;
   width: 36px;
   height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   border-radius: 50%;
   border: 2.4px solid #071022;
   isolation: isolate;
@@ -47355,12 +47368,8 @@ button.hidden {
   will-change: transform, opacity;
 }
 
-#run-hud .run-hud-below-row .run-weather-logo.hidden {
-  display: none !important;
-}
-
 /* Natural full-contour wet-paint overhead sheen matching Color Liquid style */
-#run-hud .run-hud-below-row .run-weather-logo::before {
+#run-hud .run-hud-below-row .run-weather-logo-orb::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -47372,7 +47381,7 @@ button.hidden {
   z-index: -1;
 }
 
-#run-hud .run-hud-below-row .run-weather-logo::after {
+#run-hud .run-hud-below-row .run-weather-logo-orb::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -47382,7 +47391,7 @@ button.hidden {
   z-index: -1;
 }
 
-#run-hud .run-hud-below-row .run-weather-logo svg {
+#run-hud .run-hud-below-row .run-weather-logo-orb svg {
   width: 62%;
   height: 62%;
   display: block;
@@ -47390,74 +47399,222 @@ button.hidden {
 }
 
 /* Weather-Specific Color Liquid Pigments */
-#run-hud .run-weather-logo.ev-dust {
+#run-hud .run-weather-logo-orb.ev-dust {
   background:
     radial-gradient(ellipse 92% 64% at 50% 20%, #fff494 0%, rgba(255, 223, 72, 0) 64%),
     linear-gradient(180deg, #ffe554 0%, #f2aa12 52%, #c46d00 100%);
   box-shadow: 0 3px 0 #071022, 0 5px 12px rgba(242, 170, 18, 0.44), inset 0 2px 1.5px rgba(255, 253, 222, 0.88), inset 0 -3px 2.5px rgba(138, 62, 0, 0.56);
 }
 
-#run-hud .run-weather-logo.ev-rain {
+#run-hud .run-weather-logo-orb.ev-rain {
   background: var(--cl-bg-sky);
   box-shadow: 0 3px 0 #071022, 0 5px 12px rgba(36, 150, 255, 0.44), inset 0 2px 1.5px rgba(226, 248, 255, 0.86), inset 0 -3px 2.5px rgba(8, 52, 138, 0.56);
 }
 
-#run-hud .run-weather-logo.ev-flood {
+#run-hud .run-weather-logo-orb.ev-flood {
   background:
     radial-gradient(ellipse 92% 64% at 50% 20%, #9ce2ff 0%, rgba(76, 194, 255, 0) 64%),
     linear-gradient(180deg, #4cc2ff 0%, #1a78e6 52%, #0c3ea8 100%);
   box-shadow: 0 3px 0 #071022, 0 5px 12px rgba(26, 120, 230, 0.46), inset 0 2px 1.5px rgba(214, 244, 255, 0.86), inset 0 -3px 2.5px rgba(6, 36, 114, 0.62);
 }
 
-#run-hud .run-weather-logo.ev-heat {
+#run-hud .run-weather-logo-orb.ev-heat {
   background: var(--cl-bg-blaze);
   box-shadow: 0 3px 0 #071022, 0 5px 12px rgba(245, 88, 30, 0.48), inset 0 2px 1.5px rgba(255, 236, 206, 0.86), inset 0 -3px 2.5px rgba(118, 12, 14, 0.60);
 }
 
-#run-hud .run-weather-logo.ev-gust {
+#run-hud .run-weather-logo-orb.ev-gust {
   background: var(--cl-bg-teal);
   box-shadow: 0 3px 0 #071022, 0 5px 12px rgba(20, 189, 168, 0.44), inset 0 2px 1.5px rgba(224, 255, 250, 0.86), inset 0 -3px 2.5px rgba(4, 72, 68, 0.58);
 }
 
-#run-hud .run-weather-logo.ev-ice_road {
+#run-hud .run-weather-logo-orb.ev-ice_road {
   background:
     radial-gradient(ellipse 92% 64% at 50% 20%, #e0fcff 0%, rgba(126, 232, 255, 0) 64%),
     linear-gradient(180deg, #8eeeff 0%, #39b8f2 52%, #156ec2 100%);
   box-shadow: 0 3px 0 #071022, 0 5px 12px rgba(57, 184, 242, 0.46), inset 0 2px 1.5px rgba(235, 253, 255, 0.90), inset 0 -3px 2.5px rgba(10, 62, 134, 0.58);
 }
 
-#run-hud .run-weather-logo.ev-hail {
+#run-hud .run-weather-logo-orb.ev-hail {
   background:
     radial-gradient(ellipse 92% 64% at 50% 20%, #d4f4ff 0%, rgba(110, 198, 255, 0) 64%),
     linear-gradient(180deg, #7cd8ff 0%, #3a86ff 52%, #1d44b8 100%);
   box-shadow: 0 3px 0 #071022, 0 5px 12px rgba(58, 134, 255, 0.48), inset 0 2px 1.5px rgba(228, 246, 255, 0.88), inset 0 -3px 2.5px rgba(14, 34, 118, 0.62);
 }
 
-#run-hud .run-weather-logo.ev-covid,
-#run-hud .run-weather-logo.ev-covid_rush {
+#run-hud .run-weather-logo-orb.ev-covid,
+#run-hud .run-weather-logo-orb.ev-covid_rush {
   background: var(--cl-bg-red);
   box-shadow: 0 3px 0 #071022, 0 5px 12px rgba(230, 34, 72, 0.50), inset 0 2px 1.5px rgba(255, 228, 232, 0.84), inset 0 -3px 2.5px rgba(112, 8, 22, 0.62);
 }
 
-/* Ultra-compact sizing on mobile landscape so gameplay view is NEVER obstructed! */
+/* Ultra-compact sizing on mobile landscape so even 2+ overlapping weather orbs NEVER block gameplay! */
 @media (max-height: 500px) {
   #run-hud .run-hud-below-row .run-weather-logo {
-    width: 30px;
-    height: 30px;
     top: 3px;
     left: 2px;
+    gap: 4px;
+  }
+
+  #run-hud .run-hud-below-row .run-weather-logo-orb {
+    width: 30px;
+    height: 30px;
     border-width: 2.1px;
   }
 }
 
 @media (min-width: 740px) and (min-height: 620px) {
   #run-hud .run-hud-below-row .run-weather-logo {
-    width: 42px;
-    height: 42px;
     top: 5px;
     left: 4px;
+    gap: 6px;
+  }
+
+  #run-hud .run-hud-below-row .run-weather-logo-orb {
+    width: 42px;
+    height: 42px;
     border-width: 2.6px;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #run-hud .run-hud-below-row .run-weather-logo-orb {
+    animation: none !important;
+  }
+}
+
+/* =========================================================================
+   14. UNIVERSAL BUTTON STRAIGHTENING — REMOVE ALL REMAINING SKEWX SLANTS (hd264)
+   Straightens every slanted button & inner counter-skew wrapper app-wide!
+   ========================================================================= */
+#app-header .res-pill.pp-res-pill,
+#app-header .res-pill.gold-res-pill,
+#app-header .res-pill.gem-res-pill,
+#app-header .res-pill.pp-res-pill:active,
+#app-header .res-pill.gold-res-pill:active,
+#app-header .res-pill.gem-res-pill:active,
+.bs-prof-name-strip,
+.bs-prof-name-strip:active,
+.bs-prof-score-tag,
+.bs-prof-trophy-track,
+#app-header #btn-shop-prob.bs-prob-btn,
+#app-header #btn-shop-prob.bs-prob-btn:active:not(:disabled),
+#view-shop #btn-shop-prob.bs-prob-btn,
+#view-shop #btn-shop-prob.bs-prob-btn:active,
+#view-shop .bs-shop-tab,
+#view-shop .bs-shop-tab:active,
+#view-shop .bs-gacha-screen .gacha-pill-btn,
+#view-shop .bs-gacha-screen .gacha-pill-btn:active,
+#view-shop .bs-gacha-screen .gacha-green-btn,
+#view-shop .bs-gacha-screen .gacha-green-btn:active,
+#skin-exchange-overlay .bs-buy-btn,
+#skin-exchange-overlay .bs-buy-btn:active:not(:disabled),
+#char-skins-overlay .bs-buy-btn,
+#char-skins-overlay .bs-buy-btn:active:not(:disabled),
+.bs-char-nav-btn,
+.bs-char-nav-btn:active,
+.bs-char-hanger-pill,
+.bs-char-hanger-pill.bs-char-skin-btn:active,
+#char-detail-overlay .brawl-main-cta,
+#char-detail-overlay .brawl-main-cta:active:not(:disabled),
+#char-detail-overlay.bs-char-detail-screen .brawl-main-cta,
+#char-detail-overlay.bs-char-detail-screen .brawl-main-cta:active:not(:disabled),
+.bs-set-toggle,
+.bs-set-action-btn,
+.bs-set-action-btn:active,
+.bs-set-action-btn:disabled,
+#weather-overlay .weather-play-cta,
+#weather-overlay .weather-play-cta:active,
+.rank-link-btn,
+.rank-link-btn:active:not(:disabled),
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-nav-btn.back,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-nav-btn.home,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-skip-pill,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-claim-all,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-msub-btn,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-mission-claim-all.bsq-gold-cta:not(.hidden),
+.bsq-view #btn-quest-prob,
+.bsq-gold-cta,
+.bsq-gold-cta:active,
+.krr-att-cta-btn,
+.krr-att-cta-btn:active,
+.sr-bs-back-btn,
+.sr-bs-back-btn:active,
+.sr-bs-claim-all:not(.hidden),
+.sr-bs-claim-all:active,
+.sp-rail-preview-pill,
+.comp-match-cta,
+.comp-match-cta:active,
+.comp-lt-pill.rank,
+.comp-lt-pill.rank:active,
+.comp-char-swap-btn,
+.comp-char-swap-btn:active,
+.comp-mega-start-btn,
+.comp-mega-start-btn:active,
+.bs-ev-simple-play,
+#run-hud .pause-square-btn.bs-pause-btn,
+#run-hud .pause-square-btn.bs-pause-btn:active,
+.bs-pause-action:active {
+  transform: none !important;
+}
+
+/* Preserve vertical centering on side nav arrows & header currency icons without any skewX! */
+#char-detail-overlay.bs-char-detail-screen .brawl-nav-arrow,
+#app-header .res-pill .pp-ico,
+#app-header .res-pill .coin-sprite,
+#app-header .res-pill .gem-ico {
+  transform: translateY(-50%) !important;
+}
+
+/* Remove all matching positive counter-skewX(+deg) on inner text/icons inside straightened buttons */
+#app-header .res-pill #ui-pp,
+#app-header .res-pill #ui-gold,
+#app-header .res-pill #ui-gems,
+.bs-prof-unskew,
+#app-header #btn-shop-prob.bs-prob-btn .bs-stab-in,
+#view-shop #btn-shop-prob .bs-stab-in,
+#view-shop .bs-gacha-screen .gacha-green-btn .gc-pull-lbl,
+.bs-char-nav-btn svg,
+.bs-char-hanger-pill > *,
+#char-detail-overlay.bs-char-detail-screen .brawl-nav-arrow svg,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-nav-btn.back svg,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-nav-btn.home svg,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-skip-pill > *,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-msub-btn > *,
+.bsq-gold-cta .bsq-cta-txt,
+.krr-att-cta-txt,
+.sr-bs-back-btn svg,
+.sr-bs-claim-all-txt,
+.comp-match-cta span,
+.comp-match-cta small,
+.comp-lt-pill.rank img,
+.comp-char-swap-btn span,
+.comp-mega-inner {
+  transform: none !important;
+}
+
+/* Match straightened buttons' silhouettes cleanly to Color Liquid pill/circle shapes */
+#app-header .res-pill.pp-res-pill,
+#app-header .res-pill.gold-res-pill,
+#app-header .res-pill.gem-res-pill,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-skip-pill,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-claim-all,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-msub-btn,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-mission-claim-all.bsq-gold-cta,
+.bsq-view #btn-quest-prob,
+.bsq-gold-cta,
+.krr-att-cta-btn,
+.sr-bs-claim-all,
+.sp-rail-preview-pill,
+.comp-match-cta,
+.comp-lt-pill.rank,
+.comp-char-swap-btn,
+.comp-mega-start-btn {
+  border-radius: 999px !important;
+}
+
+.sr-bs-back-btn {
+  border-radius: 50% !important;
 }
 
 

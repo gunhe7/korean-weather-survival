@@ -3351,6 +3351,7 @@
 
   let weatherAlertTimer = null;
   let weatherAlertActive = false;
+  let weatherAlertEvId = '';
   const WEATHER_ALERT_META = {
     rain: {
       title: '폭우',
@@ -3395,6 +3396,7 @@
     const meta = WEATHER_ALERT_META[weatherId];
     if (!meta) return;
     weatherAlertActive = true;
+    weatherAlertEvId = weatherId;
     el.weatherCenterAlert.className = `weather-center-alert ev-${weatherId}`;
     if (el.weatherAlertIcon) {
       el.weatherAlertIcon.innerHTML = meta.iconSvg || '';
@@ -3406,19 +3408,25 @@
     if (weatherAlertTimer) clearTimeout(weatherAlertTimer);
     weatherAlertTimer = setTimeout(() => {
       weatherAlertActive = false;
+      weatherAlertEvId = '';
       if (el.weatherCenterAlert) el.weatherCenterAlert.classList.add('hidden');
     }, 1500);
   }
 
   function hideWeatherCenterAlert() {
     weatherAlertActive = false;
+    weatherAlertEvId = '';
     if (weatherAlertTimer) {
       clearTimeout(weatherAlertTimer);
       weatherAlertTimer = null;
     }
     if (el.weatherCenterAlert) el.weatherCenterAlert.classList.add('hidden');
     if (el.weatherEdgeVignette) el.weatherEdgeVignette.className = 'weather-edge-vignette hidden';
-    if (el.runWeatherLogo) el.runWeatherLogo.className = 'run-weather-logo hidden';
+    if (el.runWeatherLogo) {
+      el.runWeatherLogo.className = 'run-weather-logo hidden';
+      el.runWeatherLogo.innerHTML = '';
+    }
+    try { if (hudCache) hudCache.wLogoSig = ''; } catch {}
   }
 
   // ===================== AUTO HARDWARE LANDSCAPE ORIENTATION LOCK =====================
@@ -20817,34 +20825,71 @@
       hudClass('wVigCls', el.weatherEdgeVignette, vigCls);
     }
 
-    // 1-B. Persistent Compact Weather Representative Logo (Logo-Only on Left Side while Weather Effect Lasts!)
+    // 1-B. Persistent Compact Weather Representative Logos (Supports Multiple Overlapping Weather Effects!)
     if (el.runWeatherLogo) {
-      let logoEv = '';
-      if (covidUrgent) {
-        logoEv = 'covid_rush';
-      } else if (hailUrgent) {
-        logoEv = 'hail';
-      } else if (activeEv !== 'clear') {
-        logoEv = activeEv;
-      } else if (twHazHud) {
-        if (twHazHud.floodActive) logoEv = 'flood';
-        else if (twHazHud.rainActive) logoEv = 'rain';
-        else if (twHazHud.dustActive) logoEv = 'dust';
-        else if (twHazHud.heatActive) logoEv = 'heat';
-        else if (twHazHud.iceActive || twHazHud.iceRoadActive) logoEv = 'ice_road';
-        else if (twHazHud.gustActive) logoEv = 'gust';
-      }
-      const logoMeta = logoEv ? WEATHER_ALERT_META[logoEv] : null;
-      const showLogo = !run.isTutorial && Boolean(logoMeta) && !weatherAlertActive;
-      const logoCls = showLogo ? `run-weather-logo ev-${logoEv}` : 'run-weather-logo hidden';
-      hudClass('wLogoCls', el.runWeatherLogo, logoCls);
-      if (showLogo && logoMeta) {
-        if (hudCache.wLogoEv !== logoEv) {
-          hudCache.wLogoEv = logoEv;
-          el.runWeatherLogo.setAttribute('aria-label', logoMeta.title || '날씨 효과');
-          el.runWeatherLogo.title = logoMeta.title || '';
+      const activeLogoEvs = [];
+      const pushLogoEv = (evId) => {
+        if (!evId || !WEATHER_ALERT_META[evId]) return;
+        if (evId === 'covid_rush' && activeLogoEvs.includes('covid')) {
+          activeLogoEvs[activeLogoEvs.indexOf('covid')] = 'covid_rush';
+          return;
         }
-        hudHtml('wLogoSvg', el.runWeatherLogo, logoEv, logoMeta.iconSvg || '');
+        if (evId === 'covid' && activeLogoEvs.includes('covid_rush')) return;
+        if (evId === 'rain' && activeLogoEvs.includes('flood')) return;
+        if (evId === 'flood' && activeLogoEvs.includes('rain')) {
+          activeLogoEvs[activeLogoEvs.indexOf('rain')] = 'flood';
+          return;
+        }
+        if (!activeLogoEvs.includes(evId)) activeLogoEvs.push(evId);
+      };
+
+      if (activeEv && activeEv !== 'clear') pushLogoEv(activeEv);
+      if (twHazHud) {
+        if (twHazHud.floodActive) pushLogoEv('flood');
+        else if (twHazHud.rainActive) pushLogoEv('rain');
+        if (twHazHud.dustActive) pushLogoEv('dust');
+        if (twHazHud.heatActive) pushLogoEv('heat');
+        if (twHazHud.iceActive || twHazHud.iceRoadActive) pushLogoEv('ice_road');
+        if (twHazHud.gustActive || twHazHud.windActive) pushLogoEv('gust');
+      }
+      if (hailUrgent) pushLogoEv('hail');
+      if (covidUrgent) pushLogoEv('covid_rush');
+
+      // Only hold back the specific weather effect currently showing its 1.5s center intro; keep already-active overlapping logos visible!
+      const visibleEvs = run.isTutorial
+        ? []
+        : activeLogoEvs.filter((evId) => !(weatherAlertActive && weatherAlertEvId === evId));
+
+      const logoSig = visibleEvs.join(',');
+      if (hudCache.wLogoSig !== logoSig) {
+        hudCache.wLogoSig = logoSig;
+        const wrap = el.runWeatherLogo;
+        if (visibleEvs.length === 0) {
+          wrap.classList.add('hidden');
+          wrap.innerHTML = '';
+        } else {
+          wrap.classList.remove('hidden');
+          const keepSet = new Set(visibleEvs);
+          // Remove ended weather orbs cleanly
+          Array.from(wrap.children).forEach((child) => {
+            if (!keepSet.has(child.dataset.wev)) child.remove();
+          });
+          // Add newly active orbs without re-animating already-displayed ones
+          visibleEvs.forEach((evId) => {
+            let orb = wrap.querySelector(`[data-wev="${evId}"]`);
+            const meta = WEATHER_ALERT_META[evId];
+            if (!orb && meta) {
+              orb = document.createElement('span');
+              orb.className = `run-weather-logo-orb ev-${evId}`;
+              orb.dataset.wev = evId;
+              orb.setAttribute('aria-label', meta.title || '날씨 효과');
+              orb.title = meta.title || '';
+              orb.innerHTML = meta.iconSvg || '';
+              wrap.appendChild(orb);
+            }
+          });
+          wrap.setAttribute('aria-label', visibleEvs.map((id) => (WEATHER_ALERT_META[id] && WEATHER_ALERT_META[id].title) || id).join(', '));
+        }
       }
     }
 
