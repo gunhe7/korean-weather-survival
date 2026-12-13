@@ -19,7 +19,7 @@
   <link rel="preload" as="image" href="assets/world/bg_sky_spring.jpg?v=20261121hd100" />
   <link rel="preload" as="image" href="assets/ui/cl_jelly_gloss_pill.svg?v=20261121hd265" />
   <link rel="preload" as="image" href="assets/ui/cl_jelly_gloss_orb.svg?v=20261121hd265" />
-  <link rel="stylesheet" href="style.css?v=20261121hd270" />
+  <link rel="stylesheet" href="style.css?v=20261121hd271" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -1038,42 +1038,31 @@
     </main>
     </div>
 
-    <!-- ================= BOTTOM NAVIGATION BAR (UPLOADED 5-BUTTON PIXEL SPRITES!) ================= -->
-    <nav id="bottom-nav" class="pixel-nav-bar" aria-label="하단 메뉴바">
-      <button class="nav-btn" data-tab="shop" type="button" aria-label="상점">
-        <span class="nav-spr-stack">
-          <img src="assets/nav/nav_shop_off.png?v=20261121hd166" alt="상점" class="nav-spr off" />
-          <img src="assets/nav/nav_shop_on.png?v=20261121hd166" alt="" class="nav-spr on" aria-hidden="true" />
-        </span>
+    <!-- ================= APPLE DYNAMIC COLOR LIQUID BOTTOM NAVIGATION BAR (hd271) ================= -->
+    <nav id="bottom-nav" class="pixel-nav-bar dyn-nav-bar is-dyn-collapsed" aria-label="하단 메뉴바">
+      <div class="dyn-nav-tray" aria-hidden="true"></div>
+      <div class="dyn-nav-active-halo" aria-hidden="true"></div>
+
+      <button class="nav-btn dyn-nav-side side-outer-l" data-tab="shop" type="button" aria-label="상점" tabindex="-1">
+        <img src="assets/nav/ico_shop.png?v=20261121hd166" alt="상점" class="nav-ico-img" draggable="false" />
       </button>
 
-      <button class="nav-btn" data-tab="missions" type="button" aria-label="미션">
+      <button class="nav-btn dyn-nav-side side-inner-l" data-tab="missions" type="button" aria-label="미션" tabindex="-1">
         <span id="nav-mission-dot" class="nav-notify-dot hidden">!</span>
-        <span class="nav-spr-stack">
-          <img src="assets/nav/nav_mission_off.png?v=20261121hd166" alt="미션" class="nav-spr off" />
-          <img src="assets/nav/nav_mission_on.png?v=20261121hd166" alt="" class="nav-spr on" aria-hidden="true" />
-        </span>
+        <img src="assets/nav/ico_mission.png?v=20261121hd166" alt="미션" class="nav-ico-img" draggable="false" />
       </button>
 
-      <button class="nav-btn nav-home-btn active" data-tab="home" type="button" aria-label="홈">
-        <span class="nav-spr-stack home-stack">
-          <img src="assets/nav/nav_home_off.png?v=20261121hd166" alt="홈" class="nav-spr off" />
-          <img src="assets/nav/nav_home_on.png?v=20261121hd166" alt="" class="nav-spr on" aria-hidden="true" />
-        </span>
+      <button class="nav-btn nav-home-btn active" data-tab="home" type="button" aria-label="메뉴 열기" aria-expanded="false">
+        <span id="nav-home-summary-dot" class="nav-notify-dot nav-home-dot hidden" aria-hidden="true">!</span>
+        <img src="assets/nav/ico_home.png?v=20261121hd166" alt="홈" class="nav-ico-img" draggable="false" />
       </button>
 
-      <button class="nav-btn" data-tab="chars" type="button" aria-label="캐릭터">
-        <span class="nav-spr-stack">
-          <img src="assets/nav/nav_char_off.png?v=20261121hd166" alt="캐릭터" class="nav-spr off" />
-          <img src="assets/nav/nav_char_on.png?v=20261121hd166" alt="" class="nav-spr on" aria-hidden="true" />
-        </span>
+      <button class="nav-btn dyn-nav-side side-inner-r" data-tab="chars" type="button" aria-label="캐릭터" tabindex="-1">
+        <img src="assets/nav/ico_char.png?v=20261121hd166" alt="캐릭터" class="nav-ico-img" draggable="false" />
       </button>
 
-      <button class="nav-btn" data-tab="rank" type="button" aria-label="랭킹">
-        <span class="nav-spr-stack">
-          <img src="assets/nav/nav_rank_off.png?v=20261121hd166" alt="랭킹" class="nav-spr off" />
-          <img src="assets/nav/nav_rank_on.png?v=20261121hd166" alt="" class="nav-spr on" aria-hidden="true" />
-        </span>
+      <button class="nav-btn dyn-nav-side side-outer-r" data-tab="rank" type="button" aria-label="랭킹" tabindex="-1">
+        <img src="assets/nav/ico_rank.png?v=20261121hd166" alt="랭킹" class="nav-ico-img" draggable="false" />
       </button>
     </nav>
 
@@ -3075,15 +3064,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd254"></script>
-  <script src="js/game.js?v=20261121hd269"></script>
+  <script src="js/game.js?v=20261121hd271"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd270') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd270');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd271') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd271');
         } catch {}
         swReloading = true;
         location.reload();

@@ -1109,6 +1109,7 @@
     shopItemsList: document.getElementById('shop-items-list'),
 
     navMissionDot: document.getElementById('nav-mission-dot'),
+    navHomeSummaryDot: document.getElementById('nav-home-summary-dot'),
     qdotDaily: document.getElementById('qdot-daily'),
     qdotWeekly: document.getElementById('qdot-weekly'),
     qdotAch: document.getElementById('qdot-ach'),
@@ -8315,6 +8316,7 @@
 
   function openHomeModeDrawer() {
     if (!el.homeLobbyPane || !el.homeModeDrawer) return;
+    if (dynMenuBar.expanded) setDynamicMenuBarExpanded(false, false);
     homeModeDrawerOpen = true;
     renderHomeModeUI();
     el.homeLobbyPane.classList.add('is-mode-drawer-open');
@@ -8625,6 +8627,267 @@
     window.addEventListener('blur', () => {
       if (colorLiquidActiveBtn) releaseColorLiquidActiveButton(false);
     });
+  }
+
+  // ===================== APPLE DYNAMIC COLOR LIQUID MENU BAR (120fps SPRING ENGINE · hd271) =====================
+  const dynMenuBar = {
+    expanded: false,
+    exp: 0,
+    expVel: 0,
+    haloX: 0,
+    haloXVel: 0,
+    haloTargetX: 0,
+    haloW: 52,
+    haloReady: false,
+    fullW: 276,
+    homeSize: 52,
+    sideOffsets: new Map(),
+    rafId: 0,
+    lastTs: 0,
+    inited: false
+  };
+
+  function dynSmoothstep(edge0, edge1, x) {
+    const t = Math.max(0, Math.min(1, (x - edge0) / Math.max(0.0001, edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  }
+
+  function getDynamicNavParts() {
+    const nav = el.bottomNav;
+    if (!nav) return null;
+    const tray = nav.querySelector('.dyn-nav-tray');
+    const halo = nav.querySelector('.dyn-nav-active-halo');
+    const homeBtn = nav.querySelector('.nav-home-btn');
+    const sides = Array.from(nav.querySelectorAll('.dyn-nav-side'));
+    const allBtns = Array.from(nav.querySelectorAll('.nav-btn'));
+    return { nav, tray, halo, homeBtn, sides, allBtns };
+  }
+
+  function measureDynamicMenuBar() {
+    const parts = getDynamicNavParts();
+    if (!parts || !parts.nav || !parts.homeBtn) return false;
+    const { nav, homeBtn, sides, allBtns } = parts;
+    const fullW = nav.offsetWidth;
+    const homeSize = homeBtn.offsetWidth;
+    if (fullW <= 0 || homeSize <= 0) return false;
+
+    dynMenuBar.fullW = fullW;
+    dynMenuBar.homeSize = homeSize;
+    const homeCx = homeBtn.offsetLeft + homeSize * 0.5;
+    dynMenuBar.sideOffsets.clear();
+    sides.forEach((btn) => {
+      const cx = btn.offsetLeft + btn.offsetWidth * 0.5;
+      dynMenuBar.sideOffsets.set(btn, homeCx - cx);
+    });
+
+    const activeBtn = allBtns.find((b) => b.classList.contains('active')) || homeBtn;
+    if (activeBtn && activeBtn.offsetWidth > 0) {
+      dynMenuBar.haloTargetX = activeBtn.offsetLeft + activeBtn.offsetWidth * 0.5;
+      dynMenuBar.haloW = activeBtn.offsetWidth + 10;
+      if (!dynMenuBar.haloReady) {
+        dynMenuBar.haloX = dynMenuBar.haloTargetX;
+        dynMenuBar.haloXVel = 0;
+        dynMenuBar.haloReady = true;
+      }
+    }
+    return true;
+  }
+
+  function paintDynamicMenuBar() {
+    const parts = getDynamicNavParts();
+    if (!parts || !parts.nav || !parts.homeBtn) return;
+    const { nav, tray, halo, homeBtn, sides } = parts;
+
+    const e = dynMenuBar.exp;
+    const ePos = Math.max(0, e);
+    const fullW = Math.max(dynMenuBar.homeSize, dynMenuBar.fullW || 276);
+    const homeSize = dynMenuBar.homeSize || 52;
+
+    if (tray) {
+      const curW = Math.max(homeSize, homeSize + (fullW - homeSize) * ePos);
+      const trayOp = dynSmoothstep(0.03, 0.36, ePos);
+      const waist = Math.min(0.068, Math.abs(dynMenuBar.expVel) * 0.011);
+      const scaleY = 1 - waist;
+      const scaleX = 1 + waist * 0.36;
+      tray.style.width = `${curW.toFixed(2)}px`;
+      tray.style.opacity = trayOp.toFixed(3);
+      tray.style.transform = `translate(-50%, -50%) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+    }
+
+    const canTapSides = dynMenuBar.expanded && ePos > 0.35;
+    sides.forEach((btn) => {
+      const isOuter = btn.classList.contains('side-outer-l') || btn.classList.contains('side-outer-r');
+      const start = isOuter ? 0.11 : 0.02;
+      const span = 1 - start;
+      const rawP = (e - start) / span;
+      const pPos = Math.max(0, rawP);
+      const dx = dynMenuBar.sideOffsets.has(btn) ? dynMenuBar.sideOffsets.get(btn) : 0;
+      const tx = dx * (1 - pPos);
+      const sc = Math.max(0.28, 0.34 + 0.66 * Math.min(1.09, pPos));
+      const op = dynSmoothstep(0.04, 0.44, pPos);
+
+      btn.style.transform = `translate3d(${tx.toFixed(2)}px, 0, 0) scale(${sc.toFixed(4)})`;
+      btn.style.opacity = op.toFixed(3);
+      btn.style.pointerEvents = canTapSides ? 'auto' : 'none';
+      btn.tabIndex = canTapSides ? 0 : -1;
+    });
+
+    const midPulse = Math.sin(Math.min(1, ePos) * Math.PI) * 0.078;
+    const homeScale = 1 + midPulse;
+    homeBtn.style.transform = `scale(${homeScale.toFixed(4)})`;
+    homeBtn.setAttribute('aria-expanded', dynMenuBar.expanded ? 'true' : 'false');
+    homeBtn.setAttribute('aria-label', currentTab === 'home' ? (dynMenuBar.expanded ? '메뉴 닫기' : '메뉴 열기') : '홈으로');
+
+    if (el.navHomeSummaryDot) {
+      const hasUnread = el.navMissionDot && !el.navMissionDot.classList.contains('hidden');
+      const showSummary = Boolean(hasUnread && currentTab === 'home' && ePos < 0.45);
+      el.navHomeSummaryDot.classList.toggle('hidden', !showSummary);
+      if (showSummary) {
+        const dotOp = 1 - dynSmoothstep(0.05, 0.42, ePos);
+        el.navHomeSummaryDot.style.opacity = dotOp.toFixed(3);
+        el.navHomeSummaryDot.style.transform = `scale(${(0.5 + 0.5 * dotOp).toFixed(3)})`;
+      } else {
+        el.navHomeSummaryDot.style.opacity = '';
+        el.navHomeSummaryDot.style.transform = '';
+      }
+    }
+
+    if (halo && dynMenuBar.haloReady) {
+      const haloOp = dynSmoothstep(0.52, 0.96, ePos);
+      const stretchX = 1 + Math.min(0.30, Math.abs(dynMenuBar.haloXVel) * 0.00048);
+      const stretchY = 1 / Math.sqrt(stretchX);
+      const w = dynMenuBar.haloW || 52;
+      halo.style.width = `${w.toFixed(1)}px`;
+      halo.style.height = `${w.toFixed(1)}px`;
+      halo.style.opacity = haloOp.toFixed(3);
+      halo.style.transform = `translate3d(${(dynMenuBar.haloX - w * 0.5).toFixed(2)}px, -50%, 0) scale(${stretchX.toFixed(4)}, ${stretchY.toFixed(4)})`;
+    }
+
+    const isCollapsedNow = !dynMenuBar.expanded && ePos < 0.04;
+    nav.classList.toggle('is-dyn-collapsed', isCollapsedNow);
+    nav.classList.toggle('is-dyn-expanded', !isCollapsedNow);
+  }
+
+  function stepDynamicMenuBar(ts) {
+    dynMenuBar.rafId = 0;
+    const rawDt = dynMenuBar.lastTs ? (ts - dynMenuBar.lastTs) / 1000 : 1 / 120;
+    dynMenuBar.lastTs = ts;
+    const dt = Math.min(0.032, Math.max(0.001, rawDt));
+    const subSteps = Math.max(1, Math.ceil(dt / 0.008));
+    const h = dt / subSteps;
+
+    const targetExp = dynMenuBar.expanded ? 1 : 0;
+    const expStiff = dynMenuBar.expanded ? 265 : 340;
+    const expDamp = dynMenuBar.expanded ? 20.5 : 26.5;
+
+    const haloStiff = 360;
+    const haloDamp = 27;
+
+    for (let i = 0; i < subSteps; i++) {
+      const accE = (targetExp - dynMenuBar.exp) * expStiff - dynMenuBar.expVel * expDamp;
+      dynMenuBar.expVel += accE * h;
+      dynMenuBar.exp += dynMenuBar.expVel * h;
+      if (!dynMenuBar.expanded && dynMenuBar.exp < 0) {
+        dynMenuBar.exp = 0;
+        dynMenuBar.expVel = 0;
+      }
+
+      if (dynMenuBar.haloReady) {
+        const accH = (dynMenuBar.haloTargetX - dynMenuBar.haloX) * haloStiff - dynMenuBar.haloXVel * haloDamp;
+        dynMenuBar.haloXVel += accH * h;
+        dynMenuBar.haloX += dynMenuBar.haloXVel * h;
+      }
+    }
+
+    const expSettled = Math.abs(targetExp - dynMenuBar.exp) < 0.0012 && Math.abs(dynMenuBar.expVel) < 0.004;
+    const haloSettled = !dynMenuBar.haloReady || (Math.abs(dynMenuBar.haloTargetX - dynMenuBar.haloX) < 0.25 && Math.abs(dynMenuBar.haloXVel) < 1.2);
+
+    if (expSettled) {
+      dynMenuBar.exp = targetExp;
+      dynMenuBar.expVel = 0;
+    }
+    if (haloSettled && dynMenuBar.haloReady) {
+      dynMenuBar.haloX = dynMenuBar.haloTargetX;
+      dynMenuBar.haloXVel = 0;
+    }
+
+    paintDynamicMenuBar();
+
+    if (!expSettled || !haloSettled) {
+      dynMenuBar.rafId = requestAnimationFrame(stepDynamicMenuBar);
+    } else {
+      dynMenuBar.lastTs = 0;
+    }
+  }
+
+  function kickDynamicMenuBarRaf() {
+    if (!dynMenuBar.rafId) {
+      dynMenuBar.lastTs = 0;
+      dynMenuBar.rafId = requestAnimationFrame(stepDynamicMenuBar);
+    }
+  }
+
+  function setDynamicMenuBarExpanded(nextExpanded, instant = false) {
+    const want = Boolean(nextExpanded);
+    measureDynamicMenuBar();
+    dynMenuBar.expanded = want;
+
+    if (instant || cachedReducedMotion) {
+      if (dynMenuBar.rafId) {
+        cancelAnimationFrame(dynMenuBar.rafId);
+        dynMenuBar.rafId = 0;
+      }
+      dynMenuBar.exp = want ? 1 : 0;
+      dynMenuBar.expVel = 0;
+      if (dynMenuBar.haloReady) {
+        dynMenuBar.haloX = dynMenuBar.haloTargetX;
+        dynMenuBar.haloXVel = 0;
+      }
+      paintDynamicMenuBar();
+      return;
+    }
+
+    paintDynamicMenuBar();
+    kickDynamicMenuBarRaf();
+  }
+
+  function syncDynamicMenuBarActiveTab(tab, instant = false) {
+    if (!measureDynamicMenuBar()) return;
+    if (instant || cachedReducedMotion || !dynMenuBar.expanded) {
+      dynMenuBar.haloX = dynMenuBar.haloTargetX;
+      dynMenuBar.haloXVel = 0;
+      paintDynamicMenuBar();
+      return;
+    }
+    kickDynamicMenuBarRaf();
+  }
+
+  function initDynamicMenuBar() {
+    if (dynMenuBar.inited) return;
+    dynMenuBar.inited = true;
+
+    const shouldStartExpanded = currentTab !== 'home';
+    setDynamicMenuBarExpanded(shouldStartExpanded, true);
+
+    // Clicking anywhere outside the expanded menu bar on Home smoothly folds it back to the center Home orb
+    document.addEventListener('pointerdown', (e) => {
+      if (currentTab !== 'home' || !dynMenuBar.expanded) return;
+      if (el.bottomNav && el.bottomNav.contains(e.target)) return;
+      setDynamicMenuBarExpanded(false, false);
+    }, true);
+
+    const onViewportResize = () => {
+      if (measureDynamicMenuBar()) {
+        if (dynMenuBar.haloReady) {
+          dynMenuBar.haloX = dynMenuBar.haloTargetX;
+          dynMenuBar.haloXVel = 0;
+        }
+        paintDynamicMenuBar();
+      }
+    };
+    window.addEventListener('resize', onViewportResize, { passive: true });
+    window.addEventListener('orientationchange', () => setTimeout(onViewportResize, 80), { passive: true });
+    requestAnimationFrame(onViewportResize);
   }
 
   function openModeSelectModal() {
@@ -9526,6 +9789,11 @@
     if (el.qdotAch) el.qdotAch.classList.toggle('hidden', !hasAch);
     if (el.navMissionDot) {
       el.navMissionDot.classList.toggle('hidden', !(hasDaily || hasWeekly || hasAch));
+    }
+    if (dynMenuBar.inited) {
+      paintDynamicMenuBar();
+    } else if (el.navHomeSummaryDot) {
+      el.navHomeSummaryDot.classList.toggle('hidden', !(hasDaily || hasWeekly || hasAch) || currentTab !== 'home');
     }
   }
 
@@ -17821,6 +18089,12 @@
     document.querySelectorAll('.nav-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.tab === tab);
     });
+    if (tab === 'home') {
+      setDynamicMenuBarExpanded(false, prevTab === 'home' || prevTab === 'comp');
+    } else {
+      setDynamicMenuBarExpanded(true, false);
+      syncDynamicMenuBarActiveTab(tab, prevTab === tab);
+    }
     if (el.appScrollShell) {
       el.appScrollShell.scrollTop = 0;
     }
@@ -21478,7 +21752,19 @@
 
   function setupEvents() {
     document.querySelectorAll('.nav-btn').forEach((btn) => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const targetTab = btn.dataset.tab;
+        if (targetTab === 'home' && currentTab === 'home') {
+          SFX.click();
+          if (!dynMenuBar.expanded) {
+            closeHomeModeDrawer(false);
+          }
+          setDynamicMenuBarExpanded(!dynMenuBar.expanded, false);
+          return;
+        }
+        switchTab(targetTab);
+      });
     });
 
     document.querySelectorAll('.subtab-btn').forEach((btn) => {
@@ -22280,6 +22566,8 @@
 
     // Global Color Liquid (컬러리퀴드) 120fps Press & Rebound Physics Engine
     initColorLiquidButtons();
+    // Apple Dynamic Color Liquid Bottom Menu Bar (Home Solo Orb <-> Symmetrical 120fps Expansion)
+    initDynamicMenuBar();
 
     // Unified Home Mode Selector Button (Right Above Play -> Rising Inline Mode Stack!)
     if (el.btnHomeModeSelect) {
