@@ -46153,7 +46153,7 @@ button.hidden {
 .sp-skip-confirm-btn,
 .sp-skip-cancel-btn,
 .sp-claim-btn,
-.sp-subtab,
+.sp-subtab:not(.sp-v3-navtab),
 .sp-msub-btn,
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-msub-btn,
 .sp-v3-nav-btn,
@@ -46296,7 +46296,7 @@ button.hidden {
 .sp-skip-confirm-btn::before,
 .sp-skip-cancel-btn::before,
 .sp-claim-btn::before,
-.sp-subtab::before,
+.sp-subtab:not(.sp-v3-navtab)::before,
 .sp-msub-btn::before,
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-msub-btn::before,
 .sp-v3-nav-btn::before,
@@ -46385,7 +46385,6 @@ button.hidden {
 .home-comp-chat-bubble::before,
 .home-partner-leave-btn::before,
 .bs-side-arrow::before,
-.sr-bs-back-btn::before,
 #comp-ow-queue-bar .ow-qb-cancel::before {
   background-image: url('assets/ui/cl_jelly_gloss_orb.svg?v=20261121hd265') !important;
   background-position: center center !important;
@@ -46467,7 +46466,7 @@ button.hidden {
 .sp-skip-confirm-btn::after,
 .sp-skip-cancel-btn::after,
 .sp-claim-btn::after,
-.sp-subtab::after,
+.sp-subtab:not(.sp-v3-navtab)::after,
 .sp-msub-btn::after,
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-msub-btn::after,
 .sp-v3-nav-btn::after,
@@ -46539,7 +46538,7 @@ button.hidden {
   opacity: 1 !important;
 }
 
-.is-cl-pressed:not(.nav-btn):not(.bs-pass-dock-btn):not(.res-pill):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card) {
+.is-cl-pressed:not(.nav-btn):not(.bs-pass-dock-btn):not(.res-pill):not(.sp-v3-navtab):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card) {
   filter: brightness(1.07) saturate(1.10);
   box-shadow: var(--cl-sh-press) !important;
 }
@@ -46665,7 +46664,7 @@ button.hidden {
 .sp-skip-confirm-btn,
 .sp-skip-cancel-btn,
 .sp-claim-btn,
-.sp-subtab,
+.sp-subtab:not(.sp-v3-navtab),
 .sp-v3-cine-pill,
 .sp-sc-act-btn,
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-owned .sp-sc-go-btn,
@@ -46786,7 +46785,7 @@ button.hidden {
 .rank-mode-tab.today.active,
 .rank-mode-tabs.three-tabs .rank-mode-tab.comp.active,
 .bs-ftab-btn.active,
-.sp-subtab.active,
+.sp-subtab:not(.sp-v3-navtab).active,
 .sp-msub-btn.active,
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-msub-btn.active,
 .sp-rail-preview-pill,
@@ -46933,7 +46932,7 @@ button.hidden {
 .bsq-view .bs-qtab:not(.active),
 .rank-mode-tab:not(.active),
 .bs-ftab-btn:not(.active),
-.sp-subtab:not(.active),
+.sp-subtab:not(.sp-v3-navtab):not(.active),
 .sp-msub-btn:not(.active),
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-msub-btn:not(.active),
 .sp-v3-nav-btn,
@@ -47522,7 +47521,7 @@ button.hidden {
     animation: none !important;
   }
 
-  .is-cl-pressed:not(.nav-btn):not(.bs-pass-dock-btn):not(.res-pill):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card) {
+  .is-cl-pressed:not(.nav-btn):not(.bs-pass-dock-btn):not(.res-pill):not(.sp-v3-navtab):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card) {
     filter: brightness(0.94);
   }
 }
@@ -47913,6 +47912,80 @@ button.hidden {
 #mobile-app #app-header .res-pill.gold-res-pill .bs-res-plus::before,
 #mobile-app #app-header .res-pill.gem-res-pill .bs-res-plus::before {
   border-radius: inherit !important;
+}
+
+/* Circular 1:1 Upright Carousel Arrows (.brawl-nav-arrow / .bs-side-arrow) — Zero Skew & Centered Orb Gloss (hd268) */
+#char-detail-overlay .brawl-nav-arrow,
+#char-detail-overlay.bs-char-detail-screen .brawl-nav-arrow {
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  transform: translateY(-50%) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#char-detail-overlay .brawl-nav-arrow svg,
+#char-detail-overlay.bs-char-detail-screen .brawl-nav-arrow svg {
+  transform: none !important;
+}
+
+.bs-side-arrow {
+  width: 44px !important;
+  height: 44px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+@media (max-height: 500px) {
+  #char-detail-overlay .brawl-nav-arrow,
+  #char-detail-overlay.bs-char-detail-screen .brawl-nav-arrow {
+    width: 34px !important;
+    height: 34px !important;
+  }
+}
+
+@media (min-width: 740px) and (min-height: 620px) {
+  #char-detail-overlay .brawl-nav-arrow,
+  #char-detail-overlay.bs-char-detail-screen .brawl-nav-arrow {
+    width: 48px !important;
+    height: 48px !important;
+  }
+
+  .bs-side-arrow {
+    width: 62px !important;
+    height: 62px !important;
+  }
+}
+
+/* Season Pass Bottom Nav Bar (.sp-v3-navtab): Clean Flat Underline Tabs with Zero Floating Jelly Blobs (hd268) */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-navtab::before {
+  content: none !important;
+  display: none !important;
+  background-image: none !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-navtab::after {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  inset: auto 6px 0 6px !important;
+  height: 3px !important;
+  border-radius: 3px 3px 0 0 !important;
+  background: transparent !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-navtab.active::after {
+  background: linear-gradient(90deg, #ffe854, #ffaa12) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-navtab.mythic-tab.active::after {
+  background: linear-gradient(90deg, #ff5678, #ffe463, #5ce1ff) !important;
 }
 
 
