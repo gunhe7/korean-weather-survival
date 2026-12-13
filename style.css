@@ -48680,22 +48680,24 @@ button.hidden {
 }
 
 /* =========================================================================
-   18. FRIENDS & WEATHER MODALS — CLEAN FLAT 2D SURFACES (BUTTONS STAY JELLY · hd278)
-   Removes heavy 3D bevels, bottom lips & glossy card sheen from all non-button
-   panels, cards, inputs & badges inside #friends-overlay and #weather-overlay
-   while preserving 100% of Color Liquid Jelly styling on every button!
+   18. FRIENDS & WEATHER MODALS — BRIGHT ON-BRAND FLAT 2D PALETTE (hd279)
+   Matches the game's bright cartoon-sky azure identity with crisp #010e32
+   ink outlines and clean flat 2D cards (zero gloomy dark slabs & zero 3D
+   card bevels) while keeping every button full Color Liquid Jelly!
    ========================================================================= */
 #friends-overlay .cr-modal,
 #weather-overlay .cr-modal {
-  background: #142552 !important;
-  border: 2.5px solid #09132b !important;
-  box-shadow: 0 18px 40px rgba(2, 8, 24, 0.54) !important;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.055) 0 18px, rgba(255, 255, 255, 0) 18px 36px),
+    linear-gradient(180deg, #2478ee 0%, #1754c4 100%) !important;
+  border: 3px solid #010e32 !important;
+  box-shadow: 0 18px 40px rgba(1, 14, 50, 0.48) !important;
 }
 
 #friends-overlay .cr-modal-bar,
 #weather-overlay .cr-modal-bar {
-  background: #1a6de0 !important;
-  border-bottom: 2px solid #09132b !important;
+  background: linear-gradient(180deg, #42cfff 0%, #1892fa 100%) !important;
+  border-bottom: 2.5px solid #010e32 !important;
   box-shadow: none !important;
 }
 
@@ -48707,14 +48709,21 @@ button.hidden {
   display: none !important;
 }
 
-/* Friends Modal — Flat 2D Cards, Tags, Input & Avatar Frames */
+/* Friends Modal — Bright Sky-Blue Flat 2D Cards, Crisp Tags & White Capsule Input */
 #friends-overlay .bs-my-tag-card,
-#friends-overlay .bs-friend-row,
 #friends-overlay .bs-friend-invite-card,
 #friends-overlay .bs-friend-guest-banner,
 #friends-overlay .bs-friend-empty {
-  background: #10204a !important;
-  border: 1.5px solid rgba(132, 184, 255, 0.22) !important;
+  background: #2b83f7 !important;
+  border: 2px solid #010e32 !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+
+#friends-overlay .bs-friend-row {
+  background: #2374e8 !important;
+  border: 2px solid #010e32 !important;
+  border-radius: 16px !important;
   box-shadow: none !important;
 }
 
@@ -48726,41 +48735,66 @@ button.hidden {
   display: none !important;
 }
 
+#friends-overlay .bs-my-tag-kicker {
+  color: #daf5ff !important;
+}
+
 #friends-overlay .bs-my-tag-key {
-  background: #f5b414 !important;
-  border: 1.5px solid #09132b !important;
+  background: #ffe047 !important;
+  border: 2px solid #010e32 !important;
+  border-radius: 999px !important;
   box-shadow: none !important;
-  color: #241000 !important;
+  color: #1c0c00 !important;
+  text-shadow: none !important;
+  padding: 2px 10px !important;
 }
 
 #friends-overlay .bs-friends-live-pill {
-  background: #1cb85c !important;
-  border: 1.5px solid #09132b !important;
+  background: #25d96b !important;
+  border: 2px solid #010e32 !important;
   box-shadow: none !important;
+  color: #ffffff !important;
 }
 
 #friends-overlay .bs-friend-add-input {
-  background: #0b1738 !important;
-  border: 1.5px solid rgba(132, 184, 255, 0.26) !important;
+  background: #ffffff !important;
+  border: 2px solid #010e32 !important;
+  border-radius: 999px !important;
+  color: #0b1c45 !important;
+  font-weight: 800 !important;
   box-shadow: none !important;
 }
 
+#friends-overlay .bs-friend-add-input::placeholder {
+  color: #5b78ad !important;
+}
+
 #friends-overlay .bs-fr-avatar-wrap {
-  background: #173068 !important;
-  border: 1.5px solid #09132b !important;
+  background: #59d4ff !important;
+  border: 2.2px solid #010e32 !important;
+  border-radius: 999px !important;
   box-shadow: none !important;
 }
 
 #friends-overlay .bs-fr-tag-chip {
-  background: #0b183a !important;
-  border: 1px solid rgba(132, 184, 255, 0.22) !important;
+  background: rgba(6, 26, 76, 0.42) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.36) !important;
+  border-radius: 999px !important;
+  color: #eef8ff !important;
   box-shadow: none !important;
 }
 
-/* Weather Modal — Flat 2D Hero, Summary, Metric Tiles, Effects & Chips */
+#friends-overlay .bs-fr-stats-line {
+  color: #e2f4ff !important;
+}
+
+/* Weather Modal — Bright Sky-Blue Flat 2D Hero, Tiles, Effects & Vibrant Chips */
 #weather-overlay .weather-live-hero.aw-hero {
-  background: #174c9e !important;
-  border: 1.5px solid rgba(146, 206, 255, 0.28) !important;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(196, 246, 255, 0.44) 0%, rgba(196, 246, 255, 0) 56%),
+    linear-gradient(180deg, #4ad0ff 0%, #2494fa 64%, #1a76e5 100%) !important;
+  border: 2px solid #010e32 !important;
+  border-radius: 16px !important;
   box-shadow: none !important;
 }
 
@@ -48770,28 +48804,39 @@ button.hidden {
   display: none !important;
 }
 
-#weather-overlay .wlh-season-pill,
-#weather-overlay .wlh-live-tag,
-#weather-overlay .aw-hero-ico,
-#weather-overlay .aw-submeta {
+#weather-overlay .wlh-season-pill {
+  background: rgba(8, 34, 92, 0.44) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.46) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+#weather-overlay .wlh-live-tag {
+  background: #25d96b !important;
+  border: 1.8px solid #010e32 !important;
+  color: #ffffff !important;
   box-shadow: none !important;
 }
 
 #weather-overlay .aw-hero-ico {
-  background: rgba(9, 24, 60, 0.42) !important;
-  border: 1.5px solid rgba(160, 214, 255, 0.26) !important;
+  background: rgba(255, 255, 255, 0.24) !important;
+  border: 2px solid rgba(255, 255, 255, 0.56) !important;
+  box-shadow: none !important;
 }
 
 #weather-overlay .aw-submeta {
-  background: rgba(9, 24, 60, 0.46) !important;
-  border: 1px solid rgba(160, 214, 255, 0.22) !important;
+  background: rgba(8, 34, 92, 0.38) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.36) !important;
+  color: #f4fbff !important;
+  box-shadow: none !important;
 }
 
 #weather-overlay .aw-summary-card,
 #weather-overlay .aw-metric-tile,
 #weather-overlay .aw-effects-panel {
-  background: #10204a !important;
-  border: 1.5px solid rgba(132, 184, 255, 0.22) !important;
+  background: #2579eb !important;
+  border: 2px solid #010e32 !important;
+  border-radius: 14px !important;
   box-shadow: none !important;
 }
 
@@ -48802,10 +48847,27 @@ button.hidden {
   display: none !important;
 }
 
+#weather-overlay .aw-card-kicker {
+  color: #dcf5ff !important;
+}
+
+#weather-overlay .aw-metric-sub {
+  color: #d8f0ff !important;
+}
+
 #weather-overlay .weather-factor-card {
-  background: #0b183a !important;
-  border: 1.5px solid rgba(132, 184, 255, 0.20) !important;
+  background: #1a5ece !important;
+  border: 2px solid #010e32 !important;
+  border-radius: 12px !important;
   box-shadow: none !important;
+}
+
+#weather-overlay .weather-factor-card.is-buff {
+  border-left: 5px solid #3cf58e !important;
+}
+
+#weather-overlay .weather-factor-card.is-debuff {
+  border-left: 5px solid #ff647e !important;
 }
 
 #weather-overlay .weather-factor-card::before {
@@ -48814,13 +48876,36 @@ button.hidden {
 }
 
 #weather-overlay .wmod-pill {
-  background: #0b183a !important;
-  border: 1.5px solid rgba(132, 184, 255, 0.24) !important;
+  background: rgba(7, 30, 84, 0.50) !important;
+  border: 1.8px solid #010e32 !important;
+  border-radius: 999px !important;
   box-shadow: none !important;
+}
+
+#weather-overlay .wmod-pill.score {
+  color: #9af2ff !important;
+}
+
+#weather-overlay .wmod-pill.gold {
+  color: #ffe85c !important;
+}
+
+#weather-overlay .wmod-pill.bonus {
+  color: #7dffb8 !important;
 }
 
 #weather-overlay .wfc-badge {
   box-shadow: none !important;
+  border: 1.5px solid #010e32 !important;
+  color: #ffffff !important;
+}
+
+#weather-overlay .wfc-badge.buff {
+  background: #1ec968 !important;
+}
+
+#weather-overlay .wfc-badge.debuff {
+  background: #f23c5b !important;
 }
 
 
