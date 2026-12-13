@@ -45271,79 +45271,31 @@ button.hidden {
   }
 }
 
-/* 8. MATCHMAKING QUEUE BAR: LIQUID-PAINT WATER-DROPLET EXPANSION AT TOP-CENTER (v20261121hd256) */
-@keyframes owDropletExpand {
-  0% {
-    opacity: 0;
-    transform: translateX(-50%) translateY(-16px) scale(0.14, 0.36);
-  }
-  18% {
-    opacity: 1;
-    transform: translateX(-50%) translateY(-2px) scale(0.32, 1.08);
-  }
-  52% {
-    opacity: 1;
-    transform: translateX(-50%) translateY(3px) scale(1.09, 1.14);
-  }
-  74% {
-    opacity: 1;
-    transform: translateX(-50%) translateY(-1px) scale(0.96, 0.95);
-  }
-  89% {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0.5px) scale(1.022, 1.018);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1, 1);
-  }
-}
-
-@keyframes owDropletCollapse {
-  0% {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1, 1);
-  }
-  24% {
-    opacity: 1;
-    transform: translateX(-50%) translateY(1.5px) scale(1.06, 1.08);
-  }
-  68% {
-    opacity: 0.92;
-    transform: translateX(-50%) translateY(-4px) scale(0.32, 0.96);
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(-50%) translateY(-16px) scale(0.14, 0.34);
-  }
-}
-
-@keyframes owDropletContentIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.76);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
+/* 8. MATCHMAKING QUEUE BAR: SILKY 120FPS SPRING LIQUID-PAINT WATER-DROPLET AT TOP-CENTER (v20261121hd257) */
 @keyframes owDropletFoundPulse {
-  0%   { transform: translateX(-50%) scale(1, 1); }
-  36%  { transform: translateX(-50%) scale(1.09, 1.14); }
-  66%  { transform: translateX(-50%) scale(0.96, 0.96); }
-  86%  { transform: translateX(-50%) scale(1.02, 1.02); }
-  100% { transform: translateX(-50%) scale(1, 1); }
+  0% {
+    transform: translate3d(-50%, 0, 0) scale(1, 1);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  40% {
+    transform: translate3d(-50%, 0, 0) scale(1.05, 1.065);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0) scale(1, 1);
+  }
 }
 
 #comp-ow-queue-bar.ow-queue-bar {
   position: absolute !important;
   top: calc(var(--safe-top, 0px) + 8px) !important;
   left: 50% !important;
-  transform: translateX(-50%);
+  transform: translate3d(-50%, 0, 0);
   transform-origin: center top;
   align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  contain: layout style;
   border-radius: 999px !important;
   border: 2.8px solid #071022 !important;
   background:
@@ -45355,8 +45307,8 @@ button.hidden {
     0 0 14px rgba(255, 188, 22, 0.44),
     inset 0 2.5px 2px rgba(255, 253, 222, 0.90),
     inset 0 -3.5px 3px rgba(182, 82, 0, 0.62) !important;
-  will-change: transform, opacity;
-  transition: opacity 0.24s var(--apple-fluid), background 0.28s var(--apple-fluid), box-shadow 0.28s var(--apple-fluid);
+  will-change: transform, width, opacity;
+  transition: background 0.34s var(--apple-fluid), box-shadow 0.34s var(--apple-fluid);
 }
 
 /* Rich wet-paint upper curved gloss highlight matching the 1v1/2v2 paint droplet! */
@@ -45382,24 +45334,18 @@ button.hidden {
   z-index: 1;
 }
 
-#comp-ow-queue-bar.ow-queue-bar:not(.hidden) {
-  animation: owDropletExpand 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* Active 120fps damped-spring droplet morph: keep undistorted pill ends & prevent child text reflow */
+#comp-ow-queue-bar.ow-queue-bar.is-droplet-animating {
+  max-width: none !important;
+  transition: none !important;
 }
 
-#comp-ow-queue-bar.ow-queue-bar:not(.hidden) .ow-qb-main,
-#comp-ow-queue-bar.ow-queue-bar:not(.hidden) .ow-qb-cancel {
-  animation: owDropletContentIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0.13s backwards;
+#comp-ow-queue-bar.ow-queue-bar.is-droplet-animating .ow-qb-main {
+  flex-shrink: 0 !important;
 }
 
 #comp-ow-queue-bar.ow-queue-bar.is-droplet-closing {
   pointer-events: none !important;
-  animation: owDropletCollapse 0.24s cubic-bezier(0.42, 0, 0.72, 0.14) forwards !important;
-}
-
-#comp-ow-queue-bar.ow-queue-bar.is-droplet-closing .ow-qb-main,
-#comp-ow-queue-bar.ow-queue-bar.is-droplet-closing .ow-qb-cancel {
-  opacity: 0 !important;
-  transition: opacity 0.09s ease !important;
 }
 
 #comp-ow-queue-bar.ow-queue-bar.is-found:not(.is-droplet-closing) {
@@ -45413,7 +45359,10 @@ button.hidden {
     0 0 18px rgba(48, 236, 132, 0.58),
     inset 0 2.5px 2px rgba(226, 255, 240, 0.88),
     inset 0 -3.5px 3px rgba(6, 78, 38, 0.65) !important;
-  animation: owDropletFoundPulse 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#comp-ow-queue-bar.ow-queue-bar.is-found:not(.is-droplet-animating):not(.is-droplet-closing) {
+  animation: owDropletFoundPulse 0.56s linear both;
 }
 
 #comp-ow-queue-bar .ow-qb-progress {
@@ -45422,7 +45371,7 @@ button.hidden {
 
 /* Smoothly tuck Home top currencies away while the top-center matchmaking droplet is shown */
 #mobile-app.is-home-bg #app-header .header-currencies {
-  transition: opacity 0.30s var(--apple-fluid), transform 0.38s var(--apple-spring);
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #mobile-app.is-home-bg.is-comp-queueing #app-header .header-currencies {
@@ -45447,12 +45396,17 @@ button.hidden {
 #comp-ow-queue-bar .ow-qb-main:active:not(:disabled) {
   position: relative;
   z-index: 2;
-  transform: none !important;
   border: none !important;
   border-radius: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
   padding: 6px 8px 6px 13px !important;
+}
+
+#comp-ow-queue-bar:not(.is-droplet-animating) .ow-qb-main,
+#comp-ow-queue-bar:not(.is-droplet-animating) .ow-qb-main:hover,
+#comp-ow-queue-bar:not(.is-droplet-animating) .ow-qb-main:active:not(:disabled) {
+  transform: none !important;
 }
 
 #comp-ow-queue-bar .ow-qb-main:active:not(:disabled) {
@@ -45494,6 +45448,10 @@ button.hidden {
   background: linear-gradient(180deg, #ff5c70 0%, #cf1830 100%) !important;
   color: #ffffff !important;
   box-shadow: 0 2px 0 #071022, inset 0 1.5px 0 rgba(255, 255, 255, 0.50) !important;
+}
+
+#comp-ow-queue-bar:not(.is-droplet-animating) .ow-qb-cancel,
+#comp-ow-queue-bar:not(.is-droplet-animating) .ow-qb-cancel:hover {
   transform: none !important;
 }
 

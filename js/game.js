@@ -11322,29 +11322,286 @@
     return `${mm}:${ss}`;
   }
 
+  // Silky 120fps Damped-Spring Water-Droplet Morph Controller for Top Matchmaking Bar
+  const compQueueDroplet = {
+    open: false,
+    active: false,
+    visible: false,
+    drop: 0,
+    dropVel: 0,
+    exp: 0,
+    expVel: 0,
+    phaseT: 0,
+    fullW: 0,
+    fullH: 0,
+    mainW: 0,
+    rafId: 0,
+    lastTs: 0
+  };
+
+  function clearCompQueueDropletInlineStyles() {
+    const bar = el.compOwQueueBar;
+    if (bar) {
+      bar.style.width = '';
+      bar.style.height = '';
+      bar.style.opacity = '';
+      bar.style.transform = '';
+    }
+    if (el.btnOwQueueOpen) {
+      el.btnOwQueueOpen.style.width = '';
+      el.btnOwQueueOpen.style.opacity = '';
+      el.btnOwQueueOpen.style.transform = '';
+    }
+    if (el.btnOwQueueCancel) {
+      el.btnOwQueueCancel.style.opacity = '';
+      el.btnOwQueueCancel.style.transform = '';
+    }
+  }
+
+  function paintCompQueueDroplet() {
+    const bar = el.compOwQueueBar;
+    if (!bar) return;
+    const d = Math.max(0, compQueueDroplet.drop);
+    const e = compQueueDroplet.exp;
+    const fullH = compQueueDroplet.fullH || 44;
+    const fullW = Math.max(fullH, compQueueDroplet.fullW || fullH);
+    const curW = Math.max(fullH, fullH + (fullW - fullH) * Math.max(0, e));
+
+    // Smooth, organic water-droplet bloom: forms a plump round droplet first, then flows outward into the pill
+    const baseScale = 0.44 + 0.56 * d;
+    const midSwell = Math.sin(Math.min(1, Math.max(0, e)) * Math.PI) * 0.035;
+    const scaleX = baseScale;
+    const scaleY = baseScale * (1 + midSwell);
+    const ty = -10 * (1 - d);
+    const rawOp = Math.min(1, Math.max(0, d * 1.35));
+    const barOp = rawOp * rawOp * (3 - 2 * rawOp);
+
+    bar.style.width = `${curW.toFixed(2)}px`;
+    bar.style.opacity = barOp.toFixed(3);
+    bar.style.transform = `translate3d(-50%, ${ty.toFixed(2)}px, 0) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+
+    // Inner content softly materializes once the droplet has opened enough to frame it cleanly
+    const rawContent = Math.min(1, Math.max(0, (e - 0.24) / 0.56));
+    const contentOp = rawContent * rawContent * (3 - 2 * rawContent);
+    const contentScale = 0.90 + 0.10 * contentOp;
+    const contentTf = `scale(${contentScale.toFixed(4)})`;
+    if (el.btnOwQueueOpen) {
+      el.btnOwQueueOpen.style.opacity = contentOp.toFixed(3);
+      el.btnOwQueueOpen.style.transform = contentTf;
+    }
+    if (el.btnOwQueueCancel) {
+      el.btnOwQueueCancel.style.opacity = contentOp.toFixed(3);
+      el.btnOwQueueCancel.style.transform = contentTf;
+    }
+  }
+
+  function stepCompQueueDroplet(ts) {
+    compQueueDroplet.rafId = 0;
+    const bar = el.compOwQueueBar;
+    if (!bar) {
+      compQueueDroplet.active = false;
+      return;
+    }
+    const now = ts || performance.now();
+    const dt = compQueueDroplet.lastTs ? Math.min(0.032, Math.max(0.001, (now - compQueueDroplet.lastTs) / 1000)) : 1 / 120;
+    compQueueDroplet.lastTs = now;
+
+    // Sub-step physics so 60Hz/90Hz/120Hz/144Hz devices share the exact same silky spring trajectory
+    const subSteps = dt > 0.012 ? 2 : 1;
+    const h = dt / subSteps;
+    for (let i = 0; i < subSteps; i++) {
+      compQueueDroplet.phaseT += h;
+      if (compQueueDroplet.open) {
+        const u = Math.min(1, Math.max(0, (compQueueDroplet.phaseT - 0.035) / 0.11));
+        const expTarget = u * u * (3 - 2 * u);
+        compQueueDroplet.dropVel += (175 * (1 - compQueueDroplet.drop) - 19.2 * compQueueDroplet.dropVel) * h;
+        compQueueDroplet.drop += compQueueDroplet.dropVel * h;
+        compQueueDroplet.expVel += (145 * (expTarget - compQueueDroplet.exp) - 16.6 * compQueueDroplet.expVel) * h;
+        compQueueDroplet.exp += compQueueDroplet.expVel * h;
+      } else {
+        const u = Math.min(1, Math.max(0, (compQueueDroplet.phaseT - 0.06) / 0.10));
+        const dropTarget = 1 - u * u * (3 - 2 * u);
+        compQueueDroplet.expVel += (240 * (0 - compQueueDroplet.exp) - 28 * compQueueDroplet.expVel) * h;
+        compQueueDroplet.exp += compQueueDroplet.expVel * h;
+        compQueueDroplet.dropVel += (210 * (dropTarget - compQueueDroplet.drop) - 26 * compQueueDroplet.dropVel) * h;
+        compQueueDroplet.drop += compQueueDroplet.dropVel * h;
+      }
+    }
+
+    paintCompQueueDroplet();
+
+    if (compQueueDroplet.open) {
+      const settled = compQueueDroplet.phaseT >= 0.18
+        && Math.abs(1 - compQueueDroplet.drop) < 0.0025
+        && Math.abs(compQueueDroplet.dropVel) < 0.015
+        && Math.abs(1 - compQueueDroplet.exp) < 0.0025
+        && Math.abs(compQueueDroplet.expVel) < 0.015;
+      if (settled) {
+        compQueueDroplet.drop = 1;
+        compQueueDroplet.dropVel = 0;
+        compQueueDroplet.exp = 1;
+        compQueueDroplet.expVel = 0;
+        compQueueDroplet.active = false;
+        bar.classList.remove('is-droplet-animating', 'is-droplet-closing');
+        clearCompQueueDropletInlineStyles();
+        return;
+      }
+    } else {
+      const closed = compQueueDroplet.phaseT >= 0.16
+        && compQueueDroplet.drop < 0.025
+        && compQueueDroplet.exp < 0.03;
+      if (closed) {
+        compQueueDroplet.drop = 0;
+        compQueueDroplet.dropVel = 0;
+        compQueueDroplet.exp = 0;
+        compQueueDroplet.expVel = 0;
+        compQueueDroplet.active = false;
+        compQueueDroplet.visible = false;
+        bar.classList.remove('is-droplet-animating', 'is-droplet-closing', 'is-found');
+        bar.classList.add('hidden');
+        clearCompQueueDropletInlineStyles();
+        return;
+      }
+    }
+
+    compQueueDroplet.rafId = requestAnimationFrame(stepCompQueueDroplet);
+  }
+
+  function setCompQueueDropletOpen(wantOpen, instant = false) {
+    const bar = el.compOwQueueBar;
+    if (!bar) return;
+
+    if (wantOpen) {
+      if (cachedReducedMotion || instant) {
+        if (compQueueDroplet.rafId) {
+          cancelAnimationFrame(compQueueDroplet.rafId);
+          compQueueDroplet.rafId = 0;
+        }
+        compQueueDroplet.open = true;
+        compQueueDroplet.active = false;
+        compQueueDroplet.visible = true;
+        compQueueDroplet.drop = 1;
+        compQueueDroplet.dropVel = 0;
+        compQueueDroplet.exp = 1;
+        compQueueDroplet.expVel = 0;
+        bar.classList.remove('hidden', 'is-droplet-animating', 'is-droplet-closing');
+        clearCompQueueDropletInlineStyles();
+        return;
+      }
+
+      if (compQueueDroplet.open && compQueueDroplet.visible) {
+        return;
+      }
+
+      if (compQueueDroplet.visible && !compQueueDroplet.open) {
+        // Re-opened mid-collapse: smoothly reverse velocity without snapping
+        compQueueDroplet.open = true;
+        compQueueDroplet.phaseT = 0;
+        bar.classList.remove('is-droplet-closing');
+        bar.classList.add('is-droplet-animating');
+        if (!compQueueDroplet.rafId) {
+          compQueueDroplet.active = true;
+          compQueueDroplet.lastTs = 0;
+          compQueueDroplet.rafId = requestAnimationFrame(stepCompQueueDroplet);
+        }
+        return;
+      }
+
+      // Measure natural full pill dimensions synchronously before first paint
+      bar.classList.remove('hidden', 'is-droplet-closing', 'is-droplet-animating');
+      clearCompQueueDropletInlineStyles();
+      const barRect = bar.getBoundingClientRect();
+      const mainRect = el.btnOwQueueOpen ? el.btnOwQueueOpen.getBoundingClientRect() : null;
+      compQueueDroplet.fullW = Math.max(80, Math.ceil(barRect.width || bar.offsetWidth || 240));
+      compQueueDroplet.fullH = Math.max(36, Math.ceil(barRect.height || bar.offsetHeight || 44));
+      compQueueDroplet.mainW = mainRect ? Math.ceil(mainRect.width || el.btnOwQueueOpen.offsetWidth || 0) : 0;
+
+      compQueueDroplet.open = true;
+      compQueueDroplet.visible = true;
+      compQueueDroplet.active = true;
+      compQueueDroplet.drop = 0;
+      compQueueDroplet.dropVel = 0;
+      compQueueDroplet.exp = 0;
+      compQueueDroplet.expVel = 0;
+      compQueueDroplet.phaseT = 0;
+      compQueueDroplet.lastTs = 0;
+
+      bar.classList.add('is-droplet-animating');
+      bar.style.height = `${compQueueDroplet.fullH}px`;
+      if (el.btnOwQueueOpen && compQueueDroplet.mainW > 0) {
+        el.btnOwQueueOpen.style.width = `${compQueueDroplet.mainW}px`;
+      }
+      paintCompQueueDroplet();
+      if (!compQueueDroplet.rafId) {
+        compQueueDroplet.rafId = requestAnimationFrame(stepCompQueueDroplet);
+      }
+      return;
+    }
+
+    // Closing
+    if (!compQueueDroplet.visible && bar.classList.contains('hidden')) {
+      return;
+    }
+
+    if (cachedReducedMotion || instant) {
+      if (compQueueDroplet.rafId) {
+        cancelAnimationFrame(compQueueDroplet.rafId);
+        compQueueDroplet.rafId = 0;
+      }
+      compQueueDroplet.open = false;
+      compQueueDroplet.active = false;
+      compQueueDroplet.visible = false;
+      compQueueDroplet.drop = 0;
+      compQueueDroplet.dropVel = 0;
+      compQueueDroplet.exp = 0;
+      compQueueDroplet.expVel = 0;
+      bar.classList.remove('is-droplet-animating', 'is-droplet-closing', 'is-found');
+      bar.classList.add('hidden');
+      clearCompQueueDropletInlineStyles();
+      return;
+    }
+
+    if (!compQueueDroplet.open && compQueueDroplet.active) {
+      return;
+    }
+
+    if (!compQueueDroplet.active) {
+      const barRect = bar.getBoundingClientRect();
+      const mainRect = el.btnOwQueueOpen ? el.btnOwQueueOpen.getBoundingClientRect() : null;
+      compQueueDroplet.fullW = Math.max(80, Math.ceil(barRect.width || bar.offsetWidth || 240));
+      compQueueDroplet.fullH = Math.max(36, Math.ceil(barRect.height || bar.offsetHeight || 44));
+      compQueueDroplet.mainW = mainRect ? Math.ceil(mainRect.width || el.btnOwQueueOpen.offsetWidth || 0) : 0;
+      compQueueDroplet.drop = 1;
+      compQueueDroplet.dropVel = 0;
+      compQueueDroplet.exp = 1;
+      compQueueDroplet.expVel = 0;
+      bar.style.height = `${compQueueDroplet.fullH}px`;
+      if (el.btnOwQueueOpen && compQueueDroplet.mainW > 0) {
+        el.btnOwQueueOpen.style.width = `${compQueueDroplet.mainW}px`;
+      }
+    }
+
+    compQueueDroplet.open = false;
+    compQueueDroplet.active = true;
+    compQueueDroplet.visible = true;
+    compQueueDroplet.phaseT = 0;
+    compQueueDroplet.lastTs = 0;
+    bar.classList.add('is-droplet-animating', 'is-droplet-closing');
+    paintCompQueueDroplet();
+    if (!compQueueDroplet.rafId) {
+      compQueueDroplet.rafId = requestAnimationFrame(stepCompQueueDroplet);
+    }
+  }
+
   function updateCompOwQueueBarUI() {
     const q = compQueueState;
     const appShell = document.getElementById('mobile-app');
     const bar = el.compOwQueueBar;
     if (!q || q.cancelled) {
       if (appShell) appShell.classList.remove('is-comp-queueing');
-      if (bar && !bar.classList.contains('hidden')) {
-        const instantHide = Boolean(cachedReducedMotion || (appShell && appShell.classList.contains('is-launching-run')) || (run && run.active));
-        if (instantHide) {
-          if (bar._dropletCloseTimer) {
-            clearTimeout(bar._dropletCloseTimer);
-            bar._dropletCloseTimer = null;
-          }
-          bar.classList.remove('is-droplet-closing', 'is-found');
-          bar.classList.add('hidden');
-        } else if (!bar._dropletCloseTimer) {
-          bar.classList.add('is-droplet-closing');
-          bar._dropletCloseTimer = setTimeout(() => {
-            bar._dropletCloseTimer = null;
-            bar.classList.remove('is-droplet-closing', 'is-found');
-            bar.classList.add('hidden');
-          }, 240);
-        }
+      if (bar) {
+        const instantHide = Boolean((appShell && appShell.classList.contains('is-launching-run')) || (run && run.active));
+        setCompQueueDropletOpen(false, instantHide);
       }
       if (currentTab === 'comp' || currentTab === 'home') updateCompLobbyMatchStateUI();
       return;
@@ -11353,14 +11610,6 @@
     const modeLbl = q.compMode === '2v2' ? '2대2' : '1대1';
     const totalSlots = q.totalSlots || (q.compMode === '2v2' ? 4 : 2);
     const curCnt = Math.min(totalSlots, (q.players || []).length || 1);
-    if (bar) {
-      if (bar._dropletCloseTimer) {
-        clearTimeout(bar._dropletCloseTimer);
-        bar._dropletCloseTimer = null;
-      }
-      bar.classList.remove('is-droplet-closing', 'hidden');
-      bar.classList.toggle('is-found', Boolean(q.launching));
-    }
     if (el.owQueueTitle) {
       el.owQueueTitle.textContent = q.launching ? `${modeLbl} 매칭 완료!` : `${modeLbl} 경쟁전 매칭 중`;
     }
@@ -11381,6 +11630,10 @@
     }
     if (el.btnOwQueueCancel) {
       el.btnOwQueueCancel.disabled = Boolean(q.launching);
+    }
+    if (bar) {
+      bar.classList.toggle('is-found', Boolean(q.launching));
+      setCompQueueDropletOpen(true, false);
     }
     if (currentTab === 'comp' || currentTab === 'home') updateCompLobbyMatchStateUI();
   }
