@@ -1034,6 +1034,17 @@
     btnNextChar: document.getElementById('btn-next-char'),
 
     homeLobbyPane: document.getElementById('home-lobby-pane'),
+    homeModeBackdrop: document.getElementById('home-mode-backdrop'),
+    homeModeDrawer: document.getElementById('home-mode-drawer'),
+    btnDrawerModeComp: document.getElementById('btn-drawer-mode-comp'),
+    btnDrawerModeToday: document.getElementById('btn-drawer-mode-today'),
+    btnDrawerModeNormal: document.getElementById('btn-drawer-mode-normal'),
+    drawerModeCompSub: document.getElementById('drawer-mode-comp-sub'),
+    drawerModeTodaySub: document.getElementById('drawer-mode-today-sub'),
+    drawerModeNormalSub: document.getElementById('drawer-mode-normal-sub'),
+    drawerModeCompBadge: document.getElementById('drawer-mode-comp-badge'),
+    drawerModeTodayBadge: document.getElementById('drawer-mode-today-badge'),
+    drawerModeNormalBadge: document.getElementById('drawer-mode-normal-badge'),
     btnHomeModeSelect: document.getElementById('btn-home-mode-select'),
     homeModeBtnTitle: document.getElementById('home-mode-btn-title'),
     homeModeBtnSub: document.getElementById('home-mode-btn-sub'),
@@ -7979,6 +7990,33 @@
       }
     }
 
+    // 1-B. Rising Inline Color-Liquid Mode Drawer Items
+    if (el.btnDrawerModeNormal) el.btnDrawerModeNormal.classList.toggle('is-selected', mode === 'normal');
+    if (el.btnDrawerModeToday) el.btnDrawerModeToday.classList.toggle('is-selected', mode === 'today_weather');
+    if (el.btnDrawerModeComp) el.btnDrawerModeComp.classList.toggle('is-selected', mode === 'competitive');
+    if (el.drawerModeCompSub) {
+      el.drawerModeCompSub.textContent = `${tier.name} · ${myTrophies.toLocaleString('ko-KR')} 트로피`;
+    }
+    if (el.drawerModeTodaySub) {
+      el.drawerModeTodaySub.textContent = (mods && mods.snapshot)
+        ? `${Math.round(mods.snapshot.tempC)}°C · ${mods.desc.label}`
+        : 'LIVE 기상청 · 실시간';
+    }
+    if (el.drawerModeNormalSub) {
+      const bestN = Math.max(0, Math.floor(save.bestScore || 0));
+      el.drawerModeNormalSub.textContent = bestN > 0 ? `사계절 · 최고 ${bestN.toLocaleString('ko-KR')}점` : '사계절 순환 생존';
+    }
+    if (el.drawerModeCompBadge) {
+      el.drawerModeCompBadge.textContent = mode === 'competitive' ? '선택됨' : 'MAIN';
+      el.drawerModeCompBadge.classList.toggle('main', mode !== 'competitive');
+    }
+    if (el.drawerModeTodayBadge) {
+      el.drawerModeTodayBadge.textContent = mode === 'today_weather' ? '선택됨' : 'LIVE';
+    }
+    if (el.drawerModeNormalBadge) {
+      el.drawerModeNormalBadge.textContent = mode === 'normal' ? '선택됨' : '기본';
+    }
+
     // 2. Play Button Theme & Subtitle
     if (el.btnPlayStart) {
       el.btnPlayStart.classList.toggle('mode-normal', mode === 'normal');
@@ -8108,6 +8146,224 @@
     if (!overlayEl) return;
     cancelOverlayChewyClose(overlayEl);
     overlayEl.classList.add('hidden');
+  }
+
+  let homeModeDrawerOpen = false;
+
+  function openHomeModeDrawer() {
+    if (!el.homeLobbyPane) return;
+    homeModeDrawerOpen = true;
+    renderHomeModeUI();
+    el.homeLobbyPane.classList.add('is-mode-drawer-open');
+    if (el.btnHomeModeSelect) el.btnHomeModeSelect.setAttribute('aria-expanded', 'true');
+    if (el.homeModeDrawer) el.homeModeDrawer.setAttribute('aria-hidden', 'false');
+    refreshLiveWeatherUI(false);
+  }
+
+  function closeHomeModeDrawer() {
+    if (!homeModeDrawerOpen && (!el.homeLobbyPane || !el.homeLobbyPane.classList.contains('is-mode-drawer-open'))) return;
+    homeModeDrawerOpen = false;
+    if (el.homeLobbyPane) el.homeLobbyPane.classList.remove('is-mode-drawer-open');
+    if (el.btnHomeModeSelect) el.btnHomeModeSelect.setAttribute('aria-expanded', 'false');
+    if (el.homeModeDrawer) el.homeModeDrawer.setAttribute('aria-hidden', 'true');
+  }
+
+  function toggleHomeModeDrawer() {
+    SFX.click();
+    if (homeModeDrawerOpen) closeHomeModeDrawer();
+    else openHomeModeDrawer();
+  }
+
+  // ===================== COLOR LIQUID (컬러리퀴드) 120FPS PRESS PHYSICS ENGINE =====================
+  const colorLiquidSprings = new Map();
+  let colorLiquidRafId = 0;
+  let colorLiquidLastTs = 0;
+  let colorLiquidActiveBtn = null;
+  let colorLiquidPointerId = null;
+
+  function findColorLiquidTarget(node) {
+    if (!node || typeof node.closest !== 'function') return null;
+    const btn = node.closest('button');
+    if (!btn || btn.disabled || btn.getAttribute('aria-disabled') === 'true') return null;
+    if (btn.closest('#home-comp-mode-toggle')) return null;
+    if (btn.classList.contains('img-ctrl-btn') || btn.classList.contains('ctrl-ed-node')) return null;
+    if (btn.classList.contains('bs-podium-btn') || btn.classList.contains('comp-hero-podium-btn')) return null;
+    if (btn.classList.contains('comp-partner-bubble') || btn.classList.contains('comp-me-bubble')) return null;
+    if (btn.classList.contains('bs-event-hit') || btn.classList.contains('hcp-tier-hero')) return null;
+    if ((btn.id === 'btn-ow-queue-open' || btn.id === 'btn-ow-queue-cancel') && el.compOwQueueBar && el.compOwQueueBar.classList.contains('is-droplet-animating')) {
+      return null;
+    }
+    return btn;
+  }
+
+  function updateColorLiquidTouchOrigin(btn, e) {
+    const rect = btn.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) return rect;
+    const px = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+    const py = Math.max(10, Math.min(90, ((e.clientY - rect.top) / rect.height) * 100));
+    btn.style.setProperty('--cl-px', `${px.toFixed(1)}%`);
+    btn.style.setProperty('--cl-py', `${py.toFixed(1)}%`);
+    return rect;
+  }
+
+  function stepColorLiquidSprings(ts) {
+    colorLiquidRafId = 0;
+    if (colorLiquidSprings.size === 0) {
+      colorLiquidLastTs = 0;
+      return;
+    }
+    const now = ts || performance.now();
+    const dt = colorLiquidLastTs ? Math.min(0.032, Math.max(0.001, (now - colorLiquidLastTs) / 1000)) : 1 / 120;
+    colorLiquidLastTs = now;
+
+    const subSteps = dt > 0.012 ? 2 : 1;
+    const h = dt / subSteps;
+
+    for (const [btn, st] of colorLiquidSprings.entries()) {
+      if (!btn || !btn.isConnected || ((btn.id === 'btn-ow-queue-open' || btn.id === 'btn-ow-queue-cancel') && el.compOwQueueBar && el.compOwQueueBar.classList.contains('is-droplet-animating'))) {
+        if (btn && btn.isConnected) {
+          btn.style.scale = '';
+          btn.style.translate = '';
+          btn.style.removeProperty('--cl-glow');
+        }
+        colorLiquidSprings.delete(btn);
+        continue;
+      }
+      const k = st.pressed ? 540 : 420;
+      const c = st.pressed ? 29 : 18.0;
+      const gk = st.pressed ? 18 : 10;
+
+      for (let i = 0; i < subSteps; i++) {
+        st.sxVel += (k * (st.tSx - st.sx) - c * st.sxVel) * h;
+        st.sx += st.sxVel * h;
+        st.syVel += (k * (st.tSy - st.sy) - c * st.syVel) * h;
+        st.sy += st.syVel * h;
+        st.tyVel += (k * (st.tTy - st.ty) - c * st.tyVel) * h;
+        st.ty += st.tyVel * h;
+        st.glow += (st.tGlow - st.glow) * Math.min(1, gk * h);
+      }
+
+      btn.style.scale = `${st.sx.toFixed(4)} ${st.sy.toFixed(4)}`;
+      btn.style.translate = `0 ${st.ty.toFixed(2)}px`;
+      btn.style.setProperty('--cl-glow', Math.max(0, st.glow).toFixed(3));
+
+      if (
+        !st.pressed
+        && Math.abs(1 - st.sx) < 0.0015
+        && Math.abs(st.sxVel) < 0.012
+        && Math.abs(1 - st.sy) < 0.0015
+        && Math.abs(st.syVel) < 0.012
+        && Math.abs(st.ty) < 0.04
+        && Math.abs(st.tyVel) < 0.25
+        && st.glow < 0.01
+      ) {
+        btn.style.scale = '';
+        btn.style.translate = '';
+        btn.style.removeProperty('--cl-glow');
+        colorLiquidSprings.delete(btn);
+      }
+    }
+
+    if (colorLiquidSprings.size > 0) {
+      colorLiquidRafId = requestAnimationFrame(stepColorLiquidSprings);
+    } else {
+      colorLiquidLastTs = 0;
+    }
+  }
+
+  function releaseColorLiquidActiveButton(withBounce = true) {
+    const btn = colorLiquidActiveBtn;
+    colorLiquidActiveBtn = null;
+    colorLiquidPointerId = null;
+    if (!btn) return;
+    btn.classList.remove('is-cl-pressed');
+    if (cachedReducedMotion) return;
+    const st = colorLiquidSprings.get(btn);
+    if (!st) return;
+    st.pressed = false;
+    st.tSx = 1;
+    st.tSy = 1;
+    st.tTy = 0;
+    st.tGlow = 0;
+    if (withBounce) {
+      // Ensure even ultra-fast mobile taps deliver a crisp, juicy liquid-droplet squish & rebound
+      if (st.sy > 0.955) {
+        st.sx = Math.max(st.sx, 1 + (st.tSx - 1) * 0.72);
+        st.sy = Math.min(st.sy, 1 - (1 - st.tSy) * 0.72);
+        st.ty = Math.max(st.ty, st.tTy * 0.72);
+        st.glow = Math.max(st.glow, 0.42);
+      }
+      st.sxVel -= 0.95;
+      st.syVel += 1.65;
+      st.tyVel -= 18;
+    }
+    if (!colorLiquidRafId) {
+      colorLiquidLastTs = 0;
+      colorLiquidRafId = requestAnimationFrame(stepColorLiquidSprings);
+    }
+  }
+
+  function initColorLiquidButtons() {
+    document.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      const btn = findColorLiquidTarget(e.target);
+      if (!btn) return;
+      if (colorLiquidActiveBtn && colorLiquidActiveBtn !== btn) {
+        releaseColorLiquidActiveButton(false);
+      }
+      colorLiquidActiveBtn = btn;
+      colorLiquidPointerId = e.pointerId;
+      btn.classList.add('is-cl-pressed');
+      const rect = updateColorLiquidTouchOrigin(btn, e);
+      if (cachedReducedMotion) return;
+
+      const isWide = rect && rect.width > 230;
+      const isTiny = rect && rect.width < 46 && rect.height < 46;
+      const tSx = isTiny ? 1.08 : (isWide ? 1.03 : 1.048);
+      const tSy = isTiny ? 0.88 : (isWide ? 0.925 : 0.905);
+      const tTy = isTiny ? 1.5 : 2.2;
+
+      let st = colorLiquidSprings.get(btn);
+      if (!st) {
+        st = {
+          pressed: true,
+          sx: 1, sxVel: 0, tSx,
+          sy: 1, syVel: 0, tSy,
+          ty: 0, tyVel: 0, tTy,
+          glow: 0, tGlow: 0.54
+        };
+        colorLiquidSprings.set(btn, st);
+      } else {
+        st.pressed = true;
+        st.tSx = tSx;
+        st.tSy = tSy;
+        st.tTy = tTy;
+        st.tGlow = 0.54;
+      }
+      if (!colorLiquidRafId) {
+        colorLiquidLastTs = 0;
+        colorLiquidRafId = requestAnimationFrame(stepColorLiquidSprings);
+      }
+    }, { passive: true });
+
+    document.addEventListener('pointermove', (e) => {
+      if (!colorLiquidActiveBtn || e.pointerId !== colorLiquidPointerId) return;
+      updateColorLiquidTouchOrigin(colorLiquidActiveBtn, e);
+    }, { passive: true });
+
+    document.addEventListener('pointerup', (e) => {
+      if (!colorLiquidActiveBtn || e.pointerId !== colorLiquidPointerId) return;
+      releaseColorLiquidActiveButton(true);
+    }, { passive: true });
+
+    document.addEventListener('pointercancel', (e) => {
+      if (!colorLiquidActiveBtn || e.pointerId !== colorLiquidPointerId) return;
+      releaseColorLiquidActiveButton(false);
+    }, { passive: true });
+
+    window.addEventListener('blur', () => {
+      if (colorLiquidActiveBtn) releaseColorLiquidActiveButton(false);
+    });
   }
 
   function openModeSelectModal() {
@@ -17248,6 +17504,7 @@
 
   function switchTab(tab) {
     SFX.click();
+    closeHomeModeDrawer();
     cancelLobbyLaunchTransition();
     const prevTab = currentTab;
     const hdrSnap = captureDynamicHeaderSnapshot(prevTab, tab);
@@ -21660,12 +21917,38 @@
       });
     }
 
-    // Unified Home Mode Selector Button (Right Above Play) + Right-Side Mode Panel Controls
+    // Global Color Liquid (컬러리퀴드) 120fps Press & Rebound Physics Engine
+    initColorLiquidButtons();
+
+    // Unified Home Mode Selector Button (Right Above Play -> Rising Inline Mode Stack!)
     if (el.btnHomeModeSelect) {
       el.btnHomeModeSelect.addEventListener('click', () => {
-        openModeSelectModal();
+        toggleHomeModeDrawer();
       });
     }
+    if (el.homeModeBackdrop) {
+      el.homeModeBackdrop.addEventListener('click', () => {
+        SFX.click();
+        closeHomeModeDrawer();
+      });
+    }
+    const pickDrawerMode = (mode) => {
+      SFX.click();
+      closeHomeModeDrawer();
+      selectHomeGameMode(mode, { animate: true });
+    };
+    if (el.btnDrawerModeNormal) {
+      el.btnDrawerModeNormal.addEventListener('click', () => pickDrawerMode('normal'));
+    }
+    if (el.btnDrawerModeToday) {
+      el.btnDrawerModeToday.addEventListener('click', () => pickDrawerMode('today_weather'));
+    }
+    if (el.btnDrawerModeComp) {
+      el.btnDrawerModeComp.addEventListener('click', () => pickDrawerMode('competitive'));
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && homeModeDrawerOpen) closeHomeModeDrawer();
+    });
     initHomeCompLiquidToggle();
     if (el.btnHomeComp1v1) {
       el.btnHomeComp1v1.addEventListener('click', () => {
@@ -22724,6 +23007,7 @@
     }
 
     el.btnPlayStart.addEventListener('click', () => {
+      closeHomeModeDrawer();
       try {
         try { tryAutoLockLandscape(true); } catch {}
         const ch = DATA.CHARACTERS[previewCharIdx] || DATA.CHARACTERS[0];

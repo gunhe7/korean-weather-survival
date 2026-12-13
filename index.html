@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/world/bg_sky_spring.jpg?v=20261121hd100" />
-  <link rel="stylesheet" href="style.css?v=20261121hd257" />
+  <link rel="stylesheet" href="style.css?v=20261121hd258" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -345,23 +345,36 @@
             </button>
           </div>
 
-          <!-- Brawl Stars Right-Side Floating Dock (Weather + Friends directly below Settings!) -->
+          <!-- Color Liquid Right-Side Floating Dock (Weather + Friends directly below Settings!) -->
           <div class="bs-home-right-dock">
-            <button id="btn-home-weather" class="bs-right-dock-btn weather-dock-btn dock-spr-btn" type="button" aria-label="실시간 날씨 정보 열기" title="실시간 기상청 날씨">
-              <span class="dock-spr-stack">
-                <img src="assets/ui/btn_weather_up.png?v=20261121hd174" width="384" height="244" alt="날씨" class="dock-spr up" />
-                <img src="assets/ui/btn_weather_down.png?v=20261121hd174" width="384" height="244" alt="" class="dock-spr down" aria-hidden="true" />
+            <button id="btn-home-weather" class="bs-right-dock-btn weather-dock-btn cl-dock-pill cl-sky" type="button" aria-label="실시간 날씨 정보 열기" title="실시간 기상청 날씨">
+              <span class="cl-dock-ico" aria-hidden="true">
+                <svg viewBox="0 0 36 32" width="26" height="24" aria-hidden="true">
+                  <circle cx="23.5" cy="11" r="6.6" fill="#ffe34a" stroke="#071022" stroke-width="2.2"/>
+                  <path d="M23.5 1.8v2.2M31.8 11h2.2M29.4 5.1l1.6-1.6M29.4 16.9l1.6 1.6M17.6 5.1L16 3.5" stroke="#ffe34a" stroke-width="2.1" stroke-linecap="round"/>
+                  <path d="M10.8 27.5h14.2a5.8 5.8 0 0 0 .9-11.5A7.6 7.6 0 0 0 11.2 14a6.2 6.2 0 0 0-.4 13.5z" fill="#ffffff" stroke="#071022" stroke-width="2.3" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="cl-dock-copy">
+                <span class="cl-dock-lbl">날씨</span>
+                <span id="home-weather-btn-temp" class="cl-dock-sub">--°C</span>
               </span>
               <span id="home-weather-btn-ico" class="bs-rd-hidden-meta" aria-hidden="true"></span>
-              <span id="home-weather-btn-temp" class="bs-rd-hidden-meta">--°C</span>
             </button>
 
-            <button id="btn-home-friends" class="bs-right-dock-btn friends-dock-btn dock-spr-btn" type="button" aria-label="친구 목록 및 추가 열기" title="친구 추가 · 배틀태그">
-              <span class="dock-spr-stack">
-                <img src="assets/ui/btn_friends_up.png?v=20261121hd174" width="384" height="244" alt="친구" class="dock-spr up" />
-                <img src="assets/ui/btn_friends_down.png?v=20261121hd174" width="384" height="244" alt="" class="dock-spr down" aria-hidden="true" />
+            <button id="btn-home-friends" class="bs-right-dock-btn friends-dock-btn cl-dock-pill cl-purple" type="button" aria-label="친구 목록 및 추가 열기" title="친구 추가 · 배틀태그">
+              <span class="cl-dock-ico" aria-hidden="true">
+                <svg viewBox="0 0 36 32" width="26" height="24" aria-hidden="true">
+                  <circle cx="24.2" cy="11.2" r="4.8" fill="#ffd966" stroke="#071022" stroke-width="2.2"/>
+                  <path d="M18.2 26.2c.6-4.2 3.3-6.6 6.2-6.6 3.2 0 5.9 2.4 6.4 6.6z" fill="#ff9e4a" stroke="#071022" stroke-width="2.2" stroke-linejoin="round"/>
+                  <circle cx="13.2" cy="10.4" r="5.5" fill="#fff2b2" stroke="#071022" stroke-width="2.3"/>
+                  <path d="M4.6 27.2c.8-5.1 4-7.8 8.6-7.8s7.8 2.7 8.6 7.8z" fill="#5fd4ff" stroke="#071022" stroke-width="2.3" stroke-linejoin="round"/>
+                </svg>
               </span>
-              <span id="home-friends-btn-count" class="bs-rd-hidden-meta">0명</span>
+              <span class="cl-dock-copy">
+                <span class="cl-dock-lbl">친구</span>
+                <span id="home-friends-btn-count" class="cl-dock-sub">0명</span>
+              </span>
               <span id="home-friends-dot" class="bs-rd-dot hidden" aria-hidden="true">0</span>
             </button>
           </div>
@@ -542,7 +555,10 @@
             <div id="home-wm-best" class="hwp-best-strip">오늘 최고 기록 · 0점</div>
           </aside>
 
-          <!-- Brawl Stars Slanted Bottom Action Controls (Chest Vault + Right Mode Selector Above Play!) -->
+          <!-- Transparent Click-Outside Backdrop for Rising Inline Mode Stack -->
+          <div id="home-mode-backdrop" class="home-mode-backdrop" aria-hidden="true"></div>
+
+          <!-- Color Liquid Bottom Action Controls (Chest Vault + Rising Mode Stack Above Play!) -->
           <div class="bs-home-actions">
             <button id="btn-home-vault" class="bs-brawler-btn bs-vault-home-btn" type="button" aria-label="상자 보관함 열기">
               <span class="bs-btn-inner">
@@ -556,7 +572,43 @@
             </button>
 
             <div class="bs-home-play-col">
-              <button id="btn-home-mode-select" class="bs-home-mode-btn mode-normal" type="button" aria-label="게임 모드 변경">
+              <!-- Rising Inline Color-Liquid Mode Stack (Pops Up Directly Above Mode Select & Play!) -->
+              <div id="home-mode-drawer" class="home-mode-drawer" role="menu" aria-label="게임 모드 선택" aria-hidden="true">
+                <button id="btn-drawer-mode-comp" class="home-mode-pick-btn mode-comp" data-pick-mode="competitive" type="button" role="menuitem">
+                  <span class="hmp-left">
+                    <span class="hmp-dot" aria-hidden="true"></span>
+                    <span class="hmp-copy">
+                      <strong class="hmp-title">경쟁전</strong>
+                      <span id="drawer-mode-comp-sub" class="hmp-sub">1대1 / 2대2 · 트로피</span>
+                    </span>
+                  </span>
+                  <span id="drawer-mode-comp-badge" class="hmp-badge main">MAIN</span>
+                </button>
+
+                <button id="btn-drawer-mode-today" class="home-mode-pick-btn mode-today" data-pick-mode="today_weather" type="button" role="menuitem">
+                  <span class="hmp-left">
+                    <span class="hmp-dot" aria-hidden="true"></span>
+                    <span class="hmp-copy">
+                      <strong class="hmp-title">오늘의 날씨</strong>
+                      <span id="drawer-mode-today-sub" class="hmp-sub">LIVE 기상청 · 실시간</span>
+                    </span>
+                  </span>
+                  <span id="drawer-mode-today-badge" class="hmp-badge">LIVE</span>
+                </button>
+
+                <button id="btn-drawer-mode-normal" class="home-mode-pick-btn mode-normal" data-pick-mode="normal" type="button" role="menuitem">
+                  <span class="hmp-left">
+                    <span class="hmp-dot" aria-hidden="true"></span>
+                    <span class="hmp-copy">
+                      <strong class="hmp-title">일반 모드</strong>
+                      <span id="drawer-mode-normal-sub" class="hmp-sub">사계절 순환 생존</span>
+                    </span>
+                  </span>
+                  <span id="drawer-mode-normal-badge" class="hmp-badge">기본</span>
+                </button>
+              </div>
+
+              <button id="btn-home-mode-select" class="bs-home-mode-btn mode-normal" type="button" aria-label="게임 모드 변경" aria-expanded="false" aria-controls="home-mode-drawer">
                 <span class="bs-btn-inner bs-home-mode-inner">
                   <span class="bs-home-mode-left">
                     <span class="bs-home-mode-dot" aria-hidden="true"></span>
@@ -564,7 +616,7 @@
                   </span>
                   <span class="bs-home-mode-right">
                     <span id="home-mode-btn-sub" class="bs-home-mode-sub">사계절</span>
-                    <svg class="bs-home-mode-chev" viewBox="0 0 14 14" width="11" height="11" aria-hidden="true"><path d="M3 5.2L7 9.2l4-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <svg class="bs-home-mode-chev" viewBox="0 0 14 14" width="11" height="11" aria-hidden="true"><path d="M3 8.8L7 4.8l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </span>
                 </span>
               </button>
@@ -3015,15 +3067,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd254"></script>
-  <script src="js/game.js?v=20261121hd257"></script>
+  <script src="js/game.js?v=20261121hd258"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd257') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd257');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd258') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd258');
         } catch {}
         swReloading = true;
         location.reload();
