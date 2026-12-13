@@ -48439,6 +48439,246 @@ button.hidden {
   display: none !important;
 }
 
+/* =========================================================================
+   17. UNIFIED COLOR LIQUID JELLY TOP-LEFT PROFILE CLUSTER (v20261121hd277)
+   Harmonizes avatar orb, default nameplate, and best-score progress capsule
+   with the app-wide 999px Color Liquid Jelly design language (preserves
+   custom 1st/2nd/3rd rank ribbon frames cleanly!).
+   ========================================================================= */
+#app-header .bs-profile-widget {
+  gap: 0 !important;
+  filter: none !important;
+}
+
+/* Circular Sky-Blue Color Liquid Jelly Avatar Orb */
+#app-header .bs-prof-avatar-box {
+  position: relative !important;
+  isolation: isolate !important;
+  border-radius: 999px !important;
+  border: 3px solid var(--cl-ink) !important;
+  background: var(--cl-bg-sky) !important;
+  box-shadow: var(--cl-sh-sky) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  transform: none !important;
+}
+
+#app-header .bs-prof-avatar-box:active {
+  transform: none !important;
+}
+
+#app-header .bs-prof-avatar-box::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  background: url('assets/ui/cl_jelly_gloss_orb.svg?v=20261121hd265') center center / 96% 96% no-repeat !important;
+  opacity: 0.94 !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+}
+
+#app-header .bs-prof-avatar-box::after {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  background: radial-gradient(circle 115% at var(--cl-px, 50%) var(--cl-py, 50%), rgba(255, 255, 250, var(--cl-glow, 0)) 0%, rgba(255, 255, 250, 0) 64%) !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+}
+
+#app-header .bs-prof-avatar-box .bs-prof-avatar-img {
+  width: 82% !important;
+  height: 82% !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 2px 2px rgba(1, 14, 50, 0.52)) !important;
+}
+
+/* Clean breathing gap between circular avatar orb and stacked name/score capsules */
+#app-header .bs-prof-body {
+  margin-left: 6px !important;
+  gap: 4px !important;
+}
+
+#app-header .bs-prof-name-strip.has-rank-frame {
+  margin-left: 0 !important;
+}
+
+#app-header .bs-prof-name-strip.has-rank-frame::before,
+#app-header .bs-prof-name-strip.has-rank-frame::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Default Nameplate (no 1st-3rd rank ribbon) -> Royal-Navy Color Liquid Jelly Capsule */
+#app-header .bs-prof-name-strip:not(.has-rank-frame) {
+  position: relative !important;
+  isolation: isolate !important;
+  border-radius: 999px !important;
+  border: 2.6px solid var(--cl-ink) !important;
+  background: var(--cl-bg-navy) !important;
+  box-shadow: var(--cl-sh-navy) !important;
+  padding: 0 11px !important;
+  transform: none !important;
+}
+
+#app-header .bs-prof-name-strip:not(.has-rank-frame)::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  background: url('assets/ui/cl_jelly_gloss_pill.svg?v=20261121hd265') left top / auto 94% no-repeat !important;
+  opacity: 0.78 !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+}
+
+/* Unified Best Score Stadium Capsule (Matches Top-Right Currency Pills!) */
+#app-header .bs-prof-score-btn {
+  position: relative !important;
+  isolation: isolate !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  padding: 2.5px !important;
+  border-radius: 999px !important;
+  border: 2.6px solid var(--cl-ink) !important;
+  background: linear-gradient(180deg, #1b3168 0%, #0f1f48 56%, #081230 100%) !important;
+  box-shadow:
+    0 3px 0 #010e32,
+    0 6px 14px rgba(1, 14, 50, 0.40),
+    inset 0 2px 0 rgba(122, 180, 255, 0.36),
+    inset 0 -2px 0 rgba(4, 10, 28, 0.72) !important;
+  transform: none !important;
+  overflow: visible !important;
+}
+
+#app-header .bs-prof-score-btn:active {
+  transform: none !important;
+}
+
+#app-header .bs-prof-score-btn.has-reward {
+  border-color: #ffe85c !important;
+  box-shadow:
+    0 3px 0 #010e32,
+    0 0 14px rgba(255, 224, 72, 0.72),
+    inset 0 2px 0 rgba(255, 246, 178, 0.62) !important;
+}
+
+/* Nested Gold Color Liquid Jelly Pill for "최고점수" Label */
+#app-header .bs-prof-score-btn .bs-prof-score-tag {
+  position: relative !important;
+  isolation: isolate !important;
+  flex-shrink: 0 !important;
+  height: 20px !important;
+  margin-right: 0 !important;
+  padding: 0 9px !important;
+  border-radius: 999px !important;
+  border: 2px solid var(--cl-ink) !important;
+  background: var(--cl-bg-gold) !important;
+  box-shadow:
+    0 1.5px 0 #010e32,
+    inset 0 2px 0 #fff99e,
+    inset 0 -2px 0 #a14800,
+    inset 0 -3.5px 0.6px #ffd43b !important;
+  color: #241000 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.50) !important;
+  transform: none !important;
+}
+
+#app-header .bs-prof-score-btn .bs-prof-score-tag::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  background: url('assets/ui/cl_jelly_gloss_pill.svg?v=20261121hd265') left top / auto 92% no-repeat !important;
+  opacity: 0.92 !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+}
+
+/* Recessed Liquid Progress Channel + Smooth Rounded Gold Liquid Fill */
+#app-header .bs-prof-score-btn .bs-prof-trophy-track {
+  position: relative !important;
+  flex: 1 !important;
+  height: 20px !important;
+  border-radius: 999px !important;
+  border: 1.8px solid rgba(1, 14, 50, 0.92) !important;
+  background: linear-gradient(180deg, #07112b 0%, #0f214a 100%) !important;
+  box-shadow:
+    inset 0 2px 4px rgba(1, 8, 26, 0.78),
+    inset 0 -1px 0 rgba(122, 180, 255, 0.24) !important;
+  overflow: hidden !important;
+  transform: none !important;
+}
+
+#app-header .bs-prof-score-btn.has-reward .bs-prof-trophy-track {
+  border-color: rgba(255, 232, 92, 0.78) !important;
+  box-shadow: inset 0 2px 4px rgba(1, 8, 26, 0.65) !important;
+}
+
+#app-header .bs-prof-score-btn .bs-prof-trophy-fill {
+  border-radius: 999px !important;
+  background: var(--cl-bg-gold) !important;
+  box-shadow:
+    inset 0 2px 0 #fff99e,
+    inset 0 -2px 0 #a14800,
+    inset 0 -3.5px 0.6px #ffd43b !important;
+}
+
+#app-header .bs-prof-score-btn .bs-score-road-dot {
+  border: 2px solid var(--cl-ink) !important;
+  background: var(--cl-bg-red) !important;
+  box-shadow: 0 2px 0 #010e32, inset 0 1.5px 0 rgba(255, 220, 226, 0.72) !important;
+}
+
+/* Responsive Sizing for Compact Mobile Landscape & Desktop/Tablet */
+@media (max-height: 500px), (max-width: 680px) {
+  #app-header .bs-prof-body {
+    margin-left: 5px !important;
+    gap: 3px !important;
+  }
+
+  #app-header .bs-prof-score-btn .bs-prof-score-tag,
+  #app-header .bs-prof-score-btn .bs-prof-trophy-track {
+    height: 18px !important;
+  }
+
+  #app-header .bs-prof-score-btn .bs-prof-score-tag {
+    padding: 0 7px !important;
+    font-size: 9.5px !important;
+  }
+}
+
+@media (min-width: 740px) and (min-height: 620px) {
+  #app-header .bs-prof-body {
+    margin-left: 8px !important;
+    gap: 5px !important;
+  }
+
+  #app-header .bs-prof-score-btn {
+    padding: 3px !important;
+    gap: 4px !important;
+  }
+
+  #app-header .bs-prof-score-btn .bs-prof-score-tag,
+  #app-header .bs-prof-score-btn .bs-prof-trophy-track {
+    height: 25px !important;
+  }
+
+  #app-header .bs-prof-score-btn .bs-prof-score-tag {
+    padding: 0 11px !important;
+    font-size: 12.5px !important;
+  }
+}
+
 
 
 
