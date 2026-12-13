@@ -45311,14 +45311,15 @@ button.hidden {
   transition: background 0.34s var(--apple-fluid), box-shadow 0.34s var(--apple-fluid);
 }
 
-/* Rich wet-paint upper curved gloss highlight matching the 1v1/2v2 paint droplet! */
+/* Seamless full-contour wet-paint overhead sheen matching Color Liquid buttons */
 #comp-ow-queue-bar.ow-queue-bar::before {
   content: '';
   position: absolute;
-  inset: 2px 14px auto 14px;
-  height: 40%;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 240, 0.86) 0%, rgba(255, 244, 186, 0.20) 64%, rgba(255, 230, 120, 0) 100%);
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 84% 46% at 50% 4%, rgba(255, 255, 244, 0.44) 0%, rgba(255, 248, 210, 0.14) 46%, rgba(255, 240, 170, 0) 76%),
+    linear-gradient(180deg, rgba(255, 255, 245, 0.26) 0%, rgba(255, 248, 212, 0.06) 34%, rgba(255, 240, 170, 0) 52%);
   pointer-events: none;
   z-index: 1;
 }
@@ -46062,7 +46063,7 @@ button.hidden {
   --cl-sh-navy:
     0 4px 0 #071022,
     0 6px 12px rgba(7, 16, 34, 0.42),
-    inset 0 2px 1.5px rgba(178, 214, 255, 0.56),
+    inset 0 2px 1.5px rgba(165, 206, 255, 0.34),
     inset 0 -3px 3px rgba(8, 16, 44, 0.72);
 
   --cl-bg-ice:
@@ -46077,7 +46078,7 @@ button.hidden {
   --cl-sh-press:
     0 2px 0 #071022,
     0 3px 8px rgba(7, 16, 34, 0.42),
-    inset 0 2.5px 4px rgba(255, 255, 240, 0.72),
+    inset 0 2px 3px rgba(255, 255, 245, 0.42),
     inset 0 -2px 3px rgba(7, 16, 34, 0.42);
 }
 
@@ -46291,24 +46292,18 @@ button.hidden {
   content: '' !important;
   display: block !important;
   position: absolute !important;
-  top: 2px !important;
-  left: 9% !important;
-  right: 9% !important;
-  bottom: auto !important;
+  inset: 0 !important;
   width: auto !important;
-  height: 41% !important;
-  border-radius: 999px !important;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 245, 0.72) 0%,
-    rgba(255, 255, 240, 0.18) 62%,
-    rgba(255, 255, 240, 0) 100%
-  ) !important;
-  opacity: 0.92 !important;
+  height: auto !important;
+  border-radius: inherit !important;
+  background:
+    radial-gradient(ellipse 84% 44% at 50% 4%, rgba(255, 255, 252, var(--cl-gloss-hi, 0.36)) 0%, rgba(255, 255, 252, var(--cl-gloss-mid, 0.10)) 46%, rgba(255, 255, 252, 0) 76%),
+    linear-gradient(180deg, rgba(255, 255, 252, var(--cl-glaze-top, 0.22)) 0%, rgba(255, 255, 252, var(--cl-glaze-mid, 0.05)) 34%, rgba(255, 255, 252, 0) 52%) !important;
+  opacity: 0.94 !important;
   transform: none !important;
   pointer-events: none !important;
   z-index: -1 !important;
-  transition: opacity 0.18s var(--apple-fluid), transform 0.22s var(--apple-fluid) !important;
+  transition: opacity 0.18s var(--apple-fluid) !important;
 }
 
 /* Warm lower-belly bounce glow + live touch-point liquid paint sheen bloom */
@@ -46416,7 +46411,7 @@ button.hidden {
   border-radius: inherit !important;
   background:
     radial-gradient(circle 115% at var(--cl-px, 50%) var(--cl-py, 50%), rgba(255, 255, 242, var(--cl-glow, 0)) 0%, rgba(255, 255, 240, 0) 64%),
-    radial-gradient(ellipse 84% 48% at 50% 96%, rgba(255, 255, 236, 0.30) 0%, rgba(255, 255, 236, 0) 70%) !important;
+    radial-gradient(ellipse 84% 48% at 50% 96%, rgba(255, 255, 236, 0.20) 0%, rgba(255, 255, 236, 0) 70%) !important;
   pointer-events: none !important;
   z-index: -1 !important;
 }
@@ -46424,7 +46419,6 @@ button.hidden {
 /* Pressed Liquid State (driven cleanly by 120fps Color Liquid engine + :active) */
 .is-cl-pressed::before {
   opacity: 1 !important;
-  transform: scaleX(1.06) translateY(0.5px) !important;
 }
 
 .is-cl-pressed:not(.nav-btn):not(.bs-pass-dock-btn):not(.res-pill) {
@@ -46714,6 +46708,10 @@ button.hidden {
 #skin-exchange-overlay .bs-buy-btn.mileage,
 #char-skins-overlay .bs-buy-btn.equip,
 #char-skins-overlay .bs-buy-btn.mileage {
+  --cl-gloss-hi: 0.26;
+  --cl-gloss-mid: 0.07;
+  --cl-glaze-top: 0.16;
+  --cl-glaze-mid: 0.035;
   border: 2.6px solid var(--cl-ink) !important;
   background: var(--cl-bg-purple) !important;
   box-shadow: var(--cl-sh-purple) !important;
@@ -46729,6 +46727,10 @@ button.hidden {
 .home-partner-leave-btn,
 .comp-spectate-leave-btn,
 .bs-pause-action.danger {
+  --cl-gloss-hi: 0.26;
+  --cl-gloss-mid: 0.07;
+  --cl-glaze-top: 0.16;
+  --cl-glaze-mid: 0.035;
   border: 2.5px solid var(--cl-ink) !important;
   background: var(--cl-bg-red) !important;
   box-shadow: var(--cl-sh-red) !important;
@@ -46795,6 +46797,10 @@ button.hidden {
 .tut-skip-btn,
 .bs-ev-simple-foot,
 .home-comp-chat-bubble {
+  --cl-gloss-hi: 0.18;
+  --cl-gloss-mid: 0.05;
+  --cl-glaze-top: 0.11;
+  --cl-glaze-mid: 0.025;
   border: 2.5px solid var(--cl-ink) !important;
   background: var(--cl-bg-navy) !important;
   box-shadow: var(--cl-sh-navy) !important;
