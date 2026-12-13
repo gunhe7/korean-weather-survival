@@ -48680,25 +48680,32 @@ button.hidden {
 }
 
 /* =========================================================================
-   18. FRIENDS & WEATHER MODALS — BRIGHT ON-BRAND FLAT 2D PALETTE (hd279)
-   Matches the game's bright cartoon-sky azure identity with crisp #010e32
-   ink outlines and clean flat 2D cards (zero gloomy dark slabs & zero 3D
-   card bevels) while keeping every button full Color Liquid Jelly!
+   18. FRIENDS & WEATHER MODALS — FULL COLOR LIQUID JELLY DESIGN (hd280)
+   Unifies every modal shell, header, card, badge, avatar orb & input with
+   the exact Color Liquid Jelly aesthetic: rich deep convex jewel pigment,
+   crisp #010e32 ink border, luminous top/side bevel & glowing bottom bounce!
    ========================================================================= */
 #friends-overlay .cr-modal,
 #weather-overlay .cr-modal {
   background:
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.055) 0 18px, rgba(255, 255, 255, 0) 18px 36px),
-    linear-gradient(180deg, #2478ee 0%, #1754c4 100%) !important;
-  border: 3px solid #010e32 !important;
-  box-shadow: 0 18px 40px rgba(1, 14, 50, 0.48) !important;
+    repeating-linear-gradient(135deg, rgba(122, 180, 255, 0.045) 0 16px, rgba(122, 180, 255, 0) 16px 32px),
+    linear-gradient(180deg, #17306e 0%, #0f204e 58%, #091436 100%) !important;
+  border: 3px solid var(--cl-ink) !important;
+  box-shadow:
+    0 6px 0 #010e32,
+    0 20px 44px rgba(1, 14, 50, 0.62),
+    inset 0 2.5px 0 rgba(126, 196, 255, 0.34),
+    inset 0 -3px 0 rgba(4, 10, 28, 0.72) !important;
 }
 
 #friends-overlay .cr-modal-bar,
 #weather-overlay .cr-modal-bar {
-  background: linear-gradient(180deg, #42cfff 0%, #1892fa 100%) !important;
-  border-bottom: 2.5px solid #010e32 !important;
-  box-shadow: none !important;
+  background: var(--cl-bg-sky) !important;
+  border-bottom: 2.8px solid var(--cl-ink) !important;
+  box-shadow:
+    inset 0 3px 0 #67edfc,
+    inset 0 -2.6px 0 #0132b4,
+    inset 0 -5px 0.8px #1296fe !important;
 }
 
 #friends-overlay .cr-modal-bar::before,
@@ -48709,165 +48716,219 @@ button.hidden {
   display: none !important;
 }
 
-/* Friends Modal — Bright Sky-Blue Flat 2D Cards, Crisp Tags & White Capsule Input */
+/* Shared Royal-Navy Color Liquid Jelly Card Material (Friends & Weather Cards) */
 #friends-overlay .bs-my-tag-card,
+#friends-overlay .bs-friend-row,
 #friends-overlay .bs-friend-invite-card,
 #friends-overlay .bs-friend-guest-banner,
-#friends-overlay .bs-friend-empty {
-  background: #2b83f7 !important;
-  border: 2px solid #010e32 !important;
-  border-radius: 16px !important;
-  box-shadow: none !important;
-}
-
-#friends-overlay .bs-friend-row {
-  background: #2374e8 !important;
-  border: 2px solid #010e32 !important;
-  border-radius: 16px !important;
-  box-shadow: none !important;
+#friends-overlay .bs-friend-empty,
+#weather-overlay .aw-summary-card,
+#weather-overlay .aw-metric-tile,
+#weather-overlay .aw-effects-panel {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(180deg, #2d53a8 0%, #1f3d85 46%, #142a66 100%) !important;
+  border: 2.6px solid var(--cl-ink) !important;
+  border-radius: 18px !important;
+  box-shadow:
+    0 3.5px 0 #010e32,
+    0 7px 14px rgba(1, 14, 50, 0.38),
+    inset 0 2.6px 0 rgba(134, 194, 255, 0.56),
+    inset 2px 0 0 rgba(134, 194, 255, 0.28),
+    inset -2px 0 0 rgba(134, 194, 255, 0.28),
+    inset 0 -2.5px 0 #08143b,
+    inset 0 -4.8px 0.8px rgba(64, 112, 212, 0.56) !important;
 }
 
 #friends-overlay .bs-my-tag-card::before,
 #friends-overlay .bs-friend-row::before,
 #friends-overlay .bs-friend-invite-card::before,
-#friends-overlay .bs-friend-guest-banner::before {
-  content: none !important;
-  display: none !important;
+#friends-overlay .bs-friend-guest-banner::before,
+#weather-overlay .aw-summary-card::before,
+#weather-overlay .aw-metric-tile::before,
+#weather-overlay .aw-effects-panel::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  background: radial-gradient(ellipse 46% 36% at 14% 12%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 74%) !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
 }
 
+/* Friends Modal — Color Liquid Jelly Badges, Avatar Orbs & Recessed Input */
 #friends-overlay .bs-my-tag-kicker {
-  color: #daf5ff !important;
+  color: #bce4ff !important;
 }
 
 #friends-overlay .bs-my-tag-key {
-  background: #ffe047 !important;
-  border: 2px solid #010e32 !important;
+  background: var(--cl-bg-gold) !important;
+  border: 2.2px solid var(--cl-ink) !important;
   border-radius: 999px !important;
-  box-shadow: none !important;
+  box-shadow:
+    0 2.5px 0 #010e32,
+    inset 0 2px 0 #fff99e,
+    inset 0 -2px 0 #a14800,
+    inset 0 -3.8px 0.6px #ffd43b !important;
   color: #1c0c00 !important;
   text-shadow: none !important;
-  padding: 2px 10px !important;
+  padding: 2px 11px !important;
 }
 
-#friends-overlay .bs-friends-live-pill {
-  background: #25d96b !important;
-  border: 2px solid #010e32 !important;
-  box-shadow: none !important;
+#friends-overlay .bs-friends-live-pill,
+#weather-overlay .wlh-live-tag {
+  background: var(--cl-bg-green) !important;
+  border: 2px solid var(--cl-ink) !important;
+  border-radius: 999px !important;
+  box-shadow:
+    0 2px 0 #010e32,
+    inset 0 2px 0 #a6ffca,
+    inset 0 -2px 0 #045722,
+    inset 0 -3.4px 0.5px #38e878 !important;
   color: #ffffff !important;
+  text-shadow: var(--bs-outline-sm) !important;
 }
 
 #friends-overlay .bs-friend-add-input {
-  background: #ffffff !important;
-  border: 2px solid #010e32 !important;
+  background: linear-gradient(180deg, #091536 0%, #102454 100%) !important;
+  border: 2.4px solid var(--cl-ink) !important;
   border-radius: 999px !important;
-  color: #0b1c45 !important;
+  color: #ffffff !important;
   font-weight: 800 !important;
-  box-shadow: none !important;
+  box-shadow:
+    inset 0 2.5px 5px rgba(1, 8, 26, 0.72),
+    0 2px 0 rgba(122, 180, 255, 0.24) !important;
 }
 
 #friends-overlay .bs-friend-add-input::placeholder {
-  color: #5b78ad !important;
+  color: #8eb8eb !important;
 }
 
 #friends-overlay .bs-fr-avatar-wrap {
-  background: #59d4ff !important;
-  border: 2.2px solid #010e32 !important;
+  position: relative;
+  isolation: isolate;
+  background: var(--cl-bg-sky) !important;
+  border: 2.4px solid var(--cl-ink) !important;
   border-radius: 999px !important;
-  box-shadow: none !important;
+  box-shadow:
+    0 2.5px 0 #010e32,
+    inset 0 2.2px 0 #67edfc,
+    inset 0 -2.2px 0 #0132b4,
+    inset 0 -4px 0.6px #1296fe !important;
+  overflow: hidden;
+}
+
+#friends-overlay .bs-fr-avatar-wrap::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  background: url('assets/ui/cl_jelly_gloss_orb.svg?v=20261121hd265') center center / 96% 96% no-repeat !important;
+  opacity: 0.90 !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
 }
 
 #friends-overlay .bs-fr-tag-chip {
-  background: rgba(6, 26, 76, 0.42) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.36) !important;
+  background: linear-gradient(180deg, #1b3678 0%, #112456 100%) !important;
+  border: 1.8px solid var(--cl-ink) !important;
   border-radius: 999px !important;
-  color: #eef8ff !important;
-  box-shadow: none !important;
+  color: #dff2ff !important;
+  box-shadow:
+    0 1.8px 0 #010e32,
+    inset 0 1.5px 0 rgba(134, 194, 255, 0.42),
+    inset 0 -1.5px 0 #071234 !important;
 }
 
 #friends-overlay .bs-fr-stats-line {
-  color: #e2f4ff !important;
+  color: #d6ecff !important;
 }
 
-/* Weather Modal — Bright Sky-Blue Flat 2D Hero, Tiles, Effects & Vibrant Chips */
+/* Weather Modal — Rich Deep Sapphire-Sky Color Liquid Jelly Hero & Nested Cards */
 #weather-overlay .weather-live-hero.aw-hero {
-  background:
-    radial-gradient(circle at 50% 18%, rgba(196, 246, 255, 0.44) 0%, rgba(196, 246, 255, 0) 56%),
-    linear-gradient(180deg, #4ad0ff 0%, #2494fa 64%, #1a76e5 100%) !important;
-  border: 2px solid #010e32 !important;
-  border-radius: 16px !important;
-  box-shadow: none !important;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(180deg, #249ef2 0%, #1575d8 48%, #0d4fa8 100%) !important;
+  border: 2.8px solid var(--cl-ink) !important;
+  border-radius: 20px !important;
+  box-shadow:
+    0 4px 0 #010e32,
+    0 8px 18px rgba(1, 14, 50, 0.44),
+    inset 0 3px 0 #67edfc,
+    inset 2.2px 0 0 rgba(103, 237, 252, 0.44),
+    inset -2.2px 0 0 rgba(103, 237, 252, 0.44),
+    inset 0 -2.8px 0 #0132b4,
+    inset 0 -5.4px 0.8px #1898ff !important;
 }
 
-#weather-overlay .weather-live-hero.aw-hero::before,
+#weather-overlay .weather-live-hero.aw-hero::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  background: radial-gradient(ellipse 48% 42% at 14% 14%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 72%) !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+}
+
 #weather-overlay .weather-live-hero.aw-hero::after {
   content: none !important;
   display: none !important;
 }
 
-#weather-overlay .wlh-season-pill {
-  background: rgba(8, 34, 92, 0.44) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.46) !important;
-  color: #ffffff !important;
-  box-shadow: none !important;
-}
-
-#weather-overlay .wlh-live-tag {
-  background: #25d96b !important;
-  border: 1.8px solid #010e32 !important;
-  color: #ffffff !important;
-  box-shadow: none !important;
+#weather-overlay .wlh-season-pill,
+#weather-overlay .aw-submeta {
+  background: linear-gradient(180deg, #1d3c84 0%, #11265c 100%) !important;
+  border: 2px solid var(--cl-ink) !important;
+  border-radius: 999px !important;
+  color: #eef8ff !important;
+  box-shadow:
+    0 2px 0 #010e32,
+    inset 0 1.6px 0 rgba(134, 198, 255, 0.46),
+    inset 0 -1.8px 0 #071236 !important;
 }
 
 #weather-overlay .aw-hero-ico {
-  background: rgba(255, 255, 255, 0.24) !important;
-  border: 2px solid rgba(255, 255, 255, 0.56) !important;
-  box-shadow: none !important;
-}
-
-#weather-overlay .aw-submeta {
-  background: rgba(8, 34, 92, 0.38) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.36) !important;
-  color: #f4fbff !important;
-  box-shadow: none !important;
-}
-
-#weather-overlay .aw-summary-card,
-#weather-overlay .aw-metric-tile,
-#weather-overlay .aw-effects-panel {
-  background: #2579eb !important;
-  border: 2px solid #010e32 !important;
-  border-radius: 14px !important;
-  box-shadow: none !important;
-}
-
-#weather-overlay .aw-summary-card::before,
-#weather-overlay .aw-metric-tile::before,
-#weather-overlay .aw-effects-panel::before {
-  content: none !important;
-  display: none !important;
+  background: linear-gradient(180deg, #1a3b82 0%, #0f2459 100%) !important;
+  border: 2.4px solid var(--cl-ink) !important;
+  border-radius: 16px !important;
+  box-shadow:
+    0 3px 0 #010e32,
+    inset 0 2px 0 rgba(134, 210, 255, 0.46),
+    inset 0 -2px 0 #071236 !important;
 }
 
 #weather-overlay .aw-card-kicker {
-  color: #dcf5ff !important;
+  color: #bce4ff !important;
 }
 
 #weather-overlay .aw-metric-sub {
-  color: #d8f0ff !important;
+  color: #b8dcff !important;
 }
 
+/* Nested Effect Sub-Cards (Deep Indigo Color Liquid Jelly with Buff/Debuff Accent) */
 #weather-overlay .weather-factor-card {
-  background: #1a5ece !important;
-  border: 2px solid #010e32 !important;
-  border-radius: 12px !important;
-  box-shadow: none !important;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(180deg, #21408c 0%, #152c68 54%, #0e1e4d 100%) !important;
+  border: 2.2px solid var(--cl-ink) !important;
+  border-radius: 14px !important;
+  box-shadow:
+    0 2.5px 0 #010e32,
+    inset 0 2px 0 rgba(126, 186, 255, 0.42),
+    inset 0 -2px 0 #071133,
+    inset 0 -3.8px 0.6px rgba(52, 94, 188, 0.45) !important;
 }
 
 #weather-overlay .weather-factor-card.is-buff {
-  border-left: 5px solid #3cf58e !important;
+  border-left: 5px solid #24d665 !important;
 }
 
 #weather-overlay .weather-factor-card.is-debuff {
-  border-left: 5px solid #ff647e !important;
+  border-left: 5px solid #f43450 !important;
 }
 
 #weather-overlay .weather-factor-card::before {
@@ -48876,36 +48937,48 @@ button.hidden {
 }
 
 #weather-overlay .wmod-pill {
-  background: rgba(7, 30, 84, 0.50) !important;
-  border: 1.8px solid #010e32 !important;
+  background: linear-gradient(180deg, #1d3c84 0%, #11265c 100%) !important;
+  border: 2px solid var(--cl-ink) !important;
   border-radius: 999px !important;
-  box-shadow: none !important;
+  box-shadow:
+    0 2px 0 #010e32,
+    inset 0 1.6px 0 rgba(134, 198, 255, 0.46),
+    inset 0 -1.8px 0 #071236 !important;
 }
 
 #weather-overlay .wmod-pill.score {
-  color: #9af2ff !important;
+  color: #8eeeff !important;
 }
 
 #weather-overlay .wmod-pill.gold {
-  color: #ffe85c !important;
+  color: #ffe644 !important;
 }
 
 #weather-overlay .wmod-pill.bonus {
-  color: #7dffb8 !important;
+  color: #6ef7b0 !important;
 }
 
 #weather-overlay .wfc-badge {
-  box-shadow: none !important;
-  border: 1.5px solid #010e32 !important;
+  border: 1.8px solid var(--cl-ink) !important;
+  border-radius: 999px !important;
   color: #ffffff !important;
+  text-shadow: var(--bs-outline-sm) !important;
 }
 
 #weather-overlay .wfc-badge.buff {
-  background: #1ec968 !important;
+  background: var(--cl-bg-green) !important;
+  box-shadow:
+    0 1.8px 0 #010e32,
+    inset 0 1.6px 0 #a6ffca,
+    inset 0 -1.6px 0 #045722 !important;
 }
 
 #weather-overlay .wfc-badge.debuff {
-  background: #f23c5b !important;
+  background: var(--cl-bg-red) !important;
+  box-shadow:
+    0 1.8px 0 #010e32,
+    inset 0 1.6px 0 #ffc2cc,
+    inset 0 -1.6px 0 #6e0415 !important;
 }
 
 
