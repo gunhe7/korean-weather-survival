@@ -43,7 +43,8 @@ window.RunRenderer = (function () {
     { id: 'hades', frames: 4, runFrames: 4, ver: '20261121hd195' },
     { id: 'maskman', frames: 4, runFrames: 4, ver: '20261121hd192' },
     { id: 'puppy', frames: 4, runFrames: 4, ver: '20261121hd175' },
-    { id: 'pengi', frames: 4, runFrames: 4, ver: '20261121hd190' }
+    { id: 'pengi', frames: 4, runFrames: 4, ver: '20261121hd190' },
+    { id: 'gonnyong', frames: 4, runFrames: 4, ver: '20261121hd281' }
   ];
   const CHAR_ANIM_STATES = ['idle', 'run', 'jump', 'fall', 'slide', 'hurt', 'die'];
   const CHAR_VFX_SPRITES = [
@@ -2781,6 +2782,7 @@ window.RunRenderer = (function () {
       hailAimAngle = 0.74,
       hailBlockRecoil = 0,
       pengiIceSlide = false,
+      gonnyongRampage = false,
       scaleHeight = 52,
       ghostAlpha = 1,
       teamOutlineColor = ''
@@ -2818,7 +2820,7 @@ window.RunRenderer = (function () {
     ctx.restore();
 
     // Default 6-frame Flipped Blue Comic Jet Booster OR Custom Mythic Booster Jet
-    if (!dead && (feverTimer > 0 || speedBoostTimer > 0 || pengiIceSlide)) {
+    if (!dead && (feverTimer > 0 || speedBoostTimer > 0 || pengiIceSlide || gonnyongRampage)) {
       let dashSpr = null;
       const isCustomBooster = Boolean(skinDef && skinDef.customBoosterPrefix);
       if (isCustomBooster) {
@@ -3128,6 +3130,13 @@ window.RunRenderer = (function () {
           ctx.fillStyle = k % 2 === 0 ? '#8ef4ff' : '#ffffff';
           ctx.fillRect(Math.floor(cx - 14 - ox), Math.floor(cy - scaleHeight * 0.34 + oy), 3, 3);
         }
+      } else if (aura === 'gonnyong') {
+        for (let k = 0; k < 4; k++) {
+          const ox = ((t * 58 + k * 11) % 36);
+          const oy = Math.cos(t * 9.5 + k * 2.1) * 9;
+          ctx.fillStyle = k % 2 === 0 ? '#a8f948' : '#ffe045';
+          ctx.fillRect(Math.floor(cx - 14 - ox), Math.floor(cy - scaleHeight * 0.38 + oy), 3, 3);
+        }
       }
     }
 
@@ -3239,6 +3248,57 @@ window.RunRenderer = (function () {
         ctx.fillStyle = si % 2 === 0 ? '#ffffff' : '#8ef4ff';
         ctx.globalAlpha = (1 - sp) * 0.9;
         ctx.fillRect(Math.floor(sx), Math.floor(sy), 4, 3);
+      }
+      ctx.restore();
+    }
+
+    // Gonnyong Auto-Rampage Emerald-Gold Invincible Aura & Obstacle-Smash Shockwave Cone!
+    if (!dead && gonnyongRampage && !isGhost) {
+      ctx.save();
+      const midY = cy - (isProne ? 18 : Math.round(scaleHeight * 0.46));
+      const pulse = 0.78 + Math.sin(t * 24) * 0.18;
+      const auraR = isProne ? 30 : 36;
+      const rampGrad = ctx.createRadialGradient(cx + 4, midY, 5, cx + 4, midY, auraR);
+      rampGrad.addColorStop(0, 'rgba(255, 248, 175, 0.56)');
+      rampGrad.addColorStop(0.5, 'rgba(154, 242, 62, 0.38)');
+      rampGrad.addColorStop(1, 'rgba(54, 200, 68, 0)');
+      ctx.fillStyle = rampGrad;
+      ctx.beginPath();
+      ctx.arc(cx + 4, midY, auraR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Luminous invincible ring
+      ctx.strokeStyle = `rgba(255, 232, 92, ${(0.72 * pulse).toFixed(2)})`;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(cx, midY, isProne ? 23 : 27, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Forward obstacle-smashing shockwave arc
+      const arcX = cx + 22;
+      ctx.strokeStyle = `rgba(235, 255, 130, ${pulse.toFixed(2)})`;
+      ctx.lineWidth = 3.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(arcX - 8, midY - 22);
+      ctx.quadraticCurveTo(arcX + 16, midY, arcX - 8, midY + 20);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(116, 238, 66, 0.86)';
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.moveTo(arcX - 1, midY - 16);
+      ctx.quadraticCurveTo(arcX + 21, midY, arcX - 1, midY + 15);
+      ctx.stroke();
+
+      // Trailing emerald-gold rampage sparks
+      for (let gi = 0; gi < 6; gi++) {
+        const gp = ((t * 4.2 + gi * 0.17) % 1);
+        const gx = cx - 10 - gp * 50;
+        const gy = midY + Math.sin(gp * Math.PI * 2 + gi * 1.4) * 14;
+        ctx.fillStyle = gi % 2 === 0 ? '#ffe855' : '#96f744';
+        ctx.globalAlpha = (1 - gp) * 0.92;
+        ctx.fillRect(Math.floor(gx), Math.floor(gy), 4, 3);
       }
       ctx.restore();
     }
@@ -4057,6 +4117,7 @@ window.RunRenderer = (function () {
         feverTimer: run.feverTimer,
         speedBoostTimer: run.speedBoostTimer || 0,
         pengiIceSlide: Boolean(run.pengiIceSlideActive),
+        gonnyongRampage: Boolean(run.gonnyongRampageTimer > 0),
         dead: Boolean(run.dead),
         deathProgress: run.dying ? (1 - Math.max(0, run.deathAnimTimer || 0) / 0.58) : 1,
         umbrellaOn: run.umbrellaOn,
@@ -4129,16 +4190,39 @@ window.RunRenderer = (function () {
     }
     drawHailAttack(ctx, run.hailAttack, run.playerX, run.playerY, t);
 
+    // Above-Character Gonnyong Auto-Rampage Active Gauge (3s invincible obstacle-destroy bar!)
+    if ((run.gonnyongRampageTimer || 0) > 0 && !run.dead && !run.dying) {
+      const rRatio = Math.max(0, Math.min(1, run.gonnyongRampageTimer / Math.max(0.5, run.gonnyongRampageMax || 3.0)));
+      const bw = 44;
+      const bh = 6;
+      const bx = run.playerX - bw / 2;
+      const by = run.playerY - (run.sliding ? 38 : 72);
+      ctx.save();
+      drawRoundRect(ctx, bx - 1.5, by - 1.5, bw + 3, bh + 3, 4);
+      ctx.fillStyle = 'rgba(7, 18, 12, 0.90)';
+      ctx.fill();
+      drawRoundRect(ctx, bx, by, Math.max(3, Math.round(bw * rRatio)), bh, 3);
+      const rg = ctx.createLinearGradient(bx, by, bx + bw, by);
+      rg.addColorStop(0, '#72e838');
+      rg.addColorStop(1, '#ffe44d');
+      ctx.fillStyle = rg;
+      ctx.fill();
+      ctx.restore();
+    }
+
     // Dynamic High-Speed Wind Momentum Streaks (ramps smoothly as speed climbs past 220 px/s!)
     const speedRatio = (run.speed || 196) / 196;
-    if ((speedRatio >= 1.14 || run.speedBoostTimer > 0 || run.pengiIceSlideActive) && run.feverTimer <= 0 && !run.dead) {
+    if ((speedRatio >= 1.14 || run.speedBoostTimer > 0 || run.pengiIceSlideActive || run.gonnyongRampageTimer > 0) && run.feverTimer <= 0 && !run.dead) {
       ctx.save();
-      const boostMode = run.speedBoostTimer > 0 || Boolean(run.pengiIceSlideActive);
+      const gonnyongMode = Boolean(run.gonnyongRampageTimer > 0) && !(run.speedBoostTimer > 0) && !run.pengiIceSlideActive;
+      const boostMode = run.speedBoostTimer > 0 || Boolean(run.pengiIceSlideActive) || Boolean(run.gonnyongRampageTimer > 0);
       const intensity = Math.min(1, Math.max(0.18, (speedRatio - 1.1) / 1.2));
       const streakCnt = boostMode ? 8 : Math.min(8, Math.max(2, Math.floor(2 + intensity * 6)));
-      ctx.fillStyle = boostMode
-        ? 'rgba(110, 244, 255, 0.36)'
-        : `rgba(255, 255, 255, ${(0.12 + intensity * 0.24).toFixed(2)})`;
+      ctx.fillStyle = gonnyongMode
+        ? 'rgba(176, 250, 74, 0.42)'
+        : (boostMode
+          ? 'rgba(110, 244, 255, 0.36)'
+          : `rgba(255, 255, 255, ${(0.12 + intensity * 0.24).toFixed(2)})`);
       for (let i = 0; i < streakCnt; i++) {
         const spd = boostMode ? 640 : 340 + speedRatio * 145;
         const spanW = curView.maxX - curView.minX;

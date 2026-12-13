@@ -294,6 +294,30 @@ window.RUN_DATA = (function () {
       desc: '파란 털모자와 목도리를 두른 씩씩한 꼬마 펭귄! 빙판길에서 슬라이드를 유지하면 날씨 영향을 받지 않고 초고속으로 장애물을 통쾌하게 부숩니다.',
       tag: '빙판길 슬라이드 시 날씨 면역 · 고속 질주 · 장애물 파괴',
       colors: { top: '#eaf8ff', outer: '#329dff', pants: '#272a45', shoes: '#ffa724', hat: null }
+    },
+    {
+      id: 'gonnyong',
+      name: '곤뇽',
+      tier: '자동 폭주 · 파괴',
+      icon: '',
+      spriteKey: 'gonnyong_idle_0',
+      animSkin: 'gonnyong',
+      animFrames: 4,
+      runFrames: 4,
+      avatar: 'assets/chars/port_gonnyong.png?v=20261121hd281',
+      auraType: 'gonnyong',
+      price: 20000,
+      gemPrice: 300,
+      baseHp: 5,
+      goldMult: 1.16,
+      scoreMult: 1.24,
+      autoRampageCd: 25,
+      autoRampageDur: 3,
+      passiveName: '공룡 폭주',
+      passiveDesc: '25초마다 자동으로 발동해 3초 동안 무적 상태가 되며 모든 장애물을 파괴합니다!',
+      desc: '노란 등가시를 뽐내는 용감한 꼬마 공룡! 25초마다 자동으로 공룡 폭주가 발동해 3초간 무적 상태로 모든 장애물을 통쾌하게 부숴버립니다.',
+      tag: '25초마다 자동 발동 · 3초 무적 · 장애물 파괴',
+      colors: { top: '#8ee03e', outer: '#ffd428', pants: '#fff1cc', shoes: '#58b322', hat: null }
     }
   ];
 

@@ -16146,7 +16146,8 @@
     fashionista: '회피 실드',
     mask_master: '상시 마스크',
     puppy: '우천 5초 질주',
-    pengi: '빙판 슬라이드 파괴'
+    pengi: '빙판 슬라이드 파괴',
+    gonnyong: '25초 자동 폭주'
   };
 
   function getCharShortSkill(ch) {
@@ -16161,6 +16162,7 @@
     if (animSkin === 'yellow' || animSkin === 'maskman' || animSkin === 'hanbok') return '20261121hd192';
     if (animSkin === 'puppy') return '20261121hd175';
     if (animSkin === 'pengi') return '20261121hd190';
+    if (animSkin === 'gonnyong') return '20261121hd281';
     return '20261121hd156';
   }
 
@@ -16801,6 +16803,9 @@
     }
     if (charId === 'pengi') {
       return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2L3.8 16.8" stroke="#c8f6ff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="3.4" fill="#ffffff" stroke="#0c3c78" stroke-width="1.8"/></svg>';
+    }
+    if (charId === 'gonnyong') {
+      return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 17.5C5 11.8 8.6 7.5 14 7.5c2.8 0 5 1.7 5 4.2 0 2.2-1.8 3.6-4.2 3.6h-2.1l-1.5 2.7H5z" fill="#9ef244" stroke="#16380a" stroke-width="2" stroke-linejoin="round"/><path d="M6.8 10.6L5.5 7.4l3.1 1.2L9.8 5l2.3 2.5L14.8 5l.8 2.8" fill="#ffe045" stroke="#16380a" stroke-width="1.7" stroke-linejoin="round"/><circle cx="15.2" cy="10.7" r="1.15" fill="#16380a"/></svg>';
     }
     return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.6-3 8.1-7 9.5-4-1.4-7-4.9-7-9.5V6l7-3z" fill="#fff5c0" stroke="#2a1400" stroke-width="2.2" stroke-linejoin="round"/></svg>';
   }
@@ -18795,6 +18800,9 @@
       feverTimer: startFever,
       speedBoostTimer: 0,
       speedBoostMax: 4.0,
+      gonnyongRampageCd: (ch && ch.autoRampageCd > 0) ? ch.autoRampageCd : 0,
+      gonnyongRampageTimer: 0,
+      gonnyongRampageMax: (ch && ch.autoRampageDur > 0) ? ch.autoRampageDur : 3.0,
       lastRainEventKey: '',
       magnetTimer: 0,
       mudBlindTimer: 0,
@@ -19921,6 +19929,34 @@
         Renderer.spawnFloater('광속 질주 종료 · 잠시 무적!', '#7ceeff', run.playerX + 10, run.playerY - 46);
       }
     }
+    if (run.gonnyongRampageTimer > 0) {
+      run.gonnyongRampageTimer = Math.max(0, run.gonnyongRampageTimer - dt);
+      if (run.gonnyongRampageTimer <= 0) {
+        run.invulnTimer = Math.max(run.invulnTimer || 0, 1.0);
+        Renderer.spawnFloater('곤뇽 폭주 종료 · 잠시 무적!', '#c8ff6b', run.playerX + 10, run.playerY - 46);
+      }
+    }
+    // Gonnyong Passive: Auto-trigger 3-second invincible obstacle-smash rampage every 25 seconds!
+    if (ch && ch.autoRampageCd > 0 && !run.dead && !run.dying && !run.isTutorial && (!run.openingCd || run.openingCd.phase >= 4)) {
+      run.gonnyongRampageCd = Math.max(0, (run.gonnyongRampageCd || 0) - dt);
+      if (run.gonnyongRampageCd <= 0) {
+        const dur = ch.autoRampageDur || 3.0;
+        run.gonnyongRampageTimer = Math.max(run.gonnyongRampageTimer || 0, dur);
+        run.gonnyongRampageMax = dur;
+        run.gonnyongRampageCd = ch.autoRampageCd || 25.0;
+        run.rainExposeTimer = 0;
+        run.dustExposeTimer = 0;
+        run.gustExposeTimer = 0;
+        run.floodExposeTimer = 0;
+        run.iceSlipTimer = 0;
+        run.itemPoseTimer = 0.45;
+        triggerCameraShake(5.0, 0.22);
+        SFX.speedBoost();
+        haptic(22);
+        Renderer.spawnPickupEffect(run.playerX + 16, run.playerY - 26, '#9ef73b', true);
+        Renderer.spawnFloater(`곤뇽 폭주! (${dur}초 무적 · 장애물 파괴)`, '#b4ff4d', run.playerX + 16, run.playerY - 54);
+      }
+    }
     if (run.mudBlindTimer > 0) run.mudBlindTimer = Math.max(0, run.mudBlindTimer - dt);
     if (run.umbrellaBrokenTimer > 0) run.umbrellaBrokenTimer = Math.max(0, run.umbrellaBrokenTimer - dt);
     if (run.shadeScoreCd > 0) run.shadeScoreCd = Math.max(0, run.shadeScoreCd - dt);
@@ -20010,9 +20046,10 @@
       }
     }
     run.pengiIceSlideActive = isPengiIceSlide;
+    const isGonnyongRampage = Boolean(run.gonnyongRampageTimer > 0 && !run.dead && !run.dying);
 
     const feverBoost = run.feverTimer > 0 ? 1.36 : (run.speedBoostTimer > 0 ? 1.32 : 1.0);
-    const boostScoreMult = run.speedBoostTimer > 0 ? 1.5 : (isPengiIceSlide ? 1.35 : 1.0);
+    const boostScoreMult = run.speedBoostTimer > 0 ? 1.5 : (isPengiIceSlide ? 1.35 : (isGonnyongRampage ? 1.25 : 1.0));
     let weatherSpeedMult = (run.todayWeather && run.todayWeather.speedMult) ? run.todayWeather.speedMult : 1.0;
     let iceScoreBonus = 1.0;
     if (isPengiIceSlide) {
@@ -20021,7 +20058,7 @@
       run.iceSlipTimer = 0;
     } else {
       if (run.umbrellaOn) weatherSpeedMult *= 0.84; // Umbrella air drag slows runner!
-      if (run.weatherEvent === 'flood' && !run.onPlatform && run.playerY >= Renderer.GROUND_Y - 2 && run.feverTimer <= 0 && run.speedBoostTimer <= 0) {
+      if (run.weatherEvent === 'flood' && !run.onPlatform && run.playerY >= Renderer.GROUND_Y - 2 && run.feverTimer <= 0 && run.speedBoostTimer <= 0 && !isGonnyongRampage) {
         weatherSpeedMult *= ch.floodResist ? 0.92 : 0.72; // 우비 소년 mitigates flood drag!
       }
       if (run.weatherEvent === 'ice_road' && run.sliding) {
@@ -20038,7 +20075,7 @@
     run.score += run.speed * dt * 0.16 * run.scoreMult * diff.scoreMult * boostScoreMult;
 
     // Gust Headwind Horizontal Push-Back vs Slide Push-Forward!
-    if (run.weatherEvent === 'gust' && run.feverTimer <= 0 && run.speedBoostTimer <= 0 && !isPengiIceSlide) {
+    if (run.weatherEvent === 'gust' && run.feverTimer <= 0 && run.speedBoostTimer <= 0 && !isPengiIceSlide && !isGonnyongRampage) {
       if (run.sliding) {
         run.playerX = Math.min(run.basePlayerX + 10, run.playerX + 72 * dt);
       } else if (run.playerY < run.currentFloorY - 2) {
@@ -20099,7 +20136,7 @@
         run.squashY = 0.84;
         Renderer.spawnLandDust(run.playerX, floorY);
         SFX.land();
-        if (run.weatherEvent === 'ice_road' && !landedPlatform && !isPengiIceSlide) {
+        if (run.weatherEvent === 'ice_road' && !landedPlatform && !isPengiIceSlide && !isGonnyongRampage) {
           run.iceSlipTimer = 0.28; // Slippery landing on winter ice!
         }
         // Consume 130ms Jump Input Buffer on exact frame-1 landing!
@@ -20189,7 +20226,7 @@
       }
     }
 
-    if (run.feverTimer <= 0 && run.speedBoostTimer <= 0 && !isPengiIceSlide && !run.isTutorial) {
+    if (run.feverTimer <= 0 && run.speedBoostTimer <= 0 && !isPengiIceSlide && !isGonnyongRampage && !run.isTutorial) {
       // 1. Rain without Umbrella for set duration -> -1 Heart!
       if (isRainingNow && !run.umbrellaOn) {
         run.rainExposeTimer += dt;
@@ -20313,7 +20350,7 @@
         car.x -= (run.speed + 250) * dt;
         if (!car.checked && car.x <= run.playerX + 18 && car.x + 70 >= run.playerX) {
           car.checked = true;
-          if (run.playerY < Renderer.GROUND_Y - 18 || run.feverTimer > 0 || run.speedBoostTimer > 0 || isPengiIceSlide || run.invulnTimer > 0) {
+          if (run.playerY < Renderer.GROUND_Y - 18 || run.feverTimer > 0 || run.speedBoostTimer > 0 || isPengiIceSlide || isGonnyongRampage || run.invulnTimer > 0) {
             if (run.invulnTimer <= 0) {
               run.score += 130;
               SFX.guard();
@@ -20362,8 +20399,9 @@
         atk.y += (targetY - atk.y) * Math.min(1, dt * 7);
         if (!atk.checked && atk.x <= run.playerX + 26) {
           atk.checked = true;
-          if (run.feverTimer > 0 || run.speedBoostTimer > 0 || isPengiIceSlide) {
+          if (run.feverTimer > 0 || run.speedBoostTimer > 0 || isPengiIceSlide || isGonnyongRampage) {
             const isFev = run.feverTimer > 0;
+            const isGon = !isFev && isGonnyongRampage;
             if (!run.isTutorial) run.covidBlocks = (run.covidBlocks || 0) + 1;
             atk.phase = 'deflected';
             atk.deflectTimer = 0.55;
@@ -20371,8 +20409,8 @@
             atk.vy = -260;
             run.score += Math.round(250 * run.scoreMult);
             SFX.guard();
-            Renderer.spawnPickupEffect(run.playerX + 14, run.playerY - 30, isFev ? '#ffe866' : '#66f2ff', true);
-            Renderer.spawnFloater(isFev ? '피버! 코로나 격파 +250' : (isPengiIceSlide ? '빙판 질주! 코로나 격파 +250' : '질주! 코로나 격파 +250'), isFev ? '#ffe866' : '#66f2ff', run.playerX + 14, run.playerY - 50);
+            Renderer.spawnPickupEffect(run.playerX + 14, run.playerY - 30, isFev ? '#ffe866' : (isGon ? '#a8ff4d' : '#66f2ff'), true);
+            Renderer.spawnFloater(isFev ? '피버! 코로나 격파 +250' : (isGon ? '곤뇽 폭주! 코로나 격파 +250' : (isPengiIceSlide ? '빙판 질주! 코로나 격파 +250' : '질주! 코로나 격파 +250')), isFev ? '#ffe866' : (isGon ? '#b4ff4d' : '#66f2ff'), run.playerX + 14, run.playerY - 50);
           } else if (ch && ch.alwaysMask && !run.isTutorial) {
             const bonusPts = 200;
             run.covidBlocks = (run.covidBlocks || 0) + 1;
@@ -20629,8 +20667,9 @@
           const hasMore = curIdx < totalCnt;
           run.hailEffects = run.hailEffects || [];
 
-          if (run.feverTimer > 0 || run.speedBoostTimer > 0 || isPengiIceSlide) {
+          if (run.feverTimer > 0 || run.speedBoostTimer > 0 || isPengiIceSlide || isGonnyongRampage) {
             const isFev = run.feverTimer > 0;
+            const isGon = !isFev && isGonnyongRampage;
             if (!run.isTutorial) run.hailBlocks = (run.hailBlocks || 0) + 1;
             run.hailEffects.push({
               phase: 'deflected', x: hitX, y: hitY,
@@ -20639,8 +20678,8 @@
             });
             run.score += Math.round(200 * run.scoreMult);
             SFX.hailBlock();
-            Renderer.spawnPickupEffect(hitX, hitY, isFev ? '#ffe866' : '#66f2ff', true);
-            Renderer.spawnFloater(isFev ? `피버! 우박 격파${seqTag} +200` : (isPengiIceSlide ? `빙판 질주! 우박 격파${seqTag} +200` : `질주! 우박 격파${seqTag} +200`), isFev ? '#ffe866' : '#66f2ff', hitX, hitY - 16);
+            Renderer.spawnPickupEffect(hitX, hitY, isFev ? '#ffe866' : (isGon ? '#a8ff4d' : '#66f2ff'), true);
+            Renderer.spawnFloater(isFev ? `피버! 우박 격파${seqTag} +200` : (isGon ? `곤뇽 폭주! 우박 격파${seqTag} +200` : (isPengiIceSlide ? `빙판 질주! 우박 격파${seqTag} +200` : `질주! 우박 격파${seqTag} +200`)), isFev ? '#ffe866' : (isGon ? '#b4ff4d' : '#66f2ff'), hitX, hitY - 16);
             spawnNextHailInVolley(hAtk, true);
           } else if (run.umbrellaOn && run.umbrellaParryTimer > 0) {
             const isPerfect = run.umbrellaParryTimer >= 1.1;
@@ -21053,25 +21092,26 @@
         hitPBox.y + hitPBox.h > oBox.y;
 
       if (overlap) {
-        if (run.feverTimer > 0 || run.speedBoostTimer > 0 || isPengiIceSlide) {
+        if (run.feverTimer > 0 || run.speedBoostTimer > 0 || isPengiIceSlide || isGonnyongRampage) {
           run.obstacles.splice(i, 1);
           if (!run.isTutorial) run.smashedCount = (run.smashedCount || 0) + 1;
-          const bonusPts = run.feverTimer > 0 ? 150 : (isPengiIceSlide ? 130 : 120);
+          const isGonSmash = run.feverTimer <= 0 && isGonnyongRampage;
+          const bonusPts = run.feverTimer > 0 ? 150 : ((isPengiIceSlide || isGonSmash) ? 130 : 120);
           run.score += Math.round(bonusPts * run.scoreMult);
           SFX.guard();
-          if (isPengiIceSlide && run.feverTimer <= 0) {
-            triggerCameraShake(3.2, 0.11);
-            haptic(10);
+          if ((isPengiIceSlide || isGonSmash) && run.feverTimer <= 0) {
+            triggerCameraShake(isGonSmash ? 3.8 : 3.2, 0.12);
+            haptic(isGonSmash ? 14 : 10);
           }
           Renderer.spawnPickupEffect(
             ob.x + ob.w / 2,
             ob.y + ob.h / 2,
-            run.feverTimer > 0 ? '#ffe866' : (isPengiIceSlide ? '#8cf4ff' : '#59e8ff'),
-            isPengiIceSlide
+            run.feverTimer > 0 ? '#ffe866' : (isGonSmash ? '#a8ff4d' : (isPengiIceSlide ? '#8cf4ff' : '#59e8ff')),
+            isPengiIceSlide || isGonSmash
           );
           Renderer.spawnFloater(
-            run.feverTimer > 0 ? '돌파 +150!' : (isPengiIceSlide ? '빙판 파괴 +130!' : '스피드 돌파 +120!'),
-            run.feverTimer > 0 ? '#ffe866' : (isPengiIceSlide ? '#8cf4ff' : '#6ef2ff'),
+            run.feverTimer > 0 ? '돌파 +150!' : (isGonSmash ? '곤뇽 파괴 +130!' : (isPengiIceSlide ? '빙판 파괴 +130!' : '스피드 돌파 +120!')),
+            run.feverTimer > 0 ? '#ffe866' : (isGonSmash ? '#b4ff4d' : (isPengiIceSlide ? '#8cf4ff' : '#6ef2ff')),
             ob.x,
             ob.y
           );
@@ -21181,6 +21221,7 @@
   }
 
   function handleObstacleHit(ob, ch) {
+    if (run.gonnyongRampageTimer > 0) return;
     if (run.isTutorial) {
       run.invulnTimer = 0.7;
       run.hitPoseTimer = 0.28;
@@ -21359,7 +21400,7 @@
     const activeEv = run.weatherEvent || 'clear';
     const twHazHud = (run.todayWeather && run.todayWeather.hazards && !(run.clearSkyTimer > 0)) ? run.todayWeather.hazards : null;
     const incomingEv = (run.pendingWeather && run.pendingWeather !== 'clear') ? run.pendingWeather : null;
-    const dashInvuln = run.feverTimer > 0 || run.speedBoostTimer > 0;
+    const dashInvuln = run.feverTimer > 0 || run.speedBoostTimer > 0 || run.gonnyongRampageTimer > 0;
     const covidUrgent = Boolean(
       run.covidAttack &&
       (run.covidAttack.phase === 'warn' || run.covidAttack.phase === 'charge') &&
