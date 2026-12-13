@@ -46189,6 +46189,8 @@ button.hidden {
 .bs-ev-simple-play,
 .sp-v3-buy-btn,
 .sp-v3-bonus-btn,
+.sp-v3-active-pill,
+.sp-v3-node.next-skip-btn,
 .mil-go-gacha-btn,
 .mission-claim-btn,
 .vault-open-btn,
@@ -46332,6 +46334,8 @@ button.hidden {
 .bs-ev-simple-play::before,
 .sp-v3-buy-btn::before,
 .sp-v3-bonus-btn::before,
+.sp-v3-active-pill::before,
+.sp-v3-node.next-skip-btn::before,
 .mil-go-gacha-btn::before,
 .mission-claim-btn::before,
 .vault-open-btn::before,
@@ -46502,6 +46506,7 @@ button.hidden {
 .bs-ev-simple-play::after,
 .sp-v3-buy-btn::after,
 .sp-v3-bonus-btn::after,
+.sp-v3-node.next-skip-btn::after,
 .mil-go-gacha-btn::after,
 .mission-claim-btn::after,
 .vault-open-btn::after,
@@ -46682,6 +46687,8 @@ button.hidden {
 .bs-ev-simple-play,
 .sp-v3-buy-btn,
 .sp-v3-bonus-btn,
+.sp-v3-active-pill,
+.sp-v3-node.next-skip-btn,
 .mil-go-gacha-btn,
 .hdr-preload-btn,
 .sq-hdr-btn,
@@ -48039,6 +48046,85 @@ button.hidden {
   box-shadow: none !important;
   transform: scale(0.96) !important;
   filter: none !important;
+}
+
+/* Season Pass Unified Color Liquid Jelly Palette & Status Lock (hd270)
+   Fixes mismatched background vs rim colors (e.g., .sp-v3-bonus-btn.done/.locked,
+   .sp-v3-claim-pill.gold-need/.preview-mythic) and unifies .sp-v3-active-pill,
+   .sp-v3-buy-btn, .sp-v3-skip-pill, .sp-v3-node.next-skip-btn, .sp-v3-cine-pill! */
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-active-pill {
+  position: relative !important;
+  isolation: isolate !important;
+  border-radius: 999px !important;
+  border: 2.8px solid var(--cl-ink) !important;
+  background: var(--cl-bg-green) !important;
+  box-shadow: var(--cl-sh-green) !important;
+  color: #ffffff !important;
+  text-shadow: var(--bs-outline-sm) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-buy-btn,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-bonus-btn.ready,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-claim-pill.gold-need,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-msub-btn.gold.active,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-mission-claim-all.bsq-gold-cta:not(.hidden) {
+  border: 2.6px solid var(--cl-ink) !important;
+  background: var(--cl-bg-gold) !important;
+  box-shadow: var(--cl-sh-gold) !important;
+  color: #291100 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-claim-all,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-claim-pill.ready {
+  border: 2.6px solid var(--cl-ink) !important;
+  background: var(--cl-bg-green) !important;
+  box-shadow: var(--cl-sh-green) !important;
+  color: #ffffff !important;
+  text-shadow: var(--bs-outline-sm) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-claim-pill.preview-mythic {
+  border: 2.4px solid var(--cl-ink) !important;
+  background: var(--cl-bg-red) !important;
+  box-shadow: var(--cl-sh-red) !important;
+  color: #ffffff !important;
+  text-shadow: var(--bs-outline-sm) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-skip-pill,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-node.next-skip-btn,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-cine-pill,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-cine-pill:hover,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-cine-pill:active {
+  border: 2.4px solid var(--cl-ink) !important;
+  background: var(--cl-bg-sky) !important;
+  box-shadow: var(--cl-sh-sky) !important;
+  color: #ffffff !important;
+  text-shadow: var(--bs-outline-sm) !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-skip-pill,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-skip-pill > *,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-claim-all,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-claim-all > * {
+  transform: none !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-bonus-btn.done,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-bonus-btn.locked {
+  --cl-shine-op: 0.78;
+  border: 2.6px solid var(--cl-ink) !important;
+  background: var(--cl-bg-navy) !important;
+  box-shadow: var(--cl-sh-navy) !important;
+  color: #dcecff !important;
+  text-shadow: 0 1.2px 0 #071022 !important;
+}
+
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-claim-pill,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-node.next-skip-btn,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-skip-pill {
+  border-width: 2.2px !important;
 }
 
 

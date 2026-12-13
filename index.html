@@ -19,7 +19,7 @@
   <link rel="preload" as="image" href="assets/world/bg_sky_spring.jpg?v=20261121hd100" />
   <link rel="preload" as="image" href="assets/ui/cl_jelly_gloss_pill.svg?v=20261121hd265" />
   <link rel="preload" as="image" href="assets/ui/cl_jelly_gloss_orb.svg?v=20261121hd265" />
-  <link rel="stylesheet" href="style.css?v=20261121hd269" />
+  <link rel="stylesheet" href="style.css?v=20261121hd270" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -3082,8 +3082,8 @@
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd269') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd269');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd270') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd270');
         } catch {}
         swReloading = true;
         location.reload();
