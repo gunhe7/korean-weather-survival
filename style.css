@@ -48425,6 +48425,20 @@ button.hidden {
   }
 }
 
+/* Home Season Pass Progress Pill (.bs-pass-meta-bar): Flat Clean 2D Status Bar (Zero 3D Button Bevel · hd276) */
+#btn-home-season-pass .bs-pass-meta-bar {
+  background: rgba(10, 20, 44, 0.84) !important;
+  border: 1.5px solid #081226 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+#btn-home-season-pass .bs-pass-meta-bar::before,
+#btn-home-season-pass .bs-pass-meta-bar::after {
+  content: none !important;
+  display: none !important;
+}
+
 
 
 
