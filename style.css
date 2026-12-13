@@ -46539,7 +46539,7 @@ button.hidden {
   opacity: 1 !important;
 }
 
-.is-cl-pressed:not(.nav-btn):not(.bs-pass-dock-btn):not(.res-pill) {
+.is-cl-pressed:not(.nav-btn):not(.bs-pass-dock-btn):not(.res-pill):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card) {
   filter: brightness(1.07) saturate(1.10);
   box-shadow: var(--cl-sh-press) !important;
 }
@@ -47522,7 +47522,7 @@ button.hidden {
     animation: none !important;
   }
 
-  .is-cl-pressed:not(.nav-btn):not(.bs-pass-dock-btn):not(.res-pill) {
+  .is-cl-pressed:not(.nav-btn):not(.bs-pass-dock-btn):not(.res-pill):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card) {
     filter: brightness(0.94);
   }
 }
@@ -47852,9 +47852,9 @@ button.hidden {
   transform: none !important;
 }
 
-#mobile-app button:not(.nav-btn):not(.img-ctrl-btn):not(.ctrl-ed-node):not(.bs-podium-btn):not(.comp-hero-podium-btn):not(.bs-pass-dock-btn):not(.bs-prof-avatar-box):not(.bs-prof-name-strip):not(.bs-prof-score-btn):not(.bs-event-hit):not(.hcp-tier-hero):not(.sp-v3-navtab):not(.ow-qb-main):not(.gacha-banner-thumb):not(.comp-partner-bubble):not(.comp-me-bubble):not(.chest-tap-stage):not(.comp-ow-showcase):not(.sp-v3-hero-stage):not(.res-home-img-btn):not(.hcp-brawl-chat-btn):not(.comp-road-node),
-#mobile-app button:not(.nav-btn):not(.img-ctrl-btn):not(.ctrl-ed-node):not(.bs-podium-btn):not(.comp-hero-podium-btn):not(.bs-pass-dock-btn):not(.bs-prof-avatar-box):not(.bs-prof-name-strip):not(.bs-prof-score-btn):not(.bs-event-hit):not(.hcp-tier-hero):not(.sp-v3-navtab):not(.ow-qb-main):not(.gacha-banner-thumb):not(.comp-partner-bubble):not(.comp-me-bubble):not(.chest-tap-stage):not(.comp-ow-showcase):not(.sp-v3-hero-stage):not(.res-home-img-btn):not(.hcp-brawl-chat-btn):not(.comp-road-node):hover,
-#mobile-app button:not(.nav-btn):not(.img-ctrl-btn):not(.ctrl-ed-node):not(.bs-podium-btn):not(.comp-hero-podium-btn):not(.bs-pass-dock-btn):not(.bs-prof-avatar-box):not(.bs-prof-name-strip):not(.bs-prof-score-btn):not(.bs-event-hit):not(.hcp-tier-hero):not(.sp-v3-navtab):not(.ow-qb-main):not(.gacha-banner-thumb):not(.comp-partner-bubble):not(.comp-me-bubble):not(.chest-tap-stage):not(.comp-ow-showcase):not(.sp-v3-hero-stage):not(.res-home-img-btn):not(.hcp-brawl-chat-btn):not(.comp-road-node):active,
+#mobile-app button:not(.nav-btn):not(.img-ctrl-btn):not(.ctrl-ed-node):not(.bs-podium-btn):not(.comp-hero-podium-btn):not(.bs-pass-dock-btn):not(.bs-prof-avatar-box):not(.bs-prof-name-strip):not(.bs-prof-score-btn):not(.bs-event-hit):not(.hcp-tier-hero):not(.sp-v3-navtab):not(.ow-qb-main):not(.gacha-banner-thumb):not(.comp-partner-bubble):not(.comp-me-bubble):not(.chest-tap-stage):not(.comp-ow-showcase):not(.sp-v3-hero-stage):not(.res-home-img-btn):not(.hcp-brawl-chat-btn):not(.comp-road-node):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card),
+#mobile-app button:not(.nav-btn):not(.img-ctrl-btn):not(.ctrl-ed-node):not(.bs-podium-btn):not(.comp-hero-podium-btn):not(.bs-pass-dock-btn):not(.bs-prof-avatar-box):not(.bs-prof-name-strip):not(.bs-prof-score-btn):not(.bs-event-hit):not(.hcp-tier-hero):not(.sp-v3-navtab):not(.ow-qb-main):not(.gacha-banner-thumb):not(.comp-partner-bubble):not(.comp-me-bubble):not(.chest-tap-stage):not(.comp-ow-showcase):not(.sp-v3-hero-stage):not(.res-home-img-btn):not(.hcp-brawl-chat-btn):not(.comp-road-node):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card):hover,
+#mobile-app button:not(.nav-btn):not(.img-ctrl-btn):not(.ctrl-ed-node):not(.bs-podium-btn):not(.comp-hero-podium-btn):not(.bs-pass-dock-btn):not(.bs-prof-avatar-box):not(.bs-prof-name-strip):not(.bs-prof-score-btn):not(.bs-event-hit):not(.hcp-tier-hero):not(.sp-v3-navtab):not(.ow-qb-main):not(.gacha-banner-thumb):not(.comp-partner-bubble):not(.comp-me-bubble):not(.chest-tap-stage):not(.comp-ow-showcase):not(.sp-v3-hero-stage):not(.res-home-img-btn):not(.hcp-brawl-chat-btn):not(.comp-road-node):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card):active,
 #mobile-app #app-header .bs-shop-tab,
 #mobile-app #app-header #btn-shop-prob.bs-prob-btn,
 #mobile-app #view-shop #btn-shop-prob.bs-prob-btn,
