@@ -4693,9 +4693,9 @@
   function ensureSpShowcaseAssets() {
     if (spShowcaseAssets) return spShowcaseAssets;
     const ver = '20261121hd196';
-    const loadImg = (src) => {
+    const loadImg = (src, v = ver) => {
       const im = new Image();
-      im.src = `${src}?v=${ver}`;
+      im.src = `${src}?v=${v}`;
       return im;
     };
     spShowcaseAssets = {
@@ -4704,11 +4704,10 @@
       jump:    Array.from({ length: 4 }, (_, i) => loadImg(`assets/chars/ice_emperor_jump_${i}.png`)),
       slide:   Array.from({ length: 4 }, (_, i) => loadImg(`assets/chars/ice_emperor_slide_${i}.png`)),
       booster: Array.from({ length: 4 }, (_, i) => loadImg(`assets/chars/ice_emperor_booster_${i}.png`)),
-      umbrella:   loadImg('assets/chars/ice_emperor_umbrella.png'),
-      mask:       loadImg('assets/chars/ice_emperor_mask.png'),
-      shield:     loadImg('assets/chars/ice_emperor_shield.png'),
-      iceTile:    loadImg('assets/world/sp_ice_tile.png'),
-      iceCrystal: loadImg('assets/world/sp_ice_crystal.png')
+      umbrella:    loadImg('assets/chars/ice_emperor_umbrella.png'),
+      mask:        loadImg('assets/chars/ice_emperor_mask.png'),
+      shield:      loadImg('assets/chars/ice_emperor_shield.png'),
+      groundWinter: loadImg('assets/world/ground_winter.png', '20261121hd100')
     };
     spShowcaseParticles = Array.from({ length: 34 }, (_, i) => ({
       x: ((i * 73) % 100) / 100,
@@ -4948,23 +4947,7 @@
         ctx.fill();
         ctx.restore();
 
-        // Parallax hand-drawn ice crystal clusters along the winter horizon
         const runScrollSpeed = spShowcaseMode === 'booster' ? 360 : 145;
-        const crystalImg = assets.iceCrystal;
-        if (crystalImg && crystalImg.complete && crystalImg.naturalWidth > 0) {
-          const cStep = 175;
-          const cShift = (t * runScrollSpeed * 0.36) % cStep;
-          ctx.save();
-          ctx.globalAlpha = 0.72;
-          for (let ix = -cStep; ix <= cw + cStep; ix += cStep) {
-            const cIdx = Math.abs(Math.round(ix / cStep)) % 3;
-            const cH = 34 + cIdx * 10;
-            const cW = cH * (crystalImg.naturalWidth / Math.max(1, crystalImg.naturalHeight));
-            const drawX = ix - cShift;
-            ctx.drawImage(crystalImg, drawX, groundY - cH + 6, cW, cH);
-          }
-          ctx.restore();
-        }
 
         // Falling twinkling snow & diamond frost stars
         if (spShowcaseParticles) {
@@ -4986,44 +4969,68 @@
           });
         }
 
-        // Authentic In-Game Scrolling Snow-Capped Ice Runway (assets/world/sp_ice_tile.png)
-        const tileImg = assets.iceTile;
-        const floorH = Math.max(54, ch - groundY + 10);
-        if (tileImg && tileImg.complete && tileImg.naturalWidth > 0) {
-          const tileW = Math.max(68, Math.round(floorH * (tileImg.naturalWidth / Math.max(1, tileImg.naturalHeight))));
-          const tileStep = Math.max(48, tileW - 8);
-          const tileShift = (t * runScrollSpeed) % tileStep;
-          // Deep glacial bedrock fill behind tiles so zero seams show
-          const subGrad = ctx.createLinearGradient(0, groundY, 0, ch);
-          subGrad.addColorStop(0, '#1c63c9');
-          subGrad.addColorStop(1, '#081b44');
-          ctx.fillStyle = subGrad;
-          ctx.fillRect(0, groundY + 4, cw, ch - groundY);
-          for (let tx = -tileStep; tx <= cw + tileStep; tx += tileStep) {
-            ctx.drawImage(tileImg, Math.round(tx - tileShift), groundY - 4, tileW, floorH);
+        // Exact In-Game Seamless Panoramic Winter Ground Strip (assets/world/ground_winter.png — matches renderer.js!)
+        const groundImg = assets.groundWinter;
+        const groundBottomSpan = Math.max(54, ch - groundY);
+        ctx.fillStyle = '#375668';
+        ctx.fillRect(0, groundY, cw, groundBottomSpan + 14);
+        if (groundImg && groundImg.complete && groundImg.naturalWidth > 0 && groundImg.naturalHeight > 0) {
+          const srcW = groundImg.naturalWidth;
+          const srcH = groundImg.naturalHeight;
+          const surfSrcY = (34 / Math.max(1, srcH)) * srcH;
+          const bodySrcH = Math.max(40, srcH - surfSrcY);
+          const bodyTargetH = Math.max(60, Math.ceil(groundBottomSpan) + 4);
+          const gScale = bodyTargetH / bodySrcH;
+          const drawH = srcH * gScale;
+          const drawW = Math.max(240, srcW * gScale);
+          const drawTop = groundY - surfSrcY * gScale;
+          const scroll = t * runScrollSpeed;
+          const off = ((scroll % drawW) + drawW) % drawW;
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          for (let gx = -drawW - off; gx < cw + drawW; gx += drawW) {
+            ctx.drawImage(groundImg, gx, drawTop, drawW + 0.85, drawH);
           }
-          // Subtle bottom vignette so caption pill reads sharply
-          const capFade = ctx.createLinearGradient(0, ch - 34, 0, ch);
-          capFade.addColorStop(0, 'rgba(6, 16, 42, 0)');
-          capFade.addColorStop(1, 'rgba(6, 16, 42, 0.58)');
-          ctx.fillStyle = capFade;
-          ctx.fillRect(0, ch - 34, cw, 34);
+          ctx.restore();
         } else {
           const fallbackFloor = ctx.createLinearGradient(0, groundY, 0, ch);
-          fallbackFloor.addColorStop(0, '#b8f2ff');
-          fallbackFloor.addColorStop(0.22, '#43b4f5');
-          fallbackFloor.addColorStop(1, '#0d3173');
+          fallbackFloor.addColorStop(0, '#eef7ff');
+          fallbackFloor.addColorStop(0.24, '#8db1c7');
+          fallbackFloor.addColorStop(1, '#375668');
           ctx.fillStyle = fallbackFloor;
-          ctx.fillRect(0, groundY, cw, ch - groundY);
+          ctx.fillRect(0, groundY, cw, groundBottomSpan + 4);
         }
+        // Subtle bottom fade only along very bottom edge so action dock reads cleanly
+        const capFade = ctx.createLinearGradient(0, ch - 28, 0, ch);
+        capFade.addColorStop(0, 'rgba(6, 16, 42, 0)');
+        capFade.addColorStop(1, 'rgba(6, 16, 42, 0.36)');
+        ctx.fillStyle = capFade;
+        ctx.fillRect(0, ch - 28, cw, 28);
 
         // Compute heroic large sprite scale for full-bleed showcase
         const sprSize = Math.min(cw * 0.28, ch * 0.56, 206);
+        const isSlide = spShowcaseMode === 'slide';
         let charX = cx;
-        let charY = groundY - sprSize * 0.42;
         let tilt = 0;
         let spriteImg = assets.run[Math.floor(t * 9.5) % 4];
         let shadowScale = 1;
+        if (spShowcaseMode === 'jump') {
+          const phase = (t * 1.35) % 1;
+          const jf = Math.min(3, Math.floor(phase * 4));
+          spriteImg = assets.jump[jf];
+        } else if (isSlide) {
+          spriteImg = assets.slide[Math.floor(t * 10) % 4];
+        } else if (spShowcaseMode === 'booster') {
+          spriteImg = assets.run[Math.floor(t * 14) % 4];
+        }
+
+        // Preserve exact natural aspect ratio (identical to in-game renderer.js: slide is 280x168 -> 0.67 height!)
+        const natRatio = (spriteImg && spriteImg.complete && spriteImg.naturalWidth > 0 && spriteImg.naturalHeight > 0)
+          ? (spriteImg.naturalWidth / spriteImg.naturalHeight)
+          : (isSlide ? (280 / 168) : 1);
+        const drawH = isSlide ? Math.round(sprSize * 0.67) : sprSize;
+        const drawW = Math.max(1, Math.round(drawH * natRatio));
+        let charY = groundY - drawH * 0.44;
 
         if (spShowcaseMode === 'jump') {
           const phase = (t * 1.35) % 1;
@@ -5031,9 +5038,7 @@
           const lift = arc * Math.min(62, ch * 0.24);
           charY -= lift;
           shadowScale = 1 - arc * 0.38;
-          const jf = Math.min(3, Math.floor(phase * 4));
-          spriteImg = assets.jump[jf];
-          // Takeoff snow puff ring right on the ice surface
+          // Takeoff snow puff ring right on the snowy ground surface
           if (phase < 0.32) {
             const pNorm = phase / 0.32;
             ctx.save();
@@ -5044,13 +5049,11 @@
             ctx.stroke();
             ctx.restore();
           }
-        } else if (spShowcaseMode === 'slide') {
-          charY = groundY - sprSize * 0.31;
-          spriteImg = assets.slide[Math.floor(t * 10) % 4];
+        } else if (isSlide) {
           // Ice skid sparks kicking back off the snowy ground
           for (let s = 0; s < 8; s++) {
             const spP = ((t * 2.2 + s * 0.125) % 1);
-            const sx = cx - sprSize * 0.16 - spP * (cw * 0.26);
+            const sx = cx - drawW * 0.22 - spP * (cw * 0.26);
             const sy = groundY - 2 - Math.sin(spP * Math.PI) * (12 + (s % 3) * 8);
             drawShowcaseStar4(ctx, sx, sy, 4.5 * (1 - spP * 0.5), s % 2 ? '#aef5ff' : '#ffffff', 1 - spP, spP * 4);
           }
@@ -5061,15 +5064,15 @@
           if (spShowcaseMode === 'booster') {
             charX = cx + 14;
             tilt = 0.08;
-            spriteImg = assets.run[Math.floor(t * 14) % 4];
           }
         }
 
-        // Grounded contact shadow on the snowy ice tile surface
+        // Grounded contact shadow on the snowy ground surface
+        const shadowRx = isSlide ? drawW * 0.36 : sprSize * 0.25;
         ctx.save();
         ctx.fillStyle = 'rgba(5, 16, 44, 0.44)';
         ctx.beginPath();
-        ctx.ellipse(charX, groundY + 3, sprSize * 0.25 * shadowScale, sprSize * 0.065 * shadowScale, 0, 0, Math.PI * 2);
+        ctx.ellipse(charX, groundY + 3, shadowRx * shadowScale, sprSize * 0.065 * shadowScale, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
@@ -5098,10 +5101,11 @@
         const auraImg = assets.aura[Math.floor(t * 10) % 6];
         if (auraImg && auraImg.complete && auraImg.naturalWidth > 0) {
           const auraPulse = 1 + Math.sin(t * 4.2) * 0.045;
-          const auraSz = sprSize * 1.38 * auraPulse;
+          const auraSz = (isSlide ? sprSize * 1.18 : sprSize * 1.38) * auraPulse;
+          const auraY = charY - (isSlide ? 4 : 0);
           ctx.save();
           ctx.globalAlpha = 0.92;
-          ctx.drawImage(auraImg, charX - auraSz * 0.5, charY - auraSz * 0.5, auraSz, auraSz);
+          ctx.drawImage(auraImg, charX - auraSz * 0.5, auraY - auraSz * 0.5, auraSz, auraSz);
           ctx.restore();
         }
 
@@ -5118,12 +5122,12 @@
           }
         }
 
-        // Draw Ice Emperor Character Sprite
+        // Draw Ice Emperor Character Sprite (Exact natural aspect ratio — zero vertical stretch on slide!)
         if (spriteImg && spriteImg.complete && spriteImg.naturalWidth > 0) {
           ctx.save();
           ctx.translate(charX, charY);
           if (tilt) ctx.rotate(tilt);
-          ctx.drawImage(spriteImg, -sprSize * 0.5, -sprSize * 0.5, sprSize, sprSize);
+          ctx.drawImage(spriteImg, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
 
           // Exclusive Frost Mask overlay aligned to face
           if (spShowcaseMode === 'mask' && assets.mask && assets.mask.complete && assets.mask.naturalWidth > 0) {
