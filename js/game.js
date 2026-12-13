@@ -15859,6 +15859,28 @@
     lobbyMorphState.onComplete = null;
   }
 
+  function getUntransformedBottomInCanvas(anchorEl, canvasEl) {
+    if (!anchorEl || !canvasEl) return null;
+    const rootEl = canvasEl.offsetParent;
+    if (!rootEl) return null;
+    let y = anchorEl.offsetHeight || 0;
+    let cur = anchorEl;
+    let guard = 0;
+    while (cur && cur !== rootEl && guard < 24) {
+      y += (cur.offsetTop || 0);
+      const parent = cur.offsetParent;
+      if (!parent || parent === cur) return null;
+      if (parent !== rootEl) {
+        y -= (parent.scrollTop || 0);
+        y += (parent.clientTop || 0);
+      }
+      cur = parent;
+      guard++;
+    }
+    if (cur !== rootEl) return null;
+    return y - (canvasEl.offsetTop || 0);
+  }
+
   function updateLobbyWorldCanvas(dt, t) {
     if (document.hidden) return;
     if (!Renderer || typeof Renderer.renderLobbyWorld !== 'function') return;
@@ -15895,19 +15917,28 @@
       || (!morphingHere && !isLaunching && (nowPerf - layoutSlot.measuredAt) >= 1200);
     if (needsMeasure) {
       const cRect = canvasEl.getBoundingClientRect();
-      if (cRect.width < 20 || cRect.height < 20) return;
-      layoutSlot.cssW = cRect.width;
-      layoutSlot.cssH = cRect.height;
+      const cW = canvasEl.offsetWidth || cRect.width;
+      const cH = canvasEl.offsetHeight || cRect.height;
+      if (cW < 20 || cH < 20) return;
+      layoutSlot.cssW = cW;
+      layoutSlot.cssH = cH;
       if (!isLaunching && !morphingHere) {
         const anchorEl = isHome ? el.btnHomeCharInfo : el.btnCompLobbyHero;
         const heroEl = isHome ? el.homeHeroImg : el.compLobbyHeroImg;
         if (anchorEl) {
-          const aRect = anchorEl.getBoundingClientRect();
           const heroH = heroEl ? Math.max(64, heroEl.offsetHeight || heroEl.clientHeight || 136) : 136;
-          if (aRect.height > 20 && aRect.bottom > cRect.top + 40) {
+          // Measure untransformed layout offset so tab-switch/header CSS transforms NEVER lift & drop the ground!
+          let anchorBottomInCanvas = getUntransformedBottomInCanvas(anchorEl, canvasEl);
+          if (anchorBottomInCanvas === null) {
+            const aRect = anchorEl.getBoundingClientRect();
+            if (aRect.height > 20 && aRect.bottom > cRect.top + 40) {
+              anchorBottomInCanvas = aRect.bottom - cRect.top;
+            }
+          }
+          if (anchorBottomInCanvas !== null && anchorBottomInCanvas > 40) {
             // Align moving turf horizon cleanly behind shoe soles (~3.5% PNG bottom pad + ~3.5% flat grass deck depth)
-            const targetGroundY = (aRect.bottom - cRect.top) - heroH * 0.070;
-            const measured = Math.max(0.46, Math.min(0.88, targetGroundY / cRect.height));
+            const targetGroundY = anchorBottomInCanvas - heroH * 0.070;
+            const measured = Math.max(0.46, Math.min(0.88, targetGroundY / cH));
             if (Number.isFinite(measured)) {
               layoutSlot.groundRatio = measured;
               if (isHome) lastHomeGroundRatio = measured;
@@ -17508,8 +17539,9 @@
       });
     }
 
-    // Smooth vertical sheet glide on #tab-container when header height changes (zero layout jump!)
-    if (snap.tabRect && newTabRect && el.tabContainer) {
+    // Smooth vertical sheet glide on #tab-container for scrollable list tabs when header height changes
+    // (Skip on Home/Comp lobby tabs so the character & bottom buttons stay planted squarely on the canvas ground!)
+    if (snap.nextTab !== 'home' && snap.nextTab !== 'comp' && snap.tabRect && newTabRect && el.tabContainer) {
       const deltaY = Math.max(-96, Math.min(96, snap.tabRect.top - newTabRect.top));
       if (Math.abs(deltaY) > 2) {
         el.tabContainer.style.willChange = 'transform';
