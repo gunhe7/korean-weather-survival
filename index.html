@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/world/bg_sky_spring.jpg?v=20261121hd100" />
-  <link rel="stylesheet" href="style.css?v=20261121hd261" />
+  <link rel="stylesheet" href="style.css?v=20261121hd263" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -1939,8 +1939,10 @@
           <span id="run-score-text" class="score-num bs-score-badge"><span class="bs-score-dist">0m</span><span class="bs-score-sep" aria-hidden="true"></span><span class="bs-score-pts">0점</span></span>
         </div>
 
-        <!-- Below-HUD Row: Weather Chip (Center) + Live 8-Player Ticker (Right, GUARANTEED zero overlap with score!) -->
+        <!-- Below-HUD Row: Persistent Weather Logo (Left) + Urgent Weather Chip (Center) + Live Race Ticker (Right) -->
         <div class="run-hud-below-row">
+          <div id="run-weather-logo" class="run-weather-logo hidden" role="img" aria-label="현재 날씨 효과"></div>
+
           <div id="run-weather-bar" class="weather-status-strip hidden">
             <span id="weather-status-badge" class="weather-status-badge">폭우</span>
             <span id="fc-heat-pill" class="fc-heat-pill hidden">2.5s</span>
@@ -3071,15 +3073,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd254"></script>
-  <script src="js/game.js?v=20261121hd262"></script>
+  <script src="js/game.js?v=20261121hd263"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd262') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd262');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd263') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd263');
         } catch {}
         swReloading = true;
         location.reload();

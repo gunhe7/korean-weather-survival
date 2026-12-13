@@ -1396,6 +1396,7 @@
     runSeasonExpWrap: document.getElementById('run-season-exp-wrap'),
     runYearFill: document.getElementById('run-year-fill'),
     runWeatherBar: document.getElementById('run-weather-bar'),
+    runWeatherLogo: document.getElementById('run-weather-logo'),
     weatherStatusBadge: document.getElementById('weather-status-badge'),
     fcHeatPill: document.getElementById('fc-heat-pill'),
     weatherEdgeVignette: document.getElementById('weather-edge-vignette'),
@@ -3417,6 +3418,7 @@
     }
     if (el.weatherCenterAlert) el.weatherCenterAlert.classList.add('hidden');
     if (el.weatherEdgeVignette) el.weatherEdgeVignette.className = 'weather-edge-vignette hidden';
+    if (el.runWeatherLogo) el.runWeatherLogo.className = 'run-weather-logo hidden';
   }
 
   // ===================== AUTO HARDWARE LANDSCAPE ORIENTATION LOCK =====================
@@ -20813,6 +20815,37 @@
         ? `weather-edge-vignette ev-${vigEv}${vigUrgent ? ' urgent' : ''}`
         : 'weather-edge-vignette hidden';
       hudClass('wVigCls', el.weatherEdgeVignette, vigCls);
+    }
+
+    // 1-B. Persistent Compact Weather Representative Logo (Logo-Only on Left Side while Weather Effect Lasts!)
+    if (el.runWeatherLogo) {
+      let logoEv = '';
+      if (covidUrgent) {
+        logoEv = 'covid_rush';
+      } else if (hailUrgent) {
+        logoEv = 'hail';
+      } else if (activeEv !== 'clear') {
+        logoEv = activeEv;
+      } else if (twHazHud) {
+        if (twHazHud.floodActive) logoEv = 'flood';
+        else if (twHazHud.rainActive) logoEv = 'rain';
+        else if (twHazHud.dustActive) logoEv = 'dust';
+        else if (twHazHud.heatActive) logoEv = 'heat';
+        else if (twHazHud.iceActive || twHazHud.iceRoadActive) logoEv = 'ice_road';
+        else if (twHazHud.gustActive) logoEv = 'gust';
+      }
+      const logoMeta = logoEv ? WEATHER_ALERT_META[logoEv] : null;
+      const showLogo = !run.isTutorial && Boolean(logoMeta) && !weatherAlertActive;
+      const logoCls = showLogo ? `run-weather-logo ev-${logoEv}` : 'run-weather-logo hidden';
+      hudClass('wLogoCls', el.runWeatherLogo, logoCls);
+      if (showLogo && logoMeta) {
+        if (hudCache.wLogoEv !== logoEv) {
+          hudCache.wLogoEv = logoEv;
+          el.runWeatherLogo.setAttribute('aria-label', logoMeta.title || '날씨 효과');
+          el.runWeatherLogo.title = logoMeta.title || '';
+        }
+        hudHtml('wLogoSvg', el.runWeatherLogo, logoEv, logoMeta.iconSvg || '');
+      }
     }
 
     // 2. Compact Top Action Timer Chip (hidden while center icon alert is flashing — zero duplication!)

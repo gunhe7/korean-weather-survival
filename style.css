@@ -47299,12 +47299,164 @@ button.hidden {
 @media (prefers-reduced-motion: reduce) {
   .home-mode-pick-btn,
   .home-mode-drawer,
-  .home-mode-backdrop {
+  .home-mode-backdrop,
+  .run-weather-logo {
     transition: none !important;
+    animation: none !important;
   }
 
   .is-cl-pressed:not(.nav-btn):not(.bs-pass-dock-btn):not(.res-pill) {
     filter: brightness(0.94);
+  }
+}
+
+/* =========================================================================
+   13. PERSISTENT IN-RUN WEATHER REPRESENTATIVE LOGO (Logo-Only Color Liquid Orb · hd263)
+   Appears cleanly on left edge after initial weather callout fades, stays while effect lasts
+   ========================================================================= */
+@keyframes runWeatherLogoIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-4px, -6px, 0) scale(0.56);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  62% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1.07);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+#run-hud .run-hud-below-row .run-weather-logo {
+  position: absolute;
+  left: 2px;
+  top: 4px;
+  z-index: 16;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2.4px solid #071022;
+  isolation: isolate;
+  pointer-events: none;
+  background: var(--cl-bg-sky);
+  box-shadow:
+    0 3px 0 #071022,
+    0 6px 12px rgba(7, 16, 34, 0.44),
+    inset 0 2px 1.5px rgba(255, 255, 245, 0.78),
+    inset 0 -3px 2.5px rgba(7, 16, 34, 0.44);
+  animation: runWeatherLogoIn 0.38s linear both;
+  will-change: transform, opacity;
+}
+
+#run-hud .run-hud-below-row .run-weather-logo.hidden {
+  display: none !important;
+}
+
+/* Natural full-contour wet-paint overhead sheen matching Color Liquid style */
+#run-hud .run-hud-below-row .run-weather-logo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 80% 46% at 50% 8%, rgba(255, 255, 252, 0.42) 0%, rgba(255, 255, 252, 0.12) 48%, rgba(255, 255, 252, 0) 76%),
+    linear-gradient(180deg, rgba(255, 255, 252, 0.22) 0%, rgba(255, 255, 252, 0) 50%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+#run-hud .run-hud-below-row .run-weather-logo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 80% 44% at 50% 94%, rgba(255, 255, 240, 0.24) 0%, rgba(255, 255, 240, 0) 70%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+#run-hud .run-hud-below-row .run-weather-logo svg {
+  width: 62%;
+  height: 62%;
+  display: block;
+  filter: drop-shadow(0 1.4px 0 rgba(7, 16, 34, 0.72));
+}
+
+/* Weather-Specific Color Liquid Pigments */
+#run-hud .run-weather-logo.ev-dust {
+  background:
+    radial-gradient(ellipse 92% 64% at 50% 20%, #fff494 0%, rgba(255, 223, 72, 0) 64%),
+    linear-gradient(180deg, #ffe554 0%, #f2aa12 52%, #c46d00 100%);
+  box-shadow: 0 3px 0 #071022, 0 5px 12px rgba(242, 170, 18, 0.44), inset 0 2px 1.5px rgba(255, 253, 222, 0.88), inset 0 -3px 2.5px rgba(138, 62, 0, 0.56);
+}
+
+#run-hud .run-weather-logo.ev-rain {
+  background: var(--cl-bg-sky);
+  box-shadow: 0 3px 0 #071022, 0 5px 12px rgba(36, 150, 255, 0.44), inset 0 2px 1.5px rgba(226, 248, 255, 0.86), inset 0 -3px 2.5px rgba(8, 52, 138, 0.56);
+}
+
+#run-hud .run-weather-logo.ev-flood {
+  background:
+    radial-gradient(ellipse 92% 64% at 50% 20%, #9ce2ff 0%, rgba(76, 194, 255, 0) 64%),
+    linear-gradient(180deg, #4cc2ff 0%, #1a78e6 52%, #0c3ea8 100%);
+  box-shadow: 0 3px 0 #071022, 0 5px 12px rgba(26, 120, 230, 0.46), inset 0 2px 1.5px rgba(214, 244, 255, 0.86), inset 0 -3px 2.5px rgba(6, 36, 114, 0.62);
+}
+
+#run-hud .run-weather-logo.ev-heat {
+  background: var(--cl-bg-blaze);
+  box-shadow: 0 3px 0 #071022, 0 5px 12px rgba(245, 88, 30, 0.48), inset 0 2px 1.5px rgba(255, 236, 206, 0.86), inset 0 -3px 2.5px rgba(118, 12, 14, 0.60);
+}
+
+#run-hud .run-weather-logo.ev-gust {
+  background: var(--cl-bg-teal);
+  box-shadow: 0 3px 0 #071022, 0 5px 12px rgba(20, 189, 168, 0.44), inset 0 2px 1.5px rgba(224, 255, 250, 0.86), inset 0 -3px 2.5px rgba(4, 72, 68, 0.58);
+}
+
+#run-hud .run-weather-logo.ev-ice_road {
+  background:
+    radial-gradient(ellipse 92% 64% at 50% 20%, #e0fcff 0%, rgba(126, 232, 255, 0) 64%),
+    linear-gradient(180deg, #8eeeff 0%, #39b8f2 52%, #156ec2 100%);
+  box-shadow: 0 3px 0 #071022, 0 5px 12px rgba(57, 184, 242, 0.46), inset 0 2px 1.5px rgba(235, 253, 255, 0.90), inset 0 -3px 2.5px rgba(10, 62, 134, 0.58);
+}
+
+#run-hud .run-weather-logo.ev-hail {
+  background:
+    radial-gradient(ellipse 92% 64% at 50% 20%, #d4f4ff 0%, rgba(110, 198, 255, 0) 64%),
+    linear-gradient(180deg, #7cd8ff 0%, #3a86ff 52%, #1d44b8 100%);
+  box-shadow: 0 3px 0 #071022, 0 5px 12px rgba(58, 134, 255, 0.48), inset 0 2px 1.5px rgba(228, 246, 255, 0.88), inset 0 -3px 2.5px rgba(14, 34, 118, 0.62);
+}
+
+#run-hud .run-weather-logo.ev-covid,
+#run-hud .run-weather-logo.ev-covid_rush {
+  background: var(--cl-bg-red);
+  box-shadow: 0 3px 0 #071022, 0 5px 12px rgba(230, 34, 72, 0.50), inset 0 2px 1.5px rgba(255, 228, 232, 0.84), inset 0 -3px 2.5px rgba(112, 8, 22, 0.62);
+}
+
+/* Ultra-compact sizing on mobile landscape so gameplay view is NEVER obstructed! */
+@media (max-height: 500px) {
+  #run-hud .run-hud-below-row .run-weather-logo {
+    width: 30px;
+    height: 30px;
+    top: 3px;
+    left: 2px;
+    border-width: 2.1px;
+  }
+}
+
+@media (min-width: 740px) and (min-height: 620px) {
+  #run-hud .run-hud-below-row .run-weather-logo {
+    width: 42px;
+    height: 42px;
+    top: 5px;
+    left: 4px;
+    border-width: 2.6px;
   }
 }
 
