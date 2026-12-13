@@ -46945,14 +46945,11 @@ button.hidden {
   position: absolute;
   inset: 0;
   z-index: 21;
-  background: rgba(6, 14, 34, 0.22);
-  opacity: 0;
+  background: transparent;
   pointer-events: none;
-  transition: opacity 0.28s var(--apple-fluid);
 }
 
 #home-lobby-pane.is-mode-drawer-open .home-mode-backdrop {
-  opacity: 1;
   pointer-events: auto;
 }
 
