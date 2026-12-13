@@ -8736,22 +8736,22 @@
     const barCx = fullW * 0.5;
     const activeIdx = getDynNavTabIndex(currentTab);
 
-    // 1. Expanding Symmetrical Royal-Navy Capsule Track (Collapses into Solo Active Orb on EVERY Tab!)
+    // 1. Expanding Symmetrical Royal-Navy Capsule Track
+    const curTrayW = Math.max(slotSize, slotSize + (fullW - slotSize) * ePos);
     if (tray) {
-      const curW = Math.max(slotSize, slotSize + (fullW - slotSize) * ePos);
       const trayOp = dynSmoothstep(0.03, 0.36, ePos);
-      const waist = Math.min(0.064, Math.abs(dynMenuBar.expVel) * 0.010);
+      const waist = Math.min(0.055, Math.abs(dynMenuBar.expVel) * 0.009);
       const scaleY = 1 - waist;
-      const scaleX = 1 + waist * 0.34;
-      tray.style.width = `${curW.toFixed(2)}px`;
+      const scaleX = 1 + waist * 0.30;
+      tray.style.width = `${curTrayW.toFixed(2)}px`;
       tray.style.opacity = trayOp.toFixed(3);
       tray.style.transform = `translate(-50%, -50%) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
     }
 
     // 2. All 5 Icon Slots: Active Tab Centers Seamlessly at barCx on Collapse; Other 4 Tuck Smoothly Inside It!
     const canTapAll = dynMenuBar.wantExpanded && ePos > 0.35;
-    const p = dynMenuBar.pos;
-    const s = Math.max(0, Math.min(1.25, dynMenuBar.swell));
+    const p = Math.max(-0.12, Math.min(4.12, dynMenuBar.pos));
+    const s = Math.max(0, Math.min(1.15, dynMenuBar.swell));
     const speed = Math.abs(dynMenuBar.vel);
     const isGlassActive = s > 0.045 || dynMenuBar.dragging;
     const focusIdx = Math.max(0, Math.min(4, Math.round(dynMenuBar.dragging ? p : dynMenuBar.targetPos)));
@@ -8779,7 +8779,7 @@
         const rawP = (e - start) / span;
         const pPos = Math.max(0, rawP);
         const tx = dxToCenter * (1 - pPos);
-        const sc = Math.max(0.32, 0.38 + 0.62 * Math.min(1.08, pPos));
+        const sc = Math.max(0.32, 0.38 + 0.62 * Math.min(1.06, pPos));
         const op = dynSmoothstep(0.05, 0.44, pPos);
 
         btn.style.transform = `translate3d(${tx.toFixed(2)}px, 0, 0) scale(${sc.toFixed(4)})`;
@@ -8798,20 +8798,29 @@
     });
 
     // 3. Exact 1v1/2v2 Sky-Blue Color Liquid Jelly Sliding Thumb (#dyn-nav-thumb)
-    // Interpolates smoothly between dead-center collapsed orb (barCx) and live 0..4 liquid track position!
+    // Hard-clamped strictly inside the visible royal-navy track so it can NEVER escape outside the menu bar!
     if (thumb) {
       const geom = interpolateDynThumbGeom(p);
       const collapsedLeft = barCx - geom.w * 0.5;
-      const curLeft = collapsedLeft + (geom.x - collapsedLeft) * ePos;
-      const stretch = Math.min(0.30, speed * 0.036);
-      const midPulse = Math.sin(Math.min(1, ePos) * Math.PI) * 0.072;
-      const scaleX = 1 + s * 0.14 + stretch + midPulse;
-      const scaleY = 1 + s * 0.24 - stretch * 0.30 + midPulse;
+      const rawLeft = collapsedLeft + (geom.x - collapsedLeft) * ePos;
+      const minSlotX = dynMenuBar.slotLefts[0] ?? 5;
+      const maxSlotX = dynMenuBar.slotLefts[4] ?? Math.max(minSlotX, fullW - geom.w - 5);
+      const halfTraySpan = Math.max(0, (curTrayW - geom.w) * 0.5 - 2);
+      const minAllowedX = Math.max(minSlotX - 2, collapsedLeft - halfTraySpan);
+      const maxAllowedX = Math.min(maxSlotX + 2, collapsedLeft + halfTraySpan);
+      const curLeft = Math.max(minAllowedX, Math.min(maxAllowedX, rawLeft));
+
+      // Circular-orb-safe plump liquid swell + horizontal velocity stretch (zero vertical egg distortion!)
+      const stretch = Math.min(0.24, speed * 0.032);
+      const baseSwell = 1 + s * 0.09;
+      const midPulse = Math.sin(Math.min(1, ePos) * Math.PI) * 0.055;
+      const scaleX = baseSwell + stretch + midPulse;
+      const scaleY = baseSwell - stretch * 0.34 + midPulse;
 
       thumb.style.width = `${geom.w.toFixed(2)}px`;
       thumb.style.height = `${geom.w.toFixed(2)}px`;
       thumb.style.transform = `translate3d(${curLeft.toFixed(2)}px, -50%, 0) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
-      const sheenShift = Math.max(-18, Math.min(18, dynMenuBar.vel * 2.0));
+      const sheenShift = Math.max(-16, Math.min(16, dynMenuBar.vel * 1.8));
       thumb.style.setProperty('--lg-sheen-x', `${sheenShift.toFixed(1)}%`);
       thumb.classList.toggle('is-liquid-glass', isGlassActive);
     }
@@ -8878,6 +8887,13 @@
       const posAcc = (st.targetPos - st.pos) * posK - st.vel * posD;
       st.vel += posAcc * h;
       st.pos += st.vel * h;
+      if (st.pos < -0.12) {
+        st.pos = -0.12;
+        if (st.vel < 0) st.vel = 0;
+      } else if (st.pos > 4.12) {
+        st.pos = 4.12;
+        if (st.vel > 0) st.vel = 0;
+      }
 
       const swAcc = (st.targetSwell - st.swell) * swK - st.swellVel * swD;
       st.swellVel += swAcc * h;
@@ -8993,13 +9009,13 @@
     const initIdx = getDynNavTabIndex(currentTab);
     dynMenuBar.pos = initIdx;
     dynMenuBar.targetPos = initIdx;
-    // Start cleanly folded into the active tab's single floating orb on EVERY tab!
-    setDynamicMenuBarExpanded(false, true);
+    // On Home: start folded into center Home orb; on non-Home tabs: start expanded (folds only on scroll down!)
+    setDynamicMenuBarExpanded(currentTab !== 'home', true);
 
     if (nav && nav.dataset.liquidBound !== '1') {
       nav.dataset.liquidBound = '1';
 
-      // Transform-immune expanded slot mapping (accurate even on frame 0 while unfurling from collapsed!)
+      // Transform-immune expanded slot mapping with strictly bounded tanh edge resistance (never leaves track!)
       const calcDragPos = (clientX) => {
         measureDynamicMenuBar();
         const navRect = nav.getBoundingClientRect();
@@ -9008,9 +9024,8 @@
         const c4 = navRect.left + dynMenuBar.slotLefts[4] + dynMenuBar.slotWidths[4] * 0.5;
         const span = Math.max(40, c4 - c0);
         const raw = ((clientX - c0) / span) * 4;
-        // Identical Apple rubber-band resistance beyond 0..4 edges!
-        if (raw < 0) return raw * 0.24;
-        if (raw > 4) return 4 + (raw - 4) * 0.24;
+        if (raw < 0) return -Math.tanh(-raw * 0.42) * 0.08;
+        if (raw > 4) return 4 + Math.tanh((raw - 4) * 0.42) * 0.08;
         return raw;
       };
 
@@ -9085,12 +9100,15 @@
             switchTab(desiredTab);
             st.targetSwell = 0;
             st.tapHoldUntil = 0;
-            // Already sitting right on desiredTab from finger drag -> fold cleanly inward right away!
-            setDynamicMenuBarExpanded(false, false, 65);
+            if (desiredTab === 'home') {
+              setDynamicMenuBarExpanded(false, false, 65);
+            }
           } else {
             document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === currentTab));
             syncDynamicMenuBarActiveTab(currentTab, true);
-            setDynamicMenuBarExpanded(false, false);
+            if (currentTab === 'home') {
+              setDynamicMenuBarExpanded(false, false);
+            }
           }
           return;
         }
@@ -9111,15 +9129,16 @@
         }
         if (!tappedTab) tappedTab = currentTab;
 
-        // Tapping the currently active tab's orb toggles expand <-> collapse cleanly on EVERY tab!
+        // Tapping the active tab orb: on Home toggles open/close; on non-Home opens if scroll-folded!
         if (tappedTab === currentTab) {
           SFX.click();
           st.targetSwell = 0;
           st.tapHoldUntil = 0;
           if (!st.wantExpanded) {
             closeHomeModeDrawer(false);
+            dockCollapsed = false;
             setDynamicMenuBarExpanded(true, false);
-          } else {
+          } else if (currentTab === 'home') {
             setDynamicMenuBarExpanded(false, false);
           }
           return;
@@ -9132,9 +9151,9 @@
       nav.addEventListener('pointercancel', (e) => finishNavDrag(e, true));
     }
 
-    // Tapping anywhere outside the expanded menu bar smoothly folds it back into the active tab's solo orb on EVERY tab!
+    // Outside-tap auto-fold applies on Home; non-Home tabs fold ONLY when scrolling down!
     document.addEventListener('pointerdown', (e) => {
-      if (!dynMenuBar.wantExpanded) return;
+      if (currentTab !== 'home' || !dynMenuBar.wantExpanded) return;
       if (el.bottomNav && el.bottomNav.contains(e.target)) return;
       setDynamicMenuBarExpanded(false, false);
     }, true);
@@ -17756,10 +17775,15 @@
   function setDynamicDockCollapsed(collapsed) {
     const next = currentTab === 'home' ? false : Boolean(collapsed);
     dockCollapsed = next;
-    if (next && typeof dynMenuBar !== 'undefined' && dynMenuBar.wantExpanded) {
-      setDynamicMenuBarExpanded(false, false);
+    // Never hide #bottom-nav off-screen: on non-Home tabs, scrolling down smoothly folds other icons into the active tab orb!
+    if (el.bottomNav) el.bottomNav.classList.remove('dock-collapsed');
+    if (currentTab !== 'home' && currentTab !== 'comp' && typeof dynMenuBar !== 'undefined' && dynMenuBar.inited) {
+      if (next) {
+        if (dynMenuBar.wantExpanded) setDynamicMenuBarExpanded(false, false);
+      } else {
+        if (!dynMenuBar.wantExpanded) setDynamicMenuBarExpanded(true, false);
+      }
     }
-    if (el.bottomNav) el.bottomNav.classList.toggle('dock-collapsed', next);
   }
 
   // ===================== APPLE DYNAMIC ISLAND HEADER FLIP & SPRING MOTION =====================
@@ -18351,14 +18375,17 @@
     document.querySelectorAll('.nav-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.tab === tab);
     });
-    if (tab !== 'comp') {
-      const fromNoBar = prevTab === tab || prevTab === 'comp';
+    if (tab === 'home') {
+      const fromNoBar = prevTab === 'home' || prevTab === 'comp';
       const wasExpanded = dynMenuBar.exp > 0.25 || dynMenuBar.wantExpanded;
-      const travelSlots = Math.abs(getDynNavTabIndex(tab) - Math.round(dynMenuBar.pos));
-      // Glide Sky-Blue Liquid Thumb to the new tab first, then smoothly fold all other icons inside it!
-      syncDynamicMenuBarActiveTab(tab, !fromNoBar && wasExpanded);
-      const foldDelay = (!fromNoBar && wasExpanded) ? (115 + travelSlots * 26) : 0;
+      const travelSlots = Math.abs(2 - Math.round(dynMenuBar.pos));
+      syncDynamicMenuBarActiveTab('home', !fromNoBar && wasExpanded);
+      const foldDelay = (!fromNoBar && wasExpanded) ? (115 + travelSlots * 24) : 0;
       setDynamicMenuBarExpanded(false, fromNoBar || !wasExpanded, foldDelay);
+    } else if (tab !== 'comp') {
+      // Non-Home tabs stay expanded by default (folding ONLY when the user scrolls down!)
+      setDynamicMenuBarExpanded(true, false);
+      syncDynamicMenuBarActiveTab(tab, prevTab !== tab);
     }
     if (el.appScrollShell) {
       el.appScrollShell.scrollTop = 0;
@@ -22025,8 +22052,11 @@
           SFX.click();
           if (!dynMenuBar.wantExpanded) {
             closeHomeModeDrawer(false);
+            dockCollapsed = false;
+            setDynamicMenuBarExpanded(true, false);
+          } else if (currentTab === 'home') {
+            setDynamicMenuBarExpanded(false, false);
           }
-          setDynamicMenuBarExpanded(!dynMenuBar.wantExpanded, false);
           return;
         }
         switchTab(targetTab);
@@ -23828,15 +23858,14 @@
 
       document.addEventListener('touchstart', (e) => {
         if (currentTab === 'home' || !e || !e.touches || !e.touches.length) return;
+        if (el.bottomNav && el.bottomNav.contains(e.target)) {
+          touchTracking = false;
+          return;
+        }
         const t = e.touches[0];
         touchStartY = t.clientY;
         touchStartX = t.clientX;
         touchTracking = true;
-        // Tapping near the bottom edge while bar is collapsed brings it back like iOS Safari
-        if (dockCollapsed && touchStartY >= window.innerHeight - 36) {
-          setDynamicDockCollapsed(false);
-          touchTracking = false;
-        }
       }, { passive: true });
 
       document.addEventListener('touchmove', (e) => {
