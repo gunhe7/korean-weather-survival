@@ -45297,29 +45297,20 @@ button.hidden {
   box-sizing: border-box !important;
   contain: layout style;
   border-radius: 999px !important;
-  border: 2.8px solid #071022 !important;
-  background:
-    radial-gradient(ellipse 92% 64% at 50% 20%, #fff28a 0%, rgba(255, 223, 72, 0) 64%),
-    linear-gradient(180deg, #ffe756 0%, #ffbe16 50%, #eb8a00 100%) !important;
-  box-shadow:
-    0 6px 16px rgba(7, 16, 34, 0.56),
-    0 3.5px 0 #071022,
-    0 0 14px rgba(255, 188, 22, 0.44),
-    inset 0 2.5px 2px rgba(255, 253, 222, 0.90),
-    inset 0 -3.5px 3px rgba(182, 82, 0, 0.62) !important;
+  border: 3px solid #010e32 !important;
+  background: var(--cl-bg-gold) !important;
+  box-shadow: var(--cl-sh-gold) !important;
   will-change: transform, width, opacity;
   transition: background 0.34s var(--apple-fluid), box-shadow 0.34s var(--apple-fluid);
 }
 
-/* Seamless full-contour wet-paint overhead sheen matching Color Liquid buttons */
+/* Hand-drawn cartoon jelly shoulder highlight + dual white specular droplets */
 #comp-ow-queue-bar.ow-queue-bar::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background:
-    radial-gradient(ellipse 84% 46% at 50% 4%, rgba(255, 255, 244, 0.44) 0%, rgba(255, 248, 210, 0.14) 46%, rgba(255, 240, 170, 0) 76%),
-    linear-gradient(180deg, rgba(255, 255, 245, 0.26) 0%, rgba(255, 248, 212, 0.06) 34%, rgba(255, 240, 170, 0) 52%);
+  background: url('assets/ui/cl_jelly_gloss_pill.svg?v=20261121hd265') left top / auto 94% no-repeat;
   pointer-events: none;
   z-index: 1;
 }
@@ -45350,16 +45341,9 @@ button.hidden {
 }
 
 #comp-ow-queue-bar.ow-queue-bar.is-found:not(.is-droplet-closing) {
-  border-color: #071022 !important;
-  background:
-    radial-gradient(ellipse 92% 64% at 50% 20%, #a2ffd0 0%, rgba(72, 240, 146, 0) 64%),
-    linear-gradient(180deg, #4ff59b 0%, #1ec868 50%, #0d8d46 100%) !important;
-  box-shadow:
-    0 6px 18px rgba(7, 16, 34, 0.56),
-    0 3.5px 0 #071022,
-    0 0 18px rgba(48, 236, 132, 0.58),
-    inset 0 2.5px 2px rgba(226, 255, 240, 0.88),
-    inset 0 -3.5px 3px rgba(6, 78, 38, 0.65) !important;
+  border-color: #010e32 !important;
+  background: var(--cl-bg-green) !important;
+  box-shadow: var(--cl-sh-green) !important;
 }
 
 #comp-ow-queue-bar.ow-queue-bar.is-found:not(.is-droplet-animating):not(.is-droplet-closing) {
@@ -45543,7 +45527,7 @@ button.hidden {
   transform: scale(1.06);
 }
 
-/* Resting state matches the EXACT original glossy Brawl gold active pill! */
+/* Resting & Active State: Hand-drawn Cartoon Jelly Gold Pill matching Color Liquid! */
 .hcp-mode-thumb {
   position: absolute;
   top: 2px;
@@ -45551,13 +45535,15 @@ button.hidden {
   left: 0;
   width: calc(50% - 3px);
   z-index: 1;
-  border-radius: 7px;
+  border-radius: 999px;
   pointer-events: none;
   transform-origin: center center;
-  background: linear-gradient(180deg, #ffdf48 0%, #f59c0b 100%);
+  background: var(--cl-bg-gold);
   box-shadow:
-    0 1.5px 0 #071022,
-    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    0 1.5px 0 #010e32,
+    inset 0 2px 0 #fff99e,
+    inset 0 -2px 0 #a14800,
+    inset 0 -3.6px 0.6px #ffd43b;
   transition:
     background 0.20s var(--apple-fluid),
     box-shadow 0.20s var(--apple-fluid),
@@ -45565,46 +45551,41 @@ button.hidden {
   will-change: transform, width;
 }
 
-/* Thick wet-paint upper gloss sheen (shifts smoothly along glide velocity!) */
+/* Hand-drawn upper-left jelly specular droplets (shift subtly along glide velocity!) */
 .hcp-mode-thumb::before {
   content: '';
   position: absolute;
-  inset: 1.5px 3px auto 3px;
-  height: 44%;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 240, 0.92) 0%, rgba(255, 244, 186, 0.24) 62%, rgba(255, 230, 120, 0) 100%);
-  opacity: 0;
+  inset: 0;
+  border-radius: inherit;
+  background: url('assets/ui/cl_jelly_gloss_pill.svg?v=20261121hd265') left top / auto 94% no-repeat;
+  opacity: 0.92;
   transform: translateX(var(--lg-sheen-x, 0%));
   transition: opacity 0.18s var(--apple-fluid);
   pointer-events: none;
 }
 
-/* Rich warm-amber thick paint lower body bounce light */
 .hcp-mode-thumb::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(ellipse 84% 52% at 50% 94%, rgba(255, 224, 102, 0.52) 0%, rgba(245, 146, 0, 0) 72%);
+  background: radial-gradient(ellipse 84% 52% at 50% 94%, rgba(255, 232, 124, 0.44) 0%, rgba(245, 146, 0, 0) 72%);
   opacity: 0;
   transition: opacity 0.18s var(--apple-fluid);
   pointer-events: none;
 }
 
-/* Active Lift / Glide State: Rich, Thick Opaque Glossy Gold Paint Blob (Color & Texture Preserved!) */
 .hcp-mode-thumb.is-liquid-glass {
   z-index: 1;
   border-radius: 999px;
-  background:
-    radial-gradient(ellipse 92% 64% at 50% 22%, #fff28a 0%, rgba(255, 223, 72, 0) 64%),
-    linear-gradient(180deg, #ffe756 0%, #ffbe16 50%, #eb8a00 100%);
+  background: var(--cl-bg-gold);
   box-shadow:
-    0 4px 10px rgba(7, 16, 34, 0.56),
-    0 2px 0 #071022,
-    0 0 11px rgba(255, 188, 22, 0.44),
-    0 0 0 1.6px #071022,
-    inset 0 2px 1.5px rgba(255, 253, 222, 0.90),
-    inset 0 -3px 3px rgba(182, 82, 0, 0.62);
+    0 4px 10px rgba(1, 14, 50, 0.52),
+    0 2px 0 #010e32,
+    0 0 0 1.8px #010e32,
+    inset 0 2.5px 0 #fff99e,
+    inset 0 -2.2px 0 #a14800,
+    inset 0 -4.2px 0.8px #ffd43b;
 }
 
 .hcp-mode-thumb.is-liquid-glass::before {
@@ -45976,119 +45957,135 @@ button.hidden {
 }
 
 /* =========================================================================
-   11. COLOR LIQUID (컬러리퀴드) UNIFIED BUTTON DESIGN SYSTEM (v20261121hd258)
-   Signature Look: Rich Opaque Glossy Liquid-Paint Pigment + Curved Wet-Paint
-   Top Highlight + Lower Belly Glow + Crisp #071022 Ink Rim + Unified Plump
-   Capsule/Pill/Orb Geometry + Interactive 120fps Liquid Squish & Rebound
+   11. COLOR LIQUID (컬러리퀴드) HAND-DRAWN CARTOON JELLY BUTTON SYSTEM (v20261121hd265)
+   Pixel-matched to the user's custom cartoon jelly-capsule reference:
+   - Crisp #010E32 thick cartoon ink outline wrapping full 999px stadium capsule / 50% orb
+   - Luminous bright top & side inner bevel rim
+   - Deep vibrant 3-stop convex vertical pigment body
+   - Glowing bright inner bottom bounce rim directly above deep saturated bottom shadow lip
+   - Hand-drawn SVG upper-left jelly light pool + dual pure-white curved specular droplets
+   - Live 120fps touch-point liquid sheen + volume-preserving jelly squish & rebound
    ========================================================================= */
 :root {
-  --cl-ink: #071022;
-  --cl-rad-hero: 20px;
-  --cl-rad-card: 18px;
+  --cl-ink: #010e32;
+  --cl-rad-hero: 999px;
+  --cl-rad-card: 22px;
   --cl-rad-pill: 999px;
 
-  --cl-bg-gold:
-    radial-gradient(ellipse 92% 64% at 50% 20%, #fff494 0%, rgba(255, 223, 72, 0) 64%),
-    linear-gradient(180deg, #ffe756 0%, #ffbe16 50%, #eb8a00 100%);
-  --cl-sh-gold:
-    0 4px 0 #071022,
-    0 7px 14px rgba(7, 16, 34, 0.44),
-    0 0 12px rgba(255, 188, 22, 0.34),
-    inset 0 2.5px 2px rgba(255, 253, 222, 0.90),
-    inset 0 -3.5px 3px rgba(182, 82, 0, 0.62);
-
-  --cl-bg-sky:
-    radial-gradient(ellipse 92% 64% at 50% 20%, #b5eeff 0%, rgba(92, 208, 255, 0) 64%),
-    linear-gradient(180deg, #5fd8ff 0%, #2496ff 50%, #125dd4 100%);
+  /* SKY BLUE (EXACT pixel-matched to user reference button!) */
+  --cl-bg-sky: linear-gradient(180deg, #28c4fd 0%, #169afd 38%, #0b74fd 66%, #045bfb 100%);
   --cl-sh-sky:
-    0 4px 0 #071022,
-    0 7px 14px rgba(7, 16, 34, 0.44),
-    0 0 12px rgba(48, 174, 255, 0.34),
-    inset 0 2.5px 2px rgba(226, 248, 255, 0.88),
-    inset 0 -3.5px 3px rgba(8, 52, 138, 0.62);
+    0 3.5px 0 #010e32,
+    0 7px 14px rgba(1, 14, 50, 0.40),
+    inset 0 3px 0 #67edfc,
+    inset 2.4px 0 0 rgba(103, 237, 252, 0.54),
+    inset -2.4px 0 0 rgba(103, 237, 252, 0.54),
+    inset 0 -2.8px 0 #0132b4,
+    inset 0 -5.6px 0.8px #1296fe;
 
-  --cl-bg-green:
-    radial-gradient(ellipse 92% 64% at 50% 20%, #b6ffd6 0%, rgba(72, 240, 146, 0) 64%),
-    linear-gradient(180deg, #56f59b 0%, #1ec868 50%, #0d8d46 100%);
+  /* SUNNY GOLD */
+  --cl-bg-gold: linear-gradient(180deg, #ffe644 0%, #ffc416 40%, #ffaa04 68%, #eb7f00 100%);
+  --cl-sh-gold:
+    0 3.5px 0 #010e32,
+    0 7px 14px rgba(1, 14, 50, 0.40),
+    inset 0 3px 0 #fff99e,
+    inset 2.4px 0 0 rgba(255, 249, 158, 0.58),
+    inset -2.4px 0 0 rgba(255, 249, 158, 0.58),
+    inset 0 -2.8px 0 #a14800,
+    inset 0 -5.6px 0.8px #ffd43b;
+
+  /* EMERALD GREEN */
+  --cl-bg-green: linear-gradient(180deg, #4ef58a 0%, #24d665 40%, #13ba4e 68%, #088e38 100%);
   --cl-sh-green:
-    0 4px 0 #071022,
-    0 7px 14px rgba(7, 16, 34, 0.44),
-    0 0 12px rgba(38, 220, 118, 0.34),
-    inset 0 2.5px 2px rgba(226, 255, 240, 0.88),
-    inset 0 -3.5px 3px rgba(6, 78, 38, 0.62);
+    0 3.5px 0 #010e32,
+    0 7px 14px rgba(1, 14, 50, 0.40),
+    inset 0 3px 0 #a6ffca,
+    inset 2.4px 0 0 rgba(166, 255, 202, 0.54),
+    inset -2.4px 0 0 rgba(166, 255, 202, 0.54),
+    inset 0 -2.8px 0 #045722,
+    inset 0 -5.6px 0.8px #38e878;
 
-  --cl-bg-purple:
-    radial-gradient(ellipse 92% 64% at 50% 20%, #efd2ff 0%, rgba(206, 132, 255, 0) 64%),
-    linear-gradient(180deg, #cf7aff 0%, #9b44f7 50%, #6a1ec7 100%);
+  /* ORCHID PURPLE */
+  --cl-bg-purple: linear-gradient(180deg, #d476ff 0%, #aa48fa 40%, #8b2bec 68%, #6914ce 100%);
   --cl-sh-purple:
-    0 4px 0 #071022,
-    0 7px 14px rgba(7, 16, 34, 0.44),
-    0 0 12px rgba(168, 86, 255, 0.36),
-    inset 0 2.5px 2px rgba(246, 232, 255, 0.86),
-    inset 0 -3.5px 3px rgba(66, 14, 132, 0.64);
+    0 3.5px 0 #010e32,
+    0 7px 14px rgba(1, 14, 50, 0.42),
+    inset 0 3px 0 #f2c2ff,
+    inset 2.4px 0 0 rgba(242, 194, 255, 0.52),
+    inset -2.4px 0 0 rgba(242, 194, 255, 0.52),
+    inset 0 -2.8px 0 #3d0885,
+    inset 0 -5.6px 0.8px #bb68ff;
 
-  --cl-bg-red:
-    radial-gradient(ellipse 92% 64% at 50% 20%, #ffc2cb 0%, rgba(255, 114, 134, 0) 64%),
-    linear-gradient(180deg, #ff6c80 0%, #e6263f 50%, #aa0d24 100%);
+  /* CRIMSON RED */
+  --cl-bg-red: linear-gradient(180deg, #ff687e 0%, #f43450 40%, #de1936 68%, #b80b26 100%);
   --cl-sh-red:
-    0 4px 0 #071022,
-    0 7px 14px rgba(7, 16, 34, 0.44),
-    0 0 12px rgba(245, 62, 86, 0.34),
-    inset 0 2.5px 2px rgba(255, 228, 232, 0.84),
-    inset 0 -3.5px 3px rgba(112, 8, 22, 0.64);
+    0 3.5px 0 #010e32,
+    0 7px 14px rgba(1, 14, 50, 0.42),
+    inset 0 3px 0 #ffc2cc,
+    inset 2.4px 0 0 rgba(255, 194, 204, 0.50),
+    inset -2.4px 0 0 rgba(255, 194, 204, 0.50),
+    inset 0 -2.8px 0 #6e0415,
+    inset 0 -5.6px 0.8px #ff566e;
 
-  --cl-bg-blaze:
-    radial-gradient(ellipse 92% 64% at 50% 20%, #ffd498 0%, rgba(255, 146, 68, 0) 64%),
-    linear-gradient(180deg, #ff8b42 0%, #f03d24 50%, #b51519 100%);
+  /* BLAZE ORANGE-RED (Competitive) */
+  --cl-bg-blaze: linear-gradient(180deg, #ff923b 0%, #f85926 40%, #e42c19 68%, #bf1513 100%);
   --cl-sh-blaze:
-    0 4px 0 #071022,
-    0 7px 16px rgba(7, 16, 34, 0.46),
-    0 0 14px rgba(255, 96, 36, 0.40),
-    inset 0 2.5px 2px rgba(255, 236, 206, 0.86),
-    inset 0 -3.5px 3px rgba(118, 12, 14, 0.64);
+    0 3.5px 0 #010e32,
+    0 7px 16px rgba(1, 14, 50, 0.44),
+    inset 0 3px 0 #ffe09c,
+    inset 2.4px 0 0 rgba(255, 224, 156, 0.54),
+    inset -2.4px 0 0 rgba(255, 224, 156, 0.54),
+    inset 0 -2.8px 0 #750909,
+    inset 0 -5.6px 0.8px #ff7a38;
 
-  --cl-bg-teal:
-    radial-gradient(ellipse 92% 64% at 50% 20%, #b8fff5 0%, rgba(68, 236, 214, 0) 64%),
-    linear-gradient(180deg, #4ef2da 0%, #14bda8 50%, #088078 100%);
+  /* MINT TEAL (Today's Weather) */
+  --cl-bg-teal: linear-gradient(180deg, #42f3da 0%, #19ccb7 40%, #0aa597 68%, #057f78 100%);
   --cl-sh-teal:
-    0 4px 0 #071022,
-    0 7px 14px rgba(7, 16, 34, 0.44),
-    0 0 12px rgba(24, 210, 190, 0.36),
-    inset 0 2.5px 2px rgba(224, 255, 250, 0.86),
-    inset 0 -3.5px 3px rgba(4, 72, 68, 0.64);
+    0 3.5px 0 #010e32,
+    0 7px 14px rgba(1, 14, 50, 0.40),
+    inset 0 3px 0 #b4fff4,
+    inset 2.4px 0 0 rgba(180, 255, 244, 0.52),
+    inset -2.4px 0 0 rgba(180, 255, 244, 0.52),
+    inset 0 -2.8px 0 #034a48,
+    inset 0 -5.6px 0.8px #30e2cc;
 
-  --cl-bg-navy:
-    radial-gradient(ellipse 92% 64% at 50% 20%, #5b86db 0%, rgba(56, 98, 182, 0) 64%),
-    linear-gradient(180deg, #3558a4 0%, #1e3876 52%, #112352 100%);
+  /* ROYAL NAVY (Inactive Tabs & Secondary) */
+  --cl-bg-navy: linear-gradient(180deg, #3e6ac8 0%, #2a4fa4 42%, #1d397e 70%, #132864 100%);
   --cl-sh-navy:
-    0 4px 0 #071022,
-    0 6px 12px rgba(7, 16, 34, 0.42),
-    inset 0 2px 1.5px rgba(165, 206, 255, 0.34),
-    inset 0 -3px 3px rgba(8, 16, 44, 0.72);
+    0 3.5px 0 #010e32,
+    0 6px 12px rgba(1, 14, 50, 0.42),
+    inset 0 2.8px 0 #7ab4ff,
+    inset 2.2px 0 0 rgba(122, 180, 255, 0.42),
+    inset -2.2px 0 0 rgba(122, 180, 255, 0.42),
+    inset 0 -2.6px 0 #08143b,
+    inset 0 -5.2px 0.8px #3c68c8;
 
-  --cl-bg-ice:
-    radial-gradient(ellipse 92% 64% at 50% 20%, #ffffff 0%, rgba(255, 255, 255, 0) 64%),
-    linear-gradient(180deg, #ffffff 0%, #e4f0ff 52%, #bfd8f8 100%);
+  /* PEARL ICE */
+  --cl-bg-ice: linear-gradient(180deg, #f7fbff 0%, #e4f1ff 45%, #cde2fc 75%, #b2d1f7 100%);
   --cl-sh-ice:
-    0 4px 0 #071022,
-    0 6px 12px rgba(7, 16, 34, 0.34),
-    inset 0 2.5px 2px #ffffff,
-    inset 0 -3.5px 3px rgba(112, 146, 192, 0.58);
+    0 3.5px 0 #010e32,
+    0 6px 12px rgba(1, 14, 50, 0.34),
+    inset 0 3px 0 #ffffff,
+    inset 2.4px 0 0 rgba(255, 255, 255, 0.72),
+    inset -2.4px 0 0 rgba(255, 255, 255, 0.72),
+    inset 0 -2.8px 0 #6d93c4,
+    inset 0 -5.6px 0.8px #eaf4ff;
 
   --cl-sh-press:
-    0 2px 0 #071022,
-    0 3px 8px rgba(7, 16, 34, 0.42),
-    inset 0 2px 3px rgba(255, 255, 245, 0.42),
-    inset 0 -2px 3px rgba(7, 16, 34, 0.42);
+    0 1.5px 0 #010e32,
+    0 3px 8px rgba(1, 14, 50, 0.42),
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -2.5px 0 rgba(1, 14, 50, 0.38);
 }
 
-/* 11-1. Shared Color Liquid Base Architecture (Stacking Context + Wet-Paint Sheen) */
+/* 11-1. Shared Color Liquid Jelly Base Architecture (Applied to EVERY Button App-Wide!) */
 .bs-play-btn,
 .bs-vault-home-btn,
 .bs-home-mode-btn,
 .home-mode-pick-btn,
 .cl-dock-pill,
 .hdr-gear-btn,
+#app-header .res-pill .res-plus,
 .cr-gold-btn,
 .cr-blue-btn,
 .cr-gem-btn,
@@ -46114,6 +46111,9 @@ button.hidden {
 .iap-buy-btn,
 .bs-qtab,
 .bs-quest-claim-btn,
+.bsq-gold-cta,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-mission-claim-all.bsq-gold-cta,
+.bsq-view #btn-quest-prob,
 .item-action-btn,
 .rank-mode-tab,
 .rank-link-btn,
@@ -46136,6 +46136,9 @@ button.hidden {
 .tut-skip-btn,
 .score-road-claim-all,
 .sr-claim-btn,
+.sr-bs-back-btn,
+.sr-bs-claim-all,
+.krr-att-cta-btn,
 .prof-acc-btn,
 .prof-tab-btn,
 .prof-bg-act-btn,
@@ -46151,9 +46154,14 @@ button.hidden {
 .sp-skip-cancel-btn,
 .sp-claim-btn,
 .sp-subtab,
+.sp-msub-btn,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-msub-btn,
 .sp-v3-nav-btn,
 .sp-v3-offer-buy,
 .sp-v3-cine-pill,
+.sp-v3-skip-pill,
+.sp-v3-claim-all,
+.sp-rail-preview-pill,
 .sp-sc-act-btn,
 .sp-v3-vfx-orb,
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-owned .sp-sc-go-btn,
@@ -46172,6 +46180,10 @@ button.hidden {
 .comp-pending-pill,
 .comp-chat-qbtn,
 .comp-chat-send-btn,
+.comp-match-cta,
+.comp-lt-pill.rank,
+.comp-char-swap-btn,
+.comp-mega-start-btn,
 .bs-upgrade-cta,
 .bs-ev-simple-foot,
 .bs-ev-simple-play,
@@ -46191,13 +46203,14 @@ button.hidden {
     filter 0.18s var(--apple-fluid);
 }
 
-/* Curved wet-paint glossy top dome highlight (sits behind all text & icons via isolation + z-index: -1!) */
+/* Hand-Drawn Upper-Left Jelly Shoulder Gloss + Dual Pure-White Specular Droplets (Behind Text via isolation + z-index: -1!) */
 .bs-play-btn::before,
 .bs-vault-home-btn::before,
 .bs-home-mode-btn::before,
 .home-mode-pick-btn::before,
 .cl-dock-pill::before,
 .hdr-gear-btn::before,
+#app-header .res-pill .res-plus::before,
 .cr-gold-btn::before,
 .cr-blue-btn::before,
 .cr-gem-btn::before,
@@ -46223,6 +46236,9 @@ button.hidden {
 .iap-buy-btn::before,
 .bs-qtab::before,
 .bs-quest-claim-btn::before,
+.bsq-gold-cta::before,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-mission-claim-all.bsq-gold-cta::before,
+.bsq-view #btn-quest-prob::before,
 .item-action-btn::before,
 .rank-mode-tab::before,
 .rank-link-btn::before,
@@ -46245,6 +46261,9 @@ button.hidden {
 .tut-skip-btn::before,
 .score-road-claim-all::before,
 .sr-claim-btn::before,
+.sr-bs-back-btn::before,
+.sr-bs-claim-all::before,
+.krr-att-cta-btn::before,
 .prof-acc-btn::before,
 .prof-tab-btn::before,
 .prof-bg-act-btn::before,
@@ -46260,9 +46279,14 @@ button.hidden {
 .sp-skip-cancel-btn::before,
 .sp-claim-btn::before,
 .sp-subtab::before,
+.sp-msub-btn::before,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-msub-btn::before,
 .sp-v3-nav-btn::before,
 .sp-v3-offer-buy::before,
 .sp-v3-cine-pill::before,
+.sp-v3-skip-pill::before,
+.sp-v3-claim-all::before,
+.sp-rail-preview-pill::before,
 .sp-sc-act-btn::before,
 .sp-v3-vfx-orb::before,
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-owned .sp-sc-go-btn::before,
@@ -46281,6 +46305,10 @@ button.hidden {
 .comp-pending-pill::before,
 .comp-chat-qbtn::before,
 .comp-chat-send-btn::before,
+.comp-match-cta::before,
+.comp-lt-pill.rank::before,
+.comp-char-swap-btn::before,
+.comp-mega-start-btn::before,
 .bs-upgrade-cta::before,
 .bs-ev-simple-foot::before,
 .bs-ev-simple-play::before,
@@ -46296,23 +46324,46 @@ button.hidden {
   width: auto !important;
   height: auto !important;
   border-radius: inherit !important;
-  background:
-    radial-gradient(ellipse 84% 44% at 50% 4%, rgba(255, 255, 252, var(--cl-gloss-hi, 0.36)) 0%, rgba(255, 255, 252, var(--cl-gloss-mid, 0.10)) 46%, rgba(255, 255, 252, 0) 76%),
-    linear-gradient(180deg, rgba(255, 255, 252, var(--cl-glaze-top, 0.22)) 0%, rgba(255, 255, 252, var(--cl-glaze-mid, 0.05)) 34%, rgba(255, 255, 252, 0) 52%) !important;
-  opacity: 0.94 !important;
+  background-color: transparent !important;
+  background-image: url('assets/ui/cl_jelly_gloss_pill.svg?v=20261121hd265') !important;
+  background-repeat: no-repeat !important;
+  background-position: left top !important;
+  background-size: auto 94% !important;
+  opacity: var(--cl-shine-op, 0.96) !important;
   transform: none !important;
   pointer-events: none !important;
   z-index: -1 !important;
   transition: opacity 0.18s var(--apple-fluid) !important;
 }
 
-/* Warm lower-belly bounce glow + live touch-point liquid paint sheen bloom */
+/* Circular Droplet Orbs use the dedicated circular jelly gloss SVG! */
+.modal-x-btn::before,
+.hdr-gear-btn::before,
+#app-header .res-pill .res-plus::before,
+.brawl-nav-arrow::before,
+.bs-pause-btn::before,
+.sp-v3-nav-btn::before,
+.sp-v3-vfx-orb::before,
+.comp-partner-plus-btn::before,
+.comp-partner-leave-btn::before,
+.home-comp-chat-bubble::before,
+.home-partner-leave-btn::before,
+.bs-side-arrow::before,
+.sr-bs-back-btn::before,
+#comp-ow-queue-bar .ow-qb-cancel::before {
+  background-image: url('assets/ui/cl_jelly_gloss_orb.svg?v=20261121hd265') !important;
+  background-position: center center !important;
+  background-size: 96% 96% !important;
+}
+
+/* Live Touch-Point Liquid Paint Bloom Layer (Behind Text via isolation + z-index: -1!) */
 .bs-play-btn::after,
 .bs-vault-home-btn::after,
 .bs-home-mode-btn::after,
 .home-mode-pick-btn::after,
 .cl-dock-pill::after,
 .hdr-gear-btn::after,
+#app-header .res-pill .res-plus::after,
 .cr-gold-btn::after,
 .cr-blue-btn::after,
 .cr-gem-btn::after,
@@ -46338,6 +46389,9 @@ button.hidden {
 .iap-buy-btn::after,
 .bs-qtab::after,
 .bs-quest-claim-btn::after,
+.bsq-gold-cta::after,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-mission-claim-all.bsq-gold-cta::after,
+.bsq-view #btn-quest-prob::after,
 .item-action-btn::after,
 .rank-mode-tab::after,
 .rank-link-btn::after,
@@ -46360,6 +46414,9 @@ button.hidden {
 .tut-skip-btn::after,
 .score-road-claim-all::after,
 .sr-claim-btn::after,
+.sr-bs-back-btn::after,
+.sr-bs-claim-all::after,
+.krr-att-cta-btn::after,
 .prof-acc-btn::after,
 .prof-tab-btn::after,
 .prof-bg-act-btn::after,
@@ -46375,9 +46432,14 @@ button.hidden {
 .sp-skip-cancel-btn::after,
 .sp-claim-btn::after,
 .sp-subtab::after,
+.sp-msub-btn::after,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-msub-btn::after,
 .sp-v3-nav-btn::after,
 .sp-v3-offer-buy::after,
 .sp-v3-cine-pill::after,
+.sp-v3-skip-pill::after,
+.sp-v3-claim-all::after,
+.sp-rail-preview-pill::after,
 .sp-sc-act-btn::after,
 .sp-v3-vfx-orb::after,
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-owned .sp-sc-go-btn::after,
@@ -46396,6 +46458,10 @@ button.hidden {
 .comp-pending-pill::after,
 .comp-chat-qbtn::after,
 .comp-chat-send-btn::after,
+.comp-match-cta::after,
+.comp-lt-pill.rank::after,
+.comp-char-swap-btn::after,
+.comp-mega-start-btn::after,
 .bs-upgrade-cta::after,
 .bs-ev-simple-foot::after,
 .bs-ev-simple-play::after,
@@ -46409,9 +46475,7 @@ button.hidden {
   position: absolute !important;
   inset: 0 !important;
   border-radius: inherit !important;
-  background:
-    radial-gradient(circle 115% at var(--cl-px, 50%) var(--cl-py, 50%), rgba(255, 255, 242, var(--cl-glow, 0)) 0%, rgba(255, 255, 240, 0) 64%),
-    radial-gradient(ellipse 84% 48% at 50% 96%, rgba(255, 255, 236, 0.20) 0%, rgba(255, 255, 236, 0) 70%) !important;
+  background: radial-gradient(circle 115% at var(--cl-px, 50%) var(--cl-py, 50%), rgba(255, 255, 250, var(--cl-glow, 0)) 0%, rgba(255, 255, 250, 0) 64%) !important;
   pointer-events: none !important;
   z-index: -1 !important;
 }
@@ -46600,10 +46664,17 @@ button.hidden {
 #char-skins-overlay .bs-buy-btn.gold,
 .sp-btn-gold,
 .sp-btn-skip,
+.sp-v3-skip-pill,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-skip-pill,
 .sp-skip-confirm-btn,
 .sp-v3-offer-buy,
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-offer-owned .sp-sc-go-btn,
+.bsq-gold-cta,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-mission-claim-all.bsq-gold-cta,
+.krr-att-cta-btn,
+.sr-bs-claim-all,
 .comp-ob-stack-btn.gold,
+.comp-lt-pill.rank,
 .ow-res-btn.primary,
 .bs-upgrade-cta.max,
 .rotate-fs-btn,
@@ -46619,11 +46690,12 @@ button.hidden {
   box-shadow: var(--cl-sh-gold) !important;
 }
 
-/* SKY-BLUE LIQUID PAINT */
+/* SKY-BLUE LIQUID PAINT (EXACT Reference Texture & Colors!) */
 .cl-sky,
 .bs-home-mode-btn.mode-normal,
 .home-mode-pick-btn.mode-normal,
 .hdr-gear-btn,
+#app-header .res-pill .res-plus.gem,
 .bs-shop-tab.active,
 .bs-shop-tab.gems-tab.active,
 #view-shop .bs-shop-tab.active,
@@ -46638,6 +46710,9 @@ button.hidden {
 .rank-mode-tabs.three-tabs .rank-mode-tab.comp.active,
 .bs-ftab-btn.active,
 .sp-subtab.active,
+.sp-msub-btn.active,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-msub-btn.active,
+.sp-rail-preview-pill,
 .sp-sc-act-btn.active,
 .sp-v3-vfx-orb.active,
 .prof-tab-btn.active,
@@ -46656,6 +46731,7 @@ button.hidden {
 .comp-ow-detail-btn,
 .comp-duo-btn.chat,
 .comp-partner-plus-btn,
+.comp-char-swap-btn,
 .comp-min-btn,
 .comp-pending-pill,
 .hdr-preload-btn,
@@ -46667,18 +46743,21 @@ button.hidden {
 .sq-hdr-btn,
 .comp-chat-send-btn,
 #btn-play-start.mode-comp.is-queueing {
-  border: 2.6px solid var(--cl-ink) !important;
+  border: 2.8px solid var(--cl-ink) !important;
   background: var(--cl-bg-sky) !important;
   box-shadow: var(--cl-sh-sky) !important;
 }
 
 /* EMERALD-GREEN LIQUID PAINT */
+#app-header .res-pill .res-plus:not(.pp):not(.gem),
 .gacha-green-btn,
 .bs-upgrade-cta:not(.lacking):not(.max),
 .bs-quest-claim-btn,
 .sr-claim-btn,
 .sp-claim-btn,
 .sp-btn-claim-all,
+.sp-v3-claim-all,
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-claim-all,
 .bs-fr-act-btn.accept,
 .bs-friend-add-btn,
 .login-nick-save,
@@ -46691,13 +46770,14 @@ button.hidden {
 .item-action-btn.done,
 .comp-ob-play-btn.is-duo-ready,
 #btn-play-start.mode-comp.is-result-ready {
-  border: 2.6px solid var(--cl-ink) !important;
+  border: 2.8px solid var(--cl-ink) !important;
   background: var(--cl-bg-green) !important;
   box-shadow: var(--cl-sh-green) !important;
 }
 
 /* ORCHID-PURPLE LIQUID PAINT */
 .cl-purple,
+#app-header .res-pill .res-plus.pp,
 .cr-gem-btn,
 .brawl-gem-cta,
 .bs-tag-act-btn.share,
@@ -46708,11 +46788,7 @@ button.hidden {
 #skin-exchange-overlay .bs-buy-btn.mileage,
 #char-skins-overlay .bs-buy-btn.equip,
 #char-skins-overlay .bs-buy-btn.mileage {
-  --cl-gloss-hi: 0.26;
-  --cl-gloss-mid: 0.07;
-  --cl-glaze-top: 0.16;
-  --cl-glaze-mid: 0.035;
-  border: 2.6px solid var(--cl-ink) !important;
+  border: 2.8px solid var(--cl-ink) !important;
   background: var(--cl-bg-purple) !important;
   box-shadow: var(--cl-sh-purple) !important;
   color: #ffffff !important;
@@ -46727,11 +46803,7 @@ button.hidden {
 .home-partner-leave-btn,
 .comp-spectate-leave-btn,
 .bs-pause-action.danger {
-  --cl-gloss-hi: 0.26;
-  --cl-gloss-mid: 0.07;
-  --cl-glaze-top: 0.16;
-  --cl-glaze-mid: 0.035;
-  border: 2.5px solid var(--cl-ink) !important;
+  border: 2.6px solid var(--cl-ink) !important;
   background: var(--cl-bg-red) !important;
   box-shadow: var(--cl-sh-red) !important;
   color: #ffffff !important;
@@ -46740,6 +46812,8 @@ button.hidden {
 /* BLAZE ORANGE-RED LIQUID PAINT (Competitive) */
 .bs-home-mode-btn.mode-comp,
 .home-mode-pick-btn.mode-comp,
+.comp-match-cta,
+.comp-mega-start-btn,
 #btn-play-start.mode-comp:not(.is-locked):not(.is-queueing):not(.is-result-ready),
 #view-comp #btn-comp-lobby-start.comp-ob-play-btn:not(.is-locked):not(.is-queueing):not(.is-result-ready):not(.is-duo-ready),
 #mode-card-comp.comp-main-feature .bs-ev-simple-play.comp,
@@ -46752,7 +46826,7 @@ button.hidden {
 /* MINT-TEAL LIQUID PAINT (Today's Weather) */
 .bs-home-mode-btn.mode-today,
 .home-mode-pick-btn.mode-today {
-  border: 2.6px solid var(--cl-ink) !important;
+  border: 2.8px solid var(--cl-ink) !important;
   background: var(--cl-bg-teal) !important;
   box-shadow: var(--cl-sh-teal) !important;
 }
@@ -46762,6 +46836,7 @@ button.hidden {
 .bs-char-hanger-pill,
 .bs-hdr-pill,
 .bs-prob-btn,
+.bsq-view #btn-quest-prob,
 .gacha-pill-btn,
 .chest-store-btn,
 .bs-shop-tab:not(.active),
@@ -46770,6 +46845,8 @@ button.hidden {
 .rank-mode-tab:not(.active),
 .bs-ftab-btn:not(.active),
 .sp-subtab:not(.active),
+.sp-msub-btn:not(.active),
+#season-pass-overlay.sp-v3-fullscreen .sp-v3-missions .sp-msub-btn:not(.active),
 .sp-v3-nav-btn,
 .sp-v3-cine-pill,
 .sp-sc-act-btn:not(.active),
@@ -46796,12 +46873,10 @@ button.hidden {
 .comp-chat-qbtn,
 .tut-skip-btn,
 .bs-ev-simple-foot,
+.sr-bs-back-btn,
 .home-comp-chat-bubble {
-  --cl-gloss-hi: 0.18;
-  --cl-gloss-mid: 0.05;
-  --cl-glaze-top: 0.11;
-  --cl-glaze-mid: 0.025;
-  border: 2.5px solid var(--cl-ink) !important;
+  --cl-shine-op: 0.78;
+  border: 2.6px solid var(--cl-ink) !important;
   background: var(--cl-bg-navy) !important;
   box-shadow: var(--cl-sh-navy) !important;
 }
@@ -46809,32 +46884,79 @@ button.hidden {
 /* PEARL-ICE LIQUID PAINT */
 .comp-ob-stack-btn.silver,
 .login-provider-btn.google {
-  border: 2.5px solid var(--cl-ink) !important;
+  border: 2.6px solid var(--cl-ink) !important;
   background: var(--cl-bg-ice) !important;
   box-shadow: var(--cl-sh-ice) !important;
-  color: #0b1a38 !important;
+  color: #010e32 !important;
 }
 
-/* Chunkier Grounded Drop Lip on Primary Home Hero Buttons (Play + Vault) */
+/* Chunkier Bold Jelly Frame on Main Home Hero Stadium Capsules (Play + Chest Vault) */
 .bs-play-btn,
 .bs-vault-home-btn.has-chests {
-  border-width: 3px !important;
+  border-width: 3.4px !important;
   box-shadow:
-    0 5.5px 0 #071022,
-    0 10px 20px rgba(7, 16, 34, 0.46),
-    0 0 16px rgba(255, 188, 22, 0.36),
-    inset 0 3px 2.5px rgba(255, 253, 222, 0.92),
-    inset 0 -4.5px 3.5px rgba(182, 82, 0, 0.64) !important;
+    0 5px 0 #010e32,
+    0 10px 20px rgba(1, 14, 50, 0.44),
+    inset 0 3.5px 0 #fff99e,
+    inset 3px 0 0 rgba(255, 249, 158, 0.60),
+    inset -3px 0 0 rgba(255, 249, 158, 0.60),
+    inset 0 -3.2px 0 #a14800,
+    inset 0 -6.4px 0.8px #ffd43b !important;
 }
 
 .bs-vault-home-btn:not(.has-chests) {
-  border-width: 3px !important;
+  border-width: 3.4px !important;
   box-shadow:
-    0 5.5px 0 #071022,
-    0 10px 20px rgba(7, 16, 34, 0.46),
-    0 0 14px rgba(48, 174, 255, 0.36),
-    inset 0 3px 2.5px rgba(226, 248, 255, 0.90),
-    inset 0 -4.5px 3.5px rgba(8, 52, 138, 0.64) !important;
+    0 5px 0 #010e32,
+    0 10px 20px rgba(1, 14, 50, 0.44),
+    inset 0 3.5px 0 #67edfc,
+    inset 3px 0 0 rgba(103, 237, 252, 0.56),
+    inset -3px 0 0 rgba(103, 237, 252, 0.56),
+    inset 0 -3.2px 0 #0132b4,
+    inset 0 -6.4px 0.8px #1296fe !important;
+}
+
+#btn-play-start.mode-comp:not(.is-locked):not(.is-queueing):not(.is-result-ready) {
+  border-width: 3.4px !important;
+  box-shadow:
+    0 5px 0 #010e32,
+    0 10px 22px rgba(1, 14, 50, 0.46),
+    inset 0 3.5px 0 #ffe09c,
+    inset 3px 0 0 rgba(255, 224, 156, 0.56),
+    inset -3px 0 0 rgba(255, 224, 156, 0.56),
+    inset 0 -3.2px 0 #750909,
+    inset 0 -6.4px 0.8px #ff7a38 !important;
+}
+
+.bs-vault-home-btn {
+  padding-left: 12px !important;
+  padding-right: 15px !important;
+}
+
+/* Compact Circular Jelly Orbs (Currency '+' / Close 'X' / Partner Leave) — Scaled Inner Rims */
+#app-header .res-pill .res-plus,
+#comp-ow-queue-bar .ow-qb-cancel,
+.home-partner-leave-btn {
+  isolation: isolate;
+  border-width: 2.2px !important;
+  box-shadow:
+    0 2px 0 #010e32,
+    inset 0 2px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -2px 0 rgba(1, 14, 50, 0.34) !important;
+}
+
+#comp-ow-queue-bar .ow-qb-cancel {
+  background: var(--cl-bg-red) !important;
+}
+
+#comp-ow-queue-bar .ow-qb-cancel::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
 }
 
 /* Settings Gear Button -> Glossy Circular Sky-Blue Color Liquid Orb */
@@ -46868,12 +46990,6 @@ button.hidden {
   transform: rotate(40deg);
 }
 
-/* Currency '+' Droplets -> Glossy Circular Color Liquid Dots */
-#app-header .res-pill .res-plus {
-  border: 2px solid var(--cl-ink) !important;
-  box-shadow: 0 2px 0 var(--cl-ink), inset 0 1.5px 1px rgba(255, 255, 255, 0.72) !important;
-}
-
 /* 11-4. Unified Color Liquid Home Right-Dock Pills (Weather + Friends) */
 #home-lobby-pane .bs-home-right-dock {
   transition: transform 0.36s var(--apple-spring), opacity 0.26s var(--apple-fluid);
@@ -46885,11 +47001,12 @@ button.hidden {
   align-items: center !important;
   justify-content: flex-start !important;
   gap: 6px !important;
-  width: 96px !important;
-  min-width: 96px !important;
-  max-width: 96px !important;
+  width: 102px !important;
+  min-width: 102px !important;
+  max-width: 102px !important;
   height: 44px !important;
-  padding: 4px 10px 4px 8px !important;
+  padding: 4px 12px 4px 10px !important;
+  border-radius: 999px !important;
   color: #ffffff !important;
   font-family: var(--font-ui) !important;
   cursor: pointer !important;
@@ -47084,8 +47201,8 @@ button.hidden {
 .home-mode-pick-btn {
   width: 100%;
   min-height: 46px;
-  padding: 6px 11px;
-  border-radius: 15px !important;
+  padding: 6px 14px;
+  border-radius: 999px !important;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -47186,13 +47303,13 @@ button.hidden {
 /* Responsive sizing for Color Liquid Right-Dock & Upward-Stretching Liquid Mode Capsule */
 @media (max-height: 500px) {
   #home-lobby-pane .bs-home-right-dock .cl-dock-pill {
-    width: 84px !important;
-    min-width: 84px !important;
-    max-width: 84px !important;
+    width: 90px !important;
+    min-width: 90px !important;
+    max-width: 90px !important;
     height: 36px !important;
-    padding: 3px 8px 3px 6px !important;
+    padding: 3px 10px 3px 8px !important;
     gap: 5px !important;
-    border-radius: 15px !important;
+    border-radius: 999px !important;
   }
 
   #home-lobby-pane .bs-home-right-dock .cl-dock-ico {
@@ -47225,8 +47342,8 @@ button.hidden {
 
   .home-mode-pick-btn {
     min-height: 38px;
-    padding: 4.5px 9px;
-    border-radius: 13px !important;
+    padding: 4.5px 12px;
+    border-radius: 999px !important;
   }
 
   .hmp-title {
@@ -47245,13 +47362,13 @@ button.hidden {
 
 @media (min-width: 740px) and (min-height: 620px) {
   #home-lobby-pane .bs-home-right-dock .cl-dock-pill {
-    width: 118px !important;
-    min-width: 118px !important;
-    max-width: 118px !important;
+    width: 124px !important;
+    min-width: 124px !important;
+    max-width: 124px !important;
     height: 54px !important;
-    padding: 5px 12px 5px 10px !important;
+    padding: 5px 14px 5px 12px !important;
     gap: 8px !important;
-    border-radius: 20px !important;
+    border-radius: 999px !important;
   }
 
   #home-lobby-pane .bs-home-right-dock .cl-dock-ico {
@@ -47283,8 +47400,8 @@ button.hidden {
 
   .home-mode-pick-btn {
     min-height: 56px;
-    padding: 8px 14px;
-    border-radius: 16px !important;
+    padding: 8px 16px;
+    border-radius: 999px !important;
   }
 
   .hmp-title {
@@ -47368,15 +47485,13 @@ button.hidden {
   will-change: transform, opacity;
 }
 
-/* Natural full-contour wet-paint overhead sheen matching Color Liquid style */
+/* Hand-drawn circular jelly gloss matching Color Liquid Jelly system */
 #run-hud .run-hud-below-row .run-weather-logo-orb::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background:
-    radial-gradient(ellipse 80% 46% at 50% 8%, rgba(255, 255, 252, 0.42) 0%, rgba(255, 255, 252, 0.12) 48%, rgba(255, 255, 252, 0) 76%),
-    linear-gradient(180deg, rgba(255, 255, 252, 0.22) 0%, rgba(255, 255, 252, 0) 50%);
+  background: url('assets/ui/cl_jelly_gloss_orb.svg?v=20261121hd265') center / 96% 96% no-repeat;
   pointer-events: none;
   z-index: -1;
 }

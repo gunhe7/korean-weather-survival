@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 100" fill="none">
+  <defs>
+    <radialGradient id="poolG" cx="38%" cy="22%" r="58%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.44"/>
+      <stop offset="54%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="86%" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glintG" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#f0fcff" stop-opacity="0.90"/>
+    </linearGradient>
+  </defs>
+  <!-- Exact shoulder crescent light pool matching reference button proportions -->
+  <path d="M 10 44 C 11 19, 28 8, 56 8 L 78 8 C 76 24, 62 39, 41 44 C 24 48, 12 50, 10 44 Z" fill="url(#poolG)"/>
+  <!-- Primary hand-drawn curved pure-white specular oval glint (x=34..56, y=11.5..22.5) -->
+  <path d="M 35.5 18.2 C 40.5 12.6, 49.4 10.6, 55.2 12.2 C 58.0 13.0, 57.6 16.8, 53.6 19.2 C 48.2 22.4, 40.6 24.0, 36.2 22.8 C 33.4 22.0, 33.0 20.4, 35.5 18.2 Z" fill="url(#glintG)"/>
+  <!-- Companion smaller pure-white specular droplet dot (x=21..30, y=24.5..32.5) -->
+  <path d="M 22.4 27.6 C 24.4 24.8, 28.0 24.0, 29.8 25.8 C 31.2 27.2, 30.2 30.6, 27.6 32.4 C 25.2 34.0, 22.2 33.6, 21.4 31.6 C 20.8 30.2, 21.2 29.0, 22.4 27.6 Z" fill="url(#glintG)"/>
+</svg>
