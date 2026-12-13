@@ -21782,7 +21782,7 @@
   }
 
   function finishRunGameOver(opts = {}) {
-    if (!run || run.dead) return;
+    if (!run || run.gameOverSettled) return;
     const quitEarly = Boolean(opts && opts.quitEarly);
     // In 2v2 Competitive: if I die before the match ends while my teammate is STILL running, seamlessly enter Live Teammate Spectate Mode!
     if (!quitEarly && run && run.gameMode === 'competitive' && run.compMatch && run.compMatch.compMode === '2v2' && !run.spectatingAlly && !run.compMatch.finished) {
@@ -21796,6 +21796,7 @@
       }
     }
 
+    run.gameOverSettled = true;
     run.active = false;
     run.dying = false;
     run.dead = true;
@@ -24064,7 +24065,7 @@
         finishCompAllySpectate(true);
       } else if (run && run.gameMode === 'competitive' && run.compMatch && !run.compMatch.finished) {
         leaveCompetitiveRunEarly();
-      } else if (run && !run.isTutorial && !run.dead && (run.active || run.dying)) {
+      } else if (run && !run.isTutorial && !run.gameOverSettled && (run.active || run.dying)) {
         SFX.click();
         finishRunGameOver({ quitEarly: true });
       } else {
