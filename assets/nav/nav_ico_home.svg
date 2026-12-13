@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="nhChimney" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff8e6b"/>
+      <stop offset="55%" stop-color="#e35b43"/>
+      <stop offset="100%" stop-color="#a83328"/>
+    </linearGradient>
+    <linearGradient id="nhWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="68%" stop-color="#eef5ff"/>
+      <stop offset="100%" stop-color="#cfe0f8"/>
+    </linearGradient>
+    <linearGradient id="nhRoof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff06a"/>
+      <stop offset="48%" stop-color="#ffbf1f"/>
+      <stop offset="100%" stop-color="#eb7c00"/>
+    </linearGradient>
+    <linearGradient id="nhDoor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#53d2ff"/>
+      <stop offset="52%" stop-color="#1888f5"/>
+      <stop offset="100%" stop-color="#0b4dc2"/>
+    </linearGradient>
+  </defs>
+  <!-- Chimney -->
+  <rect x="42" y="13.5" width="8.5" height="14" rx="2.6" fill="url(#nhChimney)" stroke="#010e32" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M44.2 15.8h4.1" stroke="#ffc7b3" stroke-width="2" stroke-linecap="round"/>
+  <!-- House body -->
+  <path d="M14 29.5 L32 15 L50 29.5 V51.5 C50 53.7 48.2 55.5 46 55.5 H18 C15.8 55.5 14 53.7 14 51.5 Z" fill="url(#nhWall)" stroke="#010e32" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- Soft under-eave shadow -->
+  <path d="M16 32.5 L32 19.6 L48 32.5 L48 36.2 L32 23.6 L16 36.2 Z" fill="#9fb9e3" opacity="0.48"/>
+  <!-- Arched front door -->
+  <path d="M25.2 55.2 V41.2 C25.2 37.3 28.2 34.4 32 34.4 C35.8 34.4 38.8 37.3 38.8 41.2 V55.2 Z" fill="url(#nhDoor)" stroke="#010e32" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Door gloss & golden knob -->
+  <path d="M28.2 41.5 C28.2 39.2 29.7 37.6 31.8 37.4" stroke="#a6f2ff" stroke-width="2.1" stroke-linecap="round" opacity="0.9"/>
+  <circle cx="35.3" cy="46.2" r="1.8" fill="#ffe959" stroke="#010e32" stroke-width="1.2"/>
+  <!-- Plump glossy roof -->
+  <path d="M7.5 31.8 C5.8 30.3 6.0 27.6 7.7 26.2 L29.4 8.7 C30.9 7.5 33.1 7.5 34.6 8.7 L56.3 26.2 C58.0 27.6 58.2 30.3 56.5 31.8 C54.9 33.3 52.5 33.3 50.8 32.0 L32 16.9 L13.2 32.0 C11.5 33.3 9.1 33.3 7.5 31.8 Z" fill="url(#nhRoof)" stroke="#010e32" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- Roof highlight sheen -->
+  <path d="M12.2 27.0 L31.2 11.8 C31.7 11.4 32.3 11.4 32.8 11.8 L41.5 18.8" stroke="#fffbb8" stroke-width="2.6" stroke-linecap="round" opacity="0.92"/>
+  <circle cx="46.2" cy="22.6" r="1.5" fill="#fffbb8" opacity="0.92"/>
+</svg>

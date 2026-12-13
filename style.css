@@ -46543,7 +46543,7 @@ button.hidden {
   opacity: 1 !important;
 }
 
-.is-cl-pressed:not(.bs-pass-dock-btn):not(.res-pill):not(.sp-v3-navtab):not(#btn-intro-switch-acc):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card) {
+.is-cl-pressed:not(.nav-btn):not(.bs-pass-dock-btn):not(.res-pill):not(.sp-v3-navtab):not(#btn-intro-switch-acc):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card) {
   filter: brightness(1.07) saturate(1.10);
   box-shadow: var(--cl-sh-press) !important;
 }
@@ -47528,7 +47528,7 @@ button.hidden {
     animation: none !important;
   }
 
-  .is-cl-pressed:not(.bs-pass-dock-btn):not(.res-pill):not(.sp-v3-navtab):not(#btn-intro-switch-acc):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card) {
+  .is-cl-pressed:not(.nav-btn):not(.bs-pass-dock-btn):not(.res-pill):not(.sp-v3-navtab):not(#btn-intro-switch-acc):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card) {
     filter: brightness(0.94);
   }
 }
@@ -48128,18 +48128,21 @@ button.hidden {
 }
 
 /* =========================================================================
-   16. APPLE DYNAMIC COLOR LIQUID BOTTOM MENU BAR (v20261121hd271)
-   - Replaces legacy pixel nav sprites with unified Color Liquid Jelly orbs
-   - On Home: floats ONLY the center Sky-Blue Home orb; tapping expands the
-     royal-navy Dynamic Menu Bar symmetrically left & right at 120fps!
+   16. APPLE DYNAMIC COLOR LIQUID BOTTOM MENU BAR (v20261121hd272)
+   - Hand-drawn high-resolution cartoon vector SVG nav icons
+   - Exact 1v1/2v2 Liquid-Paint sliding thumb architecture (#dyn-nav-thumb):
+     single vivid Sky-Blue Color Liquid Jelly thumb gliding & stretching at
+     120fps across the royal-navy capsule track (supports tap burst + finger
+     drag scrubbing + lens magnification + rubber-band resistance!)
+   - On Home: floats ONLY the Sky-Blue Liquid Jelly Home orb dead-center;
+     tapping (or dragging right off it) blooms the bar symmetrically left & right!
    ========================================================================= */
 #bottom-nav.pixel-nav-bar.dyn-nav-bar {
-  --dnav-btn: 44px;
-  --dnav-home: 52px;
-  --dnav-gap: 7px;
-  --dnav-px: 10px;
+  --dnav-slot: 48px;
+  --dnav-gap: 6px;
+  --dnav-px: 6px;
   --dnav-py: 5px;
-  --dnav-tray-h: 56px;
+  --dnav-tray-h: 58px;
 
   position: absolute !important;
   left: 50% !important;
@@ -48160,6 +48163,9 @@ button.hidden {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   overflow: visible !important;
+  touch-action: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
   transition: transform 0.34s var(--apple-spring), opacity 0.24s var(--apple-fluid) !important;
 }
 
@@ -48177,145 +48183,148 @@ button.hidden {
   pointer-events: none !important;
 }
 
-/* Expanding Symmetrical Dynamic Capsule Shell (Morphs cleanly from circle -> wide pill at 120fps) */
+/* Expanding Symmetrical Deep-Navy Liquid Capsule Track (Matches #home-comp-mode-toggle Track!) */
 #bottom-nav.dyn-nav-bar .dyn-nav-tray {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: var(--dnav-home);
+  width: var(--dnav-slot);
   height: var(--dnav-tray-h);
   transform: translate(-50%, -50%);
   transform-origin: center center;
   border-radius: 999px !important;
   border: 2.8px solid var(--cl-ink);
-  background: linear-gradient(180deg, rgba(30, 56, 114, 0.92) 0%, rgba(16, 32, 72, 0.96) 54%, rgba(9, 18, 46, 0.98) 100%);
+  background: linear-gradient(180deg, rgba(20, 38, 84, 0.94) 0%, rgba(11, 22, 54, 0.97) 58%, rgba(7, 15, 38, 0.99) 100%);
   box-shadow:
     0 5px 0 rgba(1, 14, 50, 0.94),
     0 12px 26px rgba(1, 14, 50, 0.56),
-    inset 0 2.6px 0 rgba(126, 200, 255, 0.44),
-    inset 0 -3px 0 rgba(4, 10, 28, 0.72);
+    inset 0 2.4px 0 rgba(120, 194, 255, 0.34),
+    inset 0 -3px 0 rgba(3, 8, 24, 0.78);
   opacity: 0;
   pointer-events: none;
   z-index: 0;
   will-change: width, opacity, transform;
 }
 
-/* Smooth Apple Liquid Sliding Active Aura Behind Active Menu Button */
-#bottom-nav.dyn-nav-bar .dyn-nav-active-halo {
+/* Single Morphing Sky-Blue Color Liquid Jelly Thumb (EXACT 1v1/2v2 .hcp-mode-thumb Architecture!) */
+#bottom-nav.dyn-nav-bar .dyn-nav-thumb {
   position: absolute;
-  left: 0;
   top: 50%;
-  width: calc(var(--dnav-btn) + 8px);
-  height: calc(var(--dnav-btn) + 8px);
-  border-radius: 999px;
-  background: radial-gradient(circle at 50% 42%, rgba(86, 224, 255, 0.44) 0%, rgba(22, 154, 253, 0.16) 58%, rgba(22, 154, 253, 0) 80%);
-  transform: translate3d(0, -50%, 0);
-  transform-origin: center center;
-  opacity: 0;
-  pointer-events: none;
+  left: 0;
+  width: var(--dnav-slot);
+  height: var(--dnav-slot);
   z-index: 1;
-  will-change: transform, width, opacity;
+  border-radius: 999px !important;
+  pointer-events: none;
+  transform-origin: center center;
+  border: 2.8px solid var(--cl-ink);
+  background: var(--cl-bg-sky);
+  box-shadow:
+    0 3px 0 #010e32,
+    0 6px 14px rgba(1, 14, 50, 0.44),
+    inset 0 3px 0 #67edfc,
+    inset 2.4px 0 0 rgba(103, 237, 252, 0.56),
+    inset -2.4px 0 0 rgba(103, 237, 252, 0.56),
+    inset 0 -2.8px 0 #0132b4,
+    inset 0 -5.6px 0.8px #1296fe;
+  transition:
+    box-shadow 0.20s var(--apple-fluid),
+    border-color 0.20s var(--apple-fluid);
+  will-change: transform, width, height;
 }
 
-/* Shared Color Liquid Jelly Circular Menu Orbs (Exact Match to App-Wide Jelly Buttons!) */
+/* Hand-drawn upper-left jelly specular droplets (shift dynamically with --lg-sheen-x!) */
+#bottom-nav.dyn-nav-bar .dyn-nav-thumb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: url('assets/ui/cl_jelly_gloss_orb.svg?v=20261121hd265') center center / 96% 96% no-repeat;
+  opacity: 0.96;
+  transform: translateX(var(--lg-sheen-x, 0%));
+  transition: opacity 0.18s var(--apple-fluid);
+  pointer-events: none;
+}
+
+/* Luminous bottom liquid bounce sheen during glide / drag swell */
+#bottom-nav.dyn-nav-bar .dyn-nav-thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 84% 52% at 50% 92%, rgba(140, 244, 255, 0.56) 0%, rgba(18, 150, 254, 0) 74%);
+  opacity: 0;
+  transition: opacity 0.18s var(--apple-fluid);
+  pointer-events: none;
+}
+
+/* Lifted Viscous Liquid-Paint Swell State (Identical to .hcp-mode-thumb.is-liquid-glass!) */
+#bottom-nav.dyn-nav-bar .dyn-nav-thumb.is-liquid-glass {
+  box-shadow:
+    0 6px 16px rgba(1, 14, 50, 0.54),
+    0 3px 0 #010e32,
+    0 0 18px rgba(40, 196, 253, 0.52),
+    inset 0 3.2px 0 #82f3ff,
+    inset 2.6px 0 0 rgba(130, 243, 255, 0.64),
+    inset -2.6px 0 0 rgba(130, 243, 255, 0.64),
+    inset 0 -3px 0 #0132b4,
+    inset 0 -6px 0.9px #18a2ff;
+}
+
+#bottom-nav.dyn-nav-bar .dyn-nav-thumb.is-liquid-glass::before {
+  opacity: 1;
+}
+
+#bottom-nav.dyn-nav-bar .dyn-nav-thumb.is-liquid-glass::after {
+  opacity: 0.94;
+}
+
+/* Collapsed Solo Home Floating Orb Shadow */
+#bottom-nav.dyn-nav-bar.is-dyn-collapsed .dyn-nav-thumb {
+  box-shadow:
+    0 4.5px 0 #010e32,
+    0 11px 22px rgba(1, 14, 50, 0.52),
+    0 0 18px rgba(40, 196, 253, 0.44),
+    inset 0 3.2px 0 #67edfc,
+    inset 2.6px 0 0 rgba(103, 237, 252, 0.58),
+    inset -2.6px 0 0 rgba(103, 237, 252, 0.58),
+    inset 0 -3px 0 #0132b4,
+    inset 0 -6px 0.8px #1296fe;
+}
+
+/* 5 Clean Transparent Icon Slots Sitting Over the Sliding Liquid Thumb (Matches .hcp-mtab!) */
 #bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-btn {
   position: relative !important;
-  isolation: isolate !important;
   flex: 0 0 auto !important;
-  width: var(--dnav-btn) !important;
-  height: var(--dnav-btn) !important;
-  min-width: var(--dnav-btn) !important;
+  width: var(--dnav-slot) !important;
+  height: var(--dnav-slot) !important;
+  min-width: var(--dnav-slot) !important;
   padding: 0 !important;
   margin: 0 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
+  border: none !important;
   border-radius: 999px !important;
-  border: 2.8px solid var(--cl-ink) !important;
-  background: var(--cl-bg-navy) !important;
-  box-shadow: var(--cl-sh-navy) !important;
-  --cl-shine-op: 0.84;
-  z-index: 2;
+  background: transparent !important;
+  box-shadow: none !important;
+  z-index: 2 !important;
   overflow: visible !important;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
   transform-origin: center center;
-  will-change: transform, opacity, scale, translate;
-  transition:
-    background 0.28s var(--apple-fluid),
-    box-shadow 0.24s var(--apple-fluid),
-    filter 0.18s var(--apple-fluid) !important;
+  will-change: transform, opacity;
+  transition: filter 0.2s var(--apple-fluid) !important;
 }
 
-#bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-btn::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute !important;
-  inset: 0 !important;
-  border-radius: inherit !important;
-  background-color: transparent !important;
-  background-image: url('assets/ui/cl_jelly_gloss_orb.svg?v=20261121hd265') !important;
-  background-repeat: no-repeat !important;
-  background-position: center center !important;
-  background-size: 96% 96% !important;
-  opacity: var(--cl-shine-op, 0.94) !important;
-  pointer-events: none !important;
-  z-index: -1 !important;
-  transition: opacity 0.18s var(--apple-fluid) !important;
-}
-
+#bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-btn::before,
 #bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-btn::after {
-  content: '' !important;
-  display: block !important;
-  position: absolute !important;
-  inset: 0 !important;
-  border-radius: inherit !important;
-  background: radial-gradient(circle 115% at var(--cl-px, 50%) var(--cl-py, 50%), rgba(255, 255, 250, var(--cl-glow, 0)) 0%, rgba(255, 255, 250, 0) 64%) !important;
-  pointer-events: none !important;
-  z-index: -1 !important;
+  content: none !important;
+  display: none !important;
 }
 
-/* Active Menu Orb -> Vivid Sky-Blue Color Liquid Jelly */
-#bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-btn.active {
-  --cl-shine-op: 1;
-  background: var(--cl-bg-sky) !important;
-  box-shadow:
-    var(--cl-sh-sky),
-    0 0 16px rgba(40, 196, 253, 0.48) !important;
-  transform: none;
-}
-
-/* Center Dynamic Home Orb — Slightly Larger Plump Focal Point */
 #bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-btn.nav-home-btn {
-  width: var(--dnav-home) !important;
-  height: var(--dnav-home) !important;
-  min-width: var(--dnav-home) !important;
-  border-width: 3.1px !important;
-  z-index: 4 !important;
-}
-
-#bottom-nav.pixel-nav-bar.dyn-nav-bar.is-dyn-collapsed .nav-btn.nav-home-btn.active {
-  box-shadow:
-    0 4.5px 0 #010e32,
-    0 10px 22px rgba(1, 14, 50, 0.50),
-    0 0 18px rgba(40, 196, 253, 0.46),
-    inset 0 3.2px 0 #67edfc,
-    inset 2.6px 0 0 rgba(103, 237, 252, 0.58),
-    inset -2.6px 0 0 rgba(103, 237, 252, 0.58),
-    inset 0 -3px 0 #0132b4,
-    inset 0 -6px 0.8px #1296fe !important;
-}
-
-#bottom-nav.pixel-nav-bar.dyn-nav-bar.is-dyn-expanded .nav-btn.nav-home-btn.active {
-  box-shadow:
-    0 3.5px 0 #010e32,
-    0 6px 16px rgba(1, 14, 50, 0.44),
-    0 0 0 2px rgba(120, 236, 255, 0.52),
-    inset 0 3.2px 0 #67edfc,
-    inset 2.6px 0 0 rgba(103, 237, 252, 0.58),
-    inset -2.6px 0 0 rgba(103, 237, 252, 0.58),
-    inset 0 -3px 0 #0132b4,
-    inset 0 -6px 0.8px #1296fe !important;
+  z-index: 3 !important;
 }
 
 /* Initial Collapsed State Before First JS Paint (Zero Flash on Load!) */
@@ -48324,33 +48333,40 @@ button.hidden {
   pointer-events: none;
 }
 
-/* Clean Centered Game Icon Inside Each Jelly Orb */
+/* Crisp High-Resolution Hand-Drawn Vector SVG Nav Icons */
 #bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-ico-img {
-  width: 62%;
-  height: 62%;
+  width: 66%;
+  height: 66%;
   object-fit: contain;
   display: block;
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
-  filter: drop-shadow(0 2px 1.2px rgba(1, 14, 50, 0.62));
-  transition: transform 0.26s var(--apple-spring), filter 0.2s var(--apple-fluid);
-}
-
-#bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-home-btn .nav-ico-img {
-  width: 64%;
-  height: 64%;
+  opacity: 0.88;
+  filter: drop-shadow(0 2px 1.6px rgba(1, 14, 50, 0.56));
+  transition:
+    transform 0.28s var(--apple-spring),
+    opacity 0.22s var(--apple-fluid),
+    filter 0.22s var(--apple-fluid);
 }
 
 #bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-btn.active .nav-ico-img {
+  opacity: 1;
   transform: scale(1.08);
-  filter: drop-shadow(0 2.2px 1.5px rgba(1, 14, 50, 0.68));
+  filter: drop-shadow(0 2.5px 2px rgba(1, 14, 50, 0.66));
 }
 
-/* Crisp Notification Badge Positioning on Circular Menu Orbs */
+/* Live Lens Magnification When Liquid Thumb Glides/Scrubs Underneath (Matches .hcp-mtab.is-lens-focus!) */
+#bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-btn.is-lens-focus .nav-ico-img {
+  opacity: 1;
+  transform: scale(1.18) translateY(-1px);
+  filter: drop-shadow(0 3.5px 3px rgba(1, 14, 50, 0.72));
+}
+
+/* Crisp Notification Badge on Circular Menu Slots */
 #bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-notify-dot {
-  top: -4px !important;
-  right: -4px !important;
+  top: -3px !important;
+  right: -3px !important;
   width: 18px !important;
   height: 18px !important;
   border: 2px solid #010e32 !important;
@@ -48366,12 +48382,11 @@ button.hidden {
 /* Responsive Breakpoints Matching Home Dock & Mobile Landscape Proportions */
 @media (max-height: 500px), (max-width: 680px) {
   #bottom-nav.pixel-nav-bar.dyn-nav-bar {
-    --dnav-btn: 38px;
-    --dnav-home: 46px;
-    --dnav-gap: 6px;
-    --dnav-px: 8px;
+    --dnav-slot: 42px;
+    --dnav-gap: 5px;
+    --dnav-px: 5px;
     --dnav-py: 4px;
-    --dnav-tray-h: 48px;
+    --dnav-tray-h: 50px;
     bottom: calc(6px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
@@ -48384,13 +48399,21 @@ button.hidden {
 
 @media (min-width: 740px) and (min-height: 620px) {
   #bottom-nav.pixel-nav-bar.dyn-nav-bar {
-    --dnav-btn: 56px;
-    --dnav-home: 66px;
-    --dnav-gap: 10px;
-    --dnav-px: 14px;
-    --dnav-py: 7px;
-    --dnav-tray-h: 72px;
+    --dnav-slot: 58px;
+    --dnav-gap: 8px;
+    --dnav-px: 8px;
+    --dnav-py: 6px;
+    --dnav-tray-h: 70px;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bottom-nav.dyn-nav-bar .dyn-nav-thumb,
+  #bottom-nav.dyn-nav-bar .dyn-nav-thumb::before,
+  #bottom-nav.dyn-nav-bar .dyn-nav-thumb::after,
+  #bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-ico-img {
+    transition: none !important;
   }
 }
 

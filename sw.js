@@ -1,4 +1,4 @@
-const CACHE_NAME = 'k-weather-survival-v20261121hd271';
+const CACHE_NAME = 'k-weather-survival-v20261121hd272';
 const ASSET_CACHE_NAME = 'k-weather-survival-assets-v1';
 const CORE_ASSETS = [
   './',
@@ -15,7 +15,12 @@ const CORE_ASSETS = [
   './js/renderer.js',
   './js/game.js',
   './assets/ui/cl_jelly_gloss_pill.svg',
-  './assets/ui/cl_jelly_gloss_orb.svg'
+  './assets/ui/cl_jelly_gloss_orb.svg',
+  './assets/nav/nav_ico_home.svg',
+  './assets/nav/nav_ico_shop.svg',
+  './assets/nav/nav_ico_mission.svg',
+  './assets/nav/nav_ico_char.svg',
+  './assets/nav/nav_ico_rank.svg'
 ];
 
 self.addEventListener('install', (event) => {

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="nrCup" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff478"/>
+      <stop offset="44%" stop-color="#ffc519"/>
+      <stop offset="100%" stop-color="#e37900"/>
+    </linearGradient>
+    <linearGradient id="nrHandle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe95e"/>
+      <stop offset="100%" stop-color="#d66e00"/>
+    </linearGradient>
+    <linearGradient id="nrBase" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffd63d"/>
+      <stop offset="55%" stop-color="#e68200"/>
+      <stop offset="100%" stop-color="#ab4d00"/>
+    </linearGradient>
+  </defs>
+  <!-- Left & right curved trophy handles -->
+  <path d="M18.5 16.5 H11.8 C9.2 16.5 7.8 18.8 8.3 21.8 C9.4 28.2 13.6 33.4 20.6 34.4" fill="none" stroke="#010e32" stroke-width="7.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18.5 16.5 H11.8 C9.2 16.5 7.8 18.8 8.3 21.8 C9.4 28.2 13.6 33.4 20.6 34.4" fill="none" stroke="url(#nrHandle)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M45.5 16.5 H52.2 C54.8 16.5 56.2 18.8 55.7 21.8 C54.6 28.2 50.4 33.4 43.4 34.4" fill="none" stroke="#010e32" stroke-width="7.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M45.5 16.5 H52.2 C54.8 16.5 56.2 18.8 55.7 21.8 C54.6 28.2 50.4 33.4 43.4 34.4" fill="none" stroke="url(#nrHandle)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Stem & pedestal base -->
+  <path d="M27.6 39.5 H36.4 V46.8 H27.6 Z" fill="url(#nrBase)" stroke="#010e32" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M21.0 46.5 H43.0 C44.8 46.5 46.2 47.9 46.2 49.7 V53.2 C46.2 54.6 45.0 55.8 43.6 55.8 H20.4 C19.0 55.8 17.8 54.6 17.8 53.2 V49.7 C17.8 47.9 19.2 46.5 21.0 46.5 Z" fill="url(#nrBase)" stroke="#010e32" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M22.2 49.6 H41.8" stroke="#fff3a8" stroke-width="2.0" stroke-linecap="round" opacity="0.82"/>
+  <!-- Champion cup body -->
+  <path d="M17.2 11.2 H46.8 C48.4 11.2 49.6 12.5 49.4 14.2 L48.2 24.4 C47.1 34.4 40.4 41.2 32 41.2 C23.6 41.2 16.9 34.4 15.8 24.4 L14.6 14.2 C14.4 12.5 15.6 11.2 17.2 11.2 Z" fill="url(#nrCup)" stroke="#010e32" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- Top lip specular highlight -->
+  <path d="M19.2 14.8 H44.8" stroke="#fffdd0" stroke-width="2.6" stroke-linecap="round" opacity="0.92"/>
+  <!-- Left curved gloss -->
+  <path d="M19.6 20.0 C19.9 24.8 21.0 29.0 23.0 32.0" stroke="#fff9c4" stroke-width="2.4" stroke-linecap="round" opacity="0.72"/>
+  <!-- Center champion star -->
+  <path d="M32 18.6 L34.3 23.4 L39.5 24.1 L35.7 27.7 L36.6 32.8 L32 30.3 L27.4 32.8 L28.3 27.7 L24.5 24.1 L29.7 23.4 Z" fill="#ffffff" stroke="#c96400" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="nsWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="70%" stop-color="#eef5ff"/>
+      <stop offset="100%" stop-color="#cedef6"/>
+    </linearGradient>
+    <linearGradient id="nsRed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff6d7e"/>
+      <stop offset="50%" stop-color="#f22944"/>
+      <stop offset="100%" stop-color="#bd0e28"/>
+    </linearGradient>
+    <linearGradient id="nsCream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="62%" stop-color="#f3f8ff"/>
+      <stop offset="100%" stop-color="#d4e4f8"/>
+    </linearGradient>
+    <linearGradient id="nsGlass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#69e5ff"/>
+      <stop offset="56%" stop-color="#1b94fa"/>
+      <stop offset="100%" stop-color="#0d54c8"/>
+    </linearGradient>
+    <linearGradient id="nsDoor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d47d44"/>
+      <stop offset="55%" stop-color="#a85524"/>
+      <stop offset="100%" stop-color="#753411"/>
+    </linearGradient>
+    <clipPath id="nsAwningClip">
+      <path d="M12 11.5 H52 C53.8 11.5 55.4 12.8 55.8 14.5 L58.0 25.4 C58.4 29.0 55.6 31.8 52.8 31.8 C50.2 31.8 48.4 30.4 47.6 28.4 C46.8 30.4 45.0 31.8 42.4 31.8 C39.8 31.8 38.0 30.4 37.2 28.4 C36.4 30.4 34.6 31.8 32.0 31.8 C29.4 31.8 27.6 30.4 26.8 28.4 C26.0 30.4 24.2 31.8 21.6 31.8 C19.0 31.8 17.2 30.4 16.4 28.4 C15.6 30.4 13.8 31.8 11.2 31.8 C8.4 31.8 5.6 29.0 6.0 25.4 L8.2 14.5 C8.6 12.8 10.2 11.5 12 11.5 Z"/>
+    </clipPath>
+  </defs>
+  <!-- Store body -->
+  <rect x="12" y="27.5" width="40" height="27" rx="4.5" fill="url(#nsWall)" stroke="#010e32" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- Soft awning shadow on wall -->
+  <rect x="13.7" y="29.5" width="36.6" height="5.2" fill="#9db7e0" opacity="0.45"/>
+  <!-- Display window -->
+  <rect x="17.2" y="36.6" width="15.2" height="12" rx="3" fill="url(#nsGlass)" stroke="#010e32" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M20.2 45.2 L25.6 39.2 M25.2 45.5 L28.8 41.4" stroke="#d8fbff" stroke-width="2.1" stroke-linecap="round" opacity="0.92"/>
+  <!-- Arched shop door -->
+  <path d="M36.8 54.2 V40.5 C36.8 38.2 38.7 36.4 41.2 36.4 H43.2 C45.6 36.4 47.4 38.2 47.4 40.5 V54.2 Z" fill="url(#nsDoor)" stroke="#010e32" stroke-width="2.8" stroke-linejoin="round"/>
+  <circle cx="44.2" cy="45.8" r="1.6" fill="#ffe959"/>
+  <!-- Awning cream base + perfectly clipped symmetric red stripes -->
+  <g clip-path="url(#nsAwningClip)">
+    <rect x="4" y="10" width="56" height="24" fill="url(#nsCream)"/>
+    <polygon points="4,10 19.2,10 16.4,34 4,34" fill="url(#nsRed)"/>
+    <polygon points="27.6,10 36.4,10 37.2,34 26.8,34" fill="url(#nsRed)"/>
+    <polygon points="44.8,10 60,10 60,34 47.6,34" fill="url(#nsRed)"/>
+    <path d="M19.2 11 L16.4 31 M27.6 11 L26.8 31 M36.4 11 L37.2 31 M44.8 11 L47.6 31" stroke="#010e32" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M12.5 15.2 H51.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.62"/>
+  </g>
+  <!-- Crisp outer ink stroke of awning -->
+  <path d="M12 11.5 H52 C53.8 11.5 55.4 12.8 55.8 14.5 L58.0 25.4 C58.4 29.0 55.6 31.8 52.8 31.8 C50.2 31.8 48.4 30.4 47.6 28.4 C46.8 30.4 45.0 31.8 42.4 31.8 C39.8 31.8 38.0 30.4 37.2 28.4 C36.4 30.4 34.6 31.8 32.0 31.8 C29.4 31.8 27.6 30.4 26.8 28.4 C26.0 30.4 24.2 31.8 21.6 31.8 C19.0 31.8 17.2 30.4 16.4 28.4 C15.6 30.4 13.8 31.8 11.2 31.8 C8.4 31.8 5.6 29.0 6.0 25.4 L8.2 14.5 C8.6 12.8 10.2 11.5 12 11.5 Z" stroke="#010e32" stroke-width="3.4" stroke-linejoin="round"/>
+</svg>

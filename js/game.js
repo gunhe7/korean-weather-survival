@@ -8316,7 +8316,7 @@
 
   function openHomeModeDrawer() {
     if (!el.homeLobbyPane || !el.homeModeDrawer) return;
-    if (dynMenuBar.expanded) setDynamicMenuBarExpanded(false, false);
+    if (dynMenuBar.wantExpanded) setDynamicMenuBarExpanded(false, false);
     homeModeDrawerOpen = true;
     renderHomeModeUI();
     el.homeLobbyPane.classList.add('is-mode-drawer-open');
@@ -8447,7 +8447,7 @@
     if (!node || typeof node.closest !== 'function') return null;
     const btn = node.closest('button');
     if (!btn || btn.disabled || btn.getAttribute('aria-disabled') === 'true') return null;
-    if (btn.closest('#home-comp-mode-toggle')) return null;
+    if (btn.closest('#home-comp-mode-toggle') || btn.closest('#bottom-nav')) return null;
     if (btn.classList.contains('img-ctrl-btn') || btn.classList.contains('ctrl-ed-node')) return null;
     if (btn.classList.contains('bs-podium-btn') || btn.classList.contains('comp-hero-podium-btn')) return null;
     if (btn.classList.contains('comp-partner-bubble') || btn.classList.contains('comp-me-bubble')) return null;
@@ -8629,23 +8629,44 @@
     });
   }
 
-  // ===================== APPLE DYNAMIC COLOR LIQUID MENU BAR (120fps SPRING ENGINE · hd271) =====================
+  // ===================== APPLE DYNAMIC COLOR LIQUID MENU BAR (EXACT 1v1/2v2 LIQUID-THUMB ENGINE · hd272) =====================
+  const DYN_NAV_TABS = ['shop', 'missions', 'home', 'chars', 'rank'];
+
   const dynMenuBar = {
     expanded: false,
+    wantExpanded: false,
     exp: 0,
     expVel: 0,
-    haloX: 0,
-    haloXVel: 0,
-    haloTargetX: 0,
-    haloW: 52,
-    haloReady: false,
+    collapseHoldUntil: 0,
+    // Exact 1v1/2v2 Liquid-Paint sliding thumb physics (0=shop .. 2=home .. 4=rank)
+    pos: 2,
+    vel: 0,
+    targetPos: 2,
+    swell: 0,
+    swellVel: 0,
+    targetSwell: 0,
+    tapHoldUntil: 0,
+    dragging: false,
+    moved: false,
+    dragStartedCollapsed: false,
+    pointerId: null,
+    downX: 0,
+    suppressClick: false,
+    // Cached layout metrics (immune to CSS transform via offsetLeft/offsetWidth)
     fullW: 276,
-    homeSize: 52,
+    slotSize: 48,
+    slotLefts: [6, 60, 114, 168, 222],
+    slotWidths: [48, 48, 48, 48, 48],
     sideOffsets: new Map(),
     rafId: 0,
     lastTs: 0,
     inited: false
   };
+
+  function getDynNavTabIndex(tab) {
+    const idx = DYN_NAV_TABS.indexOf(tab);
+    return idx >= 0 ? idx : 2;
+  }
 
   function dynSmoothstep(edge0, edge1, x) {
     const t = Math.max(0, Math.min(1, (x - edge0) / Math.max(0.0001, edge1 - edge0)));
@@ -8656,65 +8677,80 @@
     const nav = el.bottomNav;
     if (!nav) return null;
     const tray = nav.querySelector('.dyn-nav-tray');
-    const halo = nav.querySelector('.dyn-nav-active-halo');
+    const thumb = nav.querySelector('#dyn-nav-thumb');
     const homeBtn = nav.querySelector('.nav-home-btn');
     const sides = Array.from(nav.querySelectorAll('.dyn-nav-side'));
-    const allBtns = Array.from(nav.querySelectorAll('.nav-btn'));
-    return { nav, tray, halo, homeBtn, sides, allBtns };
+    const allBtns = DYN_NAV_TABS.map((t) => nav.querySelector(`.nav-btn[data-tab="${t}"]`)).filter(Boolean);
+    return { nav, tray, thumb, homeBtn, sides, allBtns };
   }
 
   function measureDynamicMenuBar() {
     const parts = getDynamicNavParts();
-    if (!parts || !parts.nav || !parts.homeBtn) return false;
+    if (!parts || !parts.nav || !parts.homeBtn || parts.allBtns.length < 5) return false;
     const { nav, homeBtn, sides, allBtns } = parts;
     const fullW = nav.offsetWidth;
-    const homeSize = homeBtn.offsetWidth;
-    if (fullW <= 0 || homeSize <= 0) return false;
+    const slotSize = homeBtn.offsetWidth;
+    if (fullW <= 0 || slotSize <= 0) return false;
 
     dynMenuBar.fullW = fullW;
-    dynMenuBar.homeSize = homeSize;
-    const homeCx = homeBtn.offsetLeft + homeSize * 0.5;
+    dynMenuBar.slotSize = slotSize;
+    dynMenuBar.slotLefts = allBtns.map((b) => b.offsetLeft);
+    dynMenuBar.slotWidths = allBtns.map((b) => b.offsetWidth);
+
+    const homeCx = homeBtn.offsetLeft + slotSize * 0.5;
     dynMenuBar.sideOffsets.clear();
     sides.forEach((btn) => {
       const cx = btn.offsetLeft + btn.offsetWidth * 0.5;
       dynMenuBar.sideOffsets.set(btn, homeCx - cx);
     });
-
-    const activeBtn = allBtns.find((b) => b.classList.contains('active')) || homeBtn;
-    if (activeBtn && activeBtn.offsetWidth > 0) {
-      dynMenuBar.haloTargetX = activeBtn.offsetLeft + activeBtn.offsetWidth * 0.5;
-      dynMenuBar.haloW = activeBtn.offsetWidth + 10;
-      if (!dynMenuBar.haloReady) {
-        dynMenuBar.haloX = dynMenuBar.haloTargetX;
-        dynMenuBar.haloXVel = 0;
-        dynMenuBar.haloReady = true;
-      }
-    }
     return true;
+  }
+
+  function interpolateDynThumbGeom(posFloat) {
+    const lefts = dynMenuBar.slotLefts;
+    const widths = dynMenuBar.slotWidths;
+    const maxIdx = lefts.length - 1;
+    if (maxIdx < 1) return { x: 0, w: dynMenuBar.slotSize || 48 };
+    const stepW = (lefts[maxIdx] - lefts[0]) / maxIdx;
+    if (posFloat <= 0) {
+      return { x: lefts[0] + posFloat * stepW, w: widths[0] };
+    }
+    if (posFloat >= maxIdx) {
+      return { x: lefts[maxIdx] + (posFloat - maxIdx) * stepW, w: widths[maxIdx] };
+    }
+    const lo = Math.floor(posFloat);
+    const hi = Math.min(maxIdx, lo + 1);
+    const f = posFloat - lo;
+    return {
+      x: lefts[lo] + (lefts[hi] - lefts[lo]) * f,
+      w: widths[lo] + (widths[hi] - widths[lo]) * f
+    };
   }
 
   function paintDynamicMenuBar() {
     const parts = getDynamicNavParts();
     if (!parts || !parts.nav || !parts.homeBtn) return;
-    const { nav, tray, halo, homeBtn, sides } = parts;
+    const { nav, tray, thumb, homeBtn, sides, allBtns } = parts;
 
     const e = dynMenuBar.exp;
     const ePos = Math.max(0, e);
-    const fullW = Math.max(dynMenuBar.homeSize, dynMenuBar.fullW || 276);
-    const homeSize = dynMenuBar.homeSize || 52;
+    const slotSize = dynMenuBar.slotSize || 48;
+    const fullW = Math.max(slotSize, dynMenuBar.fullW || 276);
 
+    // 1. Expanding Symmetrical Royal-Navy Capsule Track
     if (tray) {
-      const curW = Math.max(homeSize, homeSize + (fullW - homeSize) * ePos);
+      const curW = Math.max(slotSize, slotSize + (fullW - slotSize) * ePos);
       const trayOp = dynSmoothstep(0.03, 0.36, ePos);
-      const waist = Math.min(0.068, Math.abs(dynMenuBar.expVel) * 0.011);
+      const waist = Math.min(0.064, Math.abs(dynMenuBar.expVel) * 0.010);
       const scaleY = 1 - waist;
-      const scaleX = 1 + waist * 0.36;
+      const scaleX = 1 + waist * 0.34;
       tray.style.width = `${curW.toFixed(2)}px`;
       tray.style.opacity = trayOp.toFixed(3);
       tray.style.transform = `translate(-50%, -50%) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
     }
 
-    const canTapSides = dynMenuBar.expanded && ePos > 0.35;
+    // 2. Side Icon Slots Emerging Smoothly Outward From Center Home Slot
+    const canTapSides = dynMenuBar.wantExpanded && ePos > 0.35;
     sides.forEach((btn) => {
       const isOuter = btn.classList.contains('side-outer-l') || btn.classList.contains('side-outer-r');
       const start = isOuter ? 0.11 : 0.02;
@@ -8723,8 +8759,8 @@
       const pPos = Math.max(0, rawP);
       const dx = dynMenuBar.sideOffsets.has(btn) ? dynMenuBar.sideOffsets.get(btn) : 0;
       const tx = dx * (1 - pPos);
-      const sc = Math.max(0.28, 0.34 + 0.66 * Math.min(1.09, pPos));
-      const op = dynSmoothstep(0.04, 0.44, pPos);
+      const sc = Math.max(0.32, 0.38 + 0.62 * Math.min(1.08, pPos));
+      const op = dynSmoothstep(0.05, 0.44, pPos);
 
       btn.style.transform = `translate3d(${tx.toFixed(2)}px, 0, 0) scale(${sc.toFixed(4)})`;
       btn.style.opacity = op.toFixed(3);
@@ -8732,12 +8768,42 @@
       btn.tabIndex = canTapSides ? 0 : -1;
     });
 
-    const midPulse = Math.sin(Math.min(1, ePos) * Math.PI) * 0.078;
-    const homeScale = 1 + midPulse;
-    homeBtn.style.transform = `scale(${homeScale.toFixed(4)})`;
-    homeBtn.setAttribute('aria-expanded', dynMenuBar.expanded ? 'true' : 'false');
-    homeBtn.setAttribute('aria-label', currentTab === 'home' ? (dynMenuBar.expanded ? '메뉴 닫기' : '메뉴 열기') : '홈으로');
+    // 3. Exact 1v1/2v2 Sky-Blue Color Liquid Jelly Sliding Thumb (#dyn-nav-thumb)
+    const p = dynMenuBar.pos;
+    const s = Math.max(0, Math.min(1.25, dynMenuBar.swell));
+    const speed = Math.abs(dynMenuBar.vel);
+    const isGlassActive = s > 0.045 || dynMenuBar.dragging;
 
+    if (thumb) {
+      const geom = interpolateDynThumbGeom(p);
+      // Match homeCompLiquidToggle's exact viscous swell + velocity squash & stretch
+      const stretch = Math.min(0.30, speed * 0.036);
+      const midPulse = Math.sin(Math.min(1, ePos) * Math.PI) * 0.072;
+      const scaleX = 1 + s * 0.14 + stretch + midPulse;
+      const scaleY = 1 + s * 0.24 - stretch * 0.30 + midPulse;
+
+      thumb.style.width = `${geom.w.toFixed(2)}px`;
+      thumb.style.height = `${geom.w.toFixed(2)}px`;
+      thumb.style.transform = `translate3d(${geom.x.toFixed(2)}px, -50%, 0) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+      const sheenShift = Math.max(-18, Math.min(18, dynMenuBar.vel * 2.0));
+      thumb.style.setProperty('--lg-sheen-x', `${sheenShift.toFixed(1)}%`);
+      thumb.classList.toggle('is-liquid-glass', isGlassActive);
+    }
+
+    // 4. Live Lens Focus Preview on Active / Dragged Icon (Identical to .hcp-mtab.is-lens-focus!)
+    const focusIdx = Math.max(0, Math.min(4, Math.round(dynMenuBar.dragging ? p : dynMenuBar.targetPos)));
+    allBtns.forEach((btn, idx) => {
+      const isFocused = isGlassActive && idx === focusIdx && (ePos > 0.30 || idx === 2);
+      btn.classList.toggle('is-lens-focus', isFocused);
+      if (dynMenuBar.dragging && ePos > 0.30) {
+        btn.classList.toggle('active', idx === focusIdx);
+      }
+    });
+
+    homeBtn.setAttribute('aria-expanded', dynMenuBar.wantExpanded ? 'true' : 'false');
+    homeBtn.setAttribute('aria-label', currentTab === 'home' ? (dynMenuBar.wantExpanded ? '메뉴 닫기' : '메뉴 열기') : '홈으로');
+
+    // 5. Collapsed Home Summary Notification Badge ('!' transfers smoothly to Missions on expand!)
     if (el.navHomeSummaryDot) {
       const hasUnread = el.navMissionDot && !el.navMissionDot.classList.contains('hidden');
       const showSummary = Boolean(hasUnread && currentTab === 'home' && ePos < 0.45);
@@ -8752,71 +8818,86 @@
       }
     }
 
-    if (halo && dynMenuBar.haloReady) {
-      const haloOp = dynSmoothstep(0.52, 0.96, ePos);
-      const stretchX = 1 + Math.min(0.30, Math.abs(dynMenuBar.haloXVel) * 0.00048);
-      const stretchY = 1 / Math.sqrt(stretchX);
-      const w = dynMenuBar.haloW || 52;
-      halo.style.width = `${w.toFixed(1)}px`;
-      halo.style.height = `${w.toFixed(1)}px`;
-      halo.style.opacity = haloOp.toFixed(3);
-      halo.style.transform = `translate3d(${(dynMenuBar.haloX - w * 0.5).toFixed(2)}px, -50%, 0) scale(${stretchX.toFixed(4)}, ${stretchY.toFixed(4)})`;
-    }
-
-    const isCollapsedNow = !dynMenuBar.expanded && ePos < 0.04;
+    const isCollapsedNow = !dynMenuBar.wantExpanded && ePos < 0.04;
     nav.classList.toggle('is-dyn-collapsed', isCollapsedNow);
     nav.classList.toggle('is-dyn-expanded', !isCollapsedNow);
+    nav.classList.toggle('is-liquid-active', isGlassActive);
   }
 
   function stepDynamicMenuBar(ts) {
     dynMenuBar.rafId = 0;
-    const rawDt = dynMenuBar.lastTs ? (ts - dynMenuBar.lastTs) / 1000 : 1 / 120;
-    dynMenuBar.lastTs = ts;
+    const st = dynMenuBar;
+    const rawDt = st.lastTs ? (ts - st.lastTs) / 1000 : 1 / 120;
+    st.lastTs = ts;
     const dt = Math.min(0.032, Math.max(0.001, rawDt));
     const subSteps = Math.max(1, Math.ceil(dt / 0.008));
     const h = dt / subSteps;
 
-    const targetExp = dynMenuBar.expanded ? 1 : 0;
-    const expStiff = dynMenuBar.expanded ? 265 : 340;
-    const expDamp = dynMenuBar.expanded ? 20.5 : 26.5;
+    if (!st.dragging && st.tapHoldUntil > 0 && ts >= st.tapHoldUntil) {
+      st.tapHoldUntil = 0;
+      st.targetSwell = 0;
+    }
 
-    const haloStiff = 360;
-    const haloDamp = 27;
+    if (!st.dragging && st.collapseHoldUntil > 0 && ts >= st.collapseHoldUntil) {
+      st.collapseHoldUntil = 0;
+      st.expanded = st.wantExpanded;
+    }
+
+    const targetExp = st.expanded ? 1 : 0;
+    const expStiff = st.expanded ? 270 : 340;
+    const expDamp = st.expanded ? 20.5 : 26.5;
+
+    // Identical 1v1/2v2 spring constants for horizontal glide & liquid swell!
+    const posK = st.dragging ? 520 : 285;
+    const posD = st.dragging ? 32 : 20.5;
+    const swK = st.targetSwell > 0.5 ? 420 : 260;
+    const swD = st.targetSwell > 0.5 ? 24 : 20;
 
     for (let i = 0; i < subSteps; i++) {
-      const accE = (targetExp - dynMenuBar.exp) * expStiff - dynMenuBar.expVel * expDamp;
-      dynMenuBar.expVel += accE * h;
-      dynMenuBar.exp += dynMenuBar.expVel * h;
-      if (!dynMenuBar.expanded && dynMenuBar.exp < 0) {
-        dynMenuBar.exp = 0;
-        dynMenuBar.expVel = 0;
+      const accE = (targetExp - st.exp) * expStiff - st.expVel * expDamp;
+      st.expVel += accE * h;
+      st.exp += st.expVel * h;
+      if (!st.expanded && st.exp < 0) {
+        st.exp = 0;
+        st.expVel = 0;
       }
 
-      if (dynMenuBar.haloReady) {
-        const accH = (dynMenuBar.haloTargetX - dynMenuBar.haloX) * haloStiff - dynMenuBar.haloXVel * haloDamp;
-        dynMenuBar.haloXVel += accH * h;
-        dynMenuBar.haloX += dynMenuBar.haloXVel * h;
-      }
+      const posAcc = (st.targetPos - st.pos) * posK - st.vel * posD;
+      st.vel += posAcc * h;
+      st.pos += st.vel * h;
+
+      const swAcc = (st.targetSwell - st.swell) * swK - st.swellVel * swD;
+      st.swellVel += swAcc * h;
+      st.swell += st.swellVel * h;
     }
 
-    const expSettled = Math.abs(targetExp - dynMenuBar.exp) < 0.0012 && Math.abs(dynMenuBar.expVel) < 0.004;
-    const haloSettled = !dynMenuBar.haloReady || (Math.abs(dynMenuBar.haloTargetX - dynMenuBar.haloX) < 0.25 && Math.abs(dynMenuBar.haloXVel) < 1.2);
+    const expSettled = st.collapseHoldUntil === 0
+      && Math.abs(targetExp - st.exp) < 0.0014
+      && Math.abs(st.expVel) < 0.004;
+    const thumbSettled = !st.dragging
+      && st.tapHoldUntil === 0
+      && Math.abs(st.targetPos - st.pos) < 0.0018
+      && Math.abs(st.vel) < 0.004
+      && Math.abs(st.targetSwell - st.swell) < 0.004
+      && Math.abs(st.swellVel) < 0.006;
 
     if (expSettled) {
-      dynMenuBar.exp = targetExp;
-      dynMenuBar.expVel = 0;
+      st.exp = targetExp;
+      st.expVel = 0;
     }
-    if (haloSettled && dynMenuBar.haloReady) {
-      dynMenuBar.haloX = dynMenuBar.haloTargetX;
-      dynMenuBar.haloXVel = 0;
+    if (thumbSettled) {
+      st.pos = st.targetPos;
+      st.vel = 0;
+      st.swell = st.targetSwell;
+      st.swellVel = 0;
     }
 
     paintDynamicMenuBar();
 
-    if (!expSettled || !haloSettled) {
-      dynMenuBar.rafId = requestAnimationFrame(stepDynamicMenuBar);
+    if (!expSettled || !thumbSettled) {
+      st.rafId = requestAnimationFrame(stepDynamicMenuBar);
     } else {
-      dynMenuBar.lastTs = 0;
+      st.lastTs = 0;
     }
   }
 
@@ -8827,38 +8908,67 @@
     }
   }
 
-  function setDynamicMenuBarExpanded(nextExpanded, instant = false) {
+  function setDynamicMenuBarExpanded(nextExpanded, instant = false, delayMs = 0) {
     const want = Boolean(nextExpanded);
     measureDynamicMenuBar();
-    dynMenuBar.expanded = want;
+    dynMenuBar.wantExpanded = want;
 
     if (instant || cachedReducedMotion) {
-      if (dynMenuBar.rafId) {
-        cancelAnimationFrame(dynMenuBar.rafId);
-        dynMenuBar.rafId = 0;
-      }
+      dynMenuBar.collapseHoldUntil = 0;
+      dynMenuBar.expanded = want;
       dynMenuBar.exp = want ? 1 : 0;
       dynMenuBar.expVel = 0;
-      if (dynMenuBar.haloReady) {
-        dynMenuBar.haloX = dynMenuBar.haloTargetX;
-        dynMenuBar.haloXVel = 0;
+      if (Math.abs(dynMenuBar.targetPos - dynMenuBar.pos) < 0.002 && !dynMenuBar.dragging) {
+        dynMenuBar.swell = 0;
+        dynMenuBar.swellVel = 0;
+        dynMenuBar.targetSwell = 0;
+        dynMenuBar.tapHoldUntil = 0;
       }
       paintDynamicMenuBar();
       return;
+    }
+
+    if (!want && delayMs > 0 && dynMenuBar.exp > 0.2) {
+      // Brief grace so the gliding Sky-Blue Liquid Thumb reaches center Home right as the bar retracts!
+      dynMenuBar.collapseHoldUntil = performance.now() + delayMs;
+    } else {
+      dynMenuBar.collapseHoldUntil = 0;
+      dynMenuBar.expanded = want;
     }
 
     paintDynamicMenuBar();
     kickDynamicMenuBarRaf();
   }
 
-  function syncDynamicMenuBarActiveTab(tab, instant = false) {
-    if (!measureDynamicMenuBar()) return;
-    if (instant || cachedReducedMotion || !dynMenuBar.expanded) {
-      dynMenuBar.haloX = dynMenuBar.haloTargetX;
-      dynMenuBar.haloXVel = 0;
+  function syncDynamicMenuBarActiveTab(tab, animate = true) {
+    const target = getDynNavTabIndex(tab);
+    const st = dynMenuBar;
+    measureDynamicMenuBar();
+    st.targetPos = target;
+
+    const shouldAnimate = Boolean(animate && st.inited && !cachedReducedMotion);
+    if (!shouldAnimate) {
+      st.pos = target;
+      st.vel = 0;
+      st.swell = 0;
+      st.swellVel = 0;
+      st.targetSwell = 0;
+      st.tapHoldUntil = 0;
       paintDynamicMenuBar();
       return;
     }
+
+    const moving = Math.abs(st.pos - target) > 0.02;
+    if (moving && !st.dragging) {
+      // Exact 1v1/2v2 Liquid-Paint tap burst: swell into plump droplet while gliding, then settle!
+      st.targetSwell = 1;
+      st.swellVel = Math.max(st.swellVel, 3.6);
+      st.tapHoldUntil = performance.now() + 210;
+    } else if (!st.dragging) {
+      st.targetSwell = 0;
+      st.tapHoldUntil = 0;
+    }
+    paintDynamicMenuBar();
     kickDynamicMenuBarRaf();
   }
 
@@ -8866,22 +8976,162 @@
     if (dynMenuBar.inited) return;
     dynMenuBar.inited = true;
 
-    const shouldStartExpanded = currentTab !== 'home';
-    setDynamicMenuBarExpanded(shouldStartExpanded, true);
+    const nav = el.bottomNav;
+    const initIdx = getDynNavTabIndex(currentTab);
+    dynMenuBar.pos = initIdx;
+    dynMenuBar.targetPos = initIdx;
+    setDynamicMenuBarExpanded(currentTab !== 'home', true);
 
-    // Clicking anywhere outside the expanded menu bar on Home smoothly folds it back to the center Home orb
+    if (nav && nav.dataset.liquidBound !== '1') {
+      nav.dataset.liquidBound = '1';
+
+      const calcDragPos = (clientX) => {
+        const parts = getDynamicNavParts();
+        if (!parts || parts.allBtns.length < 5) return dynMenuBar.targetPos;
+        const firstRect = parts.allBtns[0].getBoundingClientRect();
+        const lastRect = parts.allBtns[4].getBoundingClientRect();
+        const c0 = firstRect.left + firstRect.width * 0.5;
+        const c4 = lastRect.left + lastRect.width * 0.5;
+        const span = Math.max(40, c4 - c0);
+        const raw = ((clientX - c0) / span) * 4;
+        // Identical Apple rubber-band resistance beyond 0..4 edges!
+        if (raw < 0) return raw * 0.24;
+        if (raw > 4) return 4 + (raw - 4) * 0.24;
+        return raw;
+      };
+
+      nav.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        const st = dynMenuBar;
+        const isCollapsed = !st.wantExpanded && st.exp < 0.25;
+        const hitBtn = e.target && e.target.closest ? e.target.closest('.nav-btn') : null;
+        if (isCollapsed && (!hitBtn || !hitBtn.classList.contains('nav-home-btn'))) return;
+
+        measureDynamicMenuBar();
+        st.dragging = true;
+        st.moved = false;
+        st.dragStartedCollapsed = isCollapsed;
+        st.pointerId = e.pointerId;
+        st.downX = e.clientX;
+        st.tapHoldUntil = 0;
+        st.collapseHoldUntil = 0;
+        st.targetSwell = 1;
+        st.swellVel = Math.max(st.swellVel, 3.2);
+        try { nav.setPointerCapture(e.pointerId); } catch {}
+        kickDynamicMenuBarRaf();
+      });
+
+      nav.addEventListener('pointermove', (e) => {
+        const st = dynMenuBar;
+        if (!st.dragging || (st.pointerId !== null && e.pointerId !== st.pointerId)) return;
+        if (!st.moved && Math.abs(e.clientX - st.downX) > 5) {
+          st.moved = true;
+          // Dragging right off the collapsed Home orb unfurls the bar mid-gesture for 1-swipe tab picking!
+          if (st.dragStartedCollapsed) {
+            closeHomeModeDrawer(false);
+            setDynamicMenuBarExpanded(true, false);
+          }
+        }
+        if (st.moved) {
+          st.targetPos = calcDragPos(e.clientX);
+          kickDynamicMenuBarRaf();
+        }
+      });
+
+      const finishNavDrag = (e, cancelled) => {
+        const st = dynMenuBar;
+        if (!st.dragging) return;
+        if (st.pointerId !== null && e && e.pointerId !== undefined && e.pointerId !== st.pointerId) return;
+        const wasMoved = st.moved;
+        const startedCollapsed = st.dragStartedCollapsed;
+        const pid = st.pointerId;
+        st.dragging = false;
+        st.moved = false;
+        st.dragStartedCollapsed = false;
+        st.pointerId = null;
+        try { if (pid !== null && nav.hasPointerCapture(pid)) nav.releasePointerCapture(pid); } catch {}
+
+        st.suppressClick = true;
+        setTimeout(() => { st.suppressClick = false; }, 140);
+
+        if (cancelled) {
+          st.targetSwell = 0;
+          syncDynamicMenuBarActiveTab(currentTab, true);
+          if (startedCollapsed && currentTab === 'home') setDynamicMenuBarExpanded(false, false);
+          document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === currentTab));
+          return;
+        }
+
+        if (wasMoved) {
+          const desiredIdx = Math.max(0, Math.min(4, Math.round(st.targetPos)));
+          const desiredTab = DYN_NAV_TABS[desiredIdx] || 'home';
+          st.targetSwell = 0;
+          st.tapHoldUntil = 0;
+          if (desiredTab !== currentTab) {
+            switchTab(desiredTab);
+            st.targetSwell = 0;
+            st.tapHoldUntil = 0;
+          } else {
+            document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === currentTab));
+            syncDynamicMenuBarActiveTab(currentTab, true);
+            if (currentTab === 'home') {
+              setDynamicMenuBarExpanded(false, false);
+            }
+          }
+          return;
+        }
+
+        // Clean tap (no horizontal drag)
+        let tappedTab = null;
+        if (e && e.target && e.target.closest) {
+          const hitBtn = e.target.closest('.nav-btn');
+          if (hitBtn && hitBtn.dataset && hitBtn.dataset.tab) tappedTab = hitBtn.dataset.tab;
+        }
+        if (!tappedTab && e && typeof e.clientX === 'number') {
+          if (startedCollapsed) {
+            tappedTab = 'home';
+          } else {
+            const idx = Math.max(0, Math.min(4, Math.round(calcDragPos(e.clientX))));
+            tappedTab = DYN_NAV_TABS[idx];
+          }
+        }
+        if (!tappedTab) tappedTab = currentTab;
+
+        if (tappedTab === 'home' && currentTab === 'home') {
+          SFX.click();
+          st.targetSwell = 0;
+          st.tapHoldUntil = 0;
+          if (!st.wantExpanded) {
+            closeHomeModeDrawer(false);
+            setDynamicMenuBarExpanded(true, false);
+          } else {
+            setDynamicMenuBarExpanded(false, false);
+          }
+          return;
+        }
+
+        if (tappedTab !== currentTab) {
+          switchTab(tappedTab);
+        } else {
+          st.targetSwell = 0;
+          st.tapHoldUntil = 0;
+          syncDynamicMenuBarActiveTab(currentTab, true);
+        }
+      };
+
+      nav.addEventListener('pointerup', (e) => finishNavDrag(e, false));
+      nav.addEventListener('pointercancel', (e) => finishNavDrag(e, true));
+    }
+
+    // Tapping anywhere outside the expanded menu bar on Home smoothly folds it back to the solo Home orb
     document.addEventListener('pointerdown', (e) => {
-      if (currentTab !== 'home' || !dynMenuBar.expanded) return;
+      if (currentTab !== 'home' || !dynMenuBar.wantExpanded) return;
       if (el.bottomNav && el.bottomNav.contains(e.target)) return;
       setDynamicMenuBarExpanded(false, false);
     }, true);
 
     const onViewportResize = () => {
       if (measureDynamicMenuBar()) {
-        if (dynMenuBar.haloReady) {
-          dynMenuBar.haloX = dynMenuBar.haloTargetX;
-          dynMenuBar.haloXVel = 0;
-        }
         paintDynamicMenuBar();
       }
     };
@@ -18090,10 +18340,12 @@
       b.classList.toggle('active', b.dataset.tab === tab);
     });
     if (tab === 'home') {
-      setDynamicMenuBarExpanded(false, prevTab === 'home' || prevTab === 'comp');
-    } else {
+      const fromNoBar = prevTab === 'home' || prevTab === 'comp';
+      syncDynamicMenuBarActiveTab('home', !fromNoBar);
+      setDynamicMenuBarExpanded(false, fromNoBar, fromNoBar ? 0 : 120);
+    } else if (tab !== 'comp') {
       setDynamicMenuBarExpanded(true, false);
-      syncDynamicMenuBarActiveTab(tab, prevTab === tab);
+      syncDynamicMenuBarActiveTab(tab, prevTab !== tab);
     }
     if (el.appScrollShell) {
       el.appScrollShell.scrollTop = 0;
@@ -21754,13 +22006,14 @@
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', (ev) => {
         ev.stopPropagation();
+        if (dynMenuBar.suppressClick) return;
         const targetTab = btn.dataset.tab;
         if (targetTab === 'home' && currentTab === 'home') {
           SFX.click();
-          if (!dynMenuBar.expanded) {
+          if (!dynMenuBar.wantExpanded) {
             closeHomeModeDrawer(false);
           }
-          setDynamicMenuBarExpanded(!dynMenuBar.expanded, false);
+          setDynamicMenuBarExpanded(!dynMenuBar.wantExpanded, false);
           return;
         }
         switchTab(targetTab);

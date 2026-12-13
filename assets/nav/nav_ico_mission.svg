@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="nmBoard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffd968"/>
+      <stop offset="50%" stop-color="#f0a22e"/>
+      <stop offset="100%" stop-color="#c46b0c"/>
+    </linearGradient>
+    <linearGradient id="nmPaper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="72%" stop-color="#fff8e6"/>
+      <stop offset="100%" stop-color="#f5e1bd"/>
+    </linearGradient>
+    <linearGradient id="nmClip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff5a8"/>
+      <stop offset="52%" stop-color="#ffc524"/>
+      <stop offset="100%" stop-color="#d67800"/>
+    </linearGradient>
+  </defs>
+  <!-- Wooden clipboard frame -->
+  <rect x="11.5" y="12.5" width="41" height="44.5" rx="7.5" fill="url(#nmBoard)" stroke="#010e32" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- Top rim highlight on board -->
+  <path d="M16.5 15.8 H47.5" stroke="#fff3b5" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+  <!-- Crisp cream paper sheet -->
+  <rect x="17" y="18.5" width="30" height="33" rx="3.8" fill="url(#nmPaper)" stroke="#010e32" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Top metallic/gold binder clip -->
+  <path d="M23.5 14.5 C23.5 12.6 25.0 11.2 26.8 11.2 H28.0 C28.2 8.4 29.8 6.8 32 6.8 C34.2 6.8 35.8 8.4 36.0 11.2 H37.2 C39.0 11.2 40.5 12.6 40.5 14.5 V18.5 C40.5 20.1 39.2 21.4 37.6 21.4 H26.4 C24.8 21.4 23.5 20.1 23.5 18.5 Z" fill="url(#nmClip)" stroke="#010e32" stroke-width="3.2" stroke-linejoin="round"/>
+  <circle cx="32" cy="11.2" r="1.7" fill="#010e32"/>
+  <path d="M26.8 14.2 H37.2" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.72"/>
+  <!-- Checkmark row 1 -->
+  <path d="M21.8 31.2 L24.6 34.0 L29.8 28.2" stroke="#14b852" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M33.6 31.4 H42.2" stroke="#3b538a" stroke-width="3.4" stroke-linecap="round"/>
+  <!-- Checkmark row 2 -->
+  <path d="M21.8 42.4 L24.6 45.2 L29.8 39.4" stroke="#1884f5" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M33.6 42.6 H42.2" stroke="#3b538a" stroke-width="3.4" stroke-linecap="round"/>
+</svg>

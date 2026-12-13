@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="ncHood" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#fff05c"/>
+      <stop offset="50%" stop-color="#ffc314"/>
+      <stop offset="100%" stop-color="#e37c00"/>
+    </linearGradient>
+    <linearGradient id="ncHair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#73452d"/>
+      <stop offset="55%" stop-color="#522e1c"/>
+      <stop offset="100%" stop-color="#361c10"/>
+    </linearGradient>
+    <linearGradient id="ncSkin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe8d4"/>
+      <stop offset="68%" stop-color="#ffd2b0"/>
+      <stop offset="100%" stop-color="#f2b28a"/>
+    </linearGradient>
+  </defs>
+  <!-- Raincoat boy plump yellow hood -->
+  <path d="M32 8.5 C16.8 8.5 7.8 19.6 7.8 34.4 C7.8 47.4 16.5 55.6 32 55.6 C47.5 55.6 56.2 47.4 56.2 34.4 C56.2 19.6 47.2 8.5 32 8.5 Z" fill="url(#ncHood)" stroke="#010e32" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Upper-left hood gloss highlight -->
+  <path d="M15.4 23.4 C17.6 16.4 23.6 12.6 31.2 12.4" stroke="#fffcb8" stroke-width="3.0" stroke-linecap="round" opacity="0.92"/>
+  <circle cx="13.4" cy="28.4" r="1.7" fill="#fffcb8" opacity="0.9"/>
+  <!-- Inner hood opening / face -->
+  <ellipse cx="33.5" cy="36.2" rx="17.8" ry="15.8" fill="url(#ncSkin)" stroke="#010e32" stroke-width="3.2"/>
+  <!-- Cute chestnut bangs -->
+  <path d="M16.2 33.4 C16.0 21.8 24.4 16.4 34.4 16.6 C44.2 16.8 51.6 22.8 51.4 33.8 C49.4 31.6 46.8 30.8 44.6 31.8 C44.0 29.0 41.2 27.4 38.4 29.2 C36.2 26.8 31.6 26.8 29.4 30.4 C27.2 28.4 23.8 29.4 22.4 32.8 C20.4 31.4 17.8 32.0 16.2 33.4 Z" fill="url(#ncHair)" stroke="#010e32" stroke-width="3.0" stroke-linejoin="round"/>
+  <!-- Hair sheen arc -->
+  <path d="M24.2 22.2 C28.2 19.8 34.6 19.4 39.2 20.8" stroke="#9e6748" stroke-width="2.2" stroke-linecap="round" opacity="0.72"/>
+  <!-- Rosy blush cheeks -->
+  <ellipse cx="24.2" cy="43.0" rx="3.4" ry="2.0" fill="#ff848c" opacity="0.65"/>
+  <ellipse cx="43.8" cy="43.0" rx="3.4" ry="2.0" fill="#ff848c" opacity="0.65"/>
+  <!-- Expressive eyes with white sparkle catchlights -->
+  <rect x="24.4" y="34.2" width="5.0" height="7.4" rx="2.5" fill="#010e32"/>
+  <circle cx="26.1" cy="36.3" r="1.3" fill="#ffffff"/>
+  <rect x="38.2" y="34.2" width="5.0" height="7.4" rx="2.5" fill="#010e32"/>
+  <circle cx="39.9" cy="36.3" r="1.3" fill="#ffffff"/>
+  <!-- Confident cute smile -->
+  <path d="M31.4 44.4 C32.8 46.0 35.4 46.0 36.8 44.4" stroke="#010e32" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
