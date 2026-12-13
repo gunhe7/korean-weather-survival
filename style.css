@@ -48173,7 +48173,7 @@ button.hidden {
   pointer-events: none !important;
 }
 
-#bottom-nav.pixel-nav-bar.dyn-nav-bar.is-dyn-collapsed .nav-home-btn {
+#bottom-nav.pixel-nav-bar.dyn-nav-bar.is-dyn-collapsed .nav-btn.active {
   pointer-events: auto !important;
 }
 
@@ -48323,12 +48323,12 @@ button.hidden {
   display: none !important;
 }
 
-#bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-btn.nav-home-btn {
-  z-index: 3 !important;
+#bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-btn.active {
+  z-index: 4 !important;
 }
 
 /* Initial Collapsed State Before First JS Paint (Zero Flash on Load!) */
-#bottom-nav.pixel-nav-bar.dyn-nav-bar.is-dyn-collapsed .dyn-nav-side {
+#bottom-nav.pixel-nav-bar.dyn-nav-bar.is-dyn-collapsed .nav-btn:not(.active) {
   opacity: 0;
   pointer-events: none;
 }
@@ -48375,7 +48375,15 @@ button.hidden {
   z-index: 6 !important;
 }
 
-#bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-home-dot.hidden {
+#bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-summary-dot {
+  left: calc(50% + var(--dnav-slot) * 0.5 - 15px) !important;
+  right: auto !important;
+  top: calc(50% - var(--dnav-slot) * 0.5 - 3px) !important;
+  pointer-events: none !important;
+  z-index: 7 !important;
+}
+
+#bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-summary-dot.hidden {
   display: none !important;
 }
 

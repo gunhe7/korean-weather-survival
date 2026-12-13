@@ -24,7 +24,7 @@
   <link rel="preload" as="image" href="assets/nav/nav_ico_mission.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_char.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_rank.svg?v=20261121hd272" />
-  <link rel="stylesheet" href="style.css?v=20261121hd272" />
+  <link rel="stylesheet" href="style.css?v=20261121hd273" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -1043,30 +1043,30 @@
     </main>
     </div>
 
-    <!-- ================= APPLE DYNAMIC COLOR LIQUID BOTTOM NAVIGATION BAR (hd272) ================= -->
+    <!-- ================= APPLE DYNAMIC COLOR LIQUID BOTTOM NAVIGATION BAR (hd273) ================= -->
     <nav id="bottom-nav" class="pixel-nav-bar dyn-nav-bar is-dyn-collapsed" aria-label="하단 메뉴바">
       <div class="dyn-nav-tray" aria-hidden="true"></div>
       <div id="dyn-nav-thumb" class="dyn-nav-thumb" aria-hidden="true"></div>
+      <span id="nav-collapsed-summary-dot" class="nav-notify-dot nav-summary-dot hidden" aria-hidden="true">!</span>
 
-      <button class="nav-btn dyn-nav-side side-outer-l" data-tab="shop" data-nav-idx="0" type="button" aria-label="상점" tabindex="-1">
+      <button class="nav-btn" data-tab="shop" data-nav-idx="0" type="button" aria-label="상점" tabindex="-1">
         <img src="assets/nav/nav_ico_shop.svg?v=20261121hd272" alt="상점" class="nav-ico-img" draggable="false" />
       </button>
 
-      <button class="nav-btn dyn-nav-side side-inner-l" data-tab="missions" data-nav-idx="1" type="button" aria-label="미션" tabindex="-1">
+      <button class="nav-btn" data-tab="missions" data-nav-idx="1" type="button" aria-label="미션" tabindex="-1">
         <span id="nav-mission-dot" class="nav-notify-dot hidden">!</span>
         <img src="assets/nav/nav_ico_mission.svg?v=20261121hd272" alt="미션" class="nav-ico-img" draggable="false" />
       </button>
 
       <button class="nav-btn nav-home-btn active" data-tab="home" data-nav-idx="2" type="button" aria-label="메뉴 열기" aria-expanded="false">
-        <span id="nav-home-summary-dot" class="nav-notify-dot nav-home-dot hidden" aria-hidden="true">!</span>
         <img src="assets/nav/nav_ico_home.svg?v=20261121hd272" alt="홈" class="nav-ico-img" draggable="false" />
       </button>
 
-      <button class="nav-btn dyn-nav-side side-inner-r" data-tab="chars" data-nav-idx="3" type="button" aria-label="캐릭터" tabindex="-1">
+      <button class="nav-btn" data-tab="chars" data-nav-idx="3" type="button" aria-label="캐릭터" tabindex="-1">
         <img src="assets/nav/nav_ico_char.svg?v=20261121hd272" alt="캐릭터" class="nav-ico-img" draggable="false" />
       </button>
 
-      <button class="nav-btn dyn-nav-side side-outer-r" data-tab="rank" data-nav-idx="4" type="button" aria-label="랭킹" tabindex="-1">
+      <button class="nav-btn" data-tab="rank" data-nav-idx="4" type="button" aria-label="랭킹" tabindex="-1">
         <img src="assets/nav/nav_ico_rank.svg?v=20261121hd272" alt="랭킹" class="nav-ico-img" draggable="false" />
       </button>
     </nav>
@@ -3069,15 +3069,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd254"></script>
-  <script src="js/game.js?v=20261121hd272"></script>
+  <script src="js/game.js?v=20261121hd273"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd272') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd272');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd273') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd273');
         } catch {}
         swReloading = true;
         location.reload();
