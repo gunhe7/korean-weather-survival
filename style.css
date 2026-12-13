@@ -46538,7 +46538,7 @@ button.hidden {
   opacity: 1 !important;
 }
 
-.is-cl-pressed:not(.nav-btn):not(.bs-pass-dock-btn):not(.res-pill):not(.sp-v3-navtab):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card) {
+.is-cl-pressed:not(.nav-btn):not(.bs-pass-dock-btn):not(.res-pill):not(.sp-v3-navtab):not(#btn-intro-switch-acc):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card) {
   filter: brightness(1.07) saturate(1.10);
   box-shadow: var(--cl-sh-press) !important;
 }
@@ -47521,7 +47521,7 @@ button.hidden {
     animation: none !important;
   }
 
-  .is-cl-pressed:not(.nav-btn):not(.bs-pass-dock-btn):not(.res-pill):not(.sp-v3-navtab):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card) {
+  .is-cl-pressed:not(.nav-btn):not(.bs-pass-dock-btn):not(.res-pill):not(.sp-v3-navtab):not(#btn-intro-switch-acc):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card) {
     filter: brightness(0.94);
   }
 }
@@ -47986,6 +47986,59 @@ button.hidden {
 
 #season-pass-overlay.sp-v3-fullscreen .sp-v3-navtab.mythic-tab.active::after {
   background: linear-gradient(90deg, #ff5678, #ffe463, #5ce1ff) !important;
+}
+
+/* Intro Signed-In Account Pill ([G] Nickname | Switch Account): Crisp Flat 2D Style (hd269) */
+#intro-overlay .intro-signed-row {
+  background: rgba(15, 29, 60, 0.90) !important;
+  border: 2px solid #09132b !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#intro-overlay .intro-signed-row #intro-acc-badge {
+  box-shadow: none !important;
+}
+
+#intro-overlay .intro-signed-row .intro-acc-name {
+  text-shadow: none !important;
+  border-right: 1.5px solid rgba(255, 255, 255, 0.22) !important;
+}
+
+#intro-overlay #btn-intro-switch-acc.intro-switch-btn {
+  background: #284682 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  text-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.10s ease !important;
+}
+
+#intro-overlay #btn-intro-switch-acc.intro-switch-btn::before,
+#intro-overlay #btn-intro-switch-acc.intro-switch-btn::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+#intro-overlay #btn-intro-switch-acc.intro-switch-btn:hover {
+  background: #355aa3 !important;
+  border-color: rgba(255, 255, 255, 0.48) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+#intro-overlay #btn-intro-switch-acc.intro-switch-btn:active {
+  background: #1e376b !important;
+  border-color: rgba(255, 255, 255, 0.34) !important;
+  box-shadow: none !important;
+  transform: scale(0.96) !important;
+  filter: none !important;
 }
 
 

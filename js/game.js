@@ -8450,6 +8450,7 @@
     if (btn.classList.contains('bs-podium-btn') || btn.classList.contains('comp-hero-podium-btn')) return null;
     if (btn.classList.contains('comp-partner-bubble') || btn.classList.contains('comp-me-bubble')) return null;
     if (btn.classList.contains('bs-event-hit') || btn.classList.contains('hcp-tier-hero')) return null;
+    if (btn.id === 'btn-intro-switch-acc' || btn.classList.contains('sp-v3-navtab')) return null;
     if ((btn.id === 'btn-ow-queue-open' || btn.id === 'btn-ow-queue-cancel') && el.compOwQueueBar && el.compOwQueueBar.classList.contains('is-droplet-animating')) {
       return null;
     }
