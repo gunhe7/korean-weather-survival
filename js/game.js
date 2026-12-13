@@ -1036,6 +1036,7 @@
     homeLobbyPane: document.getElementById('home-lobby-pane'),
     homeModeBackdrop: document.getElementById('home-mode-backdrop'),
     homeModeDrawer: document.getElementById('home-mode-drawer'),
+    homeModeDrawerInner: document.getElementById('home-mode-drawer-inner'),
     btnDrawerModeComp: document.getElementById('btn-drawer-mode-comp'),
     btnDrawerModeToday: document.getElementById('btn-drawer-mode-today'),
     btnDrawerModeNormal: document.getElementById('btn-drawer-mode-normal'),
@@ -7990,7 +7991,12 @@
       }
     }
 
-    // 1-B. Rising Inline Color-Liquid Mode Drawer Items
+    // 1-B. Rising Inline Color-Liquid Mode Drawer Items & Shell Mode Sync
+    if (el.homeModeDrawer) {
+      el.homeModeDrawer.classList.toggle('mode-normal', mode === 'normal');
+      el.homeModeDrawer.classList.toggle('mode-today', mode === 'today_weather');
+      el.homeModeDrawer.classList.toggle('mode-comp', mode === 'competitive');
+    }
     if (el.btnDrawerModeNormal) el.btnDrawerModeNormal.classList.toggle('is-selected', mode === 'normal');
     if (el.btnDrawerModeToday) el.btnDrawerModeToday.classList.toggle('is-selected', mode === 'today_weather');
     if (el.btnDrawerModeComp) el.btnDrawerModeComp.classList.toggle('is-selected', mode === 'competitive');
@@ -8150,27 +8156,271 @@
 
   let homeModeDrawerOpen = false;
 
+  // Apple Liquid-Glass Style 120fps Upward-Stretching Color-Liquid Mode Drawer Controller
+  const homeModeLiquidDrawer = {
+    open: false,
+    visible: false,
+    active: false,
+    stretch: 0,
+    vel: 0,
+    btnH: 34,
+    fullH: 184,
+    targetRad: 22,
+    rafId: 0,
+    lastTs: 0
+  };
+
+  function getHomeModeDrawerItemsBottomUp() {
+    return [el.btnDrawerModeNormal, el.btnDrawerModeToday, el.btnDrawerModeComp].filter(Boolean);
+  }
+
+  function clearHomeModeLiquidInlineStyles() {
+    const drawer = el.homeModeDrawer;
+    if (drawer) {
+      drawer.style.height = '';
+      drawer.style.borderRadius = '';
+      drawer.style.transform = '';
+      drawer.style.opacity = '';
+    }
+    if (el.btnHomeModeSelect) {
+      el.btnHomeModeSelect.style.opacity = '';
+      el.btnHomeModeSelect.style.pointerEvents = '';
+    }
+    getHomeModeDrawerItemsBottomUp().forEach((item) => {
+      item.style.opacity = '';
+      item.style.transform = '';
+    });
+  }
+
+  function paintHomeModeLiquidDrawer() {
+    const drawer = el.homeModeDrawer;
+    if (!drawer) return;
+    const ss = (x) => {
+      const c = Math.max(0, Math.min(1, x));
+      return c * c * (3 - 2 * c);
+    };
+    const s = homeModeLiquidDrawer.stretch;
+    const v = homeModeLiquidDrawer.vel;
+    const btnH = homeModeLiquidDrawer.btnH || 34;
+    const fullH = Math.max(btnH + 80, homeModeLiquidDrawer.fullH || 184);
+    const curH = Math.max(btnH, btnH + (fullH - btnH) * Math.max(0, s));
+
+    // Smooth concentric corner radius morph from trigger pill (btnH/2) -> full liquid capsule
+    const startRad = Math.min(btnH * 0.5, homeModeLiquidDrawer.targetRad);
+    const curRad = startRad + (homeModeLiquidDrawer.targetRad - startRad) * ss(s);
+
+    // Viscous liquid upward pull: waist gently narrows while stretching up, plumps gently when retracting
+    const sx = 1 + Math.max(-0.042, Math.min(0.028, -v * 0.010));
+    const sy = 1 + Math.max(-0.022, Math.min(0.042, v * 0.011));
+    const drawerOp = ss(s / 0.14);
+
+    drawer.style.height = `${curH.toFixed(2)}px`;
+    drawer.style.borderRadius = `${curRad.toFixed(2)}px`;
+    drawer.style.transform = `scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+    drawer.style.opacity = drawerOp.toFixed(3);
+
+    if (el.btnHomeModeSelect) {
+      el.btnHomeModeSelect.style.opacity = (1 - ss(s / 0.22)).toFixed(3);
+      el.btnHomeModeSelect.style.pointerEvents = s > 0.15 ? 'none' : '';
+    }
+
+    const items = getHomeModeDrawerItemsBottomUp();
+    const thresholds = [
+      [0.10, 0.44], // Bottom: 일반 모드
+      [0.26, 0.46], // Middle: 오늘의 날씨
+      [0.42, 0.48]  // Top: 경쟁전
+    ];
+    items.forEach((item, idx) => {
+      const [start, span] = thresholds[idx] || [0.20, 0.48];
+      const u = ss((s - start) / span);
+      const ty = (1 - u) * 14;
+      const sc = 0.92 + 0.08 * u;
+      item.style.opacity = u.toFixed(3);
+      item.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+    });
+  }
+
+  function stepHomeModeLiquidDrawer(ts) {
+    homeModeLiquidDrawer.rafId = 0;
+    const drawer = el.homeModeDrawer;
+    if (!drawer) {
+      homeModeLiquidDrawer.active = false;
+      return;
+    }
+    const now = ts || performance.now();
+    const dt = homeModeLiquidDrawer.lastTs ? Math.min(0.032, Math.max(0.001, (now - homeModeLiquidDrawer.lastTs) / 1000)) : 1 / 120;
+    homeModeLiquidDrawer.lastTs = now;
+
+    const subSteps = dt > 0.012 ? 2 : 1;
+    const h = dt / subSteps;
+    const target = homeModeLiquidDrawer.open ? 1 : 0;
+    const k = homeModeLiquidDrawer.open ? 190 : 270;
+    const c = homeModeLiquidDrawer.open ? 19.4 : 27.5;
+
+    for (let i = 0; i < subSteps; i++) {
+      homeModeLiquidDrawer.vel += (k * (target - homeModeLiquidDrawer.stretch) - c * homeModeLiquidDrawer.vel) * h;
+      homeModeLiquidDrawer.stretch += homeModeLiquidDrawer.vel * h;
+    }
+
+    paintHomeModeLiquidDrawer();
+
+    if (homeModeLiquidDrawer.open) {
+      const settled = Math.abs(1 - homeModeLiquidDrawer.stretch) < 0.0025 && Math.abs(homeModeLiquidDrawer.vel) < 0.02;
+      if (settled) {
+        homeModeLiquidDrawer.stretch = 1;
+        homeModeLiquidDrawer.vel = 0;
+        homeModeLiquidDrawer.active = false;
+        drawer.classList.add('is-settled');
+        drawer.classList.remove('is-liquid-closing');
+        drawer.style.height = '';
+        drawer.style.borderRadius = '';
+        drawer.style.transform = '';
+        drawer.style.opacity = '';
+        if (el.btnHomeModeSelect) {
+          el.btnHomeModeSelect.style.opacity = '0';
+          el.btnHomeModeSelect.style.pointerEvents = 'none';
+        }
+        getHomeModeDrawerItemsBottomUp().forEach((item) => {
+          item.style.opacity = '';
+          item.style.transform = '';
+        });
+        return;
+      }
+    } else {
+      const closed = homeModeLiquidDrawer.stretch < 0.012 && Math.abs(homeModeLiquidDrawer.vel) < 0.08;
+      if (closed) {
+        homeModeLiquidDrawer.stretch = 0;
+        homeModeLiquidDrawer.vel = 0;
+        homeModeLiquidDrawer.active = false;
+        homeModeLiquidDrawer.visible = false;
+        drawer.classList.remove('is-settled', 'is-liquid-closing');
+        drawer.classList.add('hidden');
+        clearHomeModeLiquidInlineStyles();
+        return;
+      }
+    }
+
+    homeModeLiquidDrawer.rafId = requestAnimationFrame(stepHomeModeLiquidDrawer);
+  }
+
   function openHomeModeDrawer() {
-    if (!el.homeLobbyPane) return;
+    if (!el.homeLobbyPane || !el.homeModeDrawer) return;
     homeModeDrawerOpen = true;
     renderHomeModeUI();
     el.homeLobbyPane.classList.add('is-mode-drawer-open');
     if (el.btnHomeModeSelect) el.btnHomeModeSelect.setAttribute('aria-expanded', 'true');
-    if (el.homeModeDrawer) el.homeModeDrawer.setAttribute('aria-hidden', 'false');
+    el.homeModeDrawer.setAttribute('aria-hidden', 'false');
     refreshLiveWeatherUI(false);
+
+    const drawer = el.homeModeDrawer;
+    if (cachedReducedMotion) {
+      if (homeModeLiquidDrawer.rafId) {
+        cancelAnimationFrame(homeModeLiquidDrawer.rafId);
+        homeModeLiquidDrawer.rafId = 0;
+      }
+      homeModeLiquidDrawer.open = true;
+      homeModeLiquidDrawer.visible = true;
+      homeModeLiquidDrawer.active = false;
+      homeModeLiquidDrawer.stretch = 1;
+      homeModeLiquidDrawer.vel = 0;
+      drawer.classList.remove('hidden', 'is-liquid-closing');
+      drawer.classList.add('is-settled');
+      clearHomeModeLiquidInlineStyles();
+      if (el.btnHomeModeSelect) {
+        el.btnHomeModeSelect.style.opacity = '0';
+        el.btnHomeModeSelect.style.pointerEvents = 'none';
+      }
+      return;
+    }
+
+    if (homeModeLiquidDrawer.visible && !homeModeLiquidDrawer.open) {
+      // Smoothly reverse upward if re-opened mid-retraction
+      homeModeLiquidDrawer.open = true;
+      homeModeLiquidDrawer.active = true;
+      drawer.classList.remove('is-liquid-closing', 'is-settled');
+      if (!homeModeLiquidDrawer.rafId) {
+        homeModeLiquidDrawer.lastTs = 0;
+        homeModeLiquidDrawer.rafId = requestAnimationFrame(stepHomeModeLiquidDrawer);
+      }
+      return;
+    }
+
+    // Measure trigger pill height and full expanded liquid capsule height synchronously before paint
+    const btnRect = el.btnHomeModeSelect ? el.btnHomeModeSelect.getBoundingClientRect() : null;
+    homeModeLiquidDrawer.btnH = Math.max(26, Math.ceil((btnRect && btnRect.height) || (el.btnHomeModeSelect && el.btnHomeModeSelect.offsetHeight) || 34));
+    drawer.classList.remove('hidden', 'is-liquid-closing');
+    drawer.classList.add('is-settled');
+    clearHomeModeLiquidInlineStyles();
+    const cs = getComputedStyle(drawer);
+    homeModeLiquidDrawer.targetRad = parseFloat(cs.borderTopLeftRadius) || 22;
+    const fullRect = drawer.getBoundingClientRect();
+    homeModeLiquidDrawer.fullH = Math.max(homeModeLiquidDrawer.btnH + 90, Math.ceil(fullRect.height || drawer.offsetHeight || 184));
+
+    drawer.classList.remove('is-settled');
+    homeModeLiquidDrawer.open = true;
+    homeModeLiquidDrawer.visible = true;
+    homeModeLiquidDrawer.active = true;
+    homeModeLiquidDrawer.stretch = 0;
+    homeModeLiquidDrawer.vel = 0;
+    homeModeLiquidDrawer.lastTs = 0;
+
+    paintHomeModeLiquidDrawer();
+    if (!homeModeLiquidDrawer.rafId) {
+      homeModeLiquidDrawer.rafId = requestAnimationFrame(stepHomeModeLiquidDrawer);
+    }
   }
 
-  function closeHomeModeDrawer() {
-    if (!homeModeDrawerOpen && (!el.homeLobbyPane || !el.homeLobbyPane.classList.contains('is-mode-drawer-open'))) return;
+  function closeHomeModeDrawer(instant = false) {
+    const drawer = el.homeModeDrawer;
+    if (!homeModeDrawerOpen && !homeModeLiquidDrawer.visible && (!el.homeLobbyPane || !el.homeLobbyPane.classList.contains('is-mode-drawer-open'))) return;
     homeModeDrawerOpen = false;
     if (el.homeLobbyPane) el.homeLobbyPane.classList.remove('is-mode-drawer-open');
     if (el.btnHomeModeSelect) el.btnHomeModeSelect.setAttribute('aria-expanded', 'false');
-    if (el.homeModeDrawer) el.homeModeDrawer.setAttribute('aria-hidden', 'true');
+    if (drawer) drawer.setAttribute('aria-hidden', 'true');
+    if (!drawer) return;
+
+    if (cachedReducedMotion || instant) {
+      if (homeModeLiquidDrawer.rafId) {
+        cancelAnimationFrame(homeModeLiquidDrawer.rafId);
+        homeModeLiquidDrawer.rafId = 0;
+      }
+      homeModeLiquidDrawer.open = false;
+      homeModeLiquidDrawer.visible = false;
+      homeModeLiquidDrawer.active = false;
+      homeModeLiquidDrawer.stretch = 0;
+      homeModeLiquidDrawer.vel = 0;
+      drawer.classList.remove('is-settled', 'is-liquid-closing');
+      drawer.classList.add('hidden');
+      clearHomeModeLiquidInlineStyles();
+      return;
+    }
+
+    if (!homeModeLiquidDrawer.active && !drawer.classList.contains('hidden')) {
+      const btnRect = el.btnHomeModeSelect ? el.btnHomeModeSelect.getBoundingClientRect() : null;
+      homeModeLiquidDrawer.btnH = Math.max(26, Math.ceil((btnRect && btnRect.height) || (el.btnHomeModeSelect && el.btnHomeModeSelect.offsetHeight) || 34));
+      const cs = getComputedStyle(drawer);
+      homeModeLiquidDrawer.targetRad = parseFloat(cs.borderTopLeftRadius) || 22;
+      const fullRect = drawer.getBoundingClientRect();
+      homeModeLiquidDrawer.fullH = Math.max(homeModeLiquidDrawer.btnH + 90, Math.ceil(fullRect.height || drawer.offsetHeight || 184));
+      homeModeLiquidDrawer.stretch = 1;
+      homeModeLiquidDrawer.vel = 0;
+    }
+
+    homeModeLiquidDrawer.open = false;
+    homeModeLiquidDrawer.visible = true;
+    homeModeLiquidDrawer.active = true;
+    homeModeLiquidDrawer.lastTs = 0;
+    drawer.classList.remove('is-settled');
+    drawer.classList.add('is-liquid-closing');
+    paintHomeModeLiquidDrawer();
+    if (!homeModeLiquidDrawer.rafId) {
+      homeModeLiquidDrawer.rafId = requestAnimationFrame(stepHomeModeLiquidDrawer);
+    }
   }
 
   function toggleHomeModeDrawer() {
     SFX.click();
-    if (homeModeDrawerOpen) closeHomeModeDrawer();
+    if (homeModeDrawerOpen) closeHomeModeDrawer(false);
     else openHomeModeDrawer();
   }
 
@@ -17504,7 +17754,7 @@
 
   function switchTab(tab) {
     SFX.click();
-    closeHomeModeDrawer();
+    closeHomeModeDrawer(true);
     cancelLobbyLaunchTransition();
     const prevTab = currentTab;
     const hdrSnap = captureDynamicHeaderSnapshot(prevTab, tab);

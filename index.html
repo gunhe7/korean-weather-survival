@@ -17,7 +17,7 @@
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/world/bg_sky_spring.jpg?v=20261121hd100" />
-  <link rel="stylesheet" href="style.css?v=20261121hd260" />
+  <link rel="stylesheet" href="style.css?v=20261121hd261" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -572,54 +572,58 @@
             </button>
 
             <div class="bs-home-play-col">
-              <!-- Rising Inline Color-Liquid Mode Stack (Pops Up Directly Above Mode Select & Play!) -->
-              <div id="home-mode-drawer" class="home-mode-drawer" role="menu" aria-label="게임 모드 선택" aria-hidden="true">
-                <button id="btn-drawer-mode-comp" class="home-mode-pick-btn mode-comp" data-pick-mode="competitive" type="button" role="menuitem">
-                  <span class="hmp-left">
-                    <span class="hmp-dot" aria-hidden="true"></span>
-                    <span class="hmp-copy">
-                      <strong class="hmp-title">경쟁전</strong>
-                      <span id="drawer-mode-comp-sub" class="hmp-sub">1대1 / 2대2 · 트로피</span>
-                    </span>
-                  </span>
-                  <span id="drawer-mode-comp-badge" class="hmp-badge main">MAIN</span>
-                </button>
+              <div class="bs-home-mode-wrap">
+                <!-- Apple Liquid-Glass Style Upward-Stretching Color-Liquid Mode Capsule -->
+                <div id="home-mode-drawer" class="home-mode-drawer mode-normal hidden" role="menu" aria-label="게임 모드 선택" aria-hidden="true">
+                  <div id="home-mode-drawer-inner" class="home-mode-drawer-inner">
+                    <button id="btn-drawer-mode-comp" class="home-mode-pick-btn mode-comp" data-pick-mode="competitive" type="button" role="menuitem">
+                      <span class="hmp-left">
+                        <span class="hmp-dot" aria-hidden="true"></span>
+                        <span class="hmp-copy">
+                          <strong class="hmp-title">경쟁전</strong>
+                          <span id="drawer-mode-comp-sub" class="hmp-sub">1대1 / 2대2 · 트로피</span>
+                        </span>
+                      </span>
+                      <span id="drawer-mode-comp-badge" class="hmp-badge main">MAIN</span>
+                    </button>
 
-                <button id="btn-drawer-mode-today" class="home-mode-pick-btn mode-today" data-pick-mode="today_weather" type="button" role="menuitem">
-                  <span class="hmp-left">
-                    <span class="hmp-dot" aria-hidden="true"></span>
-                    <span class="hmp-copy">
-                      <strong class="hmp-title">오늘의 날씨</strong>
-                      <span id="drawer-mode-today-sub" class="hmp-sub">LIVE 기상청 · 실시간</span>
-                    </span>
-                  </span>
-                  <span id="drawer-mode-today-badge" class="hmp-badge">LIVE</span>
-                </button>
+                    <button id="btn-drawer-mode-today" class="home-mode-pick-btn mode-today" data-pick-mode="today_weather" type="button" role="menuitem">
+                      <span class="hmp-left">
+                        <span class="hmp-dot" aria-hidden="true"></span>
+                        <span class="hmp-copy">
+                          <strong class="hmp-title">오늘의 날씨</strong>
+                          <span id="drawer-mode-today-sub" class="hmp-sub">LIVE 기상청 · 실시간</span>
+                        </span>
+                      </span>
+                      <span id="drawer-mode-today-badge" class="hmp-badge">LIVE</span>
+                    </button>
 
-                <button id="btn-drawer-mode-normal" class="home-mode-pick-btn mode-normal" data-pick-mode="normal" type="button" role="menuitem">
-                  <span class="hmp-left">
-                    <span class="hmp-dot" aria-hidden="true"></span>
-                    <span class="hmp-copy">
-                      <strong class="hmp-title">일반 모드</strong>
-                      <span id="drawer-mode-normal-sub" class="hmp-sub">사계절 순환 생존</span>
+                    <button id="btn-drawer-mode-normal" class="home-mode-pick-btn mode-normal" data-pick-mode="normal" type="button" role="menuitem">
+                      <span class="hmp-left">
+                        <span class="hmp-dot" aria-hidden="true"></span>
+                        <span class="hmp-copy">
+                          <strong class="hmp-title">일반 모드</strong>
+                          <span id="drawer-mode-normal-sub" class="hmp-sub">사계절 순환 생존</span>
+                        </span>
+                      </span>
+                      <span id="drawer-mode-normal-badge" class="hmp-badge">기본</span>
+                    </button>
+                  </div>
+                </div>
+
+                <button id="btn-home-mode-select" class="bs-home-mode-btn mode-normal" type="button" aria-label="게임 모드 변경" aria-expanded="false" aria-controls="home-mode-drawer">
+                  <span class="bs-btn-inner bs-home-mode-inner">
+                    <span class="bs-home-mode-left">
+                      <span class="bs-home-mode-dot" aria-hidden="true"></span>
+                      <strong id="home-mode-btn-title" class="bs-home-mode-title">일반 모드</strong>
+                    </span>
+                    <span class="bs-home-mode-right">
+                      <span id="home-mode-btn-sub" class="bs-home-mode-sub">사계절</span>
+                      <svg class="bs-home-mode-chev" viewBox="0 0 14 14" width="11" height="11" aria-hidden="true"><path d="M3 8.8L7 4.8l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </span>
                   </span>
-                  <span id="drawer-mode-normal-badge" class="hmp-badge">기본</span>
                 </button>
               </div>
-
-              <button id="btn-home-mode-select" class="bs-home-mode-btn mode-normal" type="button" aria-label="게임 모드 변경" aria-expanded="false" aria-controls="home-mode-drawer">
-                <span class="bs-btn-inner bs-home-mode-inner">
-                  <span class="bs-home-mode-left">
-                    <span class="bs-home-mode-dot" aria-hidden="true"></span>
-                    <strong id="home-mode-btn-title" class="bs-home-mode-title">일반 모드</strong>
-                  </span>
-                  <span class="bs-home-mode-right">
-                    <span id="home-mode-btn-sub" class="bs-home-mode-sub">사계절</span>
-                    <svg class="bs-home-mode-chev" viewBox="0 0 14 14" width="11" height="11" aria-hidden="true"><path d="M3 8.8L7 4.8l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                  </span>
-                </span>
-              </button>
 
               <button id="btn-play-start" class="bs-play-btn" type="button">
                 <span class="bs-btn-inner bs-play-inner">
@@ -3067,15 +3071,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd254"></script>
-  <script src="js/game.js?v=20261121hd258"></script>
+  <script src="js/game.js?v=20261121hd261"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd260') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd260');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd261') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd261');
         } catch {}
         swReloading = true;
         location.reload();
