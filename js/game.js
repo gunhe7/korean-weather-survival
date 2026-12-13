@@ -1438,9 +1438,13 @@
     btnQuitHome: document.getElementById('btn-quit-home'),
 
     gameoverOverlay: document.getElementById('gameover-overlay'),
+    resTitle: document.getElementById('res-title'),
+    resModeChip: document.getElementById('res-mode-chip'),
     resBestScore: document.getElementById('res-best-score'),
     resNewBest: document.getElementById('res-new-best'),
     resScore: document.getElementById('res-score'),
+    resDistVal: document.getElementById('res-dist-val'),
+    resGoldVal: document.getElementById('res-gold-val'),
     btnResultHome: document.getElementById('btn-result-home'),
 
     chestOpenOverlay: document.getElementById('chest-open-overlay'),
@@ -15134,6 +15138,7 @@
     run.dying = false;
     run.dead = true;
     paused = false;
+    if (el.pauseOverlay) el.pauseOverlay.classList.add('hidden');
     releaseAllControlButtons();
     clearTutorialHighlights();
     if (dockAutoHideTimer) {
@@ -15143,6 +15148,7 @@
     el.mudOverlay.classList.add('hidden');
     hideWeatherCenterAlert();
     if (el.runWeatherBar) el.runWeatherBar.classList.add('hidden');
+    if (el.runWeatherLogo) el.runWeatherLogo.classList.add('hidden');
     if (el.ctrlCenterOrbs) el.ctrlCenterOrbs.classList.add('hidden');
     if (el.compRunHud) el.compRunHud.classList.add('hidden');
     el.runCanvasWrap.classList.remove('fever-active');
@@ -15167,8 +15173,11 @@
       span.textContent = '관전 종료 · 대기실';
       return;
     }
-    const isActiveComp = Boolean(run && run.gameMode === 'competitive' && run.compMatch && !run.compMatch.finished);
-    span.textContent = isActiveComp ? '나가기 (현재 점수 반영)' : '나가기';
+    if (run && run.isTutorial) {
+      span.textContent = '나가기';
+      return;
+    }
+    span.textContent = '나가기 (점수 반영)';
   }
 
   async function renderRankingTab() {
@@ -21772,9 +21781,11 @@
     }
   }
 
-  function finishRunGameOver() {
+  function finishRunGameOver(opts = {}) {
+    if (!run || run.dead) return;
+    const quitEarly = Boolean(opts && opts.quitEarly);
     // In 2v2 Competitive: if I die before the match ends while my teammate is STILL running, seamlessly enter Live Teammate Spectate Mode!
-    if (run && run.gameMode === 'competitive' && run.compMatch && run.compMatch.compMode === '2v2' && !run.spectatingAlly && !run.compMatch.finished) {
+    if (!quitEarly && run && run.gameMode === 'competitive' && run.compMatch && run.compMatch.compMode === '2v2' && !run.spectatingAlly && !run.compMatch.finished) {
       const cm = run.compMatch;
       const myTeam = Number(cm.myTeam) === 1 ? 1 : 0;
       const remSec = Math.max(0, (cm.duration || 60) - (run.elapsed || 0));
@@ -21789,11 +21800,14 @@
     run.dying = false;
     run.dead = true;
     run.spectatingAlly = false;
+    paused = false;
+    if (el.pauseOverlay) el.pauseOverlay.classList.add('hidden');
     cancelRunCountdown();
     releaseAllControlButtons();
     el.mudOverlay.classList.add('hidden');
     hideWeatherCenterAlert();
     if (el.runWeatherBar) el.runWeatherBar.classList.add('hidden');
+    if (el.runWeatherLogo) el.runWeatherLogo.classList.add('hidden');
     if (el.ctrlCenterOrbs) el.ctrlCenterOrbs.classList.add('hidden');
     if (el.compRunHud) el.compRunHud.classList.add('hidden');
     if (el.compSpectateHud) el.compSpectateHud.classList.add('hidden');
@@ -21877,11 +21891,26 @@
       syncMyWeeklyScore(runMeta);
     }
 
+    if (el.resTitle) {
+      el.resTitle.textContent = isTodayWeatherRun ? '오늘의 날씨 결과' : '경기 결과';
+    }
+    if (el.resModeChip) {
+      el.resModeChip.textContent = quitEarly
+        ? '중도 종료 · 점수 반영'
+        : (isTodayWeatherRun ? '오늘의 날씨' : '일반 모드');
+      el.resModeChip.classList.toggle('is-quit', quitEarly);
+    }
     if (el.resBestScore) {
       el.resBestScore.textContent = `${displayBest.toLocaleString('ko-KR')}점`;
     }
     if (el.resNewBest) {
       el.resNewBest.classList.toggle('hidden', !displayNewBest);
+    }
+    if (el.resDistVal) {
+      el.resDistVal.textContent = `${finalDist.toLocaleString('ko-KR')}m`;
+    }
+    if (el.resGoldVal) {
+      el.resGoldVal.textContent = `+${totalGoldEarned.toLocaleString('ko-KR')}G`;
     }
     el.resScore.textContent = `${finalScore.toLocaleString('ko-KR')}점`;
     el.gameoverOverlay.classList.remove('hidden');
@@ -21924,6 +21953,7 @@
     el.mudOverlay.classList.add('hidden');
     hideWeatherCenterAlert();
     if (el.runWeatherBar) el.runWeatherBar.classList.add('hidden');
+    if (el.runWeatherLogo) el.runWeatherLogo.classList.add('hidden');
     if (el.ctrlCenterOrbs) el.ctrlCenterOrbs.classList.add('hidden');
     if (el.compRunHud) el.compRunHud.classList.add('hidden');
     if (el.compSpectateHud) el.compSpectateHud.classList.add('hidden');
@@ -24034,6 +24064,9 @@
         finishCompAllySpectate(true);
       } else if (run && run.gameMode === 'competitive' && run.compMatch && !run.compMatch.finished) {
         leaveCompetitiveRunEarly();
+      } else if (run && !run.isTutorial && !run.dead && (run.active || run.dying)) {
+        SFX.click();
+        finishRunGameOver({ quitEarly: true });
       } else {
         exitRunToHome();
       }

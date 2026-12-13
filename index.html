@@ -24,7 +24,7 @@
   <link rel="preload" as="image" href="assets/nav/nav_ico_mission.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_char.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_rank.svg?v=20261121hd272" />
-  <link rel="stylesheet" href="style.css?v=20261121hd281" />
+  <link rel="stylesheet" href="style.css?v=20261121hd283" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -2115,26 +2115,46 @@
         </div>
       </div>
 
-      <!-- Clean Game Over Overlay (Best Score + Current Score + Home Button!) -->
-      <div id="gameover-overlay" class="modal-overlay gameover-clean-overlay hidden">
-        <div class="gameover-clean-stack">
-          <div class="res-best-banner" aria-label="최고 점수">
-            <img src="assets/ui/best_score_frame.png" alt="최고점수" class="res-best-bg" />
-            <span id="res-best-score" class="res-best-num">0점</span>
-            <span id="res-new-best" class="res-new-pill hidden">NEW!</span>
-          </div>
-
-          <div class="res-score-banner" aria-label="최종 점수">
-            <img src="assets/ui/result_score_bar.png" alt="점수판" class="res-score-bg" />
-            <span id="res-score" class="res-score-num">0점</span>
-          </div>
-
-          <button id="btn-result-home" class="res-home-img-btn" type="button" aria-label="홈으로 가기">
-            <span class="res-home-img-wrap">
-              <img src="assets/ui/btn_home_up.png" alt="홈으로 가기" class="res-home-img up" />
-              <img src="assets/ui/btn_home_down.png" alt="" class="res-home-img down" aria-hidden="true" />
+      <!-- Color Liquid Jelly Game Over Scoreboard Overlay -->
+      <div id="gameover-overlay" class="modal-overlay gameover-clean-overlay hidden" role="dialog" aria-modal="true" aria-label="게임 결과 점수판">
+        <div class="gameover-clean-stack res-cl-card">
+          <div class="res-cl-header">
+            <span class="res-cl-head-left">
+              <span class="res-cl-crown" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4L3 18z" fill="#ffe14a" stroke="#010e32" stroke-width="2" stroke-linejoin="round"/><rect x="3" y="18" width="18" height="3" rx="1.5" fill="#f5a200" stroke="#010e32" stroke-width="1.8"/></svg>
+              </span>
+              <span id="res-title" class="res-cl-title">최종 점수</span>
             </span>
-          </button>
+            <span id="res-mode-chip" class="res-cl-mode-chip">일반 모드</span>
+          </div>
+
+          <div class="res-cl-body">
+            <div class="res-score-banner res-cl-hero" aria-label="최종 점수">
+              <span class="res-cl-hero-kicker">SCORE</span>
+              <span id="res-score" class="res-score-num">0점</span>
+              <div class="res-cl-stats-row">
+                <span class="res-cl-stat-pill dist">
+                  <span class="res-cl-stat-lbl">거리</span>
+                  <strong id="res-dist-val">0m</strong>
+                </span>
+                <span class="res-cl-stat-pill gold">
+                  <img src="assets/design/item_coin.png?v=20261121hd41" alt="골드" class="coin-sprite sm" />
+                  <strong id="res-gold-val">+0G</strong>
+                </span>
+              </div>
+            </div>
+
+            <div class="res-best-banner res-cl-best" aria-label="최고 점수">
+              <span class="res-cl-best-tag">최고 기록</span>
+              <span id="res-best-score" class="res-best-num">0점</span>
+              <span id="res-new-best" class="res-new-pill hidden">NEW!</span>
+            </div>
+
+            <button id="btn-result-home" class="res-cl-home-btn" type="button" aria-label="홈으로 가기">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3.5 11.5L12 4.2l8.5 7.3v8.3a1.4 1.4 0 0 1-1.4 1.4H14.5v-5.4h-5v5.4H4.9a1.4 1.4 0 0 1-1.4-1.4v-8.3z" fill="#ffffff" stroke="#010e32" stroke-width="2.1" stroke-linejoin="round"/></svg>
+              <span>홈으로 가기</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -3069,15 +3089,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd282"></script>
-  <script src="js/game.js?v=20261121hd281"></script>
+  <script src="js/game.js?v=20261121hd283"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd282') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd282');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd283') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd283');
         } catch {}
         swReloading = true;
         location.reload();
