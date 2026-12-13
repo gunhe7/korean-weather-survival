@@ -48679,6 +48679,150 @@ button.hidden {
   }
 }
 
+/* =========================================================================
+   18. FRIENDS & WEATHER MODALS — CLEAN FLAT 2D SURFACES (BUTTONS STAY JELLY · hd278)
+   Removes heavy 3D bevels, bottom lips & glossy card sheen from all non-button
+   panels, cards, inputs & badges inside #friends-overlay and #weather-overlay
+   while preserving 100% of Color Liquid Jelly styling on every button!
+   ========================================================================= */
+#friends-overlay .cr-modal,
+#weather-overlay .cr-modal {
+  background: #142552 !important;
+  border: 2.5px solid #09132b !important;
+  box-shadow: 0 18px 40px rgba(2, 8, 24, 0.54) !important;
+}
+
+#friends-overlay .cr-modal-bar,
+#weather-overlay .cr-modal-bar {
+  background: #1a6de0 !important;
+  border-bottom: 2px solid #09132b !important;
+  box-shadow: none !important;
+}
+
+#friends-overlay .cr-modal-bar::before,
+#friends-overlay .cr-modal-bar::after,
+#weather-overlay .cr-modal-bar::before,
+#weather-overlay .cr-modal-bar::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Friends Modal — Flat 2D Cards, Tags, Input & Avatar Frames */
+#friends-overlay .bs-my-tag-card,
+#friends-overlay .bs-friend-row,
+#friends-overlay .bs-friend-invite-card,
+#friends-overlay .bs-friend-guest-banner,
+#friends-overlay .bs-friend-empty {
+  background: #10204a !important;
+  border: 1.5px solid rgba(132, 184, 255, 0.22) !important;
+  box-shadow: none !important;
+}
+
+#friends-overlay .bs-my-tag-card::before,
+#friends-overlay .bs-friend-row::before,
+#friends-overlay .bs-friend-invite-card::before,
+#friends-overlay .bs-friend-guest-banner::before {
+  content: none !important;
+  display: none !important;
+}
+
+#friends-overlay .bs-my-tag-key {
+  background: #f5b414 !important;
+  border: 1.5px solid #09132b !important;
+  box-shadow: none !important;
+  color: #241000 !important;
+}
+
+#friends-overlay .bs-friends-live-pill {
+  background: #1cb85c !important;
+  border: 1.5px solid #09132b !important;
+  box-shadow: none !important;
+}
+
+#friends-overlay .bs-friend-add-input {
+  background: #0b1738 !important;
+  border: 1.5px solid rgba(132, 184, 255, 0.26) !important;
+  box-shadow: none !important;
+}
+
+#friends-overlay .bs-fr-avatar-wrap {
+  background: #173068 !important;
+  border: 1.5px solid #09132b !important;
+  box-shadow: none !important;
+}
+
+#friends-overlay .bs-fr-tag-chip {
+  background: #0b183a !important;
+  border: 1px solid rgba(132, 184, 255, 0.22) !important;
+  box-shadow: none !important;
+}
+
+/* Weather Modal — Flat 2D Hero, Summary, Metric Tiles, Effects & Chips */
+#weather-overlay .weather-live-hero.aw-hero {
+  background: #174c9e !important;
+  border: 1.5px solid rgba(146, 206, 255, 0.28) !important;
+  box-shadow: none !important;
+}
+
+#weather-overlay .weather-live-hero.aw-hero::before,
+#weather-overlay .weather-live-hero.aw-hero::after {
+  content: none !important;
+  display: none !important;
+}
+
+#weather-overlay .wlh-season-pill,
+#weather-overlay .wlh-live-tag,
+#weather-overlay .aw-hero-ico,
+#weather-overlay .aw-submeta {
+  box-shadow: none !important;
+}
+
+#weather-overlay .aw-hero-ico {
+  background: rgba(9, 24, 60, 0.42) !important;
+  border: 1.5px solid rgba(160, 214, 255, 0.26) !important;
+}
+
+#weather-overlay .aw-submeta {
+  background: rgba(9, 24, 60, 0.46) !important;
+  border: 1px solid rgba(160, 214, 255, 0.22) !important;
+}
+
+#weather-overlay .aw-summary-card,
+#weather-overlay .aw-metric-tile,
+#weather-overlay .aw-effects-panel {
+  background: #10204a !important;
+  border: 1.5px solid rgba(132, 184, 255, 0.22) !important;
+  box-shadow: none !important;
+}
+
+#weather-overlay .aw-summary-card::before,
+#weather-overlay .aw-metric-tile::before,
+#weather-overlay .aw-effects-panel::before {
+  content: none !important;
+  display: none !important;
+}
+
+#weather-overlay .weather-factor-card {
+  background: #0b183a !important;
+  border: 1.5px solid rgba(132, 184, 255, 0.20) !important;
+  box-shadow: none !important;
+}
+
+#weather-overlay .weather-factor-card::before {
+  content: none !important;
+  display: none !important;
+}
+
+#weather-overlay .wmod-pill {
+  background: #0b183a !important;
+  border: 1.5px solid rgba(132, 184, 255, 0.24) !important;
+  box-shadow: none !important;
+}
+
+#weather-overlay .wfc-badge {
+  box-shadow: none !important;
+}
+
 
 
 
