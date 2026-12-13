@@ -2486,6 +2486,10 @@ window.RunRenderer = (function () {
     const targetH = oc.h;
     const targetS = oc.s;
     const lumMult = oc.lm || 1.0;
+    const hasSpike = oc.spikeH !== undefined;
+    const spikeH = oc.spikeH;
+    const spikeS = oc.spikeS !== undefined ? oc.spikeS : targetS;
+    const spikeLm = oc.spikeLm || 1.0;
 
     // For white-puffer padding skins, build exact per-row & per-column pale-peach face hull
     // so white eye sclera inside the face stay 100% pure white in every pose (run/jump/slide/die)!
@@ -2542,6 +2546,8 @@ window.RunRenderer = (function () {
         const hsl = rgbToHsl(pr, pg, pb);
         const hue = hsl[0], sat = hsl[1], lum = hsl[2];
         let blend = 0;
+        let useH = targetH;
+        let useS = targetS;
         let newL = lum;
 
         if (mode === 'yellow') {
@@ -2614,10 +2620,31 @@ window.RunRenderer = (function () {
             blend = Math.max(0, Math.min(bLum, bBr));
             newL = Math.max(0.16, Math.min(0.90, lum * lumMult));
           }
+        } else if (mode === 'gonnyong_dino') {
+          const gb = pg - pb;
+          const rb = pr - pb;
+          if (hue >= 58 && hue <= 138 && sat >= 0.20 && lum >= 0.12 && lum <= 0.94 && gb >= 14) {
+            const bHue = hue < 64 ? Math.min(1, (hue - 57) / 7) : 1;
+            const bGb = Math.min(1, (gb - 12) / 22);
+            const bSat = Math.min(1, (sat - 0.18) / 0.14);
+            const bLum = lum > 0.87 ? Math.max(0, (0.94 - lum) / 0.07) : 1;
+            blend = Math.max(0, Math.min(bHue, bGb, bSat, bLum));
+            useH = targetH;
+            useS = targetS;
+            newL = Math.max(0.14, Math.min(0.90, lum * lumMult));
+          } else if (hasSpike && hue >= 28 && hue < 60 && sat >= 0.46 && lum >= 0.22 && lum <= 0.88 && rb >= 72 && gb >= 48) {
+            const bRb = Math.min(1, (rb - 68) / 36);
+            const bLum = lum > 0.82 ? Math.max(0, (0.89 - lum) / 0.07) : 1;
+            const bHue = hue > 54 ? Math.max(0, (61 - hue) / 7) : 1;
+            blend = Math.max(0, Math.min(bRb, bLum, bHue));
+            useH = spikeH;
+            useS = spikeS;
+            newL = Math.max(0.18, Math.min(0.92, lum * spikeLm));
+          }
         }
 
         if (blend > 0) {
-          const rgb = hslToRgb(targetH, targetS, newL);
+          const rgb = hslToRgb(useH, useS, newL);
           d[i]     = Math.round(pr * (1 - blend) + rgb[0] * blend);
           d[i + 1] = Math.round(pg * (1 - blend) + rgb[1] * blend);
           d[i + 2] = Math.round(pb * (1 - blend) + rgb[2] * blend);

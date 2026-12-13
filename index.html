@@ -3061,14 +3061,14 @@
   <!-- Official Firebase Auth SDK (Google Real OAuth) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="js/data.js?v=20261121hd281"></script>
+  <script src="js/data.js?v=20261121hd282"></script>
   <script src="js/ui-icons.js?v=20261121hd222"></script>
   <script src="js/weather-live.js?v=20261121hd175"></script>
   <script src="js/audio.js?v=20261121hd186"></script>
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
-  <script src="js/renderer.js?v=20261121hd281"></script>
+  <script src="js/renderer.js?v=20261121hd282"></script>
   <script src="js/game.js?v=20261121hd281"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -3076,8 +3076,8 @@
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd281') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd281');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd282') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd282');
         } catch {}
         swReloading = true;
         location.reload();

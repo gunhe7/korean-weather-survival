@@ -375,9 +375,9 @@ window.RUN_DATA = (function () {
     runChestDropWeights: { wood: 56, silver: 27, gold: 13, diamond: 4 }
   };
 
-  // 35종 수집형 스킨 (희귀 29종 · 전설 3종: 썬더, 프로스트 레이서, 크리스탈 헌터 · 신화 3종: 화이트 냥이 후드, 명계의 군주 하데스, 얼음황제!)
+  // 38종 수집형 스킨 (희귀 32종 · 전설 3종: 썬더, 프로스트 레이서, 크리스탈 헌터 · 신화 3종: 화이트 냥이 후드, 명계의 군주 하데스, 얼음황제!)
   const SKINS = [
-    // 희귀 (29) — 의상 색상만 변경(피부·눈·머리색·털·깃털 원본 유지!)
+    // 희귀 (32) — 의상·비늘 색상만 변경(피부·배·눈·입·외곽선 원본 유지!)
     { id: 'mint_rain',        name: '민트 우비',       rarity: 'rare', charId: 'umbrella_master', filter: 'none', customAvatar: 'assets/chars/skin_port_mint_rain.png?v=20261121hd192',        outfitColor: { mode: 'yellow',  h: 158, s: 0.76, lm: 1.02 }, glow: '#5ef5c8', trail: ['#5ef5c8', '#ffffff'] },
     { id: 'coral_rain',       name: '코랄 우비',       rarity: 'rare', charId: 'umbrella_master', filter: 'none', customAvatar: 'assets/chars/skin_port_coral_rain.png?v=20261121hd192',       outfitColor: { mode: 'yellow',  h: 12,  s: 0.88, lm: 0.96 }, glow: '#ff8a6b', trail: ['#ff8a6b', '#ffe0b5'] },
     { id: 'teal_pad',         name: '청록 패딩',       rarity: 'rare', charId: 'long_padding',    filter: 'none', customAvatar: 'assets/chars/skin_port_teal_pad.png?v=20261121hd193',         outfitColor: { mode: 'yellow',  h: 174, s: 0.78, lm: 0.96 }, glow: '#4ce0d2', trail: ['#4ce0d2', '#c8fff9'] },
@@ -407,6 +407,9 @@ window.RUN_DATA = (function () {
     { id: 'berry_pengi',      name: '딸기 모자 펭이',  rarity: 'rare', charId: 'pengi', filter: 'none', customAvatar: 'assets/chars/skin_port_berry_pengi.png?v=20261121hd206', outfitColor: { mode: 'pengi_gear', h: 344, s: 0.86, lm: 0.96 }, glow: '#ff6e9c', trail: ['#ff6e9c', '#ffe3ec'] },
     { id: 'mint_pengi',       name: '민트 모자 펭이',  rarity: 'rare', charId: 'pengi', filter: 'none', customAvatar: 'assets/chars/skin_port_mint_pengi.png?v=20261121hd206',  outfitColor: { mode: 'pengi_gear', h: 158, s: 0.78, lm: 0.96 }, glow: '#52f0b8', trail: ['#52f0b8', '#e0fff4'] },
     { id: 'sunny_pengi',      name: '레몬 모자 펭이',  rarity: 'rare', charId: 'pengi', filter: 'none', customAvatar: 'assets/chars/skin_port_sunny_pengi.png?v=20261121hd206', outfitColor: { mode: 'pengi_gear', h: 44,  s: 0.94, lm: 0.98 }, glow: '#ffd84d', trail: ['#ffd84d', '#fff8d6'] },
+    { id: 'flame_gonnyong',   name: '파이어 곤뇽',     rarity: 'rare', charId: 'gonnyong', filter: 'none', customAvatar: 'assets/chars/skin_port_flame_gonnyong.png?v=20261121hd282', outfitColor: { mode: 'gonnyong_dino', h: 6,   s: 0.84, lm: 0.96, spikeH: 48,  spikeS: 0.98, spikeLm: 1.04 }, glow: '#ff5d47', trail: ['#ff5d47', '#ffe04d'] },
+    { id: 'aqua_gonnyong',    name: '아쿠아 곤뇽',     rarity: 'rare', charId: 'gonnyong', filter: 'none', customAvatar: 'assets/chars/skin_port_aqua_gonnyong.png?v=20261121hd282',  outfitColor: { mode: 'gonnyong_dino', h: 204, s: 0.84, lm: 1.00, spikeH: 172, spikeS: 0.90, spikeLm: 1.02 }, glow: '#4cd8ff', trail: ['#4cd8ff', '#a8fff0'] },
+    { id: 'berry_gonnyong',   name: '베리 곤뇽',       rarity: 'rare', charId: 'gonnyong', filter: 'none', customAvatar: 'assets/chars/skin_port_berry_gonnyong.png?v=20261121hd282', outfitColor: { mode: 'gonnyong_dino', h: 276, s: 0.74, lm: 1.02, spikeH: 334, spikeS: 0.88, spikeLm: 1.06 }, glow: '#c975ff', trail: ['#c975ff', '#ff9cd6'] },
     // 전설 스페셜 스킨 (스킨 뽑기 5% · 다이아 상자 5% · 마일리지 70 교환!)
     {
       id: 'thunder_legendary',
