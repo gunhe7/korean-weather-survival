@@ -1048,7 +1048,9 @@
     drawerModeCompBadge: document.getElementById('drawer-mode-comp-badge'),
     drawerModeTodayBadge: document.getElementById('drawer-mode-today-badge'),
     drawerModeNormalBadge: document.getElementById('drawer-mode-normal-badge'),
+    homePlayDock: document.getElementById('home-play-dock'),
     btnHomeModeSelect: document.getElementById('btn-home-mode-select'),
+    homeModeBtnIco: document.getElementById('home-mode-btn-ico'),
     homeModeBtnTitle: document.getElementById('home-mode-btn-title'),
     homeModeBtnSub: document.getElementById('home-mode-btn-sub'),
     homeCompPanel: document.getElementById('home-comp-panel'),
@@ -8353,11 +8355,26 @@
     const mods = getActiveLiveWeatherMods();
     const is2v2 = selectedCompMode === '2v2';
 
-    // 1. Mode Switcher Button Directly Above Play
+    // 1. Unified Dual-Deck Play Dock & Mode Switcher Bar
+    if (el.homePlayDock) {
+      el.homePlayDock.classList.toggle('mode-normal', mode === 'normal');
+      el.homePlayDock.classList.toggle('mode-today', mode === 'today_weather');
+      el.homePlayDock.classList.toggle('mode-comp', mode === 'competitive');
+    }
     if (el.btnHomeModeSelect) {
       el.btnHomeModeSelect.classList.toggle('mode-normal', mode === 'normal');
       el.btnHomeModeSelect.classList.toggle('mode-today', mode === 'today_weather');
       el.btnHomeModeSelect.classList.toggle('mode-comp', mode === 'competitive');
+    }
+    if (el.homeModeBtnIco) {
+      const icoSrc = mode === 'competitive'
+        ? 'assets/ui/mode_ico_comp.png?v=20261121hd295'
+        : (mode === 'today_weather'
+          ? 'assets/weather/w_partly.png?v=20261121hd290'
+          : 'assets/ui/mode_ico_normal.png?v=20261121hd295');
+      if (el.homeModeBtnIco.getAttribute('src') !== icoSrc) {
+        el.homeModeBtnIco.src = icoSrc;
+      }
     }
     if (el.homeModeBtnTitle && el.homeModeBtnSub) {
       if (mode === 'competitive') {
