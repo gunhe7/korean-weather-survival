@@ -802,6 +802,7 @@
   // ===================== APP UI STATE =====================
   let currentTab = 'home';
   let currentShopSubtab = 'gacha';
+  let currentGachaBannerIdx = 0;
   let currentQuestSubtab = 'daily';
   let previewCharIdx = Math.max(0, DATA.CHARACTERS.findIndex((c) => c.id === save.selectedChar));
   let detailCharIdx = null;
@@ -4615,7 +4616,7 @@
       return `<div class="sp-rw-box">${uiIcon('gem', 'xl', 'sp-rw-gem')}</div>`;
     }
     if (rw.kind === 'ticket') {
-      return `<div class="sp-rw-box"><img src="assets/ui/gacha_ticket.png?v=${ASSET_VER}" alt="뽑기권" class="sp-rw-art" /></div>`;
+      return `<div class="sp-rw-box"><img src="assets/ui/gacha_ticket.png?v=20261121hd300" alt="뽑기권" class="sp-rw-art ticket" /></div>`;
     }
     if (rw.kind === 'chest') {
       const ch = DATA.CHESTS[rw.chest] || DATA.CHESTS.wood;
@@ -17781,115 +17782,341 @@
     el.shopItemsList.innerHTML = '';
 
     if (currentShopSubtab === 'gacha') {
-      // BRAWL STARS STYLE FOUR-SEASONS SKIN GACHA SCREEN (1-PULL / 10-PULL + POPUP SKIN EXCHANGE!)
+      // BATTLE CATS (냥코대전쟁) STYLE SKIN GACHA STAGE (BANNER CAROUSEL + TICKET/GEM PULLS + STORAGE/EXCHANGE!)
       const cost1 = computeGachaCost(1);
       const cost10 = computeGachaCost(10);
-      const fmtCostHtml = (c) => {
+      const ticketImgSrc = 'assets/ui/gacha_ticket.png?v=20261121hd300';
+      const totalVaultChests = getTotalBagChests();
+      const rates = (DATA.SKIN_GACHA && DATA.SKIN_GACHA.rates) || { mythic: 0.3, legendary: 5, epic: 20, rare: 74.7 };
+      const starSvg = '<svg class="bc-cap-star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0.8L10 6L15.2 8L10 10L8 15.2L6 10L0.8 8L6 6Z" fill="currentColor"/></svg>';
+
+      const gachaBanners = [
+        {
+          id: 'all_seasons',
+          theme: 'festive',
+          pillThumb: `assets/chars/port_hades.png?v=${getCharSpriteVer('hades')}`,
+          pillLabel: '사계절 소환',
+          statusNote: '상시 소환 · 중복 +1M 적립',
+          sticker: '신규 곤뇽 추가!',
+          logoMain: '사계절 기상 소환',
+          logoSub: 'ALL SEASONS SKIN GACHA',
+          caption: `${starSvg}확률·상세 내용은 배너를 클릭!${starSvg} 신화 ${rates.mythic}% · 전설 ${rates.legendary}% · 영웅 ${rates.epic}% · 희귀 ${rates.rare}%`,
+          aura: `assets/chars/hades_aura_0.png?v=${ASSET_VER}`,
+          backCast: [
+            { src: `assets/chars/port_thunder.png?v=${ASSET_VER}`, slot: 'b-left' },
+            { src: `assets/chars/port_cyber_violet.png?v=${getCharSpriteVer('cyber_violet')}`, slot: 'b-right' }
+          ],
+          frontCast: [
+            { src: 'assets/chars/skin_port_aqua_gonnyong.png?v=20261121hd282', slot: 'f-far-left' },
+            { src: `assets/chars/port_catgirl.png?v=${getCharSpriteVer('catgirl')}`, slot: 'f-left' },
+            { src: `assets/chars/port_hades.png?v=${getCharSpriteVer('hades')}`, slot: 'f-center' },
+            { src: `assets/chars/port_cyber_cyan.png?v=${getCharSpriteVer('cyber_cyan')}`, slot: 'f-right' },
+            { src: 'assets/chars/skin_port_flame_gonnyong.png?v=20261121hd282', slot: 'f-far-right' }
+          ]
+        },
+        {
+          id: 'mythic_legend',
+          theme: 'cosmic',
+          pillThumb: `assets/chars/port_catgirl.png?v=${getCharSpriteVer('catgirl')}`,
+          pillLabel: '신화·전설 특보',
+          statusNote: `신화 ${rates.mythic}% · 전설 ${rates.legendary}% 출현`,
+          sticker: '전용 이펙트!',
+          logoMain: '신화 · 전설 강림',
+          logoSub: 'MYTHIC & LEGENDARY LINEUP',
+          caption: `${starSvg}확률·상세 내용은 배너를 클릭!${starSvg} 하데스·냥이 후드·썬더·프로스트 레이서·크리스탈 헌터 등장!`,
+          aura: `assets/chars/catgirl_aura_0.png?v=${ASSET_VER}`,
+          backCast: [
+            { src: `assets/chars/port_cyber_cyan.png?v=${getCharSpriteVer('cyber_cyan')}`, slot: 'b-left' },
+            { src: `assets/chars/port_cyber_violet.png?v=${getCharSpriteVer('cyber_violet')}`, slot: 'b-right' }
+          ],
+          frontCast: [
+            { src: `assets/chars/port_thunder.png?v=${ASSET_VER}`, slot: 'f-far-left' },
+            { src: `assets/chars/port_catgirl.png?v=${getCharSpriteVer('catgirl')}`, slot: 'f-left' },
+            { src: `assets/chars/port_hades.png?v=${getCharSpriteVer('hades')}`, slot: 'f-center' },
+            { src: `assets/chars/port_cyber_cyan.png?v=${getCharSpriteVer('cyber_cyan')}`, slot: 'f-right' },
+            { src: `assets/chars/port_cyber_violet.png?v=${getCharSpriteVer('cyber_violet')}`, slot: 'f-far-right' }
+          ]
+        },
+        {
+          id: 'gonnyong_rare',
+          theme: 'aqua',
+          pillThumb: 'assets/chars/skin_port_aqua_gonnyong.png?v=20261121hd282',
+          pillLabel: '곤뇽 & 사계절',
+          statusNote: '희귀 사계절 스킨 32종 출현',
+          sticker: '신캐 스킨 3종!',
+          logoMain: '곤뇽 & 사계절 스킨',
+          logoSub: 'SEASONAL COLLECTION',
+          caption: `${starSvg}확률·상세 내용은 배너를 클릭!${starSvg} 파이어·아쿠아·베리 곤뇽과 벚꽃 우비·어사 한복까지 총집합!`,
+          aura: `assets/chars/hades_aura_0.png?v=${ASSET_VER}`,
+          backCast: [
+            { src: 'assets/chars/skin_port_cherry_rain.png?v=20261121hd192', slot: 'b-left' },
+            { src: 'assets/chars/skin_port_aurora_skier.png?v=20261121hd193', slot: 'b-right' }
+          ],
+          frontCast: [
+            { src: 'assets/chars/skin_port_royal_hanbok.png?v=20261121hd192', slot: 'f-far-left' },
+            { src: 'assets/chars/skin_port_flame_gonnyong.png?v=20261121hd282', slot: 'f-left' },
+            { src: 'assets/chars/skin_port_aqua_gonnyong.png?v=20261121hd282', slot: 'f-center' },
+            { src: 'assets/chars/skin_port_berry_gonnyong.png?v=20261121hd282', slot: 'f-right' },
+            { src: 'assets/chars/skin_port_lavender_puppy.png?v=20261121hd206', slot: 'f-far-right' }
+          ]
+        }
+      ];
+
+      currentGachaBannerIdx = ((currentGachaBannerIdx % gachaBanners.length) + gachaBanners.length) % gachaBanners.length;
+      const activeBanner = gachaBanners[currentGachaBannerIdx];
+
+      const fmtPullCostHtml = (c) => {
         if (c.useTickets > 0 && c.needGems > 0) {
-          return `<span class="gc-cost-line">${ticketIconHtml('btn')} ${c.useTickets} + ${uiIcon('gem', 'btn')} ${c.needGems.toLocaleString('ko-KR')}</span>`;
+          return `
+            <span class="bc-pull-cost is-mixed">
+              <img src="${ticketImgSrc}" alt="뽑기권" class="bc-pull-ticket-ico sm" draggable="false" />
+              <strong class="bc-pull-val">${c.useTickets}</strong>
+              <span class="bc-pull-plus">+</span>
+              <img src="assets/icons/ico_gem.svg?v=20261121hd88" alt="보석" class="bc-pull-gem-ico sm" draggable="false" />
+              <strong class="bc-pull-val">${c.needGems.toLocaleString('ko-KR')}</strong>
+            </span>
+          `;
         }
         if (c.useTickets > 0) {
-          return `<span class="gc-cost-line">${ticketIconHtml('btn')} ${c.useTickets}</span>`;
+          return `
+            <span class="bc-pull-cost is-ticket">
+              <img src="${ticketImgSrc}" alt="뽑기권" class="bc-pull-ticket-ico" draggable="false" />
+              <strong class="bc-pull-val">${c.useTickets}</strong>
+            </span>
+          `;
         }
-        return `<span class="gc-cost-line">${uiIcon('gem', 'btn')} ${c.needGems.toLocaleString('ko-KR')}</span>`;
+        return `
+          <span class="bc-pull-cost is-gem">
+            <img src="assets/icons/ico_gem.svg?v=20261121hd88" alt="보석" class="bc-pull-gem-ico" draggable="false" />
+            <strong class="bc-pull-val">${c.needGems.toLocaleString('ko-KR')}</strong>
+          </span>
+        `;
       };
 
+      const renderBannerInnerHtml = (b) => `
+        <div class="bc-banner-art theme-${b.theme}">
+          <div class="bc-banner-rays" aria-hidden="true"></div>
+          <div class="bc-banner-sparkles" aria-hidden="true"></div>
+          <img src="${b.aura}" alt="" class="bc-art-aura" aria-hidden="true" draggable="false" />
+          <div class="bc-cast-back" aria-hidden="true">
+            ${b.backCast.map((c) => `<img src="${c.src}" alt="" class="bc-cast-img ${c.slot}" draggable="false" />`).join('')}
+          </div>
+          <div class="bc-cast-front" aria-hidden="true">
+            ${b.frontCast.map((c) => `<img src="${c.src}" alt="" class="bc-cast-img ${c.slot}" draggable="false" />`).join('')}
+          </div>
+          <div class="bc-burst-sticker"><span>${b.sticker}</span></div>
+          <div class="bc-banner-logo-wrap">
+            <span class="bc-banner-logo-sub">${b.logoSub}</span>
+            <strong class="bc-banner-logo-main">${b.logoMain}</strong>
+          </div>
+        </div>
+      `;
+
       const stage = document.createElement('div');
-      stage.className = 'gacha-screen weather-gacha bs-gacha-screen';
+      stage.className = 'gacha-screen weather-gacha bs-gacha-screen bc-gacha-screen';
       stage.innerHTML = `
-        <aside class="gacha-sidebar">
-          <div class="gacha-side-title">기상 소환</div>
-          <button type="button" class="gacha-banner-thumb active" data-gaction="stay">
-            <span class="gacha-pickup-tag">기상특보</span>
-            <img src="assets/chars/port_hades.png?v=${getCharSpriteVer('hades')}" alt="사계절 기상 소환" class="gacha-thumb-art" />
-            <div class="gacha-thumb-txt">
-              <strong>사계절 스킨 뽑기</strong>
-              <span>봄·여름·가을·겨울</span>
-            </div>
-          </button>
-          <button type="button" class="gacha-banner-thumb exchange" data-gaction="exchange">
-            <img src="assets/chars/port_catgirl.png?v=${getCharSpriteVer('catgirl')}" alt="마일리지 스킨 교환" class="gacha-thumb-art" />
-            <div class="gacha-thumb-txt">
-              <strong>스킨 교환소</strong>
-              <span>보유 ${(save.mileage || 0).toLocaleString('ko-KR')}M</span>
-            </div>
-          </button>
-          <button type="button" class="gacha-banner-thumb vault" data-gaction="vault">
-            <img src="assets/ui/gacha_ticket.png?v=${ASSET_VER}" alt="뽑기권 교환" class="gacha-thumb-art ticket-art" />
-            <div class="gacha-thumb-txt">
-              <strong>뽑기권 교환</strong>
-              <span>보관함 상자 사용</span>
-            </div>
-          </button>
-        </aside>
-
-        <div class="gacha-main-stage has-banner-art">
-          <img src="assets/gacha/gacha_banner_bg.jpg?v=20261121hd298" alt="" class="gacha-banner-bg-img" aria-hidden="true" />
-          <div class="gacha-top-row">
-            <button type="button" class="gacha-pill-btn" data-gaction="history">소환 내역</button>
-            <div class="gacha-cur-bar">
-              <button type="button" class="gacha-cur-chip mileage" data-gaction="exchange" title="스킨 교환소 열기">
-                <span class="gc-m-tag">M</span><strong>${(save.mileage || 0).toLocaleString('ko-KR')}</strong><em class="gc-plus">+</em>
-              </button>
-              <button type="button" class="gacha-cur-chip ticket" data-gaction="vault" title="상자 보관함에서 뽑기권 교환">
-                ${ticketIconHtml('lg')}<strong>${(save.gachaTickets || 0).toLocaleString('ko-KR')}</strong><em class="gc-plus">+</em>
-              </button>
-              <button type="button" class="gacha-cur-chip gem" data-gaction="gems" title="보석 상점">
-                ${uiIcon('gem', 'sm')}<strong>${(save.gems || 0).toLocaleString('ko-KR')}</strong><em class="gc-plus">+</em>
-              </button>
-            </div>
-          </div>
-
-          <div class="gacha-hero-zone">
-            <div class="gacha-title-col">
-              <div class="gacha-season-kicker">봄 · 여름 · 가을 · 겨울</div>
-              <div class="gacha-main-title">사계절 기상 스킨 소환</div>
-              <div class="gacha-sub-strip">
-                <span>중복 스킨 획득 시 <strong>+1M 적립</strong> · 전 등급 스킨 출현</span>
-              </div>
-              <div class="gacha-rate-chips">
-                <span class="gr-chip mythic">신화 ${(DATA.SKIN_GACHA && DATA.SKIN_GACHA.rates ? DATA.SKIN_GACHA.rates.mythic : 0.3)}%</span>
-                <span class="gr-chip leg">전설 ${(DATA.SKIN_GACHA && DATA.SKIN_GACHA.rates ? DATA.SKIN_GACHA.rates.legendary : 5)}%</span>
-                <span class="gr-chip epic">영웅 ${(DATA.SKIN_GACHA && DATA.SKIN_GACHA.rates ? DATA.SKIN_GACHA.rates.epic : 20)}%</span>
-                <span class="gr-chip rare">희귀 ${(DATA.SKIN_GACHA && DATA.SKIN_GACHA.rates ? DATA.SKIN_GACHA.rates.rare : 74.7)}%</span>
-              </div>
-            </div>
-
-            <div class="gacha-showcase-collage" aria-hidden="true">
-              <img src="assets/chars/hades_aura_0.png?v=${ASSET_VER}" alt="" class="gc-art-aura" />
-              <img src="assets/chars/port_thunder.png?v=${ASSET_VER}" alt="" class="gc-art-side left-far" />
-              <img src="assets/chars/port_catgirl.png?v=${getCharSpriteVer('catgirl')}" alt="" class="gc-art-side left" />
-              <img src="assets/chars/port_hades.png?v=${getCharSpriteVer('hades')}" alt="" class="gc-art-center" />
-              <img src="assets/chars/port_cyber_cyan.png?v=${getCharSpriteVer('cyber_cyan')}" alt="" class="gc-art-side right" />
-              <img src="assets/chars/port_cyber_violet.png?v=${getCharSpriteVer('cyber_violet')}" alt="" class="gc-art-side right-far" />
-            </div>
-          </div>
-
-          <div class="gacha-bottom-row">
-            <button type="button" class="gacha-pill-btn prob" data-gaction="prob">상세 확률</button>
-            <div class="gacha-pull-group">
-              <div class="gacha-pull-note">${ticketIconHtml('xs')} 뽑기권 우선 사용 · 부족 시 ${uiIcon('gem', 'xs')} 200 보석 / 1회</div>
-              <div class="gacha-pull-btns">
-                <button type="button" class="gacha-green-btn pull-1" data-gaction="pull1">
-                  ${fmtCostHtml(cost1)}
-                  <span class="gc-pull-lbl">1회 소환</span>
+        <div class="bc-stage-inner">
+          <!-- Top Banner Pill Selector Row + Green (i) Info Button -->
+          <div class="bc-top-bar">
+            <div class="bc-pill-strip" role="tablist" aria-label="스킨 뽑기 배너 목록">
+              ${gachaBanners.map((b, idx) => `
+                <button type="button" class="bc-banner-pill theme-${b.theme}${idx === currentGachaBannerIdx ? ' active' : ''}" data-bidx="${idx}" role="tab" aria-selected="${idx === currentGachaBannerIdx ? 'true' : 'false'}">
+                  <img src="${b.pillThumb}" alt="" class="bc-pill-thumb" draggable="false" />
+                  <span class="bc-pill-lbl">${b.pillLabel}</span>
                 </button>
-                <button type="button" class="gacha-green-btn pull-10" data-gaction="pull10">
-                  ${fmtCostHtml(cost10)}
-                  <span class="gc-pull-lbl">10회 연속 소환</span>
+              `).join('')}
+            </div>
+            <button type="button" class="bc-info-orb" data-gaction="prob" aria-label="상세 확률 안내" title="상세 확률 안내">
+              <span>i</span>
+            </button>
+          </div>
+
+          <!-- Central Battle Cats Wide Framed Banner + Left/Right Yellow Triangle Arrows -->
+          <div class="bc-carousel-wrap">
+            <div class="bc-status-row">
+              <span class="bc-status-txt" id="bc-banner-status">${activeBanner.statusNote}</span>
+            </div>
+            <div class="bc-carousel-row">
+              <button type="button" class="bc-arrow-btn prev" data-gaction="prevBanner" aria-label="이전 배너">
+                <svg viewBox="0 0 28 42" aria-hidden="true">
+                  <polygon points="24,3 4,21 24,39" fill="url(#bcArrGradL)" stroke="#090c1c" stroke-width="3.2" stroke-linejoin="round"/>
+                  <defs>
+                    <linearGradient id="bcArrGradL" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#fff066"/>
+                      <stop offset="55%" stop-color="#ffc414"/>
+                      <stop offset="100%" stop-color="#e88200"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </button>
+
+              <button type="button" class="bc-banner-frame" id="bc-banner-btn" data-gaction="prob" aria-label="상세 확률 및 스킨 정보 보기">
+                ${renderBannerInnerHtml(activeBanner)}
+              </button>
+
+              <button type="button" class="bc-arrow-btn next" data-gaction="nextBanner" aria-label="다음 배너">
+                <svg viewBox="0 0 28 42" aria-hidden="true">
+                  <polygon points="4,3 24,21 4,39" fill="url(#bcArrGradR)" stroke="#090c1c" stroke-width="3.2" stroke-linejoin="round"/>
+                  <defs>
+                    <linearGradient id="bcArrGradR" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#fff066"/>
+                      <stop offset="55%" stop-color="#ffc414"/>
+                      <stop offset="100%" stop-color="#e88200"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </button>
+            </div>
+            <div class="bc-banner-caption" id="bc-banner-caption">${activeBanner.caption}</div>
+          </div>
+
+          <!-- Bottom Action Dock: Left Utility Buttons (보관함·교환소·내역) + Right Battle Cats Pull Buttons -->
+          <div class="bc-action-row">
+            <div class="bc-util-group">
+              <button type="button" class="bc-util-btn vault" data-gaction="vault" title="상자 보관함에서 뽑기권 교환">
+                <span class="bc-util-ico-wrap">
+                  <img src="assets/icons/ico_chest.png?v=20261121hd156" alt="" class="bc-util-ico" draggable="false" />
+                  ${totalVaultChests > 0 ? `<em class="bc-util-badge">${totalVaultChests > 99 ? '99+' : totalVaultChests}</em>` : ''}
+                </span>
+                <span class="bc-util-lbl">보관함</span>
+              </button>
+              <button type="button" class="bc-util-btn exchange" data-gaction="exchange" title="마일리지 스킨 교환소">
+                <span class="bc-util-ico-wrap">
+                  <span class="bc-util-m-coin">M</span>
+                </span>
+                <span class="bc-util-lbl">교환소</span>
+              </button>
+              <button type="button" class="bc-util-btn history" data-gaction="history" title="최근 소환 내역">
+                <span class="bc-util-ico-wrap">
+                  <svg class="bc-util-hist-svg" viewBox="0 0 32 32" aria-hidden="true">
+                    <rect x="6" y="4" width="20" height="24" rx="4" fill="#eef6ff" stroke="#090c1c" stroke-width="2.6"/>
+                    <line x1="10.5" y1="11" x2="21.5" y2="11" stroke="#2a58c4" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="10.5" y1="16.5" x2="21.5" y2="16.5" stroke="#2a58c4" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="10.5" y1="22" x2="17.5" y2="22" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <span class="bc-util-lbl">내역</span>
+              </button>
+            </div>
+
+            <div class="bc-pull-cluster">
+              <div class="bc-pull-slot pull-1">
+                <button type="button" class="bc-pull-btn pull-1${cost1.canAfford ? '' : ' is-dim'}" data-gaction="pull1">
+                  <span class="bc-pull-head"><em class="bc-pull-num">1회</em> 뽑기!!</span>
+                  ${fmtPullCostHtml(cost1)}
+                </button>
+              </div>
+              <div class="bc-pull-slot pull-10">
+                <div class="bc-bonus-bubble" aria-hidden="true">
+                  <span>뽑기권 우선 · 중복 <strong>+1M</strong> 적립!</span>
+                </div>
+                <button type="button" class="bc-pull-btn pull-10${cost10.canAfford ? '' : ' is-dim'}" data-gaction="pull10">
+                  <span class="bc-pull-head"><em class="bc-pull-num">10회</em> 뽑기!!</span>
+                  ${fmtPullCostHtml(cost10)}
                 </button>
               </div>
             </div>
           </div>
         </div>
+
+        <!-- Bottom Battle Cats Currency Footer Strip (Tickets + Gems + Mileage) -->
+        <div class="bc-currency-bar">
+          <div class="bc-cur-left-hint">뽑기권 부족 시 보석 200개로 자동 소환</div>
+          <div class="bc-cur-pills">
+            <button type="button" class="bc-cur-pill ticket" data-gaction="vault" title="상자 보관함에서 뽑기권 교환">
+              <img src="${ticketImgSrc}" alt="뽑기권" class="bc-cur-ticket-ico" draggable="false" />
+              <strong class="bc-cur-val">${(save.gachaTickets || 0).toLocaleString('ko-KR')}</strong>
+              <em class="bc-cur-plus">+</em>
+            </button>
+            <button type="button" class="bc-cur-pill gem" data-gaction="gems" title="보석 상점">
+              <img src="assets/icons/ico_gem.svg?v=20261121hd88" alt="보석" class="bc-cur-gem-ico" draggable="false" />
+              <strong class="bc-cur-val">${(save.gems || 0).toLocaleString('ko-KR')}</strong>
+              <em class="bc-cur-plus">+</em>
+            </button>
+            <button type="button" class="bc-cur-pill mileage" data-gaction="exchange" title="스킨 교환소 열기">
+              <span class="bc-cur-m-coin">M</span>
+              <strong class="bc-cur-val">${(save.mileage || 0).toLocaleString('ko-KR')}</strong>
+              <em class="bc-cur-plus">+</em>
+            </button>
+          </div>
+        </div>
+        <div class="bc-tatami-trim" aria-hidden="true"></div>
       `;
+
+      const applyBannerSlide = (nextIdx, dir = 1) => {
+        const targetIdx = ((nextIdx % gachaBanners.length) + gachaBanners.length) % gachaBanners.length;
+        if (targetIdx === currentGachaBannerIdx) return;
+        currentGachaBannerIdx = targetIdx;
+        const b = gachaBanners[currentGachaBannerIdx];
+        const bannerBtn = stage.querySelector('#bc-banner-btn');
+        const statusEl = stage.querySelector('#bc-banner-status');
+        const captionEl = stage.querySelector('#bc-banner-caption');
+        if (bannerBtn) {
+          bannerBtn.innerHTML = renderBannerInnerHtml(b);
+          const artEl = bannerBtn.querySelector('.bc-banner-art');
+          if (artEl) {
+            artEl.classList.add(dir >= 0 ? 'slide-in-right' : 'slide-in-left');
+          }
+        }
+        if (statusEl) statusEl.textContent = b.statusNote;
+        if (captionEl) captionEl.innerHTML = b.caption;
+        stage.querySelectorAll('.bc-banner-pill').forEach((p) => {
+          const isAct = Number(p.dataset.bidx) === currentGachaBannerIdx;
+          p.classList.toggle('active', isAct);
+          p.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        });
+      };
+
+      // Top banner pill switches
+      stage.querySelectorAll('.bc-banner-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const idx = Number(pill.dataset.bidx);
+          if (!Number.isNaN(idx) && idx !== currentGachaBannerIdx) {
+            SFX.click();
+            applyBannerSlide(idx, idx > currentGachaBannerIdx ? 1 : -1);
+          }
+        });
+      });
+
+      // Touch horizontal swipe on central banner (tap without swipe opens probability details!)
+      const bannerFrameEl = stage.querySelector('#bc-banner-btn');
+      let bannerSwipeStartX = 0;
+      let bannerSwiped = false;
+      if (bannerFrameEl) {
+        bannerFrameEl.addEventListener('touchstart', (ev) => {
+          if (ev.touches && ev.touches.length === 1) {
+            bannerSwipeStartX = ev.touches[0].clientX;
+            bannerSwiped = false;
+          }
+        }, { passive: true });
+        bannerFrameEl.addEventListener('touchend', (ev) => {
+          if (ev.changedTouches && ev.changedTouches.length === 1) {
+            const dx = ev.changedTouches[0].clientX - bannerSwipeStartX;
+            if (Math.abs(dx) >= 42) {
+              bannerSwiped = true;
+              SFX.click();
+              applyBannerSlide(currentGachaBannerIdx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+            }
+          }
+        }, { passive: true });
+      }
 
       stage.querySelectorAll('[data-gaction]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const act = btn.dataset.gaction;
+          if (act === 'prob' && btn.id === 'bc-banner-btn' && bannerSwiped) {
+            bannerSwiped = false;
+            return;
+          }
           if (act === 'pull1') performSkinGacha(1);
           else if (act === 'pull10') performSkinGacha(10);
-          else if (act === 'history') openGachaHistoryModal();
+          else if (act === 'prevBanner') {
+            SFX.click();
+            applyBannerSlide(currentGachaBannerIdx - 1, -1);
+          } else if (act === 'nextBanner') {
+            SFX.click();
+            applyBannerSlide(currentGachaBannerIdx + 1, 1);
+          } else if (act === 'history') openGachaHistoryModal();
           else if (act === 'prob') openProbModal();
           else if (act === 'exchange') openSkinExchangeModal();
           else if (act === 'vault') openVaultModal();

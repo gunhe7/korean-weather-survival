@@ -53361,65 +53361,1363 @@ button.hidden {
 }
 
 /* =========================================================================
-   28. SKIN GACHA CUSTOM ILLUSTRATED BANNER ARTWORK (hd298)
-   Replaces procedural purple flame backdrop with uploaded cosmic cloud &
-   golden crown "사계절 기상 스킨 소환" banner while keeping controls clean!
+   28. BATTLE CATS (냥코대전쟁) STYLE SKIN GACHA STAGE + NEW TICKET ICON (hd300)
+   Replaces old static gacha banner with full-width royal-plum Battle Cats
+   carousel stage, glossy pill tabs, green (i) orb, clickable starburst poster,
+   chunky 1/10-pull gold buttons, bottom currency bar & wide 2:1 ticket icons!
    ========================================================================= */
-#view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art {
-  position: relative !important;
-  background: #23065c !important;
-  overflow: hidden !important;
+
+/* Wide 2:1 Aspect Ratio Support for New Golden Weather Gacha Ticket Everywhere */
+.ui-ico[data-ui-icon="ticket"],
+img.ticket-ico {
+  width: 28px !important;
+  height: 15px !important;
+  object-fit: contain !important;
+  vertical-align: -0.18em;
+  filter: drop-shadow(0 1.5px 2px rgba(4, 10, 30, 0.58));
 }
 
-#view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art .gacha-banner-bg-img {
-  position: absolute;
-  inset: 0;
+.ui-ico.ui-ico-xs[data-ui-icon="ticket"],
+img.ticket-ico.xs {
+  width: 24px !important;
+  height: 13px !important;
+}
+
+.ui-ico.ui-ico-sm[data-ui-icon="ticket"],
+img.ticket-ico.sm {
+  width: 28px !important;
+  height: 15px !important;
+}
+
+.ui-ico.ui-ico-btn[data-ui-icon="ticket"],
+img.ticket-ico.btn {
+  width: 33px !important;
+  height: 18px !important;
+}
+
+.ui-ico.ui-ico-md[data-ui-icon="ticket"] {
+  width: 35px !important;
+  height: 19px !important;
+}
+
+.ui-ico.ui-ico-lg[data-ui-icon="ticket"],
+img.ticket-ico.lg {
+  width: 42px !important;
+  height: 22px !important;
+}
+
+.ui-ico.ui-ico-xl[data-ui-icon="ticket"] {
+  width: 58px !important;
+  height: 30px !important;
+}
+
+#app-header .bs-shop-tab.gacha-tab .ui-ico {
+  width: 27px !important;
+  height: 14.5px !important;
+  object-fit: contain !important;
+}
+
+.sp-rw-art.ticket {
+  width: 92% !important;
+  height: auto !important;
+  max-height: 82% !important;
+  object-fit: contain !important;
+}
+
+/* ---------- 28-1. Outer Battle Cats Stage Shell ---------- */
+#view-shop .bs-gacha-screen.bc-gacha-screen.gacha-screen {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: none !important;
+  min-height: 0 !important;
+  width: 100%;
+  border-radius: 16px !important;
+  border: 3px solid #090c1c !important;
+  background: linear-gradient(180deg, #230c3f 0%, #37185e 38%, #633391 74%, #9e62cd 95%, #b176df 100%) !important;
+  box-shadow:
+    0 6px 0 #090c1c,
+    0 12px 28px rgba(6, 4, 24, 0.56),
+    inset 0 2px 0 rgba(255, 226, 152, 0.32) !important;
+  overflow: hidden !important;
+  position: relative;
+}
+
+#view-shop .bc-gacha-screen .bc-stage-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px 10px;
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- 28-2. Top Banner Pill Selector Row + Green (i) Info Orb ---------- */
+#view-shop .bc-gacha-screen .bc-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#view-shop .bc-gacha-screen .bc-pill-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 2px 4px;
+}
+
+#view-shop .bc-gacha-screen .bc-pill-strip::-webkit-scrollbar {
+  display: none;
+}
+
+#view-shop .bc-gacha-screen .bc-banner-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 2px 12px 2px 4px;
+  border-radius: 999px;
+  border: 2.4px solid #090c1c;
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  opacity: 0.86;
+  box-shadow: 0 3px 0 #090c1c, inset 0 2px 0 rgba(255, 255, 255, 0.42);
+  transition: transform 0.2s var(--apple-spring), opacity 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#view-shop .bc-gacha-screen .bc-banner-pill.theme-festive {
+  background: linear-gradient(135deg, #ff5474 0%, #ff932b 52%, #ffd43b 100%);
+}
+
+#view-shop .bc-gacha-screen .bc-banner-pill.theme-cosmic {
+  background: linear-gradient(135deg, #6222c4 0%, #a838eb 54%, #ff54b8 100%);
+}
+
+#view-shop .bc-gacha-screen .bc-banner-pill.theme-aqua {
+  background: linear-gradient(135deg, #0b7be0 0%, #1bc7e8 54%, #52f0c8 100%);
+}
+
+#view-shop .bc-gacha-screen .bc-banner-pill:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+#view-shop .bc-gacha-screen .bc-banner-pill.active {
+  opacity: 1;
+  border-color: #ffe838;
+  box-shadow:
+    0 0 0 2px #090c1c,
+    0 0 14px rgba(255, 232, 56, 0.72),
+    0 3px 0 #090c1c,
+    inset 0 2px 0 rgba(255, 255, 240, 0.65);
+  transform: translateY(-1px) scale(1.03);
+}
+
+#view-shop .bc-gacha-screen .bc-banner-pill:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+#view-shop .bc-gacha-screen .bc-pill-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.8px solid #090c1c;
+  flex-shrink: 0;
+}
+
+#view-shop .bc-gacha-screen .bc-pill-lbl {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px #090c1c;
+  -webkit-text-fill-color: #ffffff;
+  text-shadow: 0 1.5px 0 #090c1c;
+  letter-spacing: 0.1px;
+}
+
+/* Signature Battle Cats Green Circular (i) Info Button */
+#view-shop .bc-gacha-screen .bc-info-orb {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid #090c1c;
+  background: radial-gradient(circle at 34% 26%, #b2ff78 0%, #44da2a 48%, #158220 100%);
+  box-shadow:
+    0 3px 0 #090c1c,
+    0 0 10px rgba(82, 235, 62, 0.45),
+    inset 0 2px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -2.5px 0 rgba(10, 74, 16, 0.56);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.2s var(--apple-spring), filter 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#view-shop .bc-gacha-screen .bc-info-orb span {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 20px;
+  line-height: 1;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.6px #092c0c;
+  -webkit-text-fill-color: #ffffff;
+  text-shadow: 0 1.5px 0 #092c0c;
+  transform: translateX(-0.5px);
+}
+
+#view-shop .bc-gacha-screen .bc-info-orb:hover {
+  transform: scale(1.07);
+  filter: brightness(1.06);
+}
+
+#view-shop .bc-gacha-screen .bc-info-orb:active {
+  transform: translateY(1.5px) scale(0.95);
+}
+
+/* ---------- 28-3. Central Battle Cats Wide Framed Banner Carousel ---------- */
+#view-shop .bc-gacha-screen .bc-carousel-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+#view-shop .bc-gacha-screen .bc-status-row {
+  width: 100%;
+  max-width: 796px;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 42px;
+  box-sizing: border-box;
+}
+
+#view-shop .bc-gacha-screen .bc-status-txt {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 900;
+  color: #fff6d6;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.6px #090c1c;
+  -webkit-text-fill-color: #fff6d6;
+  letter-spacing: 0.2px;
+}
+
+#view-shop .bc-gacha-screen .bc-carousel-row {
+  width: 100%;
+  max-width: 820px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+#view-shop .bc-gacha-screen .bc-arrow-btn {
+  width: 30px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 0 rgba(9, 12, 28, 0.72));
+  transition: transform 0.2s var(--apple-spring), filter 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#view-shop .bc-gacha-screen .bc-arrow-btn svg {
+  width: 24px;
+  height: 38px;
+  display: block;
+}
+
+#view-shop .bc-gacha-screen .bc-arrow-btn:hover {
+  transform: scale(1.12);
+  filter: brightness(1.08) drop-shadow(0 3px 6px rgba(255, 210, 48, 0.5));
+}
+
+#view-shop .bc-gacha-screen .bc-arrow-btn:active {
+  transform: scale(0.92);
+}
+
+/* Signature Triple-Line Black-White-Black Clickable Banner Poster Frame */
+#view-shop .bc-gacha-screen .bc-banner-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 720px;
+  height: clamp(148px, 24vh, 206px);
+  padding: 3.5px;
+  border-radius: 15px;
+  border: 3px solid #090c1c;
+  background: #ffffff;
+  box-shadow:
+    0 5px 0 #090c1c,
+    0 12px 24px rgba(8, 3, 22, 0.56);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.22s var(--apple-spring), filter 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#view-shop .bc-gacha-screen .bc-banner-frame:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+#view-shop .bc-gacha-screen .bc-banner-frame:active {
+  transform: translateY(1.5px) scale(0.99);
+}
+
+#view-shop .bc-gacha-screen .bc-banner-art {
+  position: relative;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: left center;
-  z-index: 0;
+  border-radius: 10px;
+  border: 2.2px solid #090c1c;
+  overflow: hidden;
+  box-sizing: border-box;
+  isolation: isolate;
+}
+
+#view-shop .bc-gacha-screen .bc-banner-art.theme-festive {
+  background: radial-gradient(ellipse 84% 88% at 50% 42%, #fff6cc 0%, #ffbe5c 38%, #ff4d79 76%, #b3124c 100%);
+}
+
+#view-shop .bc-gacha-screen .bc-banner-art.theme-cosmic {
+  background: radial-gradient(ellipse 84% 88% at 50% 42%, #ffe996 0%, #c85aff 38%, #5b1cb5 76%, #1f064f 100%);
+}
+
+#view-shop .bc-gacha-screen .bc-banner-art.theme-aqua {
+  background: radial-gradient(ellipse 84% 88% at 50% 42%, #ebfffb 0%, #6ef0e0 38%, #18a0f0 76%, #0b4ab3 100%);
+}
+
+@keyframes bcBannerSlideRight {
+  0%   { opacity: 0.35; transform: translate3d(28px, 0, 0) scale(0.985); }
+  100% { opacity: 1;    transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes bcBannerSlideLeft {
+  0%   { opacity: 0.35; transform: translate3d(-28px, 0, 0) scale(0.985); }
+  100% { opacity: 1;    transform: translate3d(0, 0, 0) scale(1); }
+}
+
+#view-shop .bc-gacha-screen .bc-banner-art.slide-in-right {
+  animation: bcBannerSlideRight 0.28s var(--apple-fluid) both;
+}
+
+#view-shop .bc-gacha-screen .bc-banner-art.slide-in-left {
+  animation: bcBannerSlideLeft 0.28s var(--apple-fluid) both;
+}
+
+/* Anime Comic Sunburst Rays */
+#view-shop .bc-gacha-screen .bc-banner-rays {
+  position: absolute;
+  inset: -70%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.26) 0deg 9deg,
+    rgba(255, 255, 255, 0) 9deg 18deg
+  );
+  animation: bcRaysSpin 34s linear infinite;
   pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes bcRaysSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+#view-shop .bc-gacha-screen .bc-banner-sparkles {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle 2.5px at 14% 22%, #ffffff 0%, transparent 100%),
+    radial-gradient(circle 3px at 31% 16%, #fff4a6 0%, transparent 100%),
+    radial-gradient(circle 2px at 46% 14%, #ffffff 0%, transparent 100%),
+    radial-gradient(circle 3.2px at 67% 18%, #fff4a6 0%, transparent 100%),
+    radial-gradient(circle 2.4px at 85% 24%, #ffffff 0%, transparent 100%),
+    radial-gradient(circle 2px at 91% 56%, #ffffff 0%, transparent 100%),
+    radial-gradient(circle 2px at 8% 58%, #ffffff 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+#view-shop .bc-gacha-screen .bc-art-aura {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: 155%;
+  width: auto;
+  opacity: 0.56;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Back-Row Dramatic Silhouette/Soft-Ink Cast (Battle Cats Poster Depth!) */
+#view-shop .bc-gacha-screen .bc-cast-back,
+#view-shop .bc-gacha-screen .bc-cast-front {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#view-shop .bc-gacha-screen .bc-cast-back {
+  z-index: 2;
+}
+
+#view-shop .bc-gacha-screen .bc-cast-front {
+  z-index: 3;
+}
+
+#view-shop .bc-gacha-screen .bc-cast-img {
+  position: absolute;
+  bottom: 0;
+  width: auto;
+  object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
 }
 
-/* Hide duplicate HTML text title since golden crown + "사계절 기상 스킨 소환" is baked into banner art */
-#view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art .gacha-season-kicker,
-#view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art .gacha-main-title {
-  display: none !important;
+#view-shop .bc-gacha-screen .bc-cast-img.b-left {
+  left: 25%;
+  bottom: 12%;
+  height: 98%;
+  opacity: 0.42;
+  filter: brightness(1.24) saturate(0.35) contrast(1.12) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+  transform: translateX(-50%) scaleX(-1);
 }
 
-#view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art .gacha-hero-zone {
-  align-items: flex-end !important;
-  padding-top: 64px !important;
-  padding-bottom: 4px !important;
+#view-shop .bc-gacha-screen .bc-cast-img.b-right {
+  right: 25%;
+  bottom: 12%;
+  height: 98%;
+  opacity: 0.42;
+  filter: brightness(1.24) saturate(0.35) contrast(1.12) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+  transform: translateX(50%);
 }
 
-#view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art .gacha-title-col {
+/* Front 5 Full-Color Cast Heroes */
+#view-shop .bc-gacha-screen .bc-cast-img.f-far-left {
+  left: 9%;
+  bottom: 3%;
+  height: 82%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 3px 0 rgba(9, 12, 28, 0.72)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.38));
+}
+
+#view-shop .bc-gacha-screen .bc-cast-img.f-left {
+  left: 28%;
+  bottom: 4%;
+  height: 90%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 3px 0 rgba(9, 12, 28, 0.74)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.42));
+}
+
+#view-shop .bc-gacha-screen .bc-cast-img.f-center {
+  left: 50%;
+  bottom: 8%;
+  height: 98%;
+  transform: translateX(-50%);
+  z-index: 4;
+  filter: drop-shadow(0 0 12px rgba(255, 240, 148, 0.75)) drop-shadow(0 3px 0 rgba(9, 12, 28, 0.8)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+}
+
+#view-shop .bc-gacha-screen .bc-cast-img.f-right {
+  right: 28%;
+  bottom: 4%;
+  height: 90%;
+  transform: translateX(50%);
+  filter: drop-shadow(0 3px 0 rgba(9, 12, 28, 0.74)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.42));
+}
+
+#view-shop .bc-gacha-screen .bc-cast-img.f-far-right {
+  right: 9%;
+  bottom: 3%;
+  height: 82%;
+  transform: translateX(50%);
+  filter: drop-shadow(0 3px 0 rgba(9, 12, 28, 0.72)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.38));
+}
+
+/* Comic Burst Sticker on Left (Inspired by Battle Cats "본능 추가!") */
+#view-shop .bc-gacha-screen .bc-burst-sticker {
+  position: absolute;
+  left: 16%;
+  top: 10%;
+  z-index: 5;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 2.2px solid #ffffff;
+  background: linear-gradient(180deg, #3fd4ff 0%, #0d7be8 100%);
+  box-shadow: 0 0 0 2px #090c1c, 0 4px 10px rgba(6, 12, 34, 0.5);
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+
+#view-shop .bc-gacha-screen .bc-burst-sticker span {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffffff;
+  white-space: nowrap;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.6px #07225e;
+  -webkit-text-fill-color: #ffffff;
+}
+
+/* Center-Bottom Flashy Arcade Poster Emblem Logo */
+#view-shop .bc-gacha-screen .bc-banner-logo-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 20px 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(16, 4, 34, 0) 0%, rgba(16, 4, 34, 0.72) 18%, rgba(16, 4, 34, 0.78) 82%, rgba(16, 4, 34, 0) 100%);
+  pointer-events: none;
+  max-width: 92%;
+}
+
+#view-shop .bc-gacha-screen .bc-banner-logo-sub {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  color: #fff2a6;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2px #090c1c;
+  -webkit-text-fill-color: #fff2a6;
+  white-space: nowrap;
+}
+
+#view-shop .bc-gacha-screen .bc-banner-logo-main {
+  font-family: var(--font-ui);
+  font-size: clamp(20px, 3vw, 29px);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  color: #ffe44d;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 6px #18052c;
+  -webkit-text-fill-color: #ffe44d;
+  text-shadow: 0 3.5px 0 #18052c, 0 0 14px rgba(255, 210, 56, 0.85);
+}
+
+#view-shop .bc-gacha-screen .bc-banner-art.theme-festive .bc-banner-logo-main {
+  -webkit-text-fill-color: #ffe752;
+}
+
+#view-shop .bc-gacha-screen .bc-banner-art.theme-cosmic .bc-banner-logo-main {
+  -webkit-text-fill-color: #ffd8ff;
+}
+
+#view-shop .bc-gacha-screen .bc-banner-art.theme-aqua .bc-banner-logo-main {
+  -webkit-text-fill-color: #d8ff78;
+}
+
+/* Vibrant Magenta-Pink Caption Ticker Below Banner */
+#view-shop .bc-gacha-screen .bc-banner-caption {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #ff6be4;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px #1b052c;
+  -webkit-text-fill-color: #ff7ae8;
+  text-shadow: 0 1.5px 0 #1b052c;
+  padding: 2px 8px 0;
+}
+
+#view-shop .bc-gacha-screen .bc-cap-star {
+  width: 11px;
+  height: 11px;
+  color: #ff5ce2;
+  filter: drop-shadow(0 1px 0 #1b052c);
+  flex-shrink: 0;
+}
+
+/* ---------- 28-4. Bottom Action Dock (Left Storage/Exchange/History + Right 1/10 Pulls) ---------- */
+#view-shop .bc-gacha-screen .bc-action-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 32px 8px 2px;
+}
+
+/* Left Battle Cats Utility Icon Buttons (보관함 · 교환소 · 내역) */
+#view-shop .bc-gacha-screen .bc-util-group {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+#view-shop .bc-gacha-screen .bc-util-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: flex-end;
+  gap: 3px;
+  padding: 4px 6px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.2s var(--apple-spring), filter 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#view-shop .bc-gacha-screen .bc-util-btn:hover {
+  transform: translateY(-2px) scale(1.06);
+  filter: brightness(1.08);
+}
+
+#view-shop .bc-gacha-screen .bc-util-btn:active {
+  transform: translateY(1px) scale(0.94);
+}
+
+#view-shop .bc-gacha-screen .bc-util-ico-wrap {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  border: 2.4px solid #090c1c;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(28, 12, 56, 0.56) 100%);
+  box-shadow: 0 3px 0 #090c1c, inset 0 1.5px 0 rgba(255, 255, 255, 0.42);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#view-shop .bc-gacha-screen .bc-util-btn.vault .bc-util-ico-wrap {
+  background: linear-gradient(180deg, #3ac7ff 0%, #155ed4 100%);
+}
+
+#view-shop .bc-gacha-screen .bc-util-btn.exchange .bc-util-ico-wrap {
+  background: linear-gradient(180deg, #d86aff 0%, #7d1fd4 100%);
+}
+
+#view-shop .bc-gacha-screen .bc-util-btn.history .bc-util-ico-wrap {
+  background: linear-gradient(180deg, #627ae0 0%, #2a3782 100%);
+}
+
+#view-shop .bc-gacha-screen .bc-util-ico {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(9, 12, 28, 0.55));
+}
+
+#view-shop .bc-gacha-screen .bc-util-m-coin {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.2px solid #090c1c;
+  background: linear-gradient(180deg, #ffe75c 0%, #f59e0b 100%);
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.4px #5e2200;
+  -webkit-text-fill-color: #ffffff;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.72);
+}
+
+#view-shop .bc-gacha-screen .bc-util-hist-svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+#view-shop .bc-gacha-screen .bc-util-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 2px solid #090c1c;
+  background: linear-gradient(180deg, #ff5470 0%, #cf0e30 100%);
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+#view-shop .bc-gacha-screen .bc-util-lbl {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px #090c1c;
+  -webkit-text-fill-color: #ffffff;
+  text-shadow: 0 1.5px 0 #090c1c;
+  white-space: nowrap;
+}
+
+/* Right Signature Battle Cats Dual Pull Buttons (1회 뽑기!! · 10회 뽑기!!) */
+#view-shop .bc-gacha-screen .bc-pull-cluster {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+#view-shop .bc-gacha-screen .bc-pull-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Floating Comic Bonus Speech Bubble Above 10-Pull Button */
+#view-shop .bc-gacha-screen .bc-bonus-bubble {
+  position: absolute;
+  bottom: calc(100% + 22px);
+  right: 0;
+  padding: 4px 11px;
+  border-radius: 10px;
+  border: 2.2px solid #090c1c;
+  background: linear-gradient(180deg, #fff5fa 0%, #ffd4eb 100%);
+  box-shadow: 0 3px 0 #090c1c;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 4;
+}
+
+#view-shop .bc-gacha-screen .bc-bonus-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  right: 28px;
+  width: 10px;
+  height: 10px;
+  background: #ffd4eb;
+  border-right: 2.2px solid #090c1c;
+  border-bottom: 2.2px solid #090c1c;
+  transform: rotate(45deg);
+}
+
+#view-shop .bc-gacha-screen .bc-bonus-bubble span {
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #2c0b42;
+}
+
+#view-shop .bc-gacha-screen .bc-bonus-bubble strong {
+  color: #d61458;
+}
+
+#view-shop .bc-gacha-screen .bc-pull-btn {
+  position: relative;
+  min-width: 162px;
+  height: 58px;
+  padding: 12px 14px 6px;
+  border-radius: 14px;
+  border: 3px solid #090c1c;
+  background: linear-gradient(180deg, #ffe548 0%, #f5b30c 54%, #d98200 100%);
+  box-shadow:
+    0 5px 0 #090c1c,
+    0 8px 18px rgba(8, 3, 22, 0.45),
+    inset 0 2.5px 0 rgba(255, 255, 224, 0.84),
+    inset 0 -3.5px 0 rgba(150, 68, 0, 0.52);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: visible;
+  transition: transform 0.2s var(--apple-spring), filter 0.16s ease, box-shadow 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#view-shop .bc-gacha-screen .bc-pull-btn.pull-10 {
+  min-width: 176px;
+  background: linear-gradient(180deg, #ffdf3d 0%, #ff9d14 54%, #de6200 100%);
+  box-shadow:
+    0 5px 0 #090c1c,
+    0 8px 18px rgba(8, 3, 22, 0.48),
+    inset 0 2.5px 0 rgba(255, 248, 206, 0.82),
+    inset 0 -3.5px 0 rgba(138, 42, 0, 0.56);
+}
+
+#view-shop .bc-gacha-screen .bc-pull-btn.is-dim {
+  background: linear-gradient(180deg, #b6942a 0%, #8b6c16 54%, #6a4f0c 100%);
+  box-shadow:
+    0 4px 0 #090c1c,
+    inset 0 2px 0 rgba(255, 236, 168, 0.42),
+    inset 0 -3px 0 rgba(56, 36, 4, 0.52);
+}
+
+#view-shop .bc-gacha-screen .bc-pull-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  filter: brightness(1.06);
+}
+
+#view-shop .bc-gacha-screen .bc-pull-btn:active {
+  transform: translateY(2px) scale(0.97);
+  box-shadow: 0 2px 0 #090c1c, inset 0 2px 0 rgba(255, 255, 220, 0.55);
+}
+
+/* Signature Battle Cats Overlapping Bold Top Title ("1회 뽑기!!" / "10회 뽑기!!") */
+#view-shop .bc-gacha-screen .bc-pull-head {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-ui);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 5px #090c1c;
+  -webkit-text-fill-color: #ffffff;
+  text-shadow: 0 2.5px 0 #090c1c;
+  pointer-events: none;
+}
+
+#view-shop .bc-gacha-screen .bc-pull-num {
+  font-style: normal;
+  color: #ff3b3b;
+  -webkit-text-fill-color: #ff4242;
+}
+
+#view-shop .bc-gacha-screen .bc-pull-btn.is-dim .bc-pull-head {
+  -webkit-text-fill-color: #e6ddc2;
+}
+
+#view-shop .bc-gacha-screen .bc-pull-btn.is-dim .bc-pull-num {
+  -webkit-text-fill-color: #e05a5a;
+}
+
+#view-shop .bc-gacha-screen .bc-pull-cost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+#view-shop .bc-gacha-screen .bc-pull-cost.is-mixed {
+  gap: 4px;
+}
+
+#view-shop .bc-gacha-screen .bc-pull-ticket-ico {
+  width: 52px;
+  height: 27px;
+  object-fit: contain;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 2px 3px rgba(9, 12, 28, 0.62));
+  flex-shrink: 0;
+}
+
+#view-shop .bc-gacha-screen .bc-pull-ticket-ico.sm {
+  width: 34px;
+  height: 18px;
+  transform: rotate(-5deg);
+}
+
+#view-shop .bc-gacha-screen .bc-pull-gem-ico {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(9, 12, 28, 0.58));
+  flex-shrink: 0;
+}
+
+#view-shop .bc-gacha-screen .bc-pull-gem-ico.sm {
+  width: 20px;
+  height: 20px;
+}
+
+#view-shop .bc-gacha-screen .bc-pull-val {
+  font-family: var(--font-ui);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1;
+  color: #fff9d2;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4.5px #090c1c;
+  -webkit-text-fill-color: #fff9d2;
+  text-shadow: 0 2px 0 #090c1c;
+  white-space: nowrap;
+}
+
+#view-shop .bc-gacha-screen .bc-pull-cost.is-mixed .bc-pull-val {
+  font-size: 16px;
+  -webkit-text-stroke: 3.4px #090c1c;
+}
+
+#view-shop .bc-gacha-screen .bc-pull-plus {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 900;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.8px #090c1c;
+  -webkit-text-fill-color: #ffffff;
+}
+
+/* ---------- 28-5. Bottom Battle Cats Dark Currency Footer + Ornate Trim ---------- */
+#view-shop .bc-gacha-screen .bc-currency-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 14px;
+  background: linear-gradient(180deg, rgba(16, 7, 32, 0.82) 0%, rgba(10, 4, 22, 0.94) 100%);
+  border-top: 2px solid rgba(255, 212, 112, 0.34);
+  position: relative;
+  z-index: 2;
+}
+
+#view-shop .bc-gacha-screen .bc-cur-left-hint {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 800;
+  color: rgba(235, 220, 255, 0.84);
+  white-space: nowrap;
+}
+
+#view-shop .bc-gacha-screen .bc-cur-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+#view-shop .bc-gacha-screen .bc-cur-pill {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
-  padding-bottom: 4px;
+  height: 30px;
+  padding: 2px 6px 2px 8px;
+  border-radius: 999px;
+  border: 2px solid #090c1c;
+  background: linear-gradient(180deg, #251346 0%, #120826 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.16), 0 2px 0 #090c1c;
+  cursor: pointer;
+  transition: transform 0.18s var(--apple-spring), filter 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-#view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art .gr-chip {
-  transform: none !important;
-  border-radius: 999px !important;
+#view-shop .bc-gacha-screen .bc-cur-pill:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.12);
 }
 
-@media (max-height: 500px) {
-  #view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art .gacha-hero-zone {
-    padding-top: 48px !important;
-    padding-bottom: 2px !important;
+#view-shop .bc-gacha-screen .bc-cur-pill:active {
+  transform: scale(0.96);
+}
+
+#view-shop .bc-gacha-screen .bc-cur-ticket-ico {
+  width: 36px;
+  height: 19px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
+}
+
+#view-shop .bc-gacha-screen .bc-cur-gem-ico {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+#view-shop .bc-gacha-screen .bc-cur-m-coin {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 1.8px solid #090c1c;
+  background: linear-gradient(180deg, #ffe24a 0%, #f59e0b 100%);
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2px #5e2200;
+  -webkit-text-fill-color: #ffffff;
+}
+
+#view-shop .bc-gacha-screen .bc-cur-val {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 900;
+  color: #ffe857;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.8px #090c1c;
+  -webkit-text-fill-color: #ffe857;
+  min-width: 20px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+#view-shop .bc-gacha-screen .bc-cur-plus {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.8px solid #090c1c;
+  background: linear-gradient(180deg, #5ef57e 0%, #1ea83e 100%);
+  color: #ffffff;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Warm Golden Geometric Bottom Trim Strip (Battle Cats Iconic Footer Accent) */
+#view-shop .bc-gacha-screen .bc-tatami-trim {
+  height: 9px;
+  width: 100%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #f2c56b 0px 8px,
+      #7c4a14 8px 11px,
+      #d69b3a 11px 19px,
+      #59320a 19px 22px
+    );
+  border-top: 2px solid #090c1c;
+  box-shadow: inset 0 1.5px 0 rgba(255, 246, 200, 0.55);
+}
+
+/* ---------- 28-6. Responsive Scaling: Compact Landscape Mobile ---------- */
+@media (max-height: 540px) {
+  #view-shop .bc-gacha-screen .bc-stage-inner {
+    gap: 4px;
+    padding: 6px 10px 6px;
+  }
+  #view-shop .bc-gacha-screen .bc-pill-strip {
+    gap: 5px;
+    padding: 1px 1px 2px;
+  }
+  #view-shop .bc-gacha-screen .bc-banner-pill {
+    height: 26px;
+    padding: 1.5px 9px 1.5px 3px;
+    font-size: 10.5px;
+    gap: 4px;
+    border-width: 2px;
+  }
+  #view-shop .bc-gacha-screen .bc-pill-thumb {
+    width: 20px;
+    height: 20px;
+    border-width: 1.5px;
+  }
+  #view-shop .bc-gacha-screen .bc-pill-lbl {
+    -webkit-text-stroke: 2.4px #090c1c;
+  }
+  #view-shop .bc-gacha-screen .bc-info-orb {
+    width: 26px;
+    height: 26px;
+    border-width: 2px;
+  }
+  #view-shop .bc-gacha-screen .bc-info-orb span {
+    font-size: 15px;
+    -webkit-text-stroke: 2px #092c0c;
+  }
+  #view-shop .bc-gacha-screen .bc-status-row {
+    padding: 0 30px;
+  }
+  #view-shop .bc-gacha-screen .bc-status-txt {
+    font-size: 9px;
+    -webkit-text-stroke: 2px #090c1c;
+  }
+  #view-shop .bc-gacha-screen .bc-carousel-row {
+    gap: 6px;
+  }
+  #view-shop .bc-gacha-screen .bc-arrow-btn {
+    width: 22px;
+    height: 36px;
+  }
+  #view-shop .bc-gacha-screen .bc-arrow-btn svg {
+    width: 18px;
+    height: 28px;
+  }
+  #view-shop .bc-gacha-screen .bc-banner-frame {
+    height: clamp(98px, 28vh, 132px);
+    padding: 2.5px;
+    border-radius: 11px;
+    border-width: 2.4px;
+  }
+  #view-shop .bc-gacha-screen .bc-banner-art {
+    border-radius: 7.5px;
+    border-width: 1.8px;
+  }
+  #view-shop .bc-gacha-screen .bc-burst-sticker {
+    padding: 2px 7px;
+    border-width: 1.6px;
+    left: 14%;
+    top: 8%;
+  }
+  #view-shop .bc-gacha-screen .bc-burst-sticker span {
+    font-size: 9px;
+    -webkit-text-stroke: 2px #07225e;
+  }
+  #view-shop .bc-gacha-screen .bc-banner-logo-wrap {
+    bottom: 3px;
+    padding: 2px 14px 3px;
+  }
+  #view-shop .bc-gacha-screen .bc-banner-logo-sub {
+    font-size: 7.5px;
+    letter-spacing: 1px;
+  }
+  #view-shop .bc-gacha-screen .bc-banner-logo-main {
+    font-size: clamp(16px, 2.8vw, 22px);
+    -webkit-text-stroke: 4.5px #18052c;
+  }
+  #view-shop .bc-gacha-screen .bc-banner-caption {
+    font-size: 9.8px;
+    -webkit-text-stroke: 2.2px #1b052c;
+    padding: 0 4px;
+  }
+  #view-shop .bc-gacha-screen .bc-cap-star {
+    width: 9px;
+    height: 9px;
+  }
+  #view-shop .bc-gacha-screen .bc-action-row {
+    padding: 24px 4px 1px;
+    gap: 8px;
+  }
+  #view-shop .bc-gacha-screen .bc-util-group {
+    gap: 6px;
+  }
+  #view-shop .bc-gacha-screen .bc-util-btn {
+    padding: 2px 3px;
+    gap: 2px;
+  }
+  #view-shop .bc-gacha-screen .bc-util-ico-wrap {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border-width: 2px;
+  }
+  #view-shop .bc-gacha-screen .bc-util-ico {
+    width: 24px;
+    height: 24px;
+  }
+  #view-shop .bc-gacha-screen .bc-util-m-coin {
+    width: 22px;
+    height: 22px;
+    font-size: 13px;
+  }
+  #view-shop .bc-gacha-screen .bc-util-hist-svg {
+    width: 22px;
+    height: 22px;
+  }
+  #view-shop .bc-gacha-screen .bc-util-badge {
+    top: -6px;
+    right: -6px;
+    min-width: 16px;
+    height: 16px;
+    font-size: 8.5px;
+  }
+  #view-shop .bc-gacha-screen .bc-util-lbl {
+    font-size: 9.8px;
+    -webkit-text-stroke: 2.4px #090c1c;
+  }
+  #view-shop .bc-gacha-screen .bc-pull-cluster {
+    gap: 8px;
+  }
+  #view-shop .bc-gacha-screen .bc-bonus-bubble {
+    bottom: calc(100% + 17px);
+    padding: 2.5px 8px;
+    border-radius: 8px;
+    border-width: 1.8px;
+  }
+  #view-shop .bc-gacha-screen .bc-bonus-bubble::after {
+    bottom: -5px;
+    right: 20px;
+    width: 7px;
+    height: 7px;
+    border-width: 1.8px;
+  }
+  #view-shop .bc-gacha-screen .bc-bonus-bubble span {
+    font-size: 8.8px;
+  }
+  #view-shop .bc-gacha-screen .bc-pull-btn {
+    min-width: 122px;
+    height: 44px;
+    padding: 9px 10px 4px;
+    border-radius: 11px;
+    border-width: 2.4px;
+  }
+  #view-shop .bc-gacha-screen .bc-pull-btn.pull-10 {
+    min-width: 136px;
+  }
+  #view-shop .bc-gacha-screen .bc-pull-head {
+    top: -11px;
+    font-size: 15px;
+    -webkit-text-stroke: 3.8px #090c1c;
+  }
+  #view-shop .bc-gacha-screen .bc-pull-ticket-ico {
+    width: 38px;
+    height: 20px;
+  }
+  #view-shop .bc-gacha-screen .bc-pull-ticket-ico.sm {
+    width: 26px;
+    height: 14px;
+  }
+  #view-shop .bc-gacha-screen .bc-pull-gem-ico {
+    width: 20px;
+    height: 20px;
+  }
+  #view-shop .bc-gacha-screen .bc-pull-gem-ico.sm {
+    width: 15px;
+    height: 15px;
+  }
+  #view-shop .bc-gacha-screen .bc-pull-val {
+    font-size: 18px;
+    -webkit-text-stroke: 3.5px #090c1c;
+  }
+  #view-shop .bc-gacha-screen .bc-pull-cost.is-mixed .bc-pull-val {
+    font-size: 12.5px;
+    -webkit-text-stroke: 2.8px #090c1c;
+  }
+  #view-shop .bc-gacha-screen .bc-currency-bar {
+    padding: 4px 10px;
+    gap: 6px;
+  }
+  #view-shop .bc-gacha-screen .bc-cur-left-hint {
+    font-size: 9px;
+  }
+  #view-shop .bc-gacha-screen .bc-cur-pills {
+    gap: 5px;
+  }
+  #view-shop .bc-gacha-screen .bc-cur-pill {
+    height: 24px;
+    padding: 1.5px 4px 1.5px 6px;
+    gap: 4px;
+  }
+  #view-shop .bc-gacha-screen .bc-cur-ticket-ico {
+    width: 28px;
+    height: 15px;
+  }
+  #view-shop .bc-gacha-screen .bc-cur-gem-ico {
+    width: 15px;
+    height: 15px;
+  }
+  #view-shop .bc-gacha-screen .bc-cur-m-coin {
+    width: 15px;
+    height: 15px;
+    font-size: 9px;
+  }
+  #view-shop .bc-gacha-screen .bc-cur-val {
+    font-size: 12px;
+    -webkit-text-stroke: 2.2px #090c1c;
+  }
+  #view-shop .bc-gacha-screen .bc-cur-plus {
+    width: 14px;
+    height: 14px;
+    font-size: 10px;
+  }
+  #view-shop .bc-gacha-screen .bc-tatami-trim {
+    height: 6px;
   }
 }
 
+@media (max-height: 410px) {
+  #view-shop .bc-gacha-screen .bc-banner-frame {
+    height: clamp(82px, 24vh, 100px);
+  }
+  #view-shop .bc-gacha-screen .bc-action-row {
+    padding-top: 22px;
+  }
+  #view-shop .bc-gacha-screen .bc-cur-left-hint {
+    display: none;
+  }
+  #view-shop .bc-gacha-screen .bc-currency-bar {
+    justify-content: flex-end;
+  }
+}
+
+/* ---------- 28-7. Portrait Mobile Layout ---------- */
 @media (orientation: portrait) and (max-width: 739px) {
-  #view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art .gacha-banner-bg-img {
-    object-position: 14% top;
+  #view-shop .bc-gacha-screen .bc-banner-frame {
+    height: 136px;
   }
-  #view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art .gacha-hero-zone {
-    padding-top: 76px !important;
+  #view-shop .bc-gacha-screen .bc-action-row {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 34px;
+  }
+  #view-shop .bc-gacha-screen .bc-pull-cluster {
+    width: 100%;
+    justify-content: center;
+  }
+  #view-shop .bc-gacha-screen .bc-pull-slot {
+    flex: 1;
+  }
+  #view-shop .bc-gacha-screen .bc-pull-btn,
+  #view-shop .bc-gacha-screen .bc-pull-btn.pull-10 {
+    width: 100%;
+    min-width: 0;
+  }
+  #view-shop .bc-gacha-screen .bc-util-group {
+    justify-content: center;
+  }
+  #view-shop .bc-gacha-screen .bc-currency-bar {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
   }
 }
 

@@ -24,7 +24,7 @@
   <link rel="preload" as="image" href="assets/nav/nav_ico_mission.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_char.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_rank.svg?v=20261121hd272" />
-  <link rel="stylesheet" href="style.css?v=20261121hd299" />
+  <link rel="stylesheet" href="style.css?v=20261121hd300" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -292,7 +292,7 @@
       <!-- Shop-Only Fixed Top Controls (Shown ONLY on Shop Tab alongside Currencies) -->
       <div class="bs-shop-topbar" aria-label="상점 카테고리 바">
         <div class="bs-shop-tabs" role="tablist" aria-label="상점 카테고리">
-          <button class="subtab-btn bs-shop-tab gacha-tab active" data-shoptab="gacha" type="button"><span class="bs-stab-in"><img src="assets/ui/gacha_ticket.png?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 뽑기</span></button>
+          <button class="subtab-btn bs-shop-tab gacha-tab active" data-shoptab="gacha" type="button"><span class="bs-stab-in"><img src="assets/ui/gacha_ticket.png?v=20261121hd300" alt="" class="ui-ico ui-ico-sm" /> 뽑기</span></button>
           <button class="subtab-btn bs-shop-tab chests-tab" data-shoptab="chests" type="button"><span class="bs-stab-in"><img src="assets/icons/ico_chest.png?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 상자</span></button>
           <button class="subtab-btn bs-shop-tab gold-tab" data-shoptab="gold" type="button"><span class="bs-stab-in"><img src="assets/design/item_coin.png?v=20261121hd41" alt="" class="ui-ico ui-ico-sm" /> 골드</span></button>
           <button class="subtab-btn bs-shop-tab gems-tab" data-shoptab="gems" type="button"><span class="bs-stab-in"><img src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 보석</span></button>
@@ -2663,7 +2663,7 @@
           <div class="score-road-title-wrap">
             <span class="settings-bar-title"><img src="assets/icons/ico_chest.png?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 상자 보관함</span>
             <span id="vault-total-pill" class="score-road-best-pill">보유 0개</span>
-            <span id="vault-ticket-pill" class="vault-ticket-pill"><img src="assets/ui/gacha_ticket.png?v=20261121hd56" alt="뽑기권" class="ticket-ico sm" /> 뽑기권 0장</span>
+            <span id="vault-ticket-pill" class="vault-ticket-pill"><img src="assets/ui/gacha_ticket.png?v=20261121hd300" alt="뽑기권" class="ticket-ico sm" /> 뽑기권 0장</span>
           </div>
           <div class="score-road-bar-actions">
             <button id="btn-vault-open-all" class="cr-blue-btn vault-open-all-btn hidden" type="button">전체 열기</button>
@@ -3300,22 +3300,22 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="js/data.js?v=20261121hd282"></script>
-  <script src="js/ui-icons.js?v=20261121hd222"></script>
+  <script src="js/ui-icons.js?v=20261121hd300"></script>
   <script src="js/weather-live.js?v=20261121hd290"></script>
   <script src="js/audio.js?v=20261121hd293"></script>
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd293"></script>
-  <script src="js/game.js?v=20261121hd298"></script>
+  <script src="js/game.js?v=20261121hd300"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd299') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd299');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd300') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd300');
         } catch {}
         swReloading = true;
         location.reload();
