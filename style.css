@@ -51617,6 +51617,485 @@ button.hidden {
   }
 }
 
+/* =========================================================================
+   25. 3-STAGE PODIUM SKIN SUMMON SHOWCASE HUD (hd293)
+   Unobstructed full-bleed stage framing with live running skin on podium,
+   1-by-1 Prev/Next stepping, 10-pull rarity progress dots & Color Liquid CTAs
+   ========================================================================= */
+#gacha-reveal-overlay.gacha-reveal-overlay:not(.hidden) {
+  display: block !important;
+  padding: 0 !important;
+  background: #060b1d !important;
+  overflow: hidden !important;
+  cursor: pointer;
+}
+
+/* Cinema letterbox only during Legendary / Mythic Charge — slides fully open on reveal! */
+#gacha-reveal-overlay .grv-letterbox.top {
+  transform: translateY(-100%) !important;
+  opacity: 0;
+}
+
+#gacha-reveal-overlay .grv-letterbox.bottom {
+  transform: translateY(100%) !important;
+  opacity: 0;
+}
+
+#gacha-reveal-overlay.rar-legendary.phase-charge .grv-letterbox.top,
+#gacha-reveal-overlay.rar-mythic.phase-charge .grv-letterbox.top,
+#gacha-reveal-overlay.rar-legendary.phase-charge .grv-letterbox.bottom,
+#gacha-reveal-overlay.rar-mythic.phase-charge .grv-letterbox.bottom {
+  transform: translateY(0) !important;
+  opacity: 1;
+}
+
+#gacha-reveal-overlay .grv-top-bar {
+  position: absolute;
+  top: calc(var(--safe-top, 0px) + 12px);
+  left: calc(var(--safe-left, 0px) + 14px);
+  right: calc(var(--safe-right, 0px) + 14px);
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+#gacha-reveal-overlay .grv-progress-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+  min-width: 0;
+}
+
+#gacha-reveal-overlay .grv-counter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 2.4px solid #040d28;
+  background: linear-gradient(180deg, rgba(24, 48, 108, 0.92) 0%, rgba(10, 22, 58, 0.94) 100%);
+  box-shadow:
+    0 3px 0 #040d28,
+    0 6px 14px rgba(0, 0, 0, 0.44),
+    inset 0 2px 0 rgba(142, 210, 255, 0.45);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: var(--bs-outline-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#gacha-reveal-overlay .grv-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 2px solid #040d28;
+  background: rgba(8, 18, 46, 0.78);
+  box-shadow: 0 3px 0 #040d28, inset 0 1.5px 0 rgba(140, 206, 255, 0.34);
+}
+
+#gacha-reveal-overlay .grv-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.8px solid #040d28;
+  background: rgba(168, 194, 240, 0.34);
+  cursor: default;
+  transition: transform 0.22s var(--apple-spring), background 0.22s ease, box-shadow 0.22s ease;
+}
+
+#gacha-reveal-overlay .grv-dot.seen {
+  cursor: pointer;
+}
+
+#gacha-reveal-overlay .grv-dot.seen.rar-rare {
+  background: linear-gradient(180deg, #86f2ff 0%, #1da6ff 100%);
+  box-shadow: 0 0 6px rgba(64, 214, 255, 0.75);
+}
+
+#gacha-reveal-overlay .grv-dot.seen.rar-epic {
+  background: linear-gradient(180deg, #f1b3ff 0%, #9b3bff 100%);
+  box-shadow: 0 0 7px rgba(212, 112, 255, 0.8);
+}
+
+#gacha-reveal-overlay .grv-dot.seen.rar-legendary {
+  background: linear-gradient(180deg, #fff599 0%, #ffa80a 100%);
+  box-shadow: 0 0 9px rgba(255, 206, 48, 0.92);
+}
+
+#gacha-reveal-overlay .grv-dot.seen.rar-mythic {
+  background: linear-gradient(180deg, #ff96b6 0%, #e8144a 100%);
+  box-shadow: 0 0 10px rgba(255, 42, 98, 0.96);
+}
+
+#gacha-reveal-overlay .grv-dot.current {
+  transform: scale(1.42);
+  border-color: #ffffff;
+}
+
+#gacha-reveal-overlay .grv-skip-btn {
+  pointer-events: auto;
+}
+
+/* Dramatic Charge-Phase Teaser Centered High Above Podium */
+#gacha-reveal-overlay .grv-teaser {
+  top: 22% !important;
+  bottom: auto !important;
+  font-size: clamp(16px, 2.8vw, 24px) !important;
+  letter-spacing: 0.04em;
+  text-shadow:
+    -2px -2px 0 #040a1e,
+     2px -2px 0 #040a1e,
+    -2px  2px 0 #040a1e,
+     2px  2px 0 #040a1e,
+     0    4px 18px var(--grv-glow, #ffd545) !important;
+}
+
+/* Bottom Docked Showcase Bar (Leaves Full Podium + Running Character + Lightning Unobstructed!) */
+#gacha-reveal-overlay .grv-podium-hud {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-bottom, 0px) + 28px);
+  transform: translate3d(-50%, 24px, 0) scale(0.95);
+  z-index: 8;
+  width: min(720px, calc(100vw - 24px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.38s cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+
+#gacha-reveal-overlay.phase-reveal .grv-podium-hud {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+  pointer-events: auto;
+}
+
+#gacha-reveal-overlay .grv-info-card {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px 18px 11px;
+  border-radius: 22px;
+  border: 2.8px solid #040d28;
+  background: linear-gradient(180deg, rgba(20, 42, 98, 0.90) 0%, rgba(9, 20, 54, 0.94) 100%);
+  box-shadow:
+    0 5px 0 #040d28,
+    0 12px 26px rgba(2, 8, 28, 0.64),
+    0 0 22px var(--grv-glow-soft, rgba(64, 206, 255, 0.36)),
+    inset 0 2.2px 0 rgba(152, 220, 255, 0.56),
+    inset 0 -2.6px 0 rgba(4, 12, 38, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+}
+
+#gacha-reveal-overlay.rar-epic .grv-info-card {
+  background: linear-gradient(180deg, rgba(66, 26, 118, 0.92) 0%, rgba(28, 10, 62, 0.95) 100%);
+  box-shadow:
+    0 5px 0 #09041c,
+    0 12px 26px rgba(10, 4, 30, 0.68),
+    0 0 24px rgba(202, 102, 255, 0.44),
+    inset 0 2.2px 0 rgba(232, 178, 255, 0.62),
+    inset 0 -2.6px 0 rgba(18, 5, 42, 0.78);
+}
+
+#gacha-reveal-overlay.rar-legendary .grv-info-card {
+  border-color: #2b1300;
+  background: linear-gradient(180deg, rgba(96, 52, 8, 0.92) 0%, rgba(44, 18, 4, 0.95) 100%);
+  box-shadow:
+    0 5px 0 #240e00,
+    0 14px 30px rgba(20, 8, 0, 0.72),
+    0 0 28px rgba(255, 204, 42, 0.55),
+    inset 0 2.4px 0 rgba(255, 240, 152, 0.78),
+    inset 0 -2.8px 0 rgba(36, 12, 0, 0.8);
+}
+
+#gacha-reveal-overlay.rar-mythic .grv-info-card {
+  border-color: #260310;
+  background: linear-gradient(180deg, rgba(104, 12, 42, 0.93) 0%, rgba(40, 4, 22, 0.96) 100%);
+  box-shadow:
+    0 5px 0 #1f020d,
+    0 14px 32px rgba(24, 2, 14, 0.76),
+    0 0 32px rgba(255, 36, 94, 0.62),
+    inset 0 2.4px 0 rgba(255, 198, 134, 0.80),
+    inset 0 -2.8px 0 rgba(32, 2, 14, 0.85);
+}
+
+#gacha-reveal-overlay .grv-ribbon-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+#gacha-reveal-overlay .grv-tier-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 2px solid #040d28;
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: var(--bs-outline-sm);
+  line-height: 1.1;
+}
+
+#gacha-reveal-overlay.rar-rare .grv-tier-ribbon {
+  background: linear-gradient(180deg, #56e2ff 0%, #1582f0 100%);
+}
+
+#gacha-reveal-overlay.rar-epic .grv-tier-ribbon {
+  background: linear-gradient(180deg, #e08aff 0%, #862ce8 100%);
+}
+
+#gacha-reveal-overlay.rar-legendary .grv-tier-ribbon {
+  background: linear-gradient(180deg, #fff070 0%, #f5940a 100%);
+  border-color: #361700;
+}
+
+#gacha-reveal-overlay.rar-mythic .grv-tier-ribbon {
+  background: linear-gradient(180deg, #ff6b98 0%, #dc0e46 58%, #9c052f 100%);
+  border-color: #2e0210;
+}
+
+#gacha-reveal-overlay .grv-status-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 2px solid #040d28;
+  background: linear-gradient(180deg, #74ff72 0%, #19c238 100%);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 900;
+  text-shadow: var(--bs-outline-sm);
+  line-height: 1.1;
+}
+
+#gacha-reveal-overlay .grv-status-pill.dup {
+  background: linear-gradient(180deg, #7590c8 0%, #3d5284 100%);
+}
+
+#gacha-reveal-overlay .grv-title-row {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#gacha-reveal-overlay .grv-skin-name {
+  margin: 0 !important;
+  opacity: 1 !important;
+  transform: none !important;
+  font-size: clamp(20px, 3vw, 28px) !important;
+  font-weight: 900;
+  line-height: 1.12;
+  color: #ffffff !important;
+  text-shadow:
+    -2px -2px 0 #040c24,
+     2px -2px 0 #040c24,
+    -2px  2px 0 #040c24,
+     2px  2px 0 #040c24,
+     0    3px 0 #040c24;
+}
+
+#gacha-reveal-overlay.rar-legendary .grv-skin-name {
+  color: #fff394 !important;
+}
+
+#gacha-reveal-overlay.rar-mythic .grv-skin-name {
+  color: #ffe4ef !important;
+  text-shadow:
+    -2px -2px 0 #2b0210,
+     2px -2px 0 #2b0210,
+    -2px  2px 0 #2b0210,
+     2px  2px 0 #2b0210,
+     0    3px 0 #2b0210,
+     0    0   16px rgba(255, 42, 98, 0.72);
+}
+
+#gacha-reveal-overlay .grv-owner-tag {
+  display: inline-block;
+  margin: 0 !important;
+  opacity: 1 !important;
+  transform: none !important;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  font-size: 11px;
+  font-weight: 900;
+  color: #e6f4ff;
+  text-shadow: 0 1.2px 0 #040c24;
+  white-space: nowrap;
+}
+
+#gacha-reveal-overlay .grv-quote-txt {
+  margin: 2px 0 0 !important;
+  font-size: 12px;
+  font-weight: 800;
+  color: rgba(255, 248, 224, 0.94);
+  text-shadow: 0 1.5px 0 #040c24;
+  line-height: 1.28;
+}
+
+/* Color Liquid Step-Through Prev / Next Navigation Buttons */
+#gacha-reveal-overlay .grv-nav-btn {
+  flex: 0 0 auto;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 999px !important;
+  border: 2.8px solid #040d28 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: var(--bs-outline-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#gacha-reveal-overlay .grv-nav-btn.prev {
+  background: linear-gradient(180deg, #52a4ff 0%, #1d64dc 54%, #103d9c 100%) !important;
+  box-shadow:
+    0 4px 0 #040d28,
+    0 8px 18px rgba(2, 8, 28, 0.52),
+    inset 0 2.4px 0 rgba(196, 232, 255, 0.78),
+    inset 0 -2.6px 0 #08205c !important;
+}
+
+#gacha-reveal-overlay .grv-nav-btn.next {
+  min-width: 96px;
+  background: linear-gradient(180deg, #ffe85c 0%, #ffad12 56%, #d96b00 100%) !important;
+  box-shadow:
+    0 4px 0 #040d28,
+    0 8px 20px rgba(2, 8, 28, 0.56),
+    0 0 14px rgba(255, 204, 42, 0.45),
+    inset 0 2.4px 0 rgba(255, 251, 214, 0.88),
+    inset 0 -2.6px 0 #8a3c00 !important;
+}
+
+#gacha-reveal-overlay .grv-tap-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-bottom, 0px) + 6px);
+  transform: translateX(-50%);
+  z-index: 8;
+  font-size: 11px;
+  font-weight: 800;
+  color: rgba(234, 244, 255, 0.84);
+  text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Compact Landscape Mobile Scaling */
+@media (max-height: 460px) {
+  #gacha-reveal-overlay .grv-top-bar {
+    top: calc(var(--safe-top, 0px) + 8px);
+  }
+  #gacha-reveal-overlay .grv-counter {
+    height: 25px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+  #gacha-reveal-overlay .grv-dots {
+    padding: 4px 8px;
+    gap: 4px;
+  }
+  #gacha-reveal-overlay .grv-dot {
+    width: 8px;
+    height: 8px;
+  }
+  #gacha-reveal-overlay .grv-podium-hud {
+    bottom: calc(var(--safe-bottom, 0px) + 18px);
+    width: min(600px, calc(100vw - 20px));
+    gap: 7px;
+  }
+  #gacha-reveal-overlay .grv-info-card {
+    padding: 6px 13px 7px;
+    border-radius: 17px;
+    gap: 1.5px;
+  }
+  #gacha-reveal-overlay .grv-tier-ribbon,
+  #gacha-reveal-overlay .grv-status-pill {
+    font-size: 9.5px;
+    padding: 2px 8px;
+  }
+  #gacha-reveal-overlay .grv-skin-name {
+    font-size: 17px !important;
+  }
+  #gacha-reveal-overlay .grv-owner-tag {
+    font-size: 9.5px;
+    padding: 1.5px 7px;
+  }
+  #gacha-reveal-overlay .grv-quote-txt {
+    font-size: 10px;
+  }
+  #gacha-reveal-overlay .grv-nav-btn {
+    height: 38px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+  #gacha-reveal-overlay .grv-nav-btn.next {
+    min-width: 78px;
+  }
+  #gacha-reveal-overlay .grv-tap-hint {
+    bottom: calc(var(--safe-bottom, 0px) + 3px);
+    font-size: 9.5px;
+  }
+}
+
+/* Portrait Mobile Scaling */
+@media (orientation: portrait) and (max-width: 739px) {
+  #gacha-reveal-overlay .grv-podium-hud {
+    flex-wrap: wrap;
+    bottom: calc(var(--safe-bottom, 0px) + 26px);
+    width: calc(100vw - 20px);
+    gap: 8px;
+  }
+  #gacha-reveal-overlay .grv-info-card {
+    order: 1;
+    flex: 1 0 100%;
+    padding: 10px 14px;
+  }
+  #gacha-reveal-overlay .grv-nav-btn.prev {
+    order: 2;
+    flex: 1;
+  }
+  #gacha-reveal-overlay .grv-nav-btn.next {
+    order: 3;
+    flex: 1.4;
+  }
+}
+
+#gacha-reveal-overlay.hidden,
+#gacha-reveal-overlay .hidden {
+  display: none !important;
+}
+
 
 
 

@@ -4425,6 +4425,28 @@ window.RunRenderer = (function () {
     drawParticles(ctx, pw, ph, seasonId, prevDt, t, 'clear');
   }
 
+  function drawGachaRunner(ctx, charDef, skinDef, x, y, scaleHeight, t, opts = {}) {
+    if (!ctx || !charDef) return;
+    preloadGhostChar(charDef, skinDef || null);
+    drawCharacter(ctx, charDef, x, y, {
+      sliding: false,
+      inAir: Boolean(opts.inAir),
+      gliding: false,
+      invulnTimer: 0,
+      shield: false,
+      feverTimer: Number(opts.feverTimer) || 0,
+      running: opts.running !== false,
+      dead: false,
+      speedBoostTimer: Number(opts.speedBoostTimer) || 0,
+      skinDef: skinDef || null,
+      scaleHeight: Math.max(44, Math.round(scaleHeight || 116)),
+      squashX: opts.squashX !== undefined ? opts.squashX : 1,
+      squashY: opts.squashY !== undefined ? opts.squashY : 1,
+      floorY: opts.floorY !== undefined ? opts.floorY : y,
+      ghostAlpha: opts.alpha !== undefined ? opts.alpha : 1
+    }, t);
+  }
+
   return {
     W,
     H,
@@ -4446,6 +4468,7 @@ window.RunRenderer = (function () {
     spawnLandDust,
     spawnPickupEffect,
     getRecoloredDataUrl,
+    drawGachaRunner,
     renderRunFrame,
     renderLobbyWorld,
     preloadLobbyBg,

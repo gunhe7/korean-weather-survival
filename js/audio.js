@@ -1202,69 +1202,146 @@ window.SFX = (function () {
       slideTone(420, 1680, 0.26, 'triangle', 0.085);
       [523, 659, 784, 1046, 1318, 1568, 2093].forEach((f, i) => tone(f, 0.16, 'triangle', 0.085, i * 0.055 + 0.1));
     },
-    skinRevealCharge(isMythic = false) {
-      // Cookie Run style mystic silhouette charge-up swell + ascending celestial chimes
+    gachaStagePop(rarity = 'rare') {
+      // Crisp celestial temple podium reveal chime for Rare / Epic skins
+      const isEpic = rarity === 'epic';
       playNoiseBurst({
         bufType: 'pink',
-        dur: 0.82,
+        dur: isEpic ? 0.28 : 0.20,
         filterType: 'bandpass',
-        startFreq: isMythic ? 320 : 420,
-        midFreq: isMythic ? 1450 : 1200,
-        endFreq: isMythic ? 3400 : 2500,
-        Q: 1.5,
-        gainVal: isMythic ? 0.16 : 0.13,
-        attack: 0.45
+        startFreq: isEpic ? 1200 : 900,
+        endFreq: isEpic ? 3400 : 2400,
+        Q: 1.4,
+        gainVal: isEpic ? 0.11 : 0.085,
+        attack: 0.015
       });
-      slideTone(isMythic ? 82 : 110, isMythic ? 246 : 220, 0.80, 'sine', 0.11, 0);
+      const notes = isEpic
+        ? [[523.25, 0.0, 0.22], [659.25, 0.05, 0.22], [783.99, 0.10, 0.26], [1046.5, 0.16, 0.34]]
+        : [[523.25, 0.0, 0.18], [659.25, 0.05, 0.20], [783.99, 0.11, 0.26]];
+      notes.forEach(([f, d, dur]) => {
+        tone(f, dur, 'triangle', isEpic ? 0.075 : 0.062, d);
+        tone(f * 2, dur * 0.7, 'sine', 0.025, d + 0.02);
+      });
+    },
+    gachaLightningCrack(isMythic = false) {
+      // High-voltage crisp electric arc snap + sub-bass discharge
+      playNoiseBurst({
+        bufType: 'white',
+        dur: isMythic ? 0.18 : 0.13,
+        filterType: 'bandpass',
+        startFreq: isMythic ? 4600 : 3800,
+        endFreq: 950,
+        Q: 1.4,
+        gainVal: isMythic ? 0.22 : 0.17,
+        attack: 0.004
+      });
+      slideTone(isMythic ? 2400 : 1900, isMythic ? 320 : 280, 0.11, 'sawtooth', isMythic ? 0.055 : 0.042, 0);
+      slideTone(isMythic ? 150 : 125, 38, 0.28, 'sine', isMythic ? 0.16 : 0.12, 0.01);
+    },
+    skinRevealCharge(isMythic = false) {
+      // High-end orbital laser lock-on hum + crackling pre-discharge electricity + ascending chimes
+      playNoiseBurst({
+        bufType: 'pink',
+        dur: isMythic ? 0.78 : 0.58,
+        filterType: 'bandpass',
+        startFreq: isMythic ? 280 : 380,
+        midFreq: isMythic ? 1680 : 1350,
+        endFreq: isMythic ? 3800 : 2800,
+        Q: 1.8,
+        gainVal: isMythic ? 0.17 : 0.13,
+        attack: 0.32
+      });
+      // Rising laser turbine harmonic
+      slideTone(isMythic ? 76 : 98, isMythic ? 420 : 320, isMythic ? 0.76 : 0.56, 'sawtooth', 0.045, 0);
+      slideTone(isMythic ? 152 : 196, isMythic ? 840 : 640, isMythic ? 0.76 : 0.56, 'sine', 0.085, 0);
+      // Pre-strike electric crackle ticks
+      const crackTimes = isMythic ? [0.16, 0.34, 0.52, 0.64] : [0.18, 0.38];
+      crackTimes.forEach((dt) => {
+        playNoiseBurst({
+          bufType: 'white',
+          dur: 0.055,
+          delay: dt,
+          filterType: 'highpass',
+          startFreq: 3200,
+          endFreq: 5200,
+          Q: 1.1,
+          gainVal: 0.085,
+          attack: 0.003
+        });
+      });
       const shimmer = isMythic
-        ? [392.0, 493.88, 587.33, 739.99, 880.0, 1174.66, 1479.98]
-        : [440.0, 554.37, 659.25, 880.0, 1108.73, 1318.51];
+        ? [392.0, 493.88, 587.33, 739.99, 880.0, 1174.66]
+        : [440.0, 554.37, 659.25, 880.0, 1108.73];
       shimmer.forEach((f, i) => {
-        tone(f, 0.24, 'sine', 0.048, 0.08 + i * 0.095);
-        tone(f * 2, 0.14, 'triangle', 0.022, 0.10 + i * 0.095);
+        tone(f, 0.22, 'sine', 0.042, 0.06 + i * 0.085);
       });
     },
     skinRevealDrop(isMythic = false) {
-      // Dramatic impact burst + triumphant royal fanfare (Gold for Legendary, Celestial Prism for Mythic)
-      slideTone(isMythic ? 175 : 155, 42, 0.42, 'sine', 0.20, 0);
+      // Colossal Orbital Laser + Multi-Bolt Lightning Thunderclap + Royal Fanfare
+      slideTone(isMythic ? 220 : 175, 36, 0.52, 'sine', 0.24, 0);
+      slideTone(isMythic ? 3100 : 2400, 160, 0.18, 'sawtooth', 0.068, 0);
+      // Sharp lightning bolt crack + rolling deep thunder
       playNoiseBurst({
         bufType: 'white',
-        dur: 0.34,
+        dur: 0.24,
+        filterType: 'bandpass',
+        startFreq: 4800,
+        endFreq: 920,
+        Q: 1.0,
+        gainVal: isMythic ? 0.26 : 0.20,
+        attack: 0.004
+      });
+      playNoiseBurst({
+        bufType: 'brown',
+        dur: isMythic ? 1.15 : 0.85,
+        delay: 0.04,
+        filterType: 'lowpass',
+        startFreq: 340,
+        endFreq: 64,
+        Q: 0.85,
+        gainVal: isMythic ? 0.28 : 0.22,
+        attack: 0.025
+      });
+      // Secondary restrike snap
+      playNoiseBurst({
+        bufType: 'white',
+        dur: 0.14,
+        delay: 0.14,
         filterType: 'highpass',
-        startFreq: 1800,
-        endFreq: 5400,
+        startFreq: 2600,
+        endFreq: 5600,
         Q: 0.9,
-        gainVal: isMythic ? 0.16 : 0.13,
-        attack: 0.008
+        gainVal: isMythic ? 0.18 : 0.13,
+        attack: 0.004
       });
       if (isMythic) {
         const mythicFanfare = [
-          [261.63, 0.00, 0.56, 'sawtooth', 0.042],
-          [392.00, 0.00, 0.56, 'triangle', 0.072],
-          [523.25, 0.02, 0.42, 'triangle', 0.092],
-          [659.25, 0.09, 0.38, 'triangle', 0.092],
-          [783.99, 0.16, 0.40, 'triangle', 0.095],
-          [987.77, 0.23, 0.42, 'triangle', 0.092],
-          [1046.5, 0.31, 0.68, 'triangle', 0.11],
-          [523.25, 0.31, 0.68, 'sine',     0.078],
-          [783.99, 0.31, 0.68, 'sine',     0.07],
-          [1318.5, 0.38, 0.55, 'sine',     0.072],
-          [1567.9, 0.46, 0.50, 'triangle', 0.064],
-          [2093.0, 0.54, 0.48, 'sine',     0.056]
+          [261.63, 0.02, 0.62, 'sawtooth', 0.044],
+          [392.00, 0.02, 0.62, 'triangle', 0.074],
+          [523.25, 0.04, 0.44, 'triangle', 0.092],
+          [659.25, 0.11, 0.40, 'triangle', 0.092],
+          [783.99, 0.18, 0.42, 'triangle', 0.096],
+          [987.77, 0.25, 0.44, 'triangle', 0.092],
+          [1046.5, 0.33, 0.72, 'triangle', 0.11],
+          [523.25, 0.33, 0.72, 'sine',     0.078],
+          [783.99, 0.33, 0.72, 'sine',     0.072],
+          [1318.5, 0.40, 0.56, 'sine',     0.072],
+          [1567.9, 0.48, 0.52, 'triangle', 0.064],
+          [2093.0, 0.56, 0.48, 'sine',     0.056]
         ];
         mythicFanfare.forEach(([f, d, dur, t, g]) => tone(f, dur, t, g, d));
       } else {
         const legFanfare = [
-          [293.66, 0.00, 0.48, 'sawtooth', 0.04],
-          [440.00, 0.00, 0.48, 'triangle', 0.072],
-          [587.33, 0.02, 0.32, 'triangle', 0.088],
-          [739.99, 0.10, 0.32, 'triangle', 0.09],
-          [880.00, 0.18, 0.36, 'triangle', 0.094],
-          [1174.66, 0.28, 0.58, 'triangle', 0.105],
-          [587.33, 0.28, 0.58, 'sine',     0.072],
-          [880.00, 0.28, 0.58, 'sine',     0.064],
-          [1479.98, 0.36, 0.44, 'sine',    0.062],
-          [1760.00, 0.44, 0.38, 'triangle', 0.05]
+          [293.66, 0.02, 0.52, 'sawtooth', 0.042],
+          [440.00, 0.02, 0.52, 'triangle', 0.074],
+          [587.33, 0.04, 0.34, 'triangle', 0.088],
+          [739.99, 0.12, 0.34, 'triangle', 0.09],
+          [880.00, 0.20, 0.38, 'triangle', 0.094],
+          [1174.66, 0.30, 0.60, 'triangle', 0.105],
+          [587.33, 0.30, 0.60, 'sine',     0.072],
+          [880.00, 0.30, 0.60, 'sine',     0.064],
+          [1479.98, 0.38, 0.46, 'sine',    0.062],
+          [1760.00, 0.46, 0.40, 'triangle', 0.05]
         ];
         legFanfare.forEach(([f, d, dur, t, g]) => tone(f, dur, t, g, d));
       }
