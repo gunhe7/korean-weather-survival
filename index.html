@@ -24,7 +24,7 @@
   <link rel="preload" as="image" href="assets/nav/nav_ico_mission.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_char.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_rank.svg?v=20261121hd272" />
-  <link rel="stylesheet" href="style.css?v=20261121hd295" />
+  <link rel="stylesheet" href="style.css?v=20261121hd296" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -2750,18 +2750,34 @@
       <div id="gacha-reveal-hint" class="grv-tap-hint hidden">화면을 터치해 다음 스킨 보기</div>
     </div>
 
-    <!-- ================= BRAWL STARS STYLE SKIN GACHA RESULT OVERLAY (ZERO-SCROLL 1-PULL / 10-PULL) ================= -->
-    <div id="gacha-result-overlay" class="modal-overlay gacha-result-overlay hidden" role="dialog" aria-modal="true" aria-label="스킨 뽑기 결과">
+    <!-- ================= FULL-STAGE SUMMON PODIUM SKIN GACHA RESULT SCREEN (NO POPUP BOX · hd296) ================= -->
+    <div id="gacha-result-overlay" class="modal-overlay gacha-result-overlay gacha-res-fullstage hidden" role="dialog" aria-modal="true" aria-label="스킨 뽑기 결과">
+      <img id="gacha-res-stage-bg" class="gacha-res-stage-bg" src="assets/gacha/stage_normal.jpg?v=20261121hd293" alt="" aria-hidden="true" />
+      <div class="gacha-res-stage-vignette" aria-hidden="true"></div>
+
       <div class="gacha-res-stage">
         <div class="gacha-res-head">
-          <span id="gacha-res-title" class="gacha-res-title">스킨 뽑기 결과</span>
-          <span id="gacha-res-mileage" class="gacha-res-mileage-pill">중복 시 +1 마일리지 적립</span>
+          <div class="gacha-res-head-spacer" aria-hidden="true"></div>
+          <div class="gacha-res-banner-wrap">
+            <img src="assets/gacha/res_title_banner.png?v=20261121hd296" alt="" class="gacha-res-banner-img" aria-hidden="true" />
+            <span id="gacha-res-title" class="gacha-res-title">스킨 10회 뽑기 결과</span>
+          </div>
+          <div class="gacha-res-mileage-slot">
+            <span id="gacha-res-mileage" class="gacha-res-mileage-pill">
+              <span class="gacha-m-coin lg" aria-hidden="true">M</span>
+              <span id="gacha-res-mileage-txt">중복 시 +1 마일리지</span>
+            </span>
+          </div>
         </div>
-        <div id="gacha-res-grid" class="gacha-res-grid"></div>
+
+        <div class="gacha-res-grid-wrap">
+          <div id="gacha-res-grid" class="gacha-res-grid"></div>
+        </div>
+
         <div class="gacha-res-footer">
           <div id="gacha-res-summary" class="gacha-res-summary"></div>
           <div class="gacha-res-actions">
-            <button id="btn-gacha-res-equip" class="cr-blue-btn hidden" type="button">바로 장착</button>
+            <button id="btn-gacha-res-equip" class="cr-blue-btn gacha-res-equip-btn hidden" type="button">바로 장착</button>
             <button id="btn-gacha-res-again" class="gacha-green-btn" type="button">다시 뽑기</button>
             <button id="btn-gacha-res-close" class="cr-gold-btn" type="button">확인</button>
           </div>
@@ -3291,15 +3307,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd293"></script>
-  <script src="js/game.js?v=20261121hd295"></script>
+  <script src="js/game.js?v=20261121hd296"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd295') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd295');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd296') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd296');
         } catch {}
         swReloading = true;
         location.reload();

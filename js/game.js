@@ -1608,8 +1608,10 @@
     gachaRevealHint: document.getElementById('gacha-reveal-hint'),
 
     gachaResultOverlay: document.getElementById('gacha-result-overlay'),
+    gachaResStageBg: document.getElementById('gacha-res-stage-bg'),
     gachaResTitle: document.getElementById('gacha-res-title'),
     gachaResMileage: document.getElementById('gacha-res-mileage'),
+    gachaResMileageTxt: document.getElementById('gacha-res-mileage-txt'),
     gachaResGrid: document.getElementById('gacha-res-grid'),
     gachaResSummary: document.getElementById('gacha-res-summary'),
     btnGachaResEquip: document.getElementById('btn-gacha-res-equip'),
@@ -3258,6 +3260,13 @@
     playGachaWishAnimation(results, cost.count);
   }
 
+  const GACHA_RES_CARD_FRAMES = {
+    rare:      'assets/gacha/res_card_rare.png?v=20261121hd296',
+    epic:      'assets/gacha/res_card_epic.png?v=20261121hd296',
+    legendary: 'assets/gacha/res_card_legendary.png?v=20261121hd296',
+    mythic:    'assets/gacha/res_card_mythic.png?v=20261121hd296'
+  };
+
   function showGachaResultModal(results, count) {
     if (!el.gachaResultOverlay || !el.gachaResGrid) return;
     const baseMileage = results.reduce((s, x) => s + (typeof x.milGain === 'number' ? x.milGain : 0), 0);
@@ -3267,13 +3276,30 @@
     const rarRank = { mythic: 4, legendary: 3, epic: 2, rare: 1 };
     const bestNew = newSkins.slice().sort((a, b) => (rarRank[b.rarity] || 0) - (rarRank[a.rarity] || 0))[0] || null;
 
+    // Match full-screen summon temple podium background to the highest pulled rarity!
+    let bestRarity = 'rare';
+    results.forEach((x) => {
+      const r = (x && (x.rarity || (x.skin && x.skin.rarity))) || 'rare';
+      if ((rarRank[r] || 1) > (rarRank[bestRarity] || 1)) bestRarity = r;
+    });
+    if (el.gachaResStageBg) {
+      const bgKey = bestRarity === 'mythic' ? 'mythic' : (bestRarity === 'legendary' ? 'legendary' : 'standard');
+      const bgSpec = GACHA_STAGE_SPECS[bgKey] || GACHA_STAGE_SPECS.standard;
+      if (el.gachaResStageBg.getAttribute('src') !== bgSpec.src) {
+        el.gachaResStageBg.src = bgSpec.src;
+      }
+    }
+
     if (el.gachaResTitle) {
       el.gachaResTitle.textContent = count > 1 ? `스킨 ${count}회 뽑기 결과` : '스킨 1회 뽑기 결과';
     }
-    if (el.gachaResMileage) {
-      el.gachaResMileage.textContent = totalMileage > 0
-        ? `+${totalMileage} 마일리지 (보유 ${(save.mileage || 0).toLocaleString('ko-KR')})`
-        : `중복 시 +1 마일리지 (보유 ${(save.mileage || 0).toLocaleString('ko-KR')})`;
+    const mileageStr = totalMileage > 0
+      ? `+${totalMileage} 마일리지 (보유 ${(save.mileage || 0).toLocaleString('ko-KR')})`
+      : `중복 시 +1 마일리지 (보유 ${(save.mileage || 0).toLocaleString('ko-KR')})`;
+    if (el.gachaResMileageTxt) {
+      el.gachaResMileageTxt.textContent = mileageStr;
+    } else if (el.gachaResMileage) {
+      el.gachaResMileage.textContent = mileageStr;
     }
 
     el.gachaResGrid.className = `gacha-res-grid ${count === 1 ? 'single' : 'multi'}`;
@@ -3281,24 +3307,32 @@
 
     results.forEach((item, idx) => {
       const sk = item.skin;
-      const rar = DATA.SKIN_RARITIES[sk.rarity] || DATA.SKIN_RARITIES.rare;
+      const rarKey = sk.rarity || 'rare';
+      const frameSrc = GACHA_RES_CARD_FRAMES[rarKey] || GACHA_RES_CARD_FRAMES.rare;
       const ownerChar = getCharDef(sk.charId);
       const skAv = getSkinAvatar(ownerChar, sk);
       const skFlt = getSkinFilter(sk);
+      const dupMil = item.dupMileage || 1;
 
       const card = document.createElement('div');
-      card.className = `gacha-res-card rar-${sk.rarity}${item.isNew ? ' is-new' : ''}`;
-      card.style.animationDelay = `${Math.min(idx * 55, 550)}ms`;
+      card.className = `gacha-res-card rar-${rarKey}${item.isNew ? ' is-new' : ''}`;
+      card.style.animationDelay = `${Math.min(idx * 34, 340)}ms`;
+      const subHtml = item.isNew
+        ? `<span class="gacha-sub-owner">${ownerChar.name}</span>`
+        : `<span class="gacha-m-coin sm" aria-hidden="true">M</span><span class="gacha-sub-dup-lbl">중복</span><span class="gacha-sub-dup-val">+${dupMil}M</span>`;
+
       card.innerHTML = `
-        <div class="gacha-rc-top">
-          <span class="gacha-rc-rar rar-${sk.rarity}" style="background:${rar.bg};color:${rar.color}">${rar.name}</span>
-          ${item.isNew ? '<span class="gacha-rc-new">NEW</span>' : '<span class="gacha-rc-dup">중복</span>'}
+        <img src="${frameSrc}" alt="" class="gacha-rc-frame-img" aria-hidden="true" />
+        <div class="gacha-rc-content">
+          <div class="gacha-rc-top">
+            ${item.isNew ? '<span class="gacha-rc-new">NEW</span>' : '<span class="gacha-rc-dup">중복</span>'}
+          </div>
+          <div class="gacha-rc-art">
+            <img src="${skAv}" alt="${sk.name}" style="${skFlt ? `filter:${skFlt};` : ''}" />
+          </div>
+          <div class="gacha-rc-name">${sk.name}</div>
+          <div class="gacha-rc-sub">${subHtml}</div>
         </div>
-        <div class="gacha-rc-art">
-          <img src="${skAv}" alt="${sk.name}" style="${skFlt ? `filter:${skFlt};` : ''}" />
-        </div>
-        <div class="gacha-rc-name">${sk.name}</div>
-        <div class="gacha-rc-sub">${item.isNew ? ownerChar.name : `중복 +${item.dupMileage || 1}M`}</div>
       `;
       el.gachaResGrid.appendChild(card);
     });
@@ -3308,13 +3342,17 @@
       if (newSkins.length > 0) parts.push(`신규 ${newSkins.length}종`);
       if (dupMileageTotal > 0) parts.push(`중복 +${dupMileageTotal}M`);
       if (totalMileage > 0) parts.push(`총 +${totalMileage} 마일리지`);
-      el.gachaResSummary.textContent = parts.join(' · ') || '뽑기 완료';
+      const sumTxt = parts.join(' · ') || '뽑기 완료';
+      el.gachaResSummary.innerHTML = `<span class="gacha-sum-ico" aria-hidden="true"><svg viewBox="0 0 20 20" width="14" height="14"><circle cx="10" cy="6.6" r="3.4" fill="#d9e4ff"/><path d="M3.6 16.8c.8-3.1 3.2-4.8 6.4-4.8s5.6 1.7 6.4 4.8" fill="#d9e4ff"/></svg></span><span class="gacha-sum-txt">${sumTxt}</span>`;
     }
 
     if (el.btnGachaResEquip) {
       if (bestNew) {
+        const bestChar = getCharDef(bestNew.skin.charId);
+        const bestAv = getSkinAvatar(bestChar, bestNew.skin);
+        const bestFlt = getSkinFilter(bestNew.skin);
         el.btnGachaResEquip.classList.remove('hidden');
-        el.btnGachaResEquip.textContent = `[${bestNew.skin.name}] 장착`;
+        el.btnGachaResEquip.innerHTML = `<span class="gacha-equip-inline"><img src="${bestAv}" alt="" class="gacha-equip-mini-ico" style="${bestFlt ? `filter:${bestFlt};` : ''}" aria-hidden="true" /><span>${bestNew.skin.name} 장착</span></span>`;
         el.btnGachaResEquip.onclick = () => {
           SFX.levelUp();
           save.equippedSkins[bestNew.skin.charId] = bestNew.skin.id;
@@ -3338,11 +3376,12 @@
       const costHtml = nextCost.useTickets > 0 && nextCost.needGems > 0
         ? `${ticketIconHtml('btn')} ${nextCost.useTickets} + ${uiIcon('gem', 'btn')} ${nextCost.needGems.toLocaleString('ko-KR')}`
         : (nextCost.useTickets > 0 ? `${ticketIconHtml('btn')} ${nextCost.useTickets}` : `${uiIcon('gem', 'btn')} ${nextCost.needGems.toLocaleString('ko-KR')}`);
-      el.btnGachaResAgain.innerHTML = `<span class="gc-again-inline">${count}회 다시 뽑기 (${costHtml})</span>`;
+      el.btnGachaResAgain.innerHTML = `<span class="gc-again-inline">${count}회 다시 뽑기 ( ${costHtml} )</span>`;
       el.btnGachaResAgain.onclick = () => performSkinGacha(count);
     }
 
-    openOverlayChewy(el.gachaResultOverlay);
+    cancelOverlayChewyClose(el.gachaResultOverlay);
+    el.gachaResultOverlay.classList.remove('hidden');
   }
 
   function openGachaHistoryModal() {
