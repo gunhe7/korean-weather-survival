@@ -52711,6 +52711,7 @@ button.hidden {
 /* Top Header: Centered Winged Star Title Banner + Top-Right Purple Mileage Pill */
 #gacha-result-overlay.gacha-res-fullstage .gacha-res-head {
   position: relative !important;
+  z-index: 5 !important;
   width: 100% !important;
   flex: 0 0 auto !important;
   display: grid !important;
@@ -52725,7 +52726,7 @@ button.hidden {
 
 #gacha-result-overlay.gacha-res-fullstage .gacha-res-banner-wrap {
   position: relative;
-  width: clamp(238px, 34vw, 396px);
+  width: clamp(204px, 27vw, 336px);
   aspect-ratio: 800 / 282;
   display: flex;
   align-items: center;
@@ -52750,29 +52751,29 @@ button.hidden {
   z-index: 2;
   margin-top: 11%;
   font-family: var(--font-ui);
-  font-size: clamp(15px, 2.3vw, 26px) !important;
+  font-size: clamp(13.5px, 2.0vw, 22px) !important;
   font-weight: 900 !important;
   line-height: 1.08;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.3px;
   color: #ffffff !important;
   white-space: nowrap;
   paint-order: stroke fill;
-  -webkit-text-stroke: 4.4px #160434;
+  -webkit-text-stroke: 4px #160434;
   -webkit-text-fill-color: #ffffff;
-  text-shadow: 0 2.5px 0 #160434 !important;
+  text-shadow: 0 2.2px 0 #160434 !important;
 }
 
 #gacha-result-overlay.gacha-res-fullstage .gacha-res-mileage-slot {
   justify-self: end;
-  align-self: end;
-  padding-bottom: 4px;
+  align-self: center;
+  padding-top: 8px;
 }
 
 #gacha-result-overlay.gacha-res-fullstage #gacha-res-mileage.gacha-res-mileage-pill {
   display: inline-flex !important;
   align-items: center !important;
   gap: 6px !important;
-  padding: 5px 13px 5px 7px !important;
+  padding: 5px 12px 5px 7px !important;
   border-radius: 999px !important;
   border: 2.2px solid #c986ff !important;
   background: linear-gradient(180deg, rgba(78, 32, 148, 0.90) 0%, rgba(36, 12, 82, 0.94) 100%) !important;
@@ -52782,7 +52783,7 @@ button.hidden {
     0 0 14px rgba(186, 102, 255, 0.36),
     inset 0 2px 0 rgba(232, 186, 255, 0.54) !important;
   font-family: var(--font-ui);
-  font-size: clamp(10.5px, 1.3vw, 13.5px) !important;
+  font-size: clamp(10px, 1.25vw, 13px) !important;
   font-weight: 900 !important;
   color: #ffffff !important;
   white-space: nowrap;
@@ -52810,20 +52811,22 @@ button.hidden {
 }
 
 #gacha-result-overlay .gacha-m-coin.lg {
-  width: 21px;
-  height: 21px;
-  font-size: 11.5px;
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
 }
 
 #gacha-result-overlay .gacha-m-coin.sm {
-  width: 15px;
-  height: 15px;
-  font-size: 8.5px;
+  width: 14px;
+  height: 14px;
+  font-size: 8px;
   border-width: 1.4px;
 }
 
-/* Center Grid Stage — Zero-Scroll Auto-Fitted 5x2 Grid on Summon Podium */
+/* Center Grid Stage — Clean Breathing Room Around Summon Podium & Zero Overlap! */
 #gacha-result-overlay.gacha-res-fullstage .gacha-res-grid-wrap {
+  position: relative;
+  z-index: 2;
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
@@ -52831,10 +52834,11 @@ button.hidden {
   align-items: center;
   justify-content: center;
   overflow: visible;
-  padding: 2px 0;
+  padding: 6px 0;
 }
 
 #gacha-result-overlay.gacha-res-fullstage #gacha-res-grid.gacha-res-grid {
+  flex: 0 0 auto !important;
   overflow: visible !important;
   background: transparent !important;
   border: none !important;
@@ -52845,8 +52849,10 @@ button.hidden {
 #gacha-result-overlay.gacha-res-fullstage #gacha-res-grid.gacha-res-grid.multi {
   display: grid !important;
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-  gap: clamp(8px, 1.3vw, 15px) !important;
-  width: min(920px, 95vw, calc((100vh - 186px) * 2.10)) !important;
+  grid-template-rows: auto auto !important;
+  gap: clamp(8px, 1.2vw, 14px) !important;
+  width: min(820px, 84vw, calc((100vh - 196px) * 1.92)) !important;
+  width: min(820px, 84vw, calc((100dvh - 196px) * 1.92)) !important;
   max-width: 100% !important;
 }
 
@@ -52854,7 +52860,8 @@ button.hidden {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 100% !important;
+  grid-template-rows: auto !important;
+  width: auto !important;
 }
 
 /* Illustrated Rarity Result Card */
@@ -52877,7 +52884,7 @@ button.hidden {
 }
 
 #gacha-result-overlay.gacha-res-fullstage #gacha-res-grid.single .gacha-res-card {
-  width: clamp(168px, 26vw, 244px) !important;
+  width: clamp(160px, 24vw, 228px) !important;
 }
 
 #gacha-result-overlay.gacha-res-fullstage .gacha-res-card.rar-legendary {
@@ -52911,63 +52918,67 @@ button.hidden {
   height: 115.44%;
 }
 
-/* Content Layer Aligned Precisely Inside the Card PNG */
+/* Content Layer Locked to Exact PNG Slot Coordinates (Zero Floating / Zero Empty Bottom Slot!) */
 #gacha-result-overlay.gacha-res-fullstage .gacha-rc-content {
   position: absolute;
   inset: 0;
   z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 5.5% 7% 6.5%;
+  display: block;
   box-sizing: border-box;
 }
 
 #gacha-result-overlay.gacha-res-fullstage .gacha-rc-top {
-  width: 100%;
-  height: 14%;
+  position: absolute;
+  top: 5.5%;
+  left: 8%;
+  right: 8.5%;
+  height: 13%;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
-  padding-right: 2%;
-  flex-shrink: 0;
 }
 
 #gacha-result-overlay.gacha-res-fullstage .gacha-rc-dup {
   font-family: var(--font-ui);
-  font-size: clamp(9px, 1.05vw, 12px) !important;
+  font-size: clamp(8.5px, 1.0vw, 11.5px) !important;
   font-weight: 900 !important;
-  color: rgba(232, 242, 255, 0.90) !important;
+  color: rgba(232, 242, 255, 0.92) !important;
   background: transparent !important;
   border: none !important;
   padding: 0 !important;
-  text-shadow: 0 1.4px 2px rgba(4, 10, 32, 0.78);
+  text-shadow: 0 1.4px 2px rgba(4, 10, 32, 0.80);
 }
 
 #gacha-result-overlay.gacha-res-fullstage .gacha-rc-new {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px 8px !important;
+  padding: 2px 7px !important;
   border-radius: 999px !important;
-  border: 2px solid #2b0b00 !important;
+  border: 1.8px solid #2b0b00 !important;
   background: linear-gradient(180deg, #ffca2c 0%, #ff6c0c 100%) !important;
   box-shadow: 0 2px 6px rgba(255, 114, 16, 0.56), inset 0 1.5px 0 rgba(255, 248, 200, 0.85) !important;
   font-family: var(--font-ui);
-  font-size: clamp(8.5px, 1.0vw, 11.5px) !important;
+  font-size: clamp(8px, 0.95vw, 11px) !important;
   font-weight: 900 !important;
   color: #ffffff !important;
   line-height: 1.05;
   paint-order: stroke fill;
-  -webkit-text-stroke: 2px #2b0b00;
+  -webkit-text-stroke: 1.8px #2b0b00;
   -webkit-text-fill-color: #ffffff;
 }
 
+/* Large Hero Character Sprite Centered Right Over Starburst Glow */
 #gacha-result-overlay.gacha-res-fullstage .gacha-rc-art {
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  width: 100% !important;
+  position: absolute !important;
+  top: 17.5% !important;
+  left: 10% !important;
+  right: 10% !important;
+  bottom: 37.5% !important;
+  width: auto !important;
   height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -52976,40 +52987,50 @@ button.hidden {
 }
 
 #gacha-result-overlay.gacha-res-fullstage .gacha-rc-art img {
-  max-width: 72% !important;
-  max-height: 92% !important;
+  max-width: 92% !important;
+  max-height: 98% !important;
   width: auto !important;
   height: auto !important;
   object-fit: contain !important;
-  filter: drop-shadow(0 4px 6px rgba(4, 8, 28, 0.56));
+  filter: drop-shadow(0 4px 6px rgba(4, 8, 28, 0.58));
 }
 
+/* Skin Name Sitting Crisp & Clean Immediately Above Dark Rounded Bottom Slot */
 #gacha-result-overlay.gacha-res-fullstage .gacha-rc-name {
-  flex: 0 0 auto;
-  width: 100%;
+  position: absolute !important;
+  left: 6% !important;
+  right: 6% !important;
+  bottom: 24.5% !important;
+  height: 12.5% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   text-align: center;
-  margin-bottom: 4.5%;
+  margin: 0 !important;
   font-family: var(--font-ui);
-  font-size: clamp(10.5px, 1.32vw, 15.5px) !important;
+  font-size: clamp(9.5px, 1.22vw, 14px) !important;
   font-weight: 900 !important;
-  line-height: 1.15 !important;
+  line-height: 1.1 !important;
   color: #ffffff !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   padding: 0 2px;
   paint-order: stroke fill;
-  -webkit-text-stroke: 3px #050d28;
+  -webkit-text-stroke: 2.8px #050d28;
   -webkit-text-fill-color: #ffffff;
-  text-shadow: 0 1.6px 0 #050d28 !important;
+  text-shadow: 0 1.5px 0 #050d28 !important;
 }
 
-/* Sits Perfectly Centered Inside the Card PNG's Dark Rounded Bottom Slot */
+/* Locked Dead-Center INSIDE the Dark Rounded Bottom Slot of the Card PNG (y = 76.5%..92.5%) */
 #gacha-result-overlay.gacha-res-fullstage .gacha-rc-sub {
-  flex: 0 0 auto;
-  width: 88%;
-  height: 16.5%;
-  display: inline-flex !important;
+  position: absolute !important;
+  left: 9.5% !important;
+  right: 9.5% !important;
+  bottom: 7.4% !important;
+  height: 15.8% !important;
+  width: auto !important;
+  display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   gap: 4px !important;
@@ -53018,9 +53039,9 @@ button.hidden {
   background: transparent !important;
   border: none !important;
   font-family: var(--font-ui);
-  font-size: clamp(9.5px, 1.15vw, 13.5px) !important;
+  font-size: clamp(8.8px, 1.08vw, 12.5px) !important;
   font-weight: 900 !important;
-  line-height: 1.1;
+  line-height: 1.05;
   color: #ffffff !important;
   white-space: nowrap;
 }
@@ -53042,8 +53063,10 @@ button.hidden {
 
 /* Bottom Floating Summary Pill + Color Liquid CTA Bar */
 #gacha-result-overlay.gacha-res-fullstage .gacha-res-footer {
+  position: relative !important;
+  z-index: 5 !important;
   flex: 0 0 auto !important;
-  width: min(960px, 96vw) !important;
+  width: min(920px, 94vw) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -53055,24 +53078,25 @@ button.hidden {
 }
 
 #gacha-result-overlay.gacha-res-fullstage #gacha-res-summary.gacha-res-summary {
+  flex: 0 1 auto !important;
   display: inline-flex !important;
   align-items: center !important;
   gap: 7px !important;
-  padding: 7px 15px 7px 9px !important;
+  padding: 6px 14px 6px 8px !important;
   border-radius: 999px !important;
   border: 2px solid rgba(154, 130, 232, 0.56) !important;
   background: linear-gradient(180deg, rgba(36, 22, 82, 0.86) 0%, rgba(16, 10, 44, 0.92) 100%) !important;
   box-shadow: 0 4px 12px rgba(4, 6, 24, 0.52), inset 0 1.5px 0 rgba(196, 174, 255, 0.34) !important;
   font-family: var(--font-ui);
-  font-size: clamp(10.5px, 1.25vw, 13.5px) !important;
+  font-size: clamp(10px, 1.2vw, 13px) !important;
   font-weight: 900 !important;
   color: #f0f5ff !important;
   white-space: nowrap;
 }
 
 #gacha-result-overlay.gacha-res-fullstage .gacha-sum-ico {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: rgba(126, 104, 212, 0.42);
   border: 1.5px solid rgba(198, 184, 255, 0.56);
@@ -53086,23 +53110,23 @@ button.hidden {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
-  gap: 9px !important;
+  gap: 8px !important;
   flex-shrink: 0;
 }
 
 #gacha-result-overlay.gacha-res-fullstage .gacha-res-actions .cr-blue-btn,
 #gacha-result-overlay.gacha-res-fullstage .gacha-res-actions .gacha-green-btn,
 #gacha-result-overlay.gacha-res-fullstage .gacha-res-actions .cr-gold-btn {
-  height: 44px !important;
-  padding: 0 18px !important;
+  height: 42px !important;
+  padding: 0 17px !important;
   border-radius: 999px !important;
-  font-size: 14.5px !important;
+  font-size: 14px !important;
   font-weight: 900 !important;
   white-space: nowrap !important;
 }
 
 #gacha-result-overlay.gacha-res-fullstage .gacha-res-actions .cr-gold-btn {
-  min-width: 96px !important;
+  min-width: 90px !important;
 }
 
 #gacha-result-overlay.gacha-res-fullstage .gacha-equip-inline {
@@ -53112,8 +53136,8 @@ button.hidden {
 }
 
 #gacha-result-overlay.gacha-res-fullstage .gacha-equip-mini-ico {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   object-fit: contain;
   display: block;
   flex-shrink: 0;
@@ -53124,7 +53148,7 @@ button.hidden {
   display: none !important;
 }
 
-/* Compact Landscape Mobile (Fits 5x2 Grid + Winged Banner + Action Bar with ZERO Scroll!) */
+/* Compact Landscape Mobile (Generous Temple Margins + ZERO Overlap & ZERO Scroll!) */
 @media (max-height: 500px) {
   #gacha-result-overlay.gacha-res-fullstage .gacha-res-stage {
     padding:
@@ -53135,56 +53159,60 @@ button.hidden {
     gap: 3px !important;
   }
   #gacha-result-overlay.gacha-res-fullstage .gacha-res-banner-wrap {
-    width: clamp(178px, 26vw, 240px);
+    width: clamp(160px, 23vw, 212px);
   }
   #gacha-result-overlay.gacha-res-fullstage #gacha-res-title.gacha-res-title {
-    font-size: clamp(12.5px, 1.9vw, 16px) !important;
-    -webkit-text-stroke: 3.2px #160434;
+    font-size: clamp(11.5px, 1.7vw, 15px) !important;
+    -webkit-text-stroke: 3px #160434;
   }
   #gacha-result-overlay.gacha-res-fullstage #gacha-res-mileage.gacha-res-mileage-pill {
     padding: 3px 9px 3px 5px !important;
-    font-size: 9.5px !important;
+    font-size: 9px !important;
     gap: 4px !important;
     border-width: 1.8px !important;
   }
   #gacha-result-overlay .gacha-m-coin.lg {
-    width: 16px;
-    height: 16px;
-    font-size: 9px;
+    width: 15px;
+    height: 15px;
+    font-size: 8.5px;
   }
   #gacha-result-overlay .gacha-m-coin.sm {
-    width: 12px;
-    height: 12px;
-    font-size: 7px;
+    width: 11px;
+    height: 11px;
+    font-size: 6.8px;
+  }
+  #gacha-result-overlay.gacha-res-fullstage .gacha-res-grid-wrap {
+    padding: 2px 0;
   }
   #gacha-result-overlay.gacha-res-fullstage #gacha-res-grid.gacha-res-grid.multi {
     gap: 6px !important;
-    width: min(720px, 92vw, calc((100vh - 114px) * 2.12)) !important;
+    width: min(620px, 82vw, calc((100vh - 134px) * 1.92)) !important;
+    width: min(620px, 82vw, calc((100dvh - 134px) * 1.92)) !important;
   }
   #gacha-result-overlay.gacha-res-fullstage .gacha-rc-name {
-    font-size: 9.5px !important;
-    -webkit-text-stroke: 2.3px #050d28;
+    font-size: 8.8px !important;
+    -webkit-text-stroke: 2.1px #050d28;
   }
   #gacha-result-overlay.gacha-res-fullstage .gacha-rc-sub {
-    font-size: 8.5px !important;
-    gap: 3px !important;
+    font-size: 7.8px !important;
+    gap: 2.5px !important;
   }
   #gacha-result-overlay.gacha-res-fullstage .gacha-rc-new {
-    padding: 1px 6px !important;
-    font-size: 8px !important;
-    border-width: 1.5px !important;
+    padding: 1px 5px !important;
+    font-size: 7.5px !important;
+    border-width: 1.4px !important;
   }
   #gacha-result-overlay.gacha-res-fullstage .gacha-rc-dup {
-    font-size: 8px !important;
+    font-size: 7.5px !important;
   }
   #gacha-result-overlay.gacha-res-fullstage #gacha-res-summary.gacha-res-summary {
     padding: 4px 10px 4px 6px !important;
-    font-size: 9.5px !important;
+    font-size: 9px !important;
     gap: 5px !important;
   }
   #gacha-result-overlay.gacha-res-fullstage .gacha-sum-ico {
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
   }
   #gacha-result-overlay.gacha-res-fullstage .gacha-res-actions {
     gap: 6px !important;
@@ -53192,16 +53220,16 @@ button.hidden {
   #gacha-result-overlay.gacha-res-fullstage .gacha-res-actions .cr-blue-btn,
   #gacha-result-overlay.gacha-res-fullstage .gacha-res-actions .gacha-green-btn,
   #gacha-result-overlay.gacha-res-fullstage .gacha-res-actions .cr-gold-btn {
-    height: 34px !important;
-    padding: 0 13px !important;
-    font-size: 11.5px !important;
+    height: 32px !important;
+    padding: 0 12px !important;
+    font-size: 11px !important;
   }
   #gacha-result-overlay.gacha-res-fullstage .gacha-res-actions .cr-gold-btn {
-    min-width: 72px !important;
+    min-width: 68px !important;
   }
   #gacha-result-overlay.gacha-res-fullstage .gacha-equip-mini-ico {
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
   }
 }
 
@@ -53217,6 +53245,7 @@ button.hidden {
   }
   #gacha-result-overlay.gacha-res-fullstage .gacha-res-mileage-slot {
     justify-self: center;
+    padding-top: 0;
   }
   #gacha-result-overlay.gacha-res-fullstage .gacha-res-grid-wrap {
     overflow-y: auto !important;
@@ -53225,7 +53254,8 @@ button.hidden {
   }
   #gacha-result-overlay.gacha-res-fullstage #gacha-res-grid.gacha-res-grid.multi {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    width: min(340px, 92vw) !important;
+    grid-template-rows: auto !important;
+    width: min(320px, 88vw) !important;
     gap: 12px !important;
   }
   #gacha-result-overlay.gacha-res-fullstage .gacha-res-footer {
