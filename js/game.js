@@ -1440,6 +1440,7 @@
     gameoverOverlay: document.getElementById('gameover-overlay'),
     resTitle: document.getElementById('res-title'),
     resModeChip: document.getElementById('res-mode-chip'),
+    resCharImg: document.getElementById('res-char-img'),
     resBestScore: document.getElementById('res-best-score'),
     resNewBest: document.getElementById('res-new-best'),
     resScore: document.getElementById('res-score'),
@@ -21900,6 +21901,13 @@
         ? '중도 종료 · 점수 반영'
         : (isTodayWeatherRun ? '오늘의 날씨' : '일반 모드');
       el.resModeChip.classList.toggle('is-quit', quitEarly);
+    }
+    if (el.resCharImg) {
+      const playedChar = getCharDef((run && run.charId) || save.selectedChar);
+      const playedSkin = (run && run.skinDef) || getEquippedSkin(playedChar.id);
+      el.resCharImg.src = getSkinAvatar(playedChar, playedSkin);
+      el.resCharImg.alt = playedSkin ? `${playedChar.name} (${playedSkin.name})` : playedChar.name;
+      el.resCharImg.style.filter = getSkinFilter(playedSkin);
     }
     if (el.resBestScore) {
       el.resBestScore.textContent = `${displayBest.toLocaleString('ko-KR')}점`;

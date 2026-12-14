@@ -49621,47 +49621,64 @@ button.hidden {
   transform: translateY(2.5px) scale(0.96) !important;
 }
 
-/* ---- C. POST-GAME SCOREBOARD (#gameover-overlay) — COLOR LIQUID JELLY ---- */
+/* ---- C. POST-GAME SCOREBOARD (#gameover-overlay) — CHARACTER SHOWCASE COLOR LIQUID JELLY ---- */
+@keyframes resCharFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
 #gameover-overlay.gameover-clean-overlay {
-  background: rgba(4, 10, 28, 0.82) !important;
+  background: rgba(3, 9, 26, 0.80) !important;
   backdrop-filter: blur(7px) !important;
   -webkit-backdrop-filter: blur(7px) !important;
-  padding: 12px !important;
+  padding: 10px !important;
 }
 
 #gameover-overlay .gameover-clean-stack.res-cl-card {
-  width: min(392px, 90vw) !important;
+  width: min(568px, 92vw) !important;
   padding: 0 !important;
   gap: 0 !important;
-  border-radius: 26px !important;
-  border: 3.2px solid var(--cl-ink) !important;
-  background: linear-gradient(180deg, #1b3678 0%, #102354 55%, #0a173d 100%) !important;
+  border-radius: 30px !important;
+  border: 3px solid var(--cl-ink) !important;
+  background: linear-gradient(180deg, #275cf2 0%, #173499 42%, #112272 100%) !important;
   box-shadow:
-    0 22px 52px rgba(1, 8, 28, 0.86),
+    0 24px 56px rgba(1, 8, 28, 0.86),
     0 6px 0 #010e32,
-    inset 0 2px 0 rgba(142, 206, 255, 0.34) !important;
+    inset 0 2.8px 0 rgba(132, 214, 255, 0.68),
+    inset 2.2px 0 0 rgba(96, 178, 255, 0.34),
+    inset -2.2px 0 0 rgba(96, 178, 255, 0.34),
+    inset 0 -3px 0 #081554 !important;
   overflow: hidden !important;
   align-items: stretch !important;
 }
 
 #gameover-overlay .res-cl-header {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 13px 16px;
-  background: linear-gradient(180deg, #43d3ff 0%, #1496fb 54%, #0263ea 100%);
-  border-bottom: 3px solid var(--cl-ink);
-  box-shadow:
-    inset 0 3px 0 #8ff7ff,
-    inset 0 -2.6px 0 #0132b4,
-    inset 0 -5px 0.8px #189aff;
+  padding: 12px 18px 10px;
+  background: linear-gradient(180deg, #3c92ff 0%, #1d5ff2 62%, #1448cf 100%);
+  border-bottom: none;
+  box-shadow: inset 0 2.6px 0 #8beaff;
+}
+
+#gameover-overlay .res-cl-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 36% 70% at 8% 12%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 75%);
+  pointer-events: none;
 }
 
 #gameover-overlay .res-cl-head-left {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-width: 0;
 }
 
@@ -49669,41 +49686,45 @@ button.hidden {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  border: 2px solid var(--cl-ink);
-  background: linear-gradient(180deg, #274a9a 0%, #12265e 100%);
-  box-shadow:
-    0 2px 0 #010e32,
-    inset 0 1.6px 0 rgba(146, 210, 255, 0.48);
+  filter: drop-shadow(0 2px 3px rgba(1, 14, 50, 0.55));
+  flex-shrink: 0;
+}
+
+#gameover-overlay .res-cl-laurel-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 2px 2px rgba(1, 14, 50, 0.55));
   flex-shrink: 0;
 }
 
 #gameover-overlay .res-cl-title {
   font-family: var(--font-ui);
-  font-size: 19px;
+  font-size: clamp(19px, 3vw, 24px);
   font-weight: 900;
   color: #ffffff;
   letter-spacing: 0.3px;
-  text-shadow: var(--bs-outline-md);
+  text-shadow: var(--bs-outline-lg);
   white-space: nowrap;
 }
 
 #gameover-overlay .res-cl-mode-chip {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
+  padding: 5px 15px;
   border-radius: 999px;
-  border: 2px solid var(--cl-ink);
-  background: linear-gradient(180deg, #244799 0%, #12265e 100%);
+  border: 2.2px solid var(--cl-ink);
+  background: linear-gradient(180deg, #1c3a85 0%, #0e2158 100%);
   box-shadow:
-    0 2px 0 #010e32,
-    inset 0 1.6px 0 rgba(140, 202, 255, 0.46),
-    inset 0 -1.6px 0 #071236;
-  color: #dff4ff;
-  font-size: 11px;
+    0 2.5px 0 #010e32,
+    inset 0 2px 0 rgba(126, 198, 255, 0.48),
+    inset 0 -2px 0 #061032;
+  color: #eef8ff;
+  font-size: 12.5px;
   font-weight: 900;
+  text-shadow: var(--bs-outline-sm);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -49713,19 +49734,113 @@ button.hidden {
   color: #1c0c00;
   text-shadow: none;
   box-shadow:
-    0 2px 0 #010e32,
-    inset 0 1.6px 0 #fff99e,
-    inset 0 -1.6px 0 #a14800;
+    0 2.5px 0 #010e32,
+    inset 0 2px 0 #fff99e,
+    inset 0 -2px 0 #a14800;
 }
 
 #gameover-overlay .res-cl-body {
+  position: relative;
+  z-index: 3;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
+  gap: 11px;
+  padding: 6px 15px 15px;
 }
 
-/* Final Score Hero Card (Rich Deep Sapphire-Sky Color Liquid Jelly) */
+/* Night-Sky Showcase Stage: Left Played Character + Right Trophy & Score Plaque */
+#gameover-overlay .res-cl-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(128px, 34%) minmax(0, 1fr);
+  align-items: center;
+  gap: 2px;
+  padding: 16px 16px 14px 10px;
+  border-radius: 22px;
+  border: 2.6px solid var(--cl-ink);
+  box-shadow:
+    0 4px 0 #010e32,
+    inset 0 2px 0 rgba(122, 198, 255, 0.44);
+  overflow: visible;
+}
+
+#gameover-overlay .res-cl-stage-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 19.5px;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+/* Left Column: Actual Played Character & Equipped Skin */
+#gameover-overlay .res-cl-char-col {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-right: -14px;
+  min-height: 148px;
+}
+
+#gameover-overlay .res-cl-char-shadow {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 72%;
+  height: 16px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(4, 14, 48, 0.62) 0%, rgba(4, 14, 48, 0) 74%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#gameover-overlay .res-cl-char-img {
+  position: relative;
+  z-index: 1;
+  width: clamp(134px, 24vw, 178px);
+  max-width: 100%;
+  height: clamp(134px, 24vw, 178px);
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 8px 14px rgba(2, 10, 38, 0.56));
+  animation: resCharFloat 2.8s ease-in-out infinite;
+}
+
+/* Right Column: Golden Trophy + SCORE Pill + Glossy Sky-Blue Plaque + Distance/Gold Pills */
+#gameover-overlay .res-cl-score-col {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+#gameover-overlay .res-cl-trophy-wrap {
+  position: relative;
+  z-index: 5;
+  margin-top: -36px;
+  margin-bottom: -15px;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 14px rgba(255, 198, 40, 0.45));
+}
+
+#gameover-overlay .res-cl-trophy-svg {
+  display: block;
+  width: clamp(132px, 24vw, 168px);
+  height: auto;
+}
+
+/* Glossy Convex Sky-Blue Score Plaque */
 #gameover-overlay .res-score-banner.res-cl-hero {
   position: relative !important;
   isolation: isolate;
@@ -49736,38 +49851,56 @@ button.hidden {
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 8px !important;
-  padding: 16px 16px 14px !important;
-  border-radius: 20px !important;
+  gap: 0 !important;
+  padding: 20px 16px 13px !important;
+  border-radius: 26px !important;
   border: 2.8px solid var(--cl-ink) !important;
-  background: linear-gradient(180deg, #249ef2 0%, #1575d8 48%, #0d4fa8 100%) !important;
+  background: linear-gradient(180deg, #45ccff 0%, #1d8bff 46%, #0c58e6 100%) !important;
   box-shadow:
-    0 4px 0 #010e32,
-    0 8px 18px rgba(1, 14, 50, 0.44),
-    inset 0 3px 0 #67edfc,
-    inset 2.2px 0 0 rgba(103, 237, 252, 0.44),
-    inset -2.2px 0 0 rgba(103, 237, 252, 0.44),
-    inset 0 -2.8px 0 #0132b4,
-    inset 0 -5.2px 0.8px #1898ff !important;
-  overflow: hidden !important;
+    0 5px 0 #010e32,
+    0 10px 22px rgba(1, 14, 50, 0.48),
+    inset 0 3.2px 0 #a8f7ff,
+    inset 2.6px 0 0 rgba(168, 247, 255, 0.54),
+    inset -2.6px 0 0 rgba(168, 247, 255, 0.54),
+    inset 0 -3px 0 #0432a8,
+    inset 0 -6px 0.8px #4ed6ff !important;
+  overflow: visible !important;
 }
 
 #gameover-overlay .res-score-banner.res-cl-hero::before {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(ellipse 52% 44% at 14% 12%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0) 72%);
+  border-radius: 23px;
+  background:
+    url('assets/ui/cl_jelly_gloss_pill.svg?v=20261121hd265') left top / auto 86% no-repeat,
+    radial-gradient(ellipse 52% 48% at 18% 18%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0) 72%);
+  opacity: 0.90;
   pointer-events: none;
   z-index: -1;
 }
 
+/* Nested SCORE Pill Straddling Top Edge of Score Plaque */
 #gameover-overlay .res-cl-hero-kicker {
-  font-size: 11px;
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 2px 18px;
+  border-radius: 999px;
+  border: 2.4px solid var(--cl-ink);
+  background: linear-gradient(180deg, #48c9ff 0%, #1574f0 100%);
+  box-shadow:
+    0 2.5px 0 #010e32,
+    inset 0 2px 0 #a8f7ff,
+    inset 0 -2px 0 #073cb5;
+  font-size: 13px;
   font-weight: 900;
-  letter-spacing: 0.16em;
-  color: #cbf4ff;
-  text-shadow: 0 1.5px 0 #010e32;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  text-shadow: var(--bs-outline-sm);
+  white-space: nowrap;
 }
 
 #gameover-overlay .res-score-banner.res-cl-hero .res-score-num {
@@ -49776,52 +49909,64 @@ button.hidden {
   top: auto !important;
   width: auto !important;
   height: auto !important;
-  font-size: clamp(30px, 5.4vw, 42px) !important;
+  font-size: clamp(32px, 5.8vw, 48px) !important;
   font-weight: 900 !important;
   color: #ffffff !important;
   line-height: 1.05 !important;
   letter-spacing: 0.4px !important;
   font-variant-numeric: tabular-nums;
-  text-shadow: var(--bs-outline-lg) !important;
+  text-shadow: var(--bs-outline-lg), 0 4.5px 0 #010e32 !important;
 }
 
+/* Two Compact Distance & Gold Pills Directly Below Score Plaque */
 #gameover-overlay .res-cl-stats-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 2px;
+  gap: 10px;
+  width: 100%;
+  margin-top: 9px;
 }
 
 #gameover-overlay .res-cl-stat-pill {
+  flex: 1 1 0;
+  max-width: 172px;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 12px;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 13px;
   border-radius: 999px;
-  border: 2px solid var(--cl-ink);
-  background: linear-gradient(180deg, #1d3c84 0%, #11265c 100%);
+  border: 2.4px solid var(--cl-ink);
+  background: linear-gradient(180deg, #1d3f94 0%, #0e225e 100%);
   box-shadow:
-    0 2.2px 0 #010e32,
-    inset 0 1.6px 0 rgba(134, 198, 255, 0.46),
-    inset 0 -1.8px 0 #071236;
-  font-size: 13px;
+    0 3px 0 #010e32,
+    inset 0 2px 0 #70ceff,
+    inset 0 -2px 0 #071236;
+  font-size: 14px;
   font-weight: 900;
   color: #ffffff;
   text-shadow: var(--bs-outline-sm);
+  white-space: nowrap;
+}
+
+#gameover-overlay .res-cl-flag-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 #gameover-overlay .res-cl-stat-lbl {
-  color: #9edbff;
-  font-size: 11.5px;
+  color: #bfe8ff;
+  font-size: 13px;
 }
 
 #gameover-overlay .res-cl-stat-pill.gold strong {
   color: #ffe85e;
 }
 
-/* Best Score Capsule (Royal-Navy Color Liquid Jelly with Gold Tag + NEW Pill) */
+/* Best Score Golden-Rimmed Capsule Bar */
 #gameover-overlay .res-best-banner.res-cl-best {
   position: relative !important;
   isolation: isolate;
@@ -49832,39 +49977,52 @@ button.hidden {
   align-items: center !important;
   justify-content: space-between !important;
   gap: 10px !important;
-  padding: 8px 12px 8px 8px !important;
+  padding: 6px 18px 6px 6px !important;
   border-radius: 999px !important;
-  border: 2.6px solid var(--cl-ink) !important;
-  background: linear-gradient(180deg, #2d53a8 0%, #1f3d85 46%, #142a66 100%) !important;
+  border: 2.8px solid var(--cl-ink) !important;
+  background: linear-gradient(90deg, #1b3686 0%, #244196 46%, #5a4e6b 76%, #a67f3e 100%) !important;
   box-shadow:
     0 3.5px 0 #010e32,
-    0 7px 14px rgba(1, 14, 50, 0.38),
-    inset 0 2.6px 0 rgba(134, 194, 255, 0.56),
-    inset 2px 0 0 rgba(134, 194, 255, 0.28),
-    inset -2px 0 0 rgba(134, 194, 255, 0.28),
-    inset 0 -2.5px 0 #08143b,
-    inset 0 -4.6px 0.8px rgba(64, 112, 212, 0.56) !important;
+    0 8px 16px rgba(1, 14, 50, 0.42),
+    inset 0 0 0 2.6px #ffd95a,
+    inset 0 4.5px 0 #fff7b8,
+    inset 0 -4px 0 #c97f10 !important;
 }
 
 #gameover-overlay .res-cl-best-tag {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 12px;
+  gap: 6px;
+  padding: 6px 16px;
   border-radius: 999px;
   border: 2.2px solid var(--cl-ink);
   background: var(--cl-bg-gold);
   box-shadow:
-    0 2.2px 0 #010e32,
-    inset 0 2px 0 #fff99e,
-    inset 0 -2px 0 #a14800,
-    inset 0 -3.6px 0.6px #ffd43b;
+    0 2.4px 0 #010e32,
+    inset 0 2.2px 0 #fff99e,
+    inset 0 -2.2px 0 #a14800,
+    inset 0 -4px 0.6px #ffd43b;
   color: #1c0c00;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 900;
   text-shadow: none;
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+#gameover-overlay .res-cl-best-val-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#gameover-overlay .res-cl-sparkle {
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 5px rgba(255, 240, 130, 0.85));
 }
 
 #gameover-overlay .res-best-banner.res-cl-best .res-best-num {
@@ -49873,13 +50031,11 @@ button.hidden {
   top: auto !important;
   width: auto !important;
   height: auto !important;
-  flex: 1 1 auto !important;
-  justify-content: flex-end !important;
-  font-size: clamp(18px, 3.2vw, 23px) !important;
+  font-size: clamp(20px, 3.6vw, 27px) !important;
   font-weight: 900 !important;
-  color: #ffe85e !important;
+  color: #ffe855 !important;
   font-variant-numeric: tabular-nums;
-  text-shadow: var(--bs-outline-md) !important;
+  text-shadow: var(--bs-outline-lg) !important;
 }
 
 #gameover-overlay .res-best-banner.res-cl-best .res-new-pill {
@@ -49907,29 +50063,29 @@ button.hidden {
   position: relative !important;
   isolation: isolate;
   width: 100% !important;
-  height: 52px !important;
-  padding: 0 20px !important;
+  height: 54px !important;
+  padding: 0 22px !important;
   border-radius: 999px !important;
   border: 2.8px solid var(--cl-ink) !important;
   background: var(--cl-bg-sky) !important;
   box-shadow:
     0 4.5px 0 #010e32,
     0 10px 20px rgba(1, 14, 50, 0.46),
-    inset 0 3px 0 #67edfc,
-    inset 2.2px 0 0 rgba(103, 237, 252, 0.44),
-    inset -2.2px 0 0 rgba(103, 237, 252, 0.44),
+    inset 0 3px 0 #8ff7ff,
+    inset 2.2px 0 0 rgba(143, 247, 255, 0.48),
+    inset -2.2px 0 0 rgba(143, 247, 255, 0.48),
     inset 0 -2.8px 0 #0132b4,
-    inset 0 -5.4px 0.8px #1296fe !important;
+    inset 0 -5.6px 0.8px #26abff !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   gap: 9px !important;
   font-family: var(--font-ui) !important;
-  font-size: 17px !important;
+  font-size: 19px !important;
   font-weight: 900 !important;
   letter-spacing: 0.3px !important;
   color: #ffffff !important;
-  text-shadow: var(--bs-outline-md) !important;
+  text-shadow: var(--bs-outline-lg) !important;
   cursor: pointer !important;
   transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), filter 0.1s ease !important;
 }
@@ -49948,43 +50104,111 @@ button.hidden {
 
 #gameover-overlay #btn-result-home.res-cl-home-btn.pressed,
 #gameover-overlay #btn-result-home.res-cl-home-btn:active {
-  transform: translateY(2.5px) scale(0.96) !important;
+  transform: translateY(2.5px) scale(0.97) !important;
   box-shadow:
     0 2px 0 #010e32,
     0 4px 10px rgba(1, 14, 50, 0.42),
-    inset 0 2.4px 0 #67edfc,
+    inset 0 2.4px 0 #8ff7ff,
     inset 0 -2px 0 #0132b4,
-    inset 0 -4px 0.7px #1296fe !important;
+    inset 0 -4px 0.7px #26abff !important;
 }
 
-@media (max-height: 430px) {
+/* Compact Landscape Mobile Scaling (Zero Clipping on Short Viewports!) */
+@media (max-height: 440px) {
   #gameover-overlay .gameover-clean-stack.res-cl-card {
-    width: min(352px, 88vw) !important;
-    border-radius: 22px !important;
+    width: min(506px, 90vw) !important;
+    border-radius: 24px !important;
   }
   #gameover-overlay .res-cl-header {
-    padding: 9px 14px;
+    padding: 8px 15px 6px;
   }
   #gameover-overlay .res-cl-title {
-    font-size: 16px;
+    font-size: 17px;
+  }
+  #gameover-overlay .res-cl-mode-chip {
+    padding: 3px 11px;
+    font-size: 11px;
   }
   #gameover-overlay .res-cl-body {
-    padding: 11px 13px;
-    gap: 8px;
+    padding: 4px 12px 10px;
+    gap: 7px;
+  }
+  #gameover-overlay .res-cl-stage {
+    grid-template-columns: minmax(104px, 32%) minmax(0, 1fr);
+    padding: 10px 12px 9px 8px;
+    border-radius: 18px;
+  }
+  #gameover-overlay .res-cl-stage-bg {
+    border-radius: 15.5px;
+  }
+  #gameover-overlay .res-cl-char-col {
+    min-height: 106px;
+    margin-right: -10px;
+  }
+  #gameover-overlay .res-cl-char-img {
+    width: clamp(96px, 24vh, 128px);
+    height: clamp(96px, 24vh, 128px);
+  }
+  #gameover-overlay .res-cl-trophy-wrap {
+    margin-top: -26px;
+    margin-bottom: -11px;
+  }
+  #gameover-overlay .res-cl-trophy-svg {
+    width: 118px;
   }
   #gameover-overlay .res-score-banner.res-cl-hero {
-    padding: 10px 12px 9px !important;
-    gap: 5px !important;
-    border-radius: 16px !important;
+    padding: 15px 12px 9px !important;
+    border-radius: 20px !important;
+  }
+  #gameover-overlay .res-cl-hero-kicker {
+    top: -11px;
+    padding: 1px 14px;
+    font-size: 11px;
   }
   #gameover-overlay .res-score-banner.res-cl-hero .res-score-num {
-    font-size: clamp(24px, 4.8vw, 32px) !important;
+    font-size: clamp(24px, 5vw, 34px) !important;
+  }
+  #gameover-overlay .res-cl-stats-row {
+    margin-top: 6px;
+    gap: 7px;
+  }
+  #gameover-overlay .res-cl-stat-pill {
+    padding: 4px 10px;
+    font-size: 12px;
   }
   #gameover-overlay .res-best-banner.res-cl-best {
-    padding: 6px 10px 6px 6px !important;
+    padding: 4px 14px 4px 4px !important;
+  }
+  #gameover-overlay .res-cl-best-tag {
+    padding: 4px 12px;
+    font-size: 12px;
+  }
+  #gameover-overlay .res-best-banner.res-cl-best .res-best-num {
+    font-size: clamp(17px, 3.2vw, 21px) !important;
   }
   #gameover-overlay #btn-result-home.res-cl-home-btn {
-    height: 44px !important;
+    height: 42px !important;
+    font-size: 16px !important;
+  }
+}
+
+@media (max-height: 365px) {
+  #gameover-overlay .res-cl-trophy-wrap {
+    margin-top: -20px;
+    margin-bottom: -9px;
+  }
+  #gameover-overlay .res-cl-trophy-svg {
+    width: 96px;
+  }
+  #gameover-overlay .res-cl-char-col {
+    min-height: 88px;
+  }
+  #gameover-overlay .res-cl-char-img {
+    width: 88px;
+    height: 88px;
+  }
+  #gameover-overlay #btn-result-home.res-cl-home-btn {
+    height: 38px !important;
     font-size: 15px !important;
   }
 }
