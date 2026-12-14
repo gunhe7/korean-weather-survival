@@ -47866,9 +47866,9 @@ button.hidden {
   transform: none !important;
 }
 
-#mobile-app button:not(.nav-btn):not(.img-ctrl-btn):not(.ctrl-ed-node):not(.bs-podium-btn):not(.comp-hero-podium-btn):not(.bs-pass-dock-btn):not(.bs-prof-avatar-box):not(.bs-prof-name-strip):not(.bs-prof-score-btn):not(.bs-event-hit):not(.hcp-tier-hero):not(.sp-v3-navtab):not(.ow-qb-main):not(.gacha-banner-thumb):not(.comp-partner-bubble):not(.comp-me-bubble):not(.chest-tap-stage):not(.comp-ow-showcase):not(.sp-v3-hero-stage):not(.res-home-img-btn):not(.hcp-brawl-chat-btn):not(.comp-road-node):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card),
-#mobile-app button:not(.nav-btn):not(.img-ctrl-btn):not(.ctrl-ed-node):not(.bs-podium-btn):not(.comp-hero-podium-btn):not(.bs-pass-dock-btn):not(.bs-prof-avatar-box):not(.bs-prof-name-strip):not(.bs-prof-score-btn):not(.bs-event-hit):not(.hcp-tier-hero):not(.sp-v3-navtab):not(.ow-qb-main):not(.gacha-banner-thumb):not(.comp-partner-bubble):not(.comp-me-bubble):not(.chest-tap-stage):not(.comp-ow-showcase):not(.sp-v3-hero-stage):not(.res-home-img-btn):not(.hcp-brawl-chat-btn):not(.comp-road-node):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card):hover,
-#mobile-app button:not(.nav-btn):not(.img-ctrl-btn):not(.ctrl-ed-node):not(.bs-podium-btn):not(.comp-hero-podium-btn):not(.bs-pass-dock-btn):not(.bs-prof-avatar-box):not(.bs-prof-name-strip):not(.bs-prof-score-btn):not(.bs-event-hit):not(.hcp-tier-hero):not(.sp-v3-navtab):not(.ow-qb-main):not(.gacha-banner-thumb):not(.comp-partner-bubble):not(.comp-me-bubble):not(.chest-tap-stage):not(.comp-ow-showcase):not(.sp-v3-hero-stage):not(.res-home-img-btn):not(.hcp-brawl-chat-btn):not(.comp-road-node):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card):active,
+#mobile-app button:not(.nav-btn):not(.img-ctrl-btn):not(.ctrl-ed-node):not(.bs-podium-btn):not(.comp-hero-podium-btn):not(.bs-pass-dock-btn):not(.bs-prof-avatar-box):not(.bs-prof-name-strip):not(.bs-prof-score-btn):not(.bs-event-hit):not(.hcp-tier-hero):not(.sp-v3-navtab):not(.ow-qb-main):not(.gacha-banner-thumb):not(.comp-partner-bubble):not(.comp-me-bubble):not(.chest-tap-stage):not(.comp-ow-showcase):not(.sp-v3-hero-stage):not(.res-home-img-btn):not(.hcp-brawl-chat-btn):not(.comp-road-node):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card):not(.bc-banner-frame),
+#mobile-app button:not(.nav-btn):not(.img-ctrl-btn):not(.ctrl-ed-node):not(.bs-podium-btn):not(.comp-hero-podium-btn):not(.bs-pass-dock-btn):not(.bs-prof-avatar-box):not(.bs-prof-name-strip):not(.bs-prof-score-btn):not(.bs-event-hit):not(.hcp-tier-hero):not(.sp-v3-navtab):not(.ow-qb-main):not(.gacha-banner-thumb):not(.comp-partner-bubble):not(.comp-me-bubble):not(.chest-tap-stage):not(.comp-ow-showcase):not(.sp-v3-hero-stage):not(.res-home-img-btn):not(.hcp-brawl-chat-btn):not(.comp-road-node):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card):not(.bc-banner-frame):hover,
+#mobile-app button:not(.nav-btn):not(.img-ctrl-btn):not(.ctrl-ed-node):not(.bs-podium-btn):not(.comp-hero-podium-btn):not(.bs-pass-dock-btn):not(.bs-prof-avatar-box):not(.bs-prof-name-strip):not(.bs-prof-score-btn):not(.bs-event-hit):not(.hcp-tier-hero):not(.sp-v3-navtab):not(.ow-qb-main):not(.gacha-banner-thumb):not(.comp-partner-bubble):not(.comp-me-bubble):not(.chest-tap-stage):not(.comp-ow-showcase):not(.sp-v3-hero-stage):not(.res-home-img-btn):not(.hcp-brawl-chat-btn):not(.comp-road-node):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card):not(.bc-banner-frame):active,
 #mobile-app #app-header .bs-shop-tab,
 #mobile-app #app-header #btn-shop-prob.bs-prob-btn,
 #mobile-app #view-shop #btn-shop-prob.bs-prob-btn,
@@ -53611,10 +53611,10 @@ img.ticket-ico.lg {
 
 #view-shop .bc-gacha-screen .bc-status-row {
   width: 100%;
-  max-width: 796px;
+  max-width: 740px;
   display: flex;
   justify-content: flex-end;
-  padding: 0 42px;
+  padding: 0 4px;
   box-sizing: border-box;
 }
 
@@ -53669,32 +53669,35 @@ img.ticket-ico.lg {
   transform: scale(0.92);
 }
 
-/* Signature Triple-Line Black-White-Black Clickable Banner Poster Frame */
-#view-shop .bc-gacha-screen .bc-banner-frame {
+/* Signature Triple-Line Black-White-Black Clickable Rectangular Banner Poster Frame */
+#mobile-app #view-shop .bc-gacha-screen .bc-banner-frame,
+#mobile-app #view-shop .bc-gacha-screen .bc-banner-frame:hover,
+#mobile-app #view-shop .bc-gacha-screen .bc-banner-frame:active {
   position: relative;
   flex: 1 1 auto;
   min-width: 0;
-  max-width: 720px;
+  width: 100%;
+  max-width: 740px;
   height: clamp(148px, 24vh, 206px);
-  padding: 3.5px;
-  border-radius: 15px;
-  border: 3px solid #090c1c;
-  background: #ffffff;
+  padding: 3.5px !important;
+  border-radius: 15px !important;
+  border: 3px solid #090c1c !important;
+  background: #ffffff !important;
   box-shadow:
     0 5px 0 #090c1c,
-    0 12px 24px rgba(8, 3, 22, 0.56);
+    0 12px 24px rgba(8, 3, 22, 0.56) !important;
   cursor: pointer;
   overflow: hidden;
   transition: transform 0.22s var(--apple-spring), filter 0.18s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
-#view-shop .bc-gacha-screen .bc-banner-frame:hover {
+#mobile-app #view-shop .bc-gacha-screen .bc-banner-frame:hover {
   filter: brightness(1.04);
   transform: translateY(-1px);
 }
 
-#view-shop .bc-gacha-screen .bc-banner-frame:active {
+#mobile-app #view-shop .bc-gacha-screen .bc-banner-frame:active {
   transform: translateY(1.5px) scale(0.99);
 }
 
@@ -53702,7 +53705,7 @@ img.ticket-ico.lg {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 10px;
+  border-radius: 10px !important;
   border: 2.2px solid #090c1c;
   overflow: hidden;
   box-sizing: border-box;
@@ -54484,7 +54487,7 @@ img.ticket-ico.lg {
     -webkit-text-stroke: 2px #092c0c;
   }
   #view-shop .bc-gacha-screen .bc-status-row {
-    padding: 0 30px;
+    padding: 0 3px;
   }
   #view-shop .bc-gacha-screen .bc-status-txt {
     font-size: 9px;
@@ -54493,22 +54496,16 @@ img.ticket-ico.lg {
   #view-shop .bc-gacha-screen .bc-carousel-row {
     gap: 6px;
   }
-  #view-shop .bc-gacha-screen .bc-arrow-btn {
-    width: 22px;
-    height: 36px;
-  }
-  #view-shop .bc-gacha-screen .bc-arrow-btn svg {
-    width: 18px;
-    height: 28px;
-  }
-  #view-shop .bc-gacha-screen .bc-banner-frame {
+  #mobile-app #view-shop .bc-gacha-screen .bc-banner-frame,
+  #mobile-app #view-shop .bc-gacha-screen .bc-banner-frame:hover,
+  #mobile-app #view-shop .bc-gacha-screen .bc-banner-frame:active {
     height: clamp(98px, 28vh, 132px);
-    padding: 2.5px;
-    border-radius: 11px;
-    border-width: 2.4px;
+    padding: 2.5px !important;
+    border-radius: 12px !important;
+    border-width: 2.4px !important;
   }
   #view-shop .bc-gacha-screen .bc-banner-art {
-    border-radius: 7.5px;
+    border-radius: 8px !important;
     border-width: 1.8px;
   }
   #view-shop .bc-gacha-screen .bc-burst-sticker {
@@ -54684,7 +54681,9 @@ img.ticket-ico.lg {
 }
 
 @media (max-height: 410px) {
-  #view-shop .bc-gacha-screen .bc-banner-frame {
+  #mobile-app #view-shop .bc-gacha-screen .bc-banner-frame,
+  #mobile-app #view-shop .bc-gacha-screen .bc-banner-frame:hover,
+  #mobile-app #view-shop .bc-gacha-screen .bc-banner-frame:active {
     height: clamp(82px, 24vh, 100px);
   }
   #view-shop .bc-gacha-screen .bc-action-row {
@@ -54700,7 +54699,9 @@ img.ticket-ico.lg {
 
 /* ---------- 28-7. Portrait Mobile Layout ---------- */
 @media (orientation: portrait) and (max-width: 739px) {
-  #view-shop .bc-gacha-screen .bc-banner-frame {
+  #mobile-app #view-shop .bc-gacha-screen .bc-banner-frame,
+  #mobile-app #view-shop .bc-gacha-screen .bc-banner-frame:hover,
+  #mobile-app #view-shop .bc-gacha-screen .bc-banner-frame:active {
     height: 136px;
   }
   #view-shop .bc-gacha-screen .bc-action-row {

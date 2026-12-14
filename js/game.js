@@ -18852,57 +18852,11 @@
             { src: `assets/chars/port_cyber_cyan.png?v=${getCharSpriteVer('cyber_cyan')}`, slot: 'f-right' },
             { src: 'assets/chars/skin_port_flame_gonnyong.png?v=20261121hd282', slot: 'f-far-right' }
           ]
-        },
-        {
-          id: 'mythic_legend',
-          theme: 'cosmic',
-          pillThumb: `assets/chars/port_catgirl.png?v=${getCharSpriteVer('catgirl')}`,
-          pillLabel: '신화·전설 특보',
-          statusNote: `신화 ${rates.mythic}% · 전설 ${rates.legendary}% 출현`,
-          sticker: '전용 이펙트!',
-          logoMain: '신화 · 전설 강림',
-          logoSub: 'MYTHIC & LEGENDARY LINEUP',
-          caption: `${starSvg}확률·상세 내용은 배너를 클릭!${starSvg} 하데스·냥이 후드·썬더·프로스트 레이서·크리스탈 헌터 등장!`,
-          aura: `assets/chars/catgirl_aura_0.png?v=${ASSET_VER}`,
-          backCast: [
-            { src: `assets/chars/port_cyber_cyan.png?v=${getCharSpriteVer('cyber_cyan')}`, slot: 'b-left' },
-            { src: `assets/chars/port_cyber_violet.png?v=${getCharSpriteVer('cyber_violet')}`, slot: 'b-right' }
-          ],
-          frontCast: [
-            { src: `assets/chars/port_thunder.png?v=${ASSET_VER}`, slot: 'f-far-left' },
-            { src: `assets/chars/port_catgirl.png?v=${getCharSpriteVer('catgirl')}`, slot: 'f-left' },
-            { src: `assets/chars/port_hades.png?v=${getCharSpriteVer('hades')}`, slot: 'f-center' },
-            { src: `assets/chars/port_cyber_cyan.png?v=${getCharSpriteVer('cyber_cyan')}`, slot: 'f-right' },
-            { src: `assets/chars/port_cyber_violet.png?v=${getCharSpriteVer('cyber_violet')}`, slot: 'f-far-right' }
-          ]
-        },
-        {
-          id: 'gonnyong_rare',
-          theme: 'aqua',
-          pillThumb: 'assets/chars/skin_port_aqua_gonnyong.png?v=20261121hd282',
-          pillLabel: '곤뇽 & 사계절',
-          statusNote: '희귀 사계절 스킨 32종 출현',
-          sticker: '신캐 스킨 3종!',
-          logoMain: '곤뇽 & 사계절 스킨',
-          logoSub: 'SEASONAL COLLECTION',
-          caption: `${starSvg}확률·상세 내용은 배너를 클릭!${starSvg} 파이어·아쿠아·베리 곤뇽과 벚꽃 우비·어사 한복까지 총집합!`,
-          aura: `assets/chars/hades_aura_0.png?v=${ASSET_VER}`,
-          backCast: [
-            { src: 'assets/chars/skin_port_cherry_rain.png?v=20261121hd192', slot: 'b-left' },
-            { src: 'assets/chars/skin_port_aurora_skier.png?v=20261121hd193', slot: 'b-right' }
-          ],
-          frontCast: [
-            { src: 'assets/chars/skin_port_royal_hanbok.png?v=20261121hd192', slot: 'f-far-left' },
-            { src: 'assets/chars/skin_port_flame_gonnyong.png?v=20261121hd282', slot: 'f-left' },
-            { src: 'assets/chars/skin_port_aqua_gonnyong.png?v=20261121hd282', slot: 'f-center' },
-            { src: 'assets/chars/skin_port_berry_gonnyong.png?v=20261121hd282', slot: 'f-right' },
-            { src: 'assets/chars/skin_port_lavender_puppy.png?v=20261121hd206', slot: 'f-far-right' }
-          ]
         }
       ];
 
-      currentGachaBannerIdx = ((currentGachaBannerIdx % gachaBanners.length) + gachaBanners.length) % gachaBanners.length;
-      const activeBanner = gachaBanners[currentGachaBannerIdx];
+      currentGachaBannerIdx = 0;
+      const activeBanner = gachaBanners[0];
 
       const fmtPullCostHtml = (c) => {
         if (c.useTickets > 0 && c.needGems > 0) {
@@ -18955,55 +18909,27 @@
       stage.className = 'gacha-screen weather-gacha bs-gacha-screen bc-gacha-screen';
       stage.innerHTML = `
         <div class="bc-stage-inner">
-          <!-- Top Banner Pill Selector Row + Green (i) Info Button -->
+          <!-- Top Banner Pill Row (사계절 소환) + Green (i) Info Button -->
           <div class="bc-top-bar">
-            <div class="bc-pill-strip" role="tablist" aria-label="스킨 뽑기 배너 목록">
-              ${gachaBanners.map((b, idx) => `
-                <button type="button" class="bc-banner-pill theme-${b.theme}${idx === currentGachaBannerIdx ? ' active' : ''}" data-bidx="${idx}" role="tab" aria-selected="${idx === currentGachaBannerIdx ? 'true' : 'false'}">
-                  <img src="${b.pillThumb}" alt="" class="bc-pill-thumb" draggable="false" />
-                  <span class="bc-pill-lbl">${b.pillLabel}</span>
-                </button>
-              `).join('')}
+            <div class="bc-pill-strip" role="tablist" aria-label="스킨 뽑기 배너">
+              <button type="button" class="bc-banner-pill theme-${activeBanner.theme} active" data-bidx="0" role="tab" aria-selected="true">
+                <img src="${activeBanner.pillThumb}" alt="" class="bc-pill-thumb" draggable="false" />
+                <span class="bc-pill-lbl">${activeBanner.pillLabel}</span>
+              </button>
             </div>
             <button type="button" class="bc-info-orb" data-gaction="prob" aria-label="상세 확률 안내" title="상세 확률 안내">
               <span>i</span>
             </button>
           </div>
 
-          <!-- Central Battle Cats Wide Framed Banner + Left/Right Yellow Triangle Arrows -->
+          <!-- Central Battle Cats Wide Framed Rectangular Banner -->
           <div class="bc-carousel-wrap">
             <div class="bc-status-row">
               <span class="bc-status-txt" id="bc-banner-status">${activeBanner.statusNote}</span>
             </div>
             <div class="bc-carousel-row">
-              <button type="button" class="bc-arrow-btn prev" data-gaction="prevBanner" aria-label="이전 배너">
-                <svg viewBox="0 0 28 42" aria-hidden="true">
-                  <polygon points="24,3 4,21 24,39" fill="url(#bcArrGradL)" stroke="#090c1c" stroke-width="3.2" stroke-linejoin="round"/>
-                  <defs>
-                    <linearGradient id="bcArrGradL" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#fff066"/>
-                      <stop offset="55%" stop-color="#ffc414"/>
-                      <stop offset="100%" stop-color="#e88200"/>
-                    </linearGradient>
-                  </defs>
-                </svg>
-              </button>
-
               <button type="button" class="bc-banner-frame" id="bc-banner-btn" data-gaction="prob" aria-label="상세 확률 및 스킨 정보 보기">
                 ${renderBannerInnerHtml(activeBanner)}
-              </button>
-
-              <button type="button" class="bc-arrow-btn next" data-gaction="nextBanner" aria-label="다음 배너">
-                <svg viewBox="0 0 28 42" aria-hidden="true">
-                  <polygon points="4,3 24,21 4,39" fill="url(#bcArrGradR)" stroke="#090c1c" stroke-width="3.2" stroke-linejoin="round"/>
-                  <defs>
-                    <linearGradient id="bcArrGradR" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#fff066"/>
-                      <stop offset="55%" stop-color="#ffc414"/>
-                      <stop offset="100%" stop-color="#e88200"/>
-                    </linearGradient>
-                  </defs>
-                </svg>
               </button>
             </div>
             <div class="bc-banner-caption" id="bc-banner-caption">${activeBanner.caption}</div>
@@ -19082,80 +19008,12 @@
         <div class="bc-tatami-trim" aria-hidden="true"></div>
       `;
 
-      const applyBannerSlide = (nextIdx, dir = 1) => {
-        const targetIdx = ((nextIdx % gachaBanners.length) + gachaBanners.length) % gachaBanners.length;
-        if (targetIdx === currentGachaBannerIdx) return;
-        currentGachaBannerIdx = targetIdx;
-        const b = gachaBanners[currentGachaBannerIdx];
-        const bannerBtn = stage.querySelector('#bc-banner-btn');
-        const statusEl = stage.querySelector('#bc-banner-status');
-        const captionEl = stage.querySelector('#bc-banner-caption');
-        if (bannerBtn) {
-          bannerBtn.innerHTML = renderBannerInnerHtml(b);
-          const artEl = bannerBtn.querySelector('.bc-banner-art');
-          if (artEl) {
-            artEl.classList.add(dir >= 0 ? 'slide-in-right' : 'slide-in-left');
-          }
-        }
-        if (statusEl) statusEl.textContent = b.statusNote;
-        if (captionEl) captionEl.innerHTML = b.caption;
-        stage.querySelectorAll('.bc-banner-pill').forEach((p) => {
-          const isAct = Number(p.dataset.bidx) === currentGachaBannerIdx;
-          p.classList.toggle('active', isAct);
-          p.setAttribute('aria-selected', isAct ? 'true' : 'false');
-        });
-      };
-
-      // Top banner pill switches
-      stage.querySelectorAll('.bc-banner-pill').forEach((pill) => {
-        pill.addEventListener('click', () => {
-          const idx = Number(pill.dataset.bidx);
-          if (!Number.isNaN(idx) && idx !== currentGachaBannerIdx) {
-            SFX.click();
-            applyBannerSlide(idx, idx > currentGachaBannerIdx ? 1 : -1);
-          }
-        });
-      });
-
-      // Touch horizontal swipe on central banner (tap without swipe opens probability details!)
-      const bannerFrameEl = stage.querySelector('#bc-banner-btn');
-      let bannerSwipeStartX = 0;
-      let bannerSwiped = false;
-      if (bannerFrameEl) {
-        bannerFrameEl.addEventListener('touchstart', (ev) => {
-          if (ev.touches && ev.touches.length === 1) {
-            bannerSwipeStartX = ev.touches[0].clientX;
-            bannerSwiped = false;
-          }
-        }, { passive: true });
-        bannerFrameEl.addEventListener('touchend', (ev) => {
-          if (ev.changedTouches && ev.changedTouches.length === 1) {
-            const dx = ev.changedTouches[0].clientX - bannerSwipeStartX;
-            if (Math.abs(dx) >= 42) {
-              bannerSwiped = true;
-              SFX.click();
-              applyBannerSlide(currentGachaBannerIdx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-            }
-          }
-        }, { passive: true });
-      }
-
       stage.querySelectorAll('[data-gaction]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const act = btn.dataset.gaction;
-          if (act === 'prob' && btn.id === 'bc-banner-btn' && bannerSwiped) {
-            bannerSwiped = false;
-            return;
-          }
           if (act === 'pull1') performSkinGacha(1);
           else if (act === 'pull10') performSkinGacha(10);
-          else if (act === 'prevBanner') {
-            SFX.click();
-            applyBannerSlide(currentGachaBannerIdx - 1, -1);
-          } else if (act === 'nextBanner') {
-            SFX.click();
-            applyBannerSlide(currentGachaBannerIdx + 1, 1);
-          } else if (act === 'history') openGachaHistoryModal();
+          else if (act === 'history') openGachaHistoryModal();
           else if (act === 'prob') openProbModal();
           else if (act === 'exchange') openSkinExchangeModal();
           else if (act === 'vault') openVaultModal();
