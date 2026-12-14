@@ -8594,51 +8594,21 @@
     };
     const s = homeModeLiquidDrawer.stretch;
     const v = homeModeLiquidDrawer.vel;
-    const btnH = homeModeLiquidDrawer.btnH || 34;
-    const fullH = Math.max(btnH + 80, homeModeLiquidDrawer.fullH || 184);
-    const curH = Math.max(btnH, btnH + (fullH - btnH) * Math.max(0, s));
+    const cs = Math.max(0, s);
 
-    // Smooth concentric corner radius morph from trigger pill (btnH/2) -> full liquid capsule
-    const startRad = Math.min(btnH * 0.5, homeModeLiquidDrawer.targetRad);
-    const curRad = startRad + (homeModeLiquidDrawer.targetRad - startRad) * ss(s);
+    // Pure GPU-composited Apple Liquid-Glass upward stretch (ZERO height/border-radius reflow -> locked 120fps!)
+    const sy = 0.24 + 0.76 * cs + Math.max(-0.018, Math.min(0.032, v * 0.007));
+    const sx = 0.88 + 0.12 * ss(cs) - Math.max(-0.018, Math.min(0.026, v * 0.006));
+    const ty = (1 - ss(cs)) * 14;
+    const drawerOp = ss(cs / 0.20);
 
-    // Viscous liquid upward pull: waist gently narrows while stretching up, plumps gently when retracting
-    const sx = 1 + Math.max(-0.042, Math.min(0.028, -v * 0.010));
-    const sy = 1 + Math.max(-0.022, Math.min(0.042, v * 0.011));
-    const drawerOp = ss(s / 0.14);
-
-    drawer.style.height = `${curH.toFixed(2)}px`;
-    drawer.style.borderRadius = `${curRad.toFixed(2)}px`;
-    drawer.style.transform = `scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+    drawer.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`;
     drawer.style.opacity = drawerOp.toFixed(3);
 
     if (el.btnHomeModeSelect) {
-      el.btnHomeModeSelect.style.opacity = (1 - ss(s / 0.22)).toFixed(3);
-      el.btnHomeModeSelect.style.pointerEvents = s > 0.15 ? 'none' : '';
+      el.btnHomeModeSelect.style.opacity = (1 - ss(cs / 0.24)).toFixed(3);
+      el.btnHomeModeSelect.style.pointerEvents = cs > 0.14 ? 'none' : '';
     }
-
-    if (el.homeModeDrawerCrest) {
-      const cu = ss((s - 0.44) / 0.50);
-      const cty = (1 - cu) * 16;
-      const csc = 0.72 + 0.28 * cu;
-      el.homeModeDrawerCrest.style.opacity = cu.toFixed(3);
-      el.homeModeDrawerCrest.style.transform = `translate3d(-50%, ${cty.toFixed(2)}px, 0) scale(${csc.toFixed(4)})`;
-    }
-
-    const items = getHomeModeDrawerItemsBottomUp();
-    const thresholds = [
-      [0.10, 0.44], // Bottom: 일반 모드
-      [0.26, 0.46], // Middle: 오늘의 날씨
-      [0.42, 0.48]  // Top: 경쟁전
-    ];
-    items.forEach((item, idx) => {
-      const [start, span] = thresholds[idx] || [0.20, 0.48];
-      const u = ss((s - start) / span);
-      const ty = (1 - u) * 14;
-      const sc = 0.92 + 0.08 * u;
-      item.style.opacity = u.toFixed(3);
-      item.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
-    });
   }
 
   function stepHomeModeLiquidDrawer(ts) {
@@ -8655,8 +8625,8 @@
     const subSteps = dt > 0.012 ? 2 : 1;
     const h = dt / subSteps;
     const target = homeModeLiquidDrawer.open ? 1 : 0;
-    const k = homeModeLiquidDrawer.open ? 190 : 270;
-    const c = homeModeLiquidDrawer.open ? 19.4 : 27.5;
+    const k = homeModeLiquidDrawer.open ? 245 : 330;
+    const c = homeModeLiquidDrawer.open ? 23.2 : 31.0;
 
     for (let i = 0; i < subSteps; i++) {
       homeModeLiquidDrawer.vel += (k * (target - homeModeLiquidDrawer.stretch) - c * homeModeLiquidDrawer.vel) * h;
@@ -8666,29 +8636,19 @@
     paintHomeModeLiquidDrawer();
 
     if (homeModeLiquidDrawer.open) {
-      const settled = Math.abs(1 - homeModeLiquidDrawer.stretch) < 0.0025 && Math.abs(homeModeLiquidDrawer.vel) < 0.02;
+      const settled = Math.abs(1 - homeModeLiquidDrawer.stretch) < 0.002 && Math.abs(homeModeLiquidDrawer.vel) < 0.018;
       if (settled) {
         homeModeLiquidDrawer.stretch = 1;
         homeModeLiquidDrawer.vel = 0;
         homeModeLiquidDrawer.active = false;
         drawer.classList.add('is-settled');
         drawer.classList.remove('is-liquid-closing');
-        drawer.style.height = '';
-        drawer.style.borderRadius = '';
         drawer.style.transform = '';
         drawer.style.opacity = '';
         if (el.btnHomeModeSelect) {
           el.btnHomeModeSelect.style.opacity = '0';
           el.btnHomeModeSelect.style.pointerEvents = 'none';
         }
-        if (el.homeModeDrawerCrest) {
-          el.homeModeDrawerCrest.style.opacity = '';
-          el.homeModeDrawerCrest.style.transform = '';
-        }
-        getHomeModeDrawerItemsBottomUp().forEach((item) => {
-          item.style.opacity = '';
-          item.style.transform = '';
-        });
         return;
       }
     } else {
@@ -8751,18 +8711,8 @@
       return;
     }
 
-    // Measure trigger pill height and full expanded liquid capsule height synchronously before paint
-    const btnRect = el.btnHomeModeSelect ? el.btnHomeModeSelect.getBoundingClientRect() : null;
-    homeModeLiquidDrawer.btnH = Math.max(26, Math.ceil((btnRect && btnRect.height) || (el.btnHomeModeSelect && el.btnHomeModeSelect.offsetHeight) || 34));
-    drawer.classList.remove('hidden', 'is-liquid-closing');
-    drawer.classList.add('is-settled');
+    drawer.classList.remove('hidden', 'is-liquid-closing', 'is-settled');
     clearHomeModeLiquidInlineStyles();
-    const cs = getComputedStyle(drawer);
-    homeModeLiquidDrawer.targetRad = parseFloat(cs.borderTopLeftRadius) || 22;
-    const fullRect = drawer.getBoundingClientRect();
-    homeModeLiquidDrawer.fullH = Math.max(homeModeLiquidDrawer.btnH + 90, Math.ceil(fullRect.height || drawer.offsetHeight || 184));
-
-    drawer.classList.remove('is-settled');
     homeModeLiquidDrawer.open = true;
     homeModeLiquidDrawer.visible = true;
     homeModeLiquidDrawer.active = true;
@@ -8802,12 +8752,6 @@
     }
 
     if (!homeModeLiquidDrawer.active && !drawer.classList.contains('hidden')) {
-      const btnRect = el.btnHomeModeSelect ? el.btnHomeModeSelect.getBoundingClientRect() : null;
-      homeModeLiquidDrawer.btnH = Math.max(26, Math.ceil((btnRect && btnRect.height) || (el.btnHomeModeSelect && el.btnHomeModeSelect.offsetHeight) || 34));
-      const cs = getComputedStyle(drawer);
-      homeModeLiquidDrawer.targetRad = parseFloat(cs.borderTopLeftRadius) || 22;
-      const fullRect = drawer.getBoundingClientRect();
-      homeModeLiquidDrawer.fullH = Math.max(homeModeLiquidDrawer.btnH + 90, Math.ceil(fullRect.height || drawer.offsetHeight || 184));
       homeModeLiquidDrawer.stretch = 1;
       homeModeLiquidDrawer.vel = 0;
     }
