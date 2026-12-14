@@ -1036,10 +1036,12 @@
     homeLobbyPane: document.getElementById('home-lobby-pane'),
     homeModeBackdrop: document.getElementById('home-mode-backdrop'),
     homeModeDrawer: document.getElementById('home-mode-drawer'),
+    homeModeDrawerCrest: document.getElementById('home-mode-drawer-crest'),
     homeModeDrawerInner: document.getElementById('home-mode-drawer-inner'),
     btnDrawerModeComp: document.getElementById('btn-drawer-mode-comp'),
     btnDrawerModeToday: document.getElementById('btn-drawer-mode-today'),
     btnDrawerModeNormal: document.getElementById('btn-drawer-mode-normal'),
+    drawerModeCompIco: document.getElementById('drawer-mode-comp-ico'),
     drawerModeCompSub: document.getElementById('drawer-mode-comp-sub'),
     drawerModeTodaySub: document.getElementById('drawer-mode-today-sub'),
     drawerModeNormalSub: document.getElementById('drawer-mode-normal-sub'),
@@ -8026,6 +8028,12 @@
     if (el.btnDrawerModeNormal) el.btnDrawerModeNormal.classList.toggle('is-selected', mode === 'normal');
     if (el.btnDrawerModeToday) el.btnDrawerModeToday.classList.toggle('is-selected', mode === 'today_weather');
     if (el.btnDrawerModeComp) el.btnDrawerModeComp.classList.toggle('is-selected', mode === 'competitive');
+    if (el.drawerModeCompIco) {
+      const tUrl = getTierImgUrl(tier);
+      if (el.drawerModeCompIco.getAttribute('src') !== tUrl) {
+        el.drawerModeCompIco.src = tUrl;
+      }
+    }
     if (el.drawerModeCompSub) {
       el.drawerModeCompSub.textContent = `${tier.name} · ${myTrophies.toLocaleString('ko-KR')} 트로피`;
     }
@@ -8212,6 +8220,10 @@
       el.btnHomeModeSelect.style.opacity = '';
       el.btnHomeModeSelect.style.pointerEvents = '';
     }
+    if (el.homeModeDrawerCrest) {
+      el.homeModeDrawerCrest.style.opacity = '';
+      el.homeModeDrawerCrest.style.transform = '';
+    }
     getHomeModeDrawerItemsBottomUp().forEach((item) => {
       item.style.opacity = '';
       item.style.transform = '';
@@ -8248,6 +8260,14 @@
     if (el.btnHomeModeSelect) {
       el.btnHomeModeSelect.style.opacity = (1 - ss(s / 0.22)).toFixed(3);
       el.btnHomeModeSelect.style.pointerEvents = s > 0.15 ? 'none' : '';
+    }
+
+    if (el.homeModeDrawerCrest) {
+      const cu = ss((s - 0.44) / 0.50);
+      const cty = (1 - cu) * 16;
+      const csc = 0.72 + 0.28 * cu;
+      el.homeModeDrawerCrest.style.opacity = cu.toFixed(3);
+      el.homeModeDrawerCrest.style.transform = `translate3d(-50%, ${cty.toFixed(2)}px, 0) scale(${csc.toFixed(4)})`;
     }
 
     const items = getHomeModeDrawerItemsBottomUp();
@@ -8305,6 +8325,10 @@
         if (el.btnHomeModeSelect) {
           el.btnHomeModeSelect.style.opacity = '0';
           el.btnHomeModeSelect.style.pointerEvents = 'none';
+        }
+        if (el.homeModeDrawerCrest) {
+          el.homeModeDrawerCrest.style.opacity = '';
+          el.homeModeDrawerCrest.style.transform = '';
         }
         getHomeModeDrawerItemsBottomUp().forEach((item) => {
           item.style.opacity = '';

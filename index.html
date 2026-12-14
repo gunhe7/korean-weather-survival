@@ -24,7 +24,7 @@
   <link rel="preload" as="image" href="assets/nav/nav_ico_mission.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_char.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_rank.svg?v=20261121hd272" />
-  <link rel="stylesheet" href="style.css?v=20261121hd291" />
+  <link rel="stylesheet" href="style.css?v=20261121hd292" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -580,41 +580,53 @@
 
             <div class="bs-home-play-col">
               <div class="bs-home-mode-wrap">
-                <!-- Apple Liquid-Glass Style Upward-Stretching Color-Liquid Mode Capsule -->
+                <!-- Apple Liquid-Glass Style Upward-Stretching Illustrated Mode Panel (hd292) -->
                 <div id="home-mode-drawer" class="home-mode-drawer mode-normal hidden" role="menu" aria-label="게임 모드 선택" aria-hidden="true">
-                  <div id="home-mode-drawer-inner" class="home-mode-drawer-inner">
-                    <button id="btn-drawer-mode-comp" class="home-mode-pick-btn mode-comp" data-pick-mode="competitive" type="button" role="menuitem">
-                      <span class="hmp-left">
-                        <span class="hmp-dot" aria-hidden="true"></span>
+                  <div id="home-mode-drawer-crest" class="home-mode-crest" aria-hidden="true">
+                    <img src="assets/ui/mode_header_crest.png?v=20261121hd292" alt="" class="home-mode-crest-img" />
+                    <span class="home-mode-crest-title">모드 선택</span>
+                  </div>
+                  <div class="home-mode-frame">
+                    <div id="home-mode-drawer-inner" class="home-mode-drawer-inner">
+                      <button id="btn-drawer-mode-comp" class="home-mode-pick-btn mode-comp" data-pick-mode="competitive" type="button" role="menuitem">
+                        <img src="assets/ui/mode_card_comp_off.png?v=20261121hd292" alt="" class="hmp-card-bg is-off" aria-hidden="true" />
+                        <img src="assets/ui/mode_card_comp_on.png?v=20261121hd292" alt="" class="hmp-card-bg is-on" aria-hidden="true" />
                         <span class="hmp-copy">
                           <strong class="hmp-title">경쟁전</strong>
-                          <span id="drawer-mode-comp-sub" class="hmp-sub">1대1 / 2대2 · 트로피</span>
+                          <span class="hmp-sub-row">
+                            <img id="drawer-mode-comp-ico" src="assets/tiers/tier_bronze.png" alt="" class="hmp-sub-ico tier" aria-hidden="true" />
+                            <span id="drawer-mode-comp-sub" class="hmp-sub">브론즈 4 · 0 트로피</span>
+                          </span>
                         </span>
-                      </span>
-                      <span id="drawer-mode-comp-badge" class="hmp-badge main">MAIN</span>
-                    </button>
+                        <span id="drawer-mode-comp-badge" class="hmp-badge main sr-only" aria-hidden="true">MAIN</span>
+                      </button>
 
-                    <button id="btn-drawer-mode-today" class="home-mode-pick-btn mode-today" data-pick-mode="today_weather" type="button" role="menuitem">
-                      <span class="hmp-left">
-                        <span class="hmp-dot" aria-hidden="true"></span>
+                      <button id="btn-drawer-mode-today" class="home-mode-pick-btn mode-today" data-pick-mode="today_weather" type="button" role="menuitem">
+                        <img src="assets/ui/mode_card_today_off.png?v=20261121hd292" alt="" class="hmp-card-bg is-off" aria-hidden="true" />
+                        <img src="assets/ui/mode_card_today_on.png?v=20261121hd292" alt="" class="hmp-card-bg is-on" aria-hidden="true" />
                         <span class="hmp-copy">
                           <strong class="hmp-title">오늘의 날씨</strong>
-                          <span id="drawer-mode-today-sub" class="hmp-sub">LIVE 기상청 · 실시간</span>
+                          <span class="hmp-sub-row">
+                            <img src="assets/weather/w_pin.png?v=20261121hd290" alt="" class="hmp-sub-ico pin" aria-hidden="true" />
+                            <span id="drawer-mode-today-sub" class="hmp-sub">LIVE 기상청 · 실시간</span>
+                          </span>
                         </span>
-                      </span>
-                      <span id="drawer-mode-today-badge" class="hmp-badge">LIVE</span>
-                    </button>
+                        <span id="drawer-mode-today-badge" class="hmp-badge sr-only" aria-hidden="true">LIVE</span>
+                      </button>
 
-                    <button id="btn-drawer-mode-normal" class="home-mode-pick-btn mode-normal" data-pick-mode="normal" type="button" role="menuitem">
-                      <span class="hmp-left">
-                        <span class="hmp-dot" aria-hidden="true"></span>
+                      <button id="btn-drawer-mode-normal" class="home-mode-pick-btn mode-normal" data-pick-mode="normal" type="button" role="menuitem">
+                        <img src="assets/ui/mode_card_normal_off.png?v=20261121hd292" alt="" class="hmp-card-bg is-off" aria-hidden="true" />
+                        <img src="assets/ui/mode_card_normal_on.png?v=20261121hd292" alt="" class="hmp-card-bg is-on" aria-hidden="true" />
                         <span class="hmp-copy">
                           <strong class="hmp-title">일반 모드</strong>
-                          <span id="drawer-mode-normal-sub" class="hmp-sub">사계절 순환 생존</span>
+                          <span class="hmp-sub-row">
+                            <img src="assets/weather/w_crown.png?v=20261121hd290" alt="" class="hmp-sub-ico crown" aria-hidden="true" />
+                            <span id="drawer-mode-normal-sub" class="hmp-sub">사계절 순환 생존</span>
+                          </span>
                         </span>
-                      </span>
-                      <span id="drawer-mode-normal-badge" class="hmp-badge">기본</span>
-                    </button>
+                        <span id="drawer-mode-normal-badge" class="hmp-badge sr-only" aria-hidden="true">기본</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -3269,15 +3281,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd282"></script>
-  <script src="js/game.js?v=20261121hd291"></script>
+  <script src="js/game.js?v=20261121hd292"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd291') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd291');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd292') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd292');
         } catch {}
         swReloading = true;
         location.reload();
