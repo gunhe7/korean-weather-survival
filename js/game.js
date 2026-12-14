@@ -2447,10 +2447,12 @@
 
     // Draws slow, monumental Energy-Gathering Singularity + Imploding Wave Rings + Sweeping Lances for Legendary & Mythic!
     function drawChargeLasers(ctx, cx, cy, W, H, podScale, chargeP, t, pal, isMythic, gatherStreams, frameDt) {
+      const safeT = Math.max(0, Number.isFinite(t) ? t : 0);
+      const safeCp = Math.max(0, Math.min(1, Number.isFinite(chargeP) ? chargeP : 0));
       const coreY = cy - 62 * podScale;
       // 3-Stage Tension Curve: Gather (0->0.45) -> Overcharge (0.45->0.85) -> Vacuum Collapse (0.85->1.00)
-      const gatherP = Math.min(1, chargeP / 0.85);
-      const collapseP = chargeP > 0.85 ? (chargeP - 0.85) / 0.15 : 0;
+      const gatherP = Math.max(0, Math.min(1, safeCp / 0.85));
+      const collapseP = safeCp > 0.85 ? Math.min(1, (safeCp - 0.85) / 0.15) : 0;
       const collapseEase = collapseP * collapseP * (3 - 2 * collapseP);
 
       ctx.save();
@@ -2460,9 +2462,9 @@
       const ringCount = isMythic ? 5 : 4;
       const pulseSpeed = 0.72 + gatherP * 1.15;
       for (let ri = 0; ri < ringCount; ri++) {
-        const u = (t * pulseSpeed + ri / ringCount) % 1; // 0 = far outer -> 1 = sucked into core
-        const inv = 1 - u;
-        const rSph = (14 + Math.pow(inv, 1.45) * (isMythic ? 290 : 240)) * podScale * (1 - collapseEase * 0.65);
+        const u = (((safeT * pulseSpeed + ri / ringCount) % 1) + 1) % 1; // 0 = far outer -> 1 = sucked into core
+        const inv = Math.max(0, 1 - u);
+        const rSph = Math.max(2, (14 + Math.pow(inv, 1.45) * (isMythic ? 290 : 240)) * podScale * (1 - collapseEase * 0.65));
         const alpha = Math.sin(u * Math.PI) * (0.28 + gatherP * 0.52) * (1 - collapseEase * 0.5);
         if (alpha <= 0.01) continue;
 
@@ -2533,8 +2535,8 @@
       ctx.fillRect(cx - needleW * 2.4, -20, needleW * 4.8, cy + 20);
 
       // 4. Sweeping Convergence Laser Lances from Temple Arches (2 Golden for Legendary · 4 Prism-Crimson for Mythic!)
-      if (chargeP > 0.24) {
-        const lanceP = Math.min(1, (chargeP - 0.24) / 0.66);
+      if (safeCp > 0.24) {
+        const lanceP = Math.max(0, Math.min(1, (safeCp - 0.24) / 0.66));
         const sweep = 1 - Math.pow(lanceP, 1.35);
         const lancePairs = isMythic ? [1, 1.55] : [1.15];
         for (let pi = 0; pi < lancePairs.length; pi++) {
@@ -2574,15 +2576,15 @@
       }
 
       // 5. 3D Rotating Astrolabe / Gyroscope Energy Rings Orbiting the Blazing Singularity Core!
-      const coreScale = (0.28 + Math.pow(gatherP, 1.25) * 0.96) * (1 - collapseEase * 0.68);
-      const gyroR = (isMythic ? 82 : 68) * podScale * coreScale;
+      const coreScale = Math.max(0.06, (0.28 + Math.pow(gatherP, 1.25) * 0.96) * (1 - collapseEase * 0.68));
+      const gyroR = Math.max(4, (isMythic ? 82 : 68) * podScale * coreScale);
       const gyroCount = isMythic ? 3 : 2;
       for (let gi = 0; gi < gyroCount; gi++) {
         ctx.save();
         ctx.translate(cx, coreY);
-        const rotA = t * ((gi % 2 === 0 ? 1 : -1) * (1.8 + gatherP * 3.8 + gi * 0.8));
+        const rotA = safeT * ((gi % 2 === 0 ? 1 : -1) * (1.8 + gatherP * 3.8 + gi * 0.8));
         ctx.rotate(rotA + gi * 1.05);
-        ctx.scale(1, 0.34 + 0.14 * Math.sin(t * 2.5 + gi));
+        ctx.scale(1, 0.34 + 0.14 * Math.sin(safeT * 2.5 + gi));
         ctx.strokeStyle = (isMythic && gi === 2) ? pal.sparkAlt : (gi === 0 ? '#ffffff' : pal.accent);
         ctx.globalAlpha = (0.38 + gatherP * 0.56);
         ctx.lineWidth = (2.6 + gatherP * 2.4) * podScale;
@@ -2593,10 +2595,11 @@
       }
 
       // 6. Blazing Levitation Singularity Core (Expands with immense plasma pressure -> Implodes into blinding needle!)
-      const breath = 1 + 0.08 * Math.sin(t * (8 + gatherP * 14));
-      const orbR = (isMythic ? 68 : 54) * podScale * coreScale * breath;
-      const haloR = orbR * (2.6 + collapseEase * 1.4);
-      const cg = ctx.createRadialGradient(cx, coreY, Math.max(1, orbR * 0.06), cx, coreY, Math.max(4, haloR));
+      const breath = 1 + 0.08 * Math.sin(safeT * (8 + gatherP * 14));
+      const orbR = Math.max(3, (isMythic ? 68 : 54) * podScale * coreScale * breath);
+      const haloR = Math.max(orbR + 2, orbR * (2.6 + collapseEase * 1.4));
+      const innerOrbR = Math.max(0.5, Math.min(haloR - 1, orbR * 0.06));
+      const cg = ctx.createRadialGradient(cx, coreY, innerOrbR, cx, coreY, haloR);
       cg.addColorStop(0, `rgba(255,255,255,${Math.min(1, 0.65 + gatherP * 0.35 + collapseEase * 0.25).toFixed(3)})`);
       cg.addColorStop(0.24, revealHexToRgba(pal.accent, 0.55 + gatherP * 0.42));
       cg.addColorStop(0.55, revealHexToRgba(pal.mid, 0.28 + gatherP * 0.34));
@@ -2604,19 +2607,19 @@
       ctx.fillStyle = cg;
       ctx.globalAlpha = 1;
       ctx.beginPath();
-      ctx.arc(cx, coreY, Math.max(4, haloR), 0, Math.PI * 2);
+      ctx.arc(cx, coreY, haloR, 0, Math.PI * 2);
       ctx.fill();
 
       // Blinding 4-point star flare inside the hovering energy singularity
-      const starR = (28 + gatherP * 78 + collapseEase * 44) * podScale * (1 - collapseEase * 0.35);
-      drawStar(ctx, cx, coreY, starR, starR * 0.14, '#ffffff', Math.min(1, 0.55 + gatherP * 0.45), t * (1.2 + gatherP * 2.2));
-      drawStar(ctx, cx, coreY, starR * 0.74, starR * 0.18, pal.accent, Math.min(1, 0.45 + gatherP * 0.45), -t * 1.6);
+      const starR = Math.max(4, (28 + gatherP * 78 + collapseEase * 44) * podScale * (1 - collapseEase * 0.35));
+      drawStar(ctx, cx, coreY, starR, starR * 0.14, '#ffffff', Math.min(1, 0.55 + gatherP * 0.45), safeT * (1.2 + gatherP * 2.2));
+      drawStar(ctx, cx, coreY, starR * 0.74, starR * 0.18, pal.accent, Math.min(1, 0.45 + gatherP * 0.45), -safeT * 1.6);
 
       // 7. Rising Horizontal Anamorphic Pressure Flare across the Temple!
-      if (chargeP > 0.32) {
-        const flP = Math.min(1, (chargeP - 0.32) / 0.68);
-        const flW = (130 + flP * (isMythic ? 390 : 320)) * podScale * (1 + collapseEase * 0.42);
-        const flH = (3 + flP * 11 + collapseEase * 6) * podScale;
+      if (safeCp > 0.32) {
+        const flP = Math.max(0, Math.min(1, (safeCp - 0.32) / 0.68));
+        const flW = Math.max(8, (130 + flP * (isMythic ? 390 : 320)) * podScale * (1 + collapseEase * 0.42));
+        const flH = Math.max(1.5, (3 + flP * 11 + collapseEase * 6) * podScale);
         const flG = ctx.createLinearGradient(cx - flW, coreY, cx + flW, coreY);
         flG.addColorStop(0, 'rgba(0,0,0,0)');
         flG.addColorStop(0.28, revealHexToRgba(pal.mid, 0.32 * flP));
@@ -2918,13 +2921,13 @@
       function triggerReveal(nowMs, silent = false) {
         if (sess.revealed || activeRevealAnim !== sess) return;
         sess.revealed = true;
-        sess.revealMs = nowMs;
+        sess.revealMs = Math.max(sess.startMs, nowMs);
 
         el.gachaRevealOverlay.classList.remove('phase-charge');
         el.gachaRevealOverlay.classList.add('phase-reveal');
 
         const lay = computeStageLayout(W, H);
-        const nowT = (nowMs - sess.startMs) / 1000;
+        const nowT = Math.max(0, (nowMs - sess.startMs) / 1000);
 
         if (isHigh) {
           if (el.gachaRevealStage) {
@@ -2966,18 +2969,27 @@
         try { SFX.skinRevealCharge(isMythic); } catch {}
       }
 
+      let firstFrameSynced = false;
       let lastFrameMs = performance.now();
       function frame(nowMs) {
         if (activeRevealAnim !== sess || sess.index !== idx) return;
+        // Sync startMs on Frame 1 so rAF vsync timestamps earlier than click performance.now() never make t negative!
+        if (!firstFrameSynced) {
+          firstFrameSynced = true;
+          if (nowMs < sess.startMs) sess.startMs = nowMs;
+          lastFrameMs = nowMs;
+        }
         const frameDt = Math.max(0.001, Math.min(0.04, (nowMs - lastFrameMs) / 1000));
         lastFrameMs = nowMs;
-        const t = (nowMs - sess.startMs) / 1000;
+        const t = Math.max(0, (nowMs - sess.startMs) / 1000);
 
         if (!sess.revealed && t >= CHARGE_T) {
           triggerReveal(nowMs, false);
         }
 
-        const dtRev = sess.revealed ? (nowMs - sess.revealMs) / 1000 : 0;
+        const dtRev = sess.revealed ? Math.max(0, (nowMs - sess.revealMs) / 1000) : 0;
+
+        try {
 
         const curW = Math.max(320, el.gachaRevealOverlay.clientWidth || window.innerWidth || 960);
         const curH = Math.max(240, el.gachaRevealOverlay.clientHeight || window.innerHeight || 540);
@@ -3023,7 +3035,7 @@
 
         // Pre-discharge static arcs snapping inward from temple pillars & podium rim into the gathering core!
         if (!sess.revealed && isHigh) {
-          const cpArc = Math.min(1, t / Math.max(0.05, CHARGE_T));
+          const cpArc = Math.max(0, Math.min(1, t / Math.max(0.05, CHARGE_T)));
           if (cpArc > 0.14 && cpArc < 0.88) {
             preArcAccum += frameDt;
             const arcInterval = Math.max(0.085, 0.26 - cpArc * 0.19);
@@ -3079,7 +3091,7 @@
         let shakeX = 0;
         let shakeY = 0;
         if (!sess.revealed && isHigh && !instantReveal) {
-          const cpSh = Math.min(1, t / Math.max(0.05, CHARGE_T));
+          const cpSh = Math.max(0, Math.min(1, t / Math.max(0.05, CHARGE_T)));
           if (cpSh > 0.30 && cpSh < 0.89) {
             const ramp = Math.pow((cpSh - 0.30) / 0.59, 1.7);
             const dampEnd = cpSh > 0.82 ? Math.max(0, 1 - (cpSh - 0.82) / 0.07) : 1;
@@ -3088,7 +3100,7 @@
             shakeY = Math.cos(t * 67) * amp * 0.72;
           }
         } else if (sess.revealed && isHigh && !instantReveal && dtRev < 0.50) {
-          const decay = Math.pow(1 - dtRev / 0.50, 1.75);
+          const decay = Math.pow(Math.max(0, 1 - dtRev / 0.50), 1.75);
           const amp = (isMythic ? 15 : 10.5) * podScale * decay;
           shakeX = Math.sin(dtRev * 78) * amp + Math.cos(dtRev * 113) * amp * 0.45;
           shakeY = Math.cos(dtRev * 89) * amp * 0.72;
@@ -3124,7 +3136,7 @@
 
         // 1. Dedicated Full-Bleed Temple Summon Stage Background (Slow Dramatic Zoom-In During Energy Gathering!)
         if (stageImg && stageImg.complete && stageImg.naturalWidth > 0) {
-          const cpZm = Math.min(1, t / Math.max(0.1, CHARGE_T));
+          const cpZm = Math.max(0, Math.min(1, t / Math.max(0.1, CHARGE_T)));
           const zoom = sess.revealed
             ? (1 + (isHigh ? 0.036 : 0.012) * Math.max(0, 1 - dtRev * 1.25))
             : (1 + (isHigh ? 0.082 : 0.025) * (cpZm * cpZm));
@@ -3138,7 +3150,7 @@
 
         // Dramatic pre-strike atmospheric eclipse darkening so Gathering Aura, Lightning & Laser pop!
         if (!sess.revealed && isHigh) {
-          const cp = Math.min(1, t / Math.max(0.05, CHARGE_T));
+          const cp = Math.max(0, Math.min(1, t / Math.max(0.05, CHARGE_T)));
           ctx.fillStyle = isMythic
             ? `rgba(10, 2, 18, ${(0.34 + cp * 0.40).toFixed(3)})`
             : `rgba(14, 6, 20, ${(0.28 + cp * 0.34).toFixed(3)})`;
@@ -3151,7 +3163,7 @@
 
         // 2. Perspective Podium Energy Pool + Slow Immense Energy-Gathering Singularity
         if (!sess.revealed) {
-          const cp = Math.min(1, t / Math.max(0.05, CHARGE_T));
+          const cp = Math.max(0, Math.min(1, t / Math.max(0.05, CHARGE_T)));
           drawQuarterViewMagicSeal(ctx, podX, podY, podScale, cp, t, pal, isHigh);
           if (isHigh) {
             drawChargeLasers(ctx, podX, podY, W, H, podScale, cp, t, pal, isMythic, gatherStreams, frameDt);
@@ -3356,8 +3368,13 @@
 
         ctx.restore(); // end camera shake transform
         ctx.restore(); // end dpr scale
+        } catch (_revealFrameErr) {
+          try { ctx.setTransform(1, 0, 0, 1, 0, 0); } catch {}
+        }
 
-        sess.rafId = requestAnimationFrame(frame);
+        if (activeRevealAnim === sess && sess.index === idx) {
+          sess.rafId = requestAnimationFrame(frame);
+        }
       }
 
       sess.rafId = requestAnimationFrame(frame);
@@ -3688,6 +3705,7 @@
       };
     }
 
+    let firstFrameSynced = false;
     let shiftAudioFired = false;
     let mythicAudioFired = false;
     let impactAudioFired = false;
@@ -3697,9 +3715,14 @@
 
     function frame(nowMs) {
       if (activeWishAnim !== sess) return;
+      if (!firstFrameSynced) {
+        firstFrameSynced = true;
+        if (nowMs < sess.startMs) sess.startMs = nowMs;
+        lastMs = nowMs;
+      }
       const dt = Math.max(0.001, Math.min(0.04, (nowMs - lastMs) / 1000));
       lastMs = nowMs;
-      const t = (nowMs - sess.startMs) / 1000;
+      const t = Math.max(0, (nowMs - sess.startMs) / 1000);
 
       if (t >= tgt.totalT) {
         finishActiveWishAnimation(false);
@@ -3721,6 +3744,8 @@
         try { SFX.wishImpact(bestRarity); } catch {}
         try { if (navigator.vibrate) navigator.vibrate(isHigh ? [36, 22, 65] : 18); } catch {}
       }
+
+      try {
 
       const curW = Math.max(320, el.gachaWishOverlay.clientWidth || window.innerWidth || 960);
       const curH = Math.max(240, el.gachaWishOverlay.clientHeight || window.innerHeight || 540);
@@ -3898,7 +3923,7 @@
       const tunnelSpeed = 0.52 + awakenP * 0.45 + collapseP * 0.95;
       const portalZoom = 1 + collapseP * 0.32 - vacP * 0.48 + rupP * 2.2;
       for (let ti = 0; ti < tunnelCount; ti++) {
-        const z = ((t * tunnelSpeed + ti / tunnelCount) % 1);
+        const z = (((t * tunnelSpeed + ti / tunnelCount) % 1) + 1) % 1;
         const depthScale = Math.pow(z, 1.75) * portalZoom;
         const rX = (28 + depthScale * 440) * sc;
         const rY = rX * (0.58 + 0.14 * Math.sin(t * 0.9 + ti));
@@ -3942,11 +3967,11 @@
       if (portalVis > 0.01) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        const baseR = (76 + awakenP * 42 + shiftPulse * 34) * sc * (1 - vacP * 0.64) * (1 + rupP * 2.6);
+        const baseR = Math.max(4, (76 + awakenP * 42 + shiftPulse * 34) * sc * (1 - vacP * 0.64) * (1 + rupP * 2.6));
 
         // Deep volumetric portal halo
-        const haloR = baseR * 2.4;
-        const haloG = ctx.createRadialGradient(cx, cy, baseR * 0.08, cx, cy, haloR);
+        const haloR = Math.max(baseR + 2, baseR * 2.4);
+        const haloG = ctx.createRadialGradient(cx, cy, Math.max(0.5, baseR * 0.08), cx, cy, haloR);
         haloG.addColorStop(0, rgba(pal.core, (0.42 + awakenP * 0.35 + vacP * 0.25) * portalVis));
         haloG.addColorStop(0.28, rgba(pal.accent, (0.32 + awakenP * 0.26) * portalVis));
         haloG.addColorStop(0.62, rgba(pal.mid, (0.16 + awakenP * 0.18) * portalVis));
@@ -4066,11 +4091,11 @@
       // ---------- LAYER 5: SWEEPING SILK RESONATOR COMET + HELICAL LIGHT RIBBONS (ACTS 1–2) ----------
       const cometEndT = tgt.collapseT + 0.14;
       if (t < cometEndT) {
-        const uRaw = Math.min(1, t / (cometEndT * 0.92));
+        const uRaw = Math.max(0, Math.min(1, t / (cometEndT * 0.92)));
         // Smooth ease-in-out acceleration as comet curves gracefully into the center portal
         const u = uRaw < 0.5
           ? 2 * uRaw * uRaw
-          : 1 - Math.pow(-2 * uRaw + 2, 2.2) * 0.5;
+          : 1 - Math.pow(Math.max(0, -2 * uRaw + 2), 2.2) * 0.5;
         const cometFade = 1 - smoothstep(cometEndT - 0.28, cometEndT, t);
 
         ctx.save();
@@ -4269,7 +4294,12 @@
       }
 
       ctx.restore();
-      sess.rafId = requestAnimationFrame(frame);
+      } catch (_wishFrameErr) {
+        try { ctx.setTransform(1, 0, 0, 1, 0, 0); } catch {}
+      }
+      if (activeWishAnim === sess) {
+        sess.rafId = requestAnimationFrame(frame);
+      }
     }
 
     sess.rafId = requestAnimationFrame(frame);

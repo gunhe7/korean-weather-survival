@@ -3307,15 +3307,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd293"></script>
-  <script src="js/game.js?v=20261121hd302"></script>
+  <script src="js/game.js?v=20261121hd303"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd302') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd302');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd303') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd303');
         } catch {}
         swReloading = true;
         location.reload();
