@@ -793,7 +793,7 @@ window.SFX = (function () {
     }
     try {
       const sr = 22050;
-      const total = Math.round(sr * 6.0);
+      const total = Math.round(sr * 5.45);
       const mix = new Float32Array(total);
       let seed = 0x13572468;
       const nextRand = () => {
@@ -801,7 +801,7 @@ window.SFX = (function () {
         return ((seed >>> 16) / 32768) - 1;
       };
 
-      const addOsc = (wave, fStart, fEnd, tAt, dur, amp, attFrac = 0.15) => {
+      const addOsc = (wave, fStart, fEnd, tAt, dur, amp, attFrac = 0.12) => {
         const i0 = Math.max(0, Math.floor(tAt * sr));
         const i1 = Math.min(total, Math.floor((tAt + dur) * sr));
         const len = Math.max(1, i1 - i0);
@@ -818,7 +818,7 @@ window.SFX = (function () {
           const k = i - i0;
           const env = k < attSamples
             ? (k / attSamples)
-            : Math.exp(-5.5 * ((k - attSamples) / Math.max(1, len - attSamples)));
+            : Math.exp(-5.2 * ((k - attSamples) / Math.max(1, len - attSamples)));
           mix[i] += val * amp * env;
         }
       };
@@ -841,50 +841,59 @@ window.SFX = (function () {
           const k = i - i0;
           const env = k < attSamples
             ? (k / attSamples)
-            : Math.exp(-4.8 * ((k - attSamples) / Math.max(1, len - attSamples)));
+            : Math.exp(-4.6 * ((k - attSamples) / Math.max(1, len - attSamples)));
           mix[i] += bp * amp * env;
         }
       };
 
-      // 1. Airy Spectral Riser (0.35s -> 1.45s)
-      addFilteredNoise(0.35, 1.12, 360, 4200, 0.22, 0.92);
-      addOsc('sine', 200, 1500, 0.35, 1.10, 0.075);
+      // 1. Mark Circular Ring Sweep & Elastic Pop-In (0.15s -> 0.85s)
+      addFilteredNoise(0.15, 0.58, 380, 2800, 0.14, 0.36);
+      addOsc('sine', 330, 659.25, 0.16, 0.55, 0.068, 0.25);
 
-      // 2. Impact Boom (1.45s)
-      addOsc('sine', 114, 44, 1.45, 1.45, 0.42);
-      addOsc('sine', 98, 72, 1.45, 0.42, 0.16);
-      addFilteredNoise(1.45, 0.42, 1400, 220, 0.28, 0.005);
+      // 2. Soft Lavender Shockwave Landing Thump (0.70s)
+      addOsc('sine', 165, 62, 0.70, 0.42, 0.24, 0.04);
+      addOsc('triangle', 329.63, 493.88, 0.70, 0.26, 0.085, 0.06);
+      addFilteredNoise(0.70, 0.28, 1200, 320, 0.14, 0.01);
 
-      // 3. Cmaj9 Chime Arpeggio (1.47s+)
-      const chimes = [
-        [1046.5, 1.7, 0.068],
-        [1318.5, 1.5, 0.058],
-        [1568.0, 1.6, 0.062],
-        [1975.5, 1.3, 0.046],
-        [2093.0, 1.2, 0.048],
-        [2637.0, 1.0, 0.036]
+      // 3. Top-Right 4-Point Star Flare Crystal Twinkle (0.95s -> 1.35s)
+      const starNotes = [
+        [1318.51, 0.95, 0.68, 0.072],
+        [1975.53, 1.00, 0.62, 0.058],
+        [2637.02, 1.04, 0.58, 0.048],
+        [2959.96, 1.09, 0.52, 0.036]
       ];
-      chimes.forEach(([fq, tau, amp], idx) => {
-        const t0 = 1.47 + 0.05 * idx;
-        addOsc('sine', fq, fq, t0, tau * 1.4, amp);
-        addOsc('sine', fq * 2.76, fq * 2.76, t0, 0.38, amp * 0.22);
+      starNotes.forEach(([fq, t0, d, a]) => {
+        addOsc('sine', fq, fq, t0, d, a, 0.03);
+        addOsc('sine', fq * 2.0, fq * 2.0, t0, d * 0.42, a * 0.24, 0.03);
+      });
+      addFilteredNoise(0.95, 0.34, 3400, 5600, 0.06, 0.04);
+
+      // 4. "Y-A-G-U-N" 5 Bouncy Ascending Marimba/Celesta Drops (1.26s, +0.085s each)
+      const letterNotes = [659.25, 739.99, 830.61, 987.77, 1318.51];
+      letterNotes.forEach((fq, idx) => {
+        const t0 = 1.26 + idx * 0.085;
+        const isLast = idx === letterNotes.length - 1;
+        addOsc('triangle', fq * 0.94, fq, t0, isLast ? 0.85 : 0.42, isLast ? 0.125 : 0.092, 0.04);
+        addOsc('sine', fq * 2, fq * 2, t0, isLast ? 0.62 : 0.28, isLast ? 0.048 : 0.032, 0.03);
+        addOsc('sine', fq * 0.5, fq * 0.5, t0, 0.16, 0.048, 0.05);
       });
 
-      // 4. Warm Cmaj9 Pad (1.42s -> 5.90s)
-      [130.81, 196.0, 261.63, 329.63, 392.0].forEach((fq) => {
-        const i0 = Math.floor(1.42 * sr);
-        const i1 = Math.min(total, Math.floor(5.87 * sr));
-        const att = Math.floor(0.85 * sr);
-        const relStart = i1 - Math.floor(0.9 * sr);
+      // 5. "STUDIO" Spread Ribbon Whoosh + Dreamy Pastel Emaj9 Pad (1.85s -> 5.35s)
+      addFilteredNoise(1.85, 0.62, 680, 3200, 0.095, 0.26);
+      [164.81, 246.94, 311.13, 369.99, 415.30, 493.88].forEach((fq) => {
+        const i0 = Math.floor(1.82 * sr);
+        const i1 = Math.min(total, Math.floor(5.32 * sr));
+        const att = Math.floor(0.75 * sr);
+        const relStart = i1 - Math.floor(0.85 * sr);
         let ph1 = 0;
         let ph2 = 0;
-        const df = fq / 220;
+        const df = fq / 240;
         for (let i = i0; i < i1; i++) {
           ph1 += (fq - df) / sr;
           ph1 -= Math.floor(ph1);
           ph2 += (fq + df) / sr;
           ph2 -= Math.floor(ph2);
-          const v = (1 - 4 * Math.abs(ph1 - 0.5)) + (1 - 4 * Math.abs(ph2 - 0.5));
+          const v = Math.sin(ph1 * Math.PI * 2) * 0.65 + (1 - 4 * Math.abs(ph2 - 0.5)) * 0.35;
           let env = 1;
           if (i - i0 < att) env = (i - i0) / att;
           else if (i > relStart) env = Math.max(0, (i1 - i) / (i1 - relStart));
@@ -892,9 +901,12 @@ window.SFX = (function () {
         }
       });
 
-      // 5. Metallic Sweep Glint & Wordmark Whoosh
-      addOsc('sine', 2200, 4200, 2.22, 0.65, 0.032);
-      addFilteredNoise(2.48, 0.56, 900, 4400, 0.11, 0.22);
+      // 6. Diagonal Pastel Gloss Sweep (2.30s) & Wordmark Shimmer Glissando (2.45s -> 3.15s)
+      addFilteredNoise(2.30, 0.65, 2800, 5800, 0.055, 0.24);
+      [987.77, 1244.51, 1318.51, 1661.22, 1975.53, 2637.02].forEach((fq, idx) => {
+        const t0 = 2.38 + idx * 0.09;
+        addOsc('sine', fq, fq, t0, 0.95, 0.038, 0.08);
+      });
 
       const buf = new ArrayBuffer(44 + total * 2);
       const view = new DataView(buf);
@@ -915,8 +927,8 @@ window.SFX = (function () {
       writeStr(36, 'data');
       view.setUint32(40, total * 2, true);
 
-      const fadeStartSample = Math.floor(5.10 * sr);
-      const fadeEndSample = Math.floor(5.95 * sr);
+      const fadeStartSample = Math.floor(4.60 * sr);
+      const fadeEndSample = Math.floor(5.38 * sr);
       for (let i = 0; i < total; i++) {
         let g = 1;
         if (i >= fadeStartSample) {
@@ -1550,10 +1562,10 @@ window.SFX = (function () {
         const reqId = ++studioWavReqId;
         studioWavWanted = true;
         let htmlPlayPromise = null;
-        if (a && (offsetSec || 0) < 5.75) {
+        if (a && (offsetSec || 0) < 5.20) {
           try {
             a.volume = Math.min(1, sfxVolume * 0.85);
-            const targetTime = Math.max(0, Math.min(5.7, offsetSec || 0));
+            const targetTime = Math.max(0, Math.min(5.15, offsetSec || 0));
             if (Math.abs((a.currentTime || 0) - targetTime) > 0.12) {
               a.currentTime = targetTime;
             }
@@ -1618,9 +1630,9 @@ window.SFX = (function () {
       const master = c.createGain();
       const baseVol = Math.min(1, sfxVolume * 0.85);
       master.gain.setValueAtTime(baseVol, now);
-      // Smooth cinematic fadeout from 5.10s to 5.95s
-      const fadeStart = Math.max(0.05, 5.10 - off);
-      const fadeEnd = Math.max(fadeStart + 0.08, 5.95 - off);
+      // Smooth luminous fadeout matched to ysStageOut (4.60s -> 5.38s)
+      const fadeStart = Math.max(0.05, 4.60 - off);
+      const fadeEnd = Math.max(fadeStart + 0.08, 5.38 - off);
       master.gain.setValueAtTime(baseVol, now + fadeStart);
       master.gain.linearRampToValueAtTime(0.0001, now + fadeEnd);
       master.connect(c.destination);
@@ -1685,50 +1697,58 @@ window.SFX = (function () {
         nodes.push(src, flt, g);
       };
 
-      // 1. Airy Spectral Riser (0.35s -> 1.45s)
-      schedNoise('pink', 'bandpass', 360, 4800, 1.4, 0.35, 1.12, 0.24, 0.92);
-      schedOsc('sine', 200, 1500, 0.35, 1.10, 0.075, 0);
+      // 1. Mark Circular Ring Sweep & Elastic Pop-In (0.15s -> 0.85s)
+      schedNoise('pink', 'bandpass', 380, 2800, 1.6, 0.15, 0.58, 0.15, 0.36);
+      schedOsc('sine', 330, 659.25, 0.16, 0.55, 0.068, -0.22);
 
-      // 2. Impact Boom at 1.45s (sub drop 114->44Hz, 98Hz thump, lowpass body, crisp crack)
-      schedOsc('sine', 114, 44, 1.45, 1.45, 0.38, 0);
-      schedOsc('sine', 98, 72, 1.45, 0.42, 0.16, 0);
-      schedNoise('pink', 'lowpass', 1600, 220, 0.8, 1.45, 0.42, 0.30, 0.005);
-      schedNoise('white', 'highpass', 3600, 2400, 0.9, 1.45, 0.08, 0.14, 0.002);
+      // 2. Soft Lavender Shockwave Landing Pop (0.70s)
+      schedOsc('sine', 165, 62, 0.70, 0.42, 0.24, -0.18);
+      schedOsc('triangle', 329.63, 493.88, 0.70, 0.26, 0.085, -0.18);
+      schedNoise('pink', 'lowpass', 1200, 320, 0.9, 0.70, 0.28, 0.14, 0.008);
 
-      // 3. Cmaj9 Crystalline Chime Arpeggio (1.47s+)
-      const chimes = [
-        [1046.5, 1.7, 0.068],
-        [1318.5, 1.5, 0.058],
-        [1568.0, 1.6, 0.062],
-        [1975.5, 1.3, 0.046],
-        [2093.0, 1.2, 0.048],
-        [2637.0, 1.0, 0.036]
+      // 3. Top-Right 4-Point Star Flare Crystal Twinkle (0.95s -> 1.35s)
+      const starNotes = [
+        [1318.51, 0.95, 0.68, 0.072, -0.12],
+        [1975.53, 1.00, 0.62, 0.058,  0.04],
+        [2637.02, 1.04, 0.58, 0.048,  0.18],
+        [2959.96, 1.09, 0.52, 0.036, -0.04]
       ];
-      chimes.forEach(([fq, tau, amp], idx) => {
-        const t0 = 1.47 + 0.05 * idx;
-        const pan = Math.sin(idx * 2.1) * 0.55;
-        schedOsc('sine', fq, fq, t0, tau * 1.4, amp, pan);
-        schedOsc('sine', fq * 2.76, fq * 2.76, t0, 0.38, amp * 0.22, -pan * 0.6);
+      starNotes.forEach(([fq, t0, d, amp, pan]) => {
+        schedOsc('sine', fq, fq, t0, d, amp, pan);
+        schedOsc('sine', fq * 2.0, fq * 2.0, t0, d * 0.42, amp * 0.24, -pan * 0.6);
+      });
+      schedNoise('white', 'highpass', 3600, 5600, 1.0, 0.95, 0.32, 0.055, 0.04);
+
+      // 4. "Y-A-G-U-N" 5 Bouncy Ascending Marimba/Celesta Drops (1.26s, +0.085s each, panning L -> R!)
+      const letterNotes = [659.25, 739.99, 830.61, 987.77, 1318.51];
+      letterNotes.forEach((fq, idx) => {
+        const t0 = 1.26 + idx * 0.085;
+        const isLast = idx === letterNotes.length - 1;
+        const pan = -0.34 + idx * 0.17;
+        schedOsc('triangle', fq * 0.94, fq, t0, isLast ? 0.85 : 0.42, isLast ? 0.125 : 0.092, pan);
+        schedOsc('sine', fq * 2, fq * 2, t0, isLast ? 0.62 : 0.28, isLast ? 0.048 : 0.032, pan * 0.8);
+        schedOsc('sine', fq * 0.5, fq * 0.5, t0, 0.16, 0.048, pan * 0.5);
       });
 
-      // 4. Warm Stereo Cmaj9 Pad (1.42s -> 5.90s)
-      const padStart = Math.max(0, 1.42 - off);
-      const padDur = Math.max(0, 4.45 - Math.max(0, off - 1.42));
+      // 5. "STUDIO" Spread Ribbon Whoosh + Dreamy Pastel Emaj9 Stereo Pad (1.85s -> 5.35s)
+      schedNoise('pink', 'bandpass', 680, 3200, 1.6, 1.85, 0.62, 0.095, 0.26);
+      const padStart = Math.max(0, 1.82 - off);
+      const padDur = Math.max(0, 3.52 - Math.max(0, off - 1.82));
       if (padDur > 0.2) {
-        [130.81, 196.0, 261.63, 329.63, 392.0].forEach((fq) => {
+        [164.81, 246.94, 311.13, 369.99, 415.30, 493.88].forEach((fq) => {
           [-1, 1].forEach((side) => {
             const osc = c.createOscillator();
             const g = c.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(fq + side * (fq / 220), now + padStart);
+            osc.type = side < 0 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(fq + side * (fq / 240), now + padStart);
             g.gain.setValueAtTime(0.0001, now + padStart);
-            g.gain.linearRampToValueAtTime(0.024, now + padStart + 0.85);
-            g.gain.setValueAtTime(0.024, now + padStart + Math.max(0.86, padDur - 0.9));
+            g.gain.linearRampToValueAtTime(0.020, now + padStart + Math.min(0.75, padDur * 0.35));
+            g.gain.setValueAtTime(0.020, now + padStart + Math.max(0.76, padDur - 0.85));
             g.gain.exponentialRampToValueAtTime(0.0001, now + padStart + padDur);
             osc.connect(g);
             if (typeof c.createStereoPanner === 'function') {
               const pan = c.createStereoPanner();
-              pan.pan.setValueAtTime(side * 0.45, now + padStart);
+              pan.pan.setValueAtTime(side * 0.42, now + padStart);
               g.connect(pan);
               pan.connect(master);
               nodes.push(pan);
@@ -1742,10 +1762,13 @@ window.SFX = (function () {
         });
       }
 
-      // 5. Metallic Sweep Glint (~2.25s) & Wordmark Airy Whoosh (~2.52s)
-      schedOsc('sine', 2200, 4200, 2.22, 0.65, 0.032, 0);
-      schedNoise('white', 'highpass', 5200, 4200, 1.0, 2.22, 0.52, 0.042, 0.22);
-      schedNoise('pink', 'bandpass', 900, 4600, 1.5, 2.48, 0.56, 0.11, 0.22);
+      // 6. Diagonal Pastel Gloss Sweep (2.30s) & Wordmark Shimmer Glissando (2.38s -> 3.10s)
+      schedNoise('white', 'highpass', 3200, 5800, 1.1, 2.30, 0.65, 0.052, 0.24);
+      [987.77, 1244.51, 1318.51, 1661.22, 1975.53, 2637.02].forEach((fq, idx) => {
+        const t0 = 2.38 + idx * 0.09;
+        const pan = -0.35 + idx * 0.14;
+        schedOsc('sine', fq, fq, t0, 0.95, 0.038, pan);
+      });
 
       let stopped = false;
       const clearTimer = setTimeout(() => {
@@ -1753,7 +1776,7 @@ window.SFX = (function () {
           studioIntroPlaying = false;
           if (bgmStarted) setTimeout(() => syncBgmTrack(false), 120);
         }
-      }, Math.max(80, Math.round((6.02 - off) * 1000)));
+      }, Math.max(80, Math.round((5.48 - off) * 1000)));
 
       const stopFn = () => {
         if (stopped) return;

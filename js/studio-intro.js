@@ -1,15 +1,18 @@
 window.StudioIntro = (function () {
   const MARK_SRC = 'assets/studio/yagun_mark.webp?v=20261121hd304';
+  const TOTAL_DUR = 5.4;
 
   let active = false;
   let finished = false;
   let finishCb = null;
+  let stopAudioFn = null;
   let overlayEl = null;
   let stageEl = null;
   let startTimer = 0;
   let safetyTimer = 0;
   let hideTimer = 0;
   let blockEventFn = null;
+  let unlockKeyFn = null;
   let animEndFn = null;
 
   function isActive() {
@@ -35,12 +38,21 @@ window.StudioIntro = (function () {
       });
       blockEventFn = null;
     }
+    if (unlockKeyFn) {
+      try { window.removeEventListener('keydown', unlockKeyFn, true); } catch {}
+      unlockKeyFn = null;
+    }
   }
 
   function finish() {
     if (finished || !active) return;
     finished = true;
     cleanupListeners();
+
+    if (typeof stopAudioFn === 'function') {
+      try { stopAudioFn(); } catch {}
+      stopAudioFn = null;
+    }
 
     const ov = overlayEl || document.getElementById('studio-splash-overlay');
     const cb = finishCb;
@@ -91,14 +103,55 @@ window.StudioIntro = (function () {
     overlayEl.classList.remove('hidden', 'leaving');
     stageEl.classList.remove('ready');
 
-    // Swallow all touch/pointer/click events on the intro overlay so taps NEVER skip or leak through
+    let audioStarted = false;
+    let audioPending = false;
+    let animStartMs = 0;
+
+    function tryStartStudioAudio(fromGesture = false) {
+      if (audioStarted || !active || finished) return;
+      if (!fromGesture && audioPending) return;
+      if (window.SFX && typeof window.SFX.playStudioIntro === 'function') {
+        try {
+          const elapsed = animStartMs > 0 ? Math.max(0, (performance.now() - animStartMs) / 1000) : 0;
+          if (elapsed >= TOTAL_DUR - 0.25) return;
+          const handle = window.SFX.playStudioIntro(elapsed, fromGesture);
+          if (handle && handle.started) {
+            audioStarted = true;
+            audioPending = false;
+            stopAudioFn = handle.stop;
+          } else if (handle && handle.resumePromise && typeof handle.resumePromise.then === 'function') {
+            audioPending = true;
+            handle.resumePromise.then(() => {
+              audioPending = false;
+              if (!audioStarted && active && !finished) tryStartStudioAudio(false);
+            }).catch(() => {
+              audioPending = false;
+            });
+          }
+        } catch {
+          audioPending = false;
+        }
+      }
+    }
+
+    // Swallow all taps/clicks so user NEVER skips or triggers title behind splash;
+    // if browser blocked autoplay before gesture, unlock & sync studio intro audio on touch/key.
     blockEventFn = (e) => {
       if (!active) return;
       e.stopPropagation();
+      if (!audioStarted && animStartMs > 0) {
+        tryStartStudioAudio(true);
+      }
     };
     ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'click'].forEach((ev) => {
       overlayEl.addEventListener(ev, blockEventFn, true);
     });
+
+    unlockKeyFn = () => {
+      if (!active || audioStarted || animStartMs <= 0) return;
+      tryStartStudioAudio(true);
+    };
+    window.addEventListener('keydown', unlockKeyFn, true);
 
     animEndFn = (e) => {
       if (e.target === stageEl && e.animationName === 'ysStageOut') {
@@ -117,9 +170,10 @@ window.StudioIntro = (function () {
       }
       requestAnimationFrame(() => {
         if (!active || finished || !stageEl) return;
+        animStartMs = performance.now();
         stageEl.classList.add('ready');
+        tryStartStudioAudio(false);
         const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-        // Safety fallback slightly after full 5.4s animation (4.7s hold + 0.7s fade) in case tab was backgrounded
         safetyTimer = setTimeout(finish, reduced ? 450 : 5750);
       });
     }
