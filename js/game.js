@@ -1861,7 +1861,7 @@
     }
   }
 
-  function playSkinRevealCinematic(items, onComplete) {
+  function playSkinRevealCinematic(items, onComplete, options = {}) {
     const queue = (Array.isArray(items) ? items : []).filter((x) => x && x.skin);
     if (queue.length === 0 || !el.gachaRevealOverlay || !el.gachaRevealCanvas) {
       if (typeof onComplete === 'function') onComplete();
@@ -1871,6 +1871,8 @@
       cancelAnimationFrame(activeRevealAnim.rafId);
       activeRevealAnim = null;
     }
+    let pendingEntryFlash = Boolean(options && options.entryFlash);
+    const entryFlashBg = (options && options.entryFlashColor) || '';
 
     preloadGachaStages();
     // Preload every pulled skin's live running sprites & custom auras up front for zero-lag flipping
@@ -1910,7 +1912,7 @@
         accent: '#c2f7ff',
         sparkAlt: '#ffffff',
         flash: 'radial-gradient(circle at center, #ffffff 0%, #c6f5ff 55%, #2ba8ff 100%)',
-        chargeDur: 0.28
+        chargeDur: 0.30
       },
       epic: {
         stageKey: 'standard',
@@ -1920,7 +1922,7 @@
         accent: '#f7d4ff',
         sparkAlt: '#82f2ff',
         flash: 'radial-gradient(circle at center, #ffffff 0%, #f0c9ff 55%, #9a38ff 100%)',
-        chargeDur: 0.34
+        chargeDur: 0.42
       },
       legendary: {
         stageKey: 'legendary',
@@ -1930,7 +1932,7 @@
         accent: '#fff39c',
         sparkAlt: '#7deeff',
         flash: 'radial-gradient(circle at center, #ffffff 0%, #fff4bd 52%, #ffb018 100%)',
-        chargeDur: 0.56
+        chargeDur: 2.15
       },
       mythic: {
         stageKey: 'mythic',
@@ -1940,7 +1942,7 @@
         accent: '#ffd573',
         sparkAlt: '#6cf0ff',
         flash: 'radial-gradient(circle at center, #ffffff 0%, #ffc7da 48%, #e6164f 100%)',
-        chargeDur: 0.74
+        chargeDur: 2.75
       }
     };
 
@@ -2443,57 +2445,191 @@
       ctx.restore();
     }
 
-    // Draws Mythic twin diagonal converging laser lances + central targeting filament during Charge
-    function drawChargeLasers(ctx, cx, cy, W, podScale, chargeP, pal, isMythic) {
+    // Draws slow, monumental Energy-Gathering Singularity + Imploding Wave Rings + Sweeping Lances for Legendary & Mythic!
+    function drawChargeLasers(ctx, cx, cy, W, H, podScale, chargeP, t, pal, isMythic, gatherStreams, frameDt) {
+      const coreY = cy - 62 * podScale;
+      // 3-Stage Tension Curve: Gather (0->0.45) -> Overcharge (0.45->0.85) -> Vacuum Collapse (0.85->1.00)
+      const gatherP = Math.min(1, chargeP / 0.85);
+      const collapseP = chargeP > 0.85 ? (chargeP - 0.85) / 0.15 : 0;
+      const collapseEase = collapseP * collapseP * (3 - 2 * collapseP);
+
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
 
-      // Central vertical converging laser needle
-      const needleW = Math.max(1.8, (16 - chargeP * 11.5) * podScale);
-      const nGrad = ctx.createLinearGradient(cx - needleW * 2, 0, cx + needleW * 2, 0);
-      nGrad.addColorStop(0, 'rgba(0,0,0,0)');
-      nGrad.addColorStop(0.35, revealHexToRgba(pal.mid, 0.55 * chargeP));
-      nGrad.addColorStop(0.50, `rgba(255,255,255,${(0.95 * chargeP).toFixed(3)})`);
-      nGrad.addColorStop(0.65, revealHexToRgba(pal.mid, 0.55 * chargeP));
-      nGrad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = nGrad;
-      ctx.fillRect(cx - needleW * 2, -20, needleW * 4, cy + 20);
+      // 1. Repeating Imploding Frequency Wave Rings shrinking INWARD into the gathering singularity!
+      const ringCount = isMythic ? 5 : 4;
+      const pulseSpeed = 0.72 + gatherP * 1.15;
+      for (let ri = 0; ri < ringCount; ri++) {
+        const u = (t * pulseSpeed + ri / ringCount) % 1; // 0 = far outer -> 1 = sucked into core
+        const inv = 1 - u;
+        const rSph = (14 + Math.pow(inv, 1.45) * (isMythic ? 290 : 240)) * podScale * (1 - collapseEase * 0.65);
+        const alpha = Math.sin(u * Math.PI) * (0.28 + gatherP * 0.52) * (1 - collapseEase * 0.5);
+        if (alpha <= 0.01) continue;
 
-      // Mythic Twin Sweeping Convergence Laser Lances from upper-left & upper-right pillars!
-      if (isMythic) {
-        const sweep = 1 - Math.pow(chargeP, 1.35);
-        const spreadX = (340 * sweep + 14) * podScale;
-        for (let side = -1; side <= 1; side += 2) {
-          const sx = cx + side * (290 * podScale + 80 * sweep * podScale);
-          const sy = -20;
-          const tx = cx + side * spreadX * 0.25;
-          const ty = cy;
+        // Perspective floor inward ripple
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, 0.245);
+        ctx.strokeStyle = ri % 2 === 0 ? pal.accent : pal.mid;
+        ctx.globalAlpha = alpha * 0.78;
+        ctx.lineWidth = (2.0 + inv * 4.5) * podScale;
+        ctx.beginPath();
+        ctx.arc(0, 0, rSph * 1.15, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Spherical inward energy pull ring around hovering core
+        ctx.strokeStyle = ri % 2 === 0 ? '#ffffff' : pal.accent;
+        ctx.globalAlpha = alpha * 0.42;
+        ctx.lineWidth = (1.4 + inv * 2.6) * podScale;
+        ctx.beginPath();
+        ctx.arc(cx, coreY, rSph * 0.78, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 2. Silky Inward-Spiraling Gravity Energy Streamers pulled from temple pillars & sky into Core!
+      if (Array.isArray(gatherStreams)) {
+        const pullVel = (0.42 + gatherP * 1.45 + collapseEase * 2.4);
+        const maxDist = Math.max(W, H) * 0.58;
+        for (let i = 0; i < gatherStreams.length; i++) {
+          const st = gatherStreams[i];
+          st.r -= st.speed * frameDt * 0.58 * pullVel;
+          st.ang += st.spin * frameDt * (0.75 + (1 - Math.max(0.05, st.r)) * 1.8);
+          if (st.r <= 0.03) {
+            st.r = 0.78 + Math.random() * 0.36;
+            st.ang = Math.random() * Math.PI * 2;
+          }
+          const r0 = st.r * maxDist * (1 - collapseEase * 0.48);
+          const r1 = Math.min(maxDist * 1.12, (st.r + 0.095 * pullVel) * maxDist * (1 - collapseEase * 0.35));
+          const ang1 = st.ang - 0.19 * st.spin;
+          const x0 = cx + Math.cos(st.ang) * r0;
+          const y0 = coreY + Math.sin(st.ang) * r0 * 0.78;
+          const x1 = cx + Math.cos(ang1) * r1;
+          const y1 = coreY + Math.sin(ang1) * r1 * 0.78;
+          const a = Math.sin(Math.min(1, st.r) * Math.PI) * (0.28 + gatherP * 0.72) * (st.bright ? 0.95 : 0.62);
+          const sg = ctx.createLinearGradient(x0, y0, x1, y1);
+          sg.addColorStop(0, st.bright ? `rgba(255,255,255,${a.toFixed(3)})` : revealHexToRgba(pal.accent, a));
+          sg.addColorStop(0.55, revealHexToRgba(st.prism ? pal.sparkAlt : pal.mid, a * 0.55));
+          sg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.strokeStyle = sg;
+          ctx.lineWidth = st.w * podScale * (0.75 + gatherP * 0.75);
           ctx.lineCap = 'round';
-          ctx.strokeStyle = pal.outer;
-          ctx.globalAlpha = 0.34 * chargeP;
-          ctx.lineWidth = (18 * chargeP + 4) * podScale;
           ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          ctx.lineTo(tx, ty);
-          ctx.stroke();
-
-          ctx.strokeStyle = pal.accent;
-          ctx.globalAlpha = 0.72 * chargeP;
-          ctx.lineWidth = (6 * chargeP + 2) * podScale;
-          ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          ctx.lineTo(tx, ty);
-          ctx.stroke();
-
-          ctx.strokeStyle = '#ffffff';
-          ctx.globalAlpha = 0.96 * chargeP;
-          ctx.lineWidth = (2.4 * chargeP + 1) * podScale;
-          ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          ctx.lineTo(tx, ty);
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
           ctx.stroke();
         }
       }
+
+      // 3. Central Vertical Convergence Laser Filament (thickens smoothly then focuses razor-tight at collapse!)
+      const needleW = Math.max(2.0, (4 + gatherP * 16 - collapseEase * 14) * podScale);
+      const nGrad = ctx.createLinearGradient(cx - needleW * 2.4, 0, cx + needleW * 2.4, 0);
+      nGrad.addColorStop(0, 'rgba(0,0,0,0)');
+      nGrad.addColorStop(0.32, revealHexToRgba(pal.mid, (0.24 + gatherP * 0.52)));
+      nGrad.addColorStop(0.50, `rgba(255,255,255,${(0.35 + gatherP * 0.62).toFixed(3)})`);
+      nGrad.addColorStop(0.68, revealHexToRgba(pal.mid, (0.24 + gatherP * 0.52)));
+      nGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = nGrad;
+      ctx.fillRect(cx - needleW * 2.4, -20, needleW * 4.8, cy + 20);
+
+      // 4. Sweeping Convergence Laser Lances from Temple Arches (2 Golden for Legendary · 4 Prism-Crimson for Mythic!)
+      if (chargeP > 0.24) {
+        const lanceP = Math.min(1, (chargeP - 0.24) / 0.66);
+        const sweep = 1 - Math.pow(lanceP, 1.35);
+        const lancePairs = isMythic ? [1, 1.55] : [1.15];
+        for (let pi = 0; pi < lancePairs.length; pi++) {
+          const mult = lancePairs[pi];
+          for (let side = -1; side <= 1; side += 2) {
+            const sx = cx + side * (250 * mult + 95 * sweep) * podScale;
+            const sy = -24;
+            const tx = cx + side * (160 * sweep * mult) * podScale * (1 - collapseEase * 0.9);
+            const ty = coreY;
+            const lCol = (isMythic && pi === 1) ? pal.sparkAlt : pal.accent;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = pal.outer;
+            ctx.globalAlpha = 0.28 * lanceP;
+            ctx.lineWidth = (14 * lanceP + 3) * podScale;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(tx, ty);
+            ctx.stroke();
+
+            ctx.strokeStyle = lCol;
+            ctx.globalAlpha = 0.68 * lanceP;
+            ctx.lineWidth = (5 * lanceP + 1.6) * podScale;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(tx, ty);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.globalAlpha = 0.94 * lanceP;
+            ctx.lineWidth = (2.0 * lanceP + 0.8) * podScale;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(tx, ty);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // 5. 3D Rotating Astrolabe / Gyroscope Energy Rings Orbiting the Blazing Singularity Core!
+      const coreScale = (0.28 + Math.pow(gatherP, 1.25) * 0.96) * (1 - collapseEase * 0.68);
+      const gyroR = (isMythic ? 82 : 68) * podScale * coreScale;
+      const gyroCount = isMythic ? 3 : 2;
+      for (let gi = 0; gi < gyroCount; gi++) {
+        ctx.save();
+        ctx.translate(cx, coreY);
+        const rotA = t * ((gi % 2 === 0 ? 1 : -1) * (1.8 + gatherP * 3.8 + gi * 0.8));
+        ctx.rotate(rotA + gi * 1.05);
+        ctx.scale(1, 0.34 + 0.14 * Math.sin(t * 2.5 + gi));
+        ctx.strokeStyle = (isMythic && gi === 2) ? pal.sparkAlt : (gi === 0 ? '#ffffff' : pal.accent);
+        ctx.globalAlpha = (0.38 + gatherP * 0.56);
+        ctx.lineWidth = (2.6 + gatherP * 2.4) * podScale;
+        ctx.beginPath();
+        ctx.arc(0, 0, gyroR * (1 + gi * 0.22), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 6. Blazing Levitation Singularity Core (Expands with immense plasma pressure -> Implodes into blinding needle!)
+      const breath = 1 + 0.08 * Math.sin(t * (8 + gatherP * 14));
+      const orbR = (isMythic ? 68 : 54) * podScale * coreScale * breath;
+      const haloR = orbR * (2.6 + collapseEase * 1.4);
+      const cg = ctx.createRadialGradient(cx, coreY, Math.max(1, orbR * 0.06), cx, coreY, Math.max(4, haloR));
+      cg.addColorStop(0, `rgba(255,255,255,${Math.min(1, 0.65 + gatherP * 0.35 + collapseEase * 0.25).toFixed(3)})`);
+      cg.addColorStop(0.24, revealHexToRgba(pal.accent, 0.55 + gatherP * 0.42));
+      cg.addColorStop(0.55, revealHexToRgba(pal.mid, 0.28 + gatherP * 0.34));
+      cg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = cg;
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.arc(cx, coreY, Math.max(4, haloR), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Blinding 4-point star flare inside the hovering energy singularity
+      const starR = (28 + gatherP * 78 + collapseEase * 44) * podScale * (1 - collapseEase * 0.35);
+      drawStar(ctx, cx, coreY, starR, starR * 0.14, '#ffffff', Math.min(1, 0.55 + gatherP * 0.45), t * (1.2 + gatherP * 2.2));
+      drawStar(ctx, cx, coreY, starR * 0.74, starR * 0.18, pal.accent, Math.min(1, 0.45 + gatherP * 0.45), -t * 1.6);
+
+      // 7. Rising Horizontal Anamorphic Pressure Flare across the Temple!
+      if (chargeP > 0.32) {
+        const flP = Math.min(1, (chargeP - 0.32) / 0.68);
+        const flW = (130 + flP * (isMythic ? 390 : 320)) * podScale * (1 + collapseEase * 0.42);
+        const flH = (3 + flP * 11 + collapseEase * 6) * podScale;
+        const flG = ctx.createLinearGradient(cx - flW, coreY, cx + flW, coreY);
+        flG.addColorStop(0, 'rgba(0,0,0,0)');
+        flG.addColorStop(0.28, revealHexToRgba(pal.mid, 0.32 * flP));
+        flG.addColorStop(0.50, `rgba(255,255,255,${(0.92 * flP).toFixed(3)})`);
+        flG.addColorStop(0.72, revealHexToRgba(pal.mid, 0.32 * flP));
+        flG.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = flG;
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.ellipse(cx, coreY, flW, flH, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       ctx.restore();
     }
 
@@ -2683,6 +2819,19 @@
       const activeBolts = [];
       const impactSparks = [];
       const footDust = [];
+      const gatherStreamCount = isMythic ? (isMob ? 52 : 84) : (isLegendary ? (isMob ? 40 : 64) : 0);
+      const gatherStreams = Array.from({ length: gatherStreamCount }, (_, si) => ({
+        ang: (si / Math.max(1, gatherStreamCount)) * Math.PI * 2 + (Math.random() - 0.5) * 0.35,
+        r: 0.26 + Math.random() * 0.88,
+        speed: 0.40 + Math.random() * 0.56,
+        spin: (si % 2 === 0 ? 1 : 0.72) * (1.2 + Math.random() * 1.15),
+        w: 1.2 + Math.random() * 2.4,
+        bright: Math.random() < 0.34,
+        prism: isMythic && Math.random() < 0.28
+      }));
+      const useEntryFlash = pendingEntryFlash && idx === 0 && !instantReveal;
+      if (idx === 0) pendingEntryFlash = false;
+      const ENTRY_FLASH_DUR = 0.44;
       const risingMotes = Array.from({ length: isHigh ? (isMob ? 28 : 46) : (isMob ? 16 : 26) }, () => ({
         x: Math.random(),
         y: Math.random(),
@@ -2872,20 +3021,35 @@
           ));
         }
 
-        // Pre-discharge static arcs crawling on podium during Legendary/Mythic charge phase
+        // Pre-discharge static arcs snapping inward from temple pillars & podium rim into the gathering core!
         if (!sess.revealed && isHigh) {
-          preArcAccum += frameDt;
-          if (preArcAccum >= 0.12) {
-            preArcAccum = 0;
-            const ang = Math.random() * Math.PI * 2;
-            const r0 = (135 + Math.random() * 45) * podScale;
-            const sx = podX + Math.cos(ang) * r0;
-            const sy = podY + Math.sin(ang) * r0 * 0.25;
-            activeBolts.push(createUnityLightningTree(
-              sx, sy, podX + (Math.random() - 0.5) * 26 * podScale, podY,
-              t, 0.17, 4.4 * podScale, pal,
-              { levels: 3, branches: 1, jitter: 0.22, dense: false }
-            ));
+          const cpArc = Math.min(1, t / Math.max(0.05, CHARGE_T));
+          if (cpArc > 0.14 && cpArc < 0.88) {
+            preArcAccum += frameDt;
+            const arcInterval = Math.max(0.085, 0.26 - cpArc * 0.19);
+            if (preArcAccum >= arcInterval) {
+              preArcAccum = 0;
+              const fromPillar = Math.random() < 0.56;
+              const coreY = podY - 62 * podScale;
+              let sx, sy;
+              if (fromPillar) {
+                const side = Math.random() < 0.5 ? -1 : 1;
+                sx = podX + side * (165 + Math.random() * 145) * podScale;
+                sy = coreY - (30 + Math.random() * 140) * podScale;
+              } else {
+                const ang = Math.random() * Math.PI * 2;
+                const r0 = (145 + Math.random() * 55) * podScale;
+                sx = podX + Math.cos(ang) * r0;
+                sy = podY + Math.sin(ang) * r0 * 0.26;
+              }
+              activeBolts.push(createUnityLightningTree(
+                sx, sy,
+                podX + (Math.random() - 0.5) * 18 * podScale,
+                coreY + (Math.random() - 0.5) * 16 * podScale,
+                t, 0.19, (3.8 + cpArc * 3.0) * podScale, pal,
+                { levels: 3, branches: cpArc > 0.55 ? 2 : 1, jitter: 0.22, dense: false }
+              ));
+            }
           }
         }
 
@@ -2895,23 +3059,37 @@
           el.gachaRevealHint.classList.remove('hidden');
         }
 
-        // High-contrast hit-stop impact flash envelope
+        // High-contrast hit-stop impact flash + seamless luminous entry cross-dissolve from Wuthering Waves intro!
         if (el.gachaRevealFlash) {
-          const fDur = isHigh ? 0.42 : 0.22;
+          const fDur = isHigh ? 0.46 : 0.22;
           if (sess.revealed && !instantReveal && dtRev < fDur) {
-            const fAlpha = Math.pow(Math.max(0, 1 - dtRev / fDur), 1.8) * (isHigh ? 0.94 : 0.58);
+            el.gachaRevealFlash.style.background = pal.flash;
+            const fAlpha = Math.pow(Math.max(0, 1 - dtRev / fDur), 1.75) * (isHigh ? 0.96 : 0.58);
             el.gachaRevealFlash.style.opacity = fAlpha.toFixed(3);
+          } else if (useEntryFlash && t < ENTRY_FLASH_DUR) {
+            if (entryFlashBg) el.gachaRevealFlash.style.background = entryFlashBg;
+            const eAlpha = Math.pow(Math.max(0, 1 - t / ENTRY_FLASH_DUR), 1.65) * 0.96;
+            el.gachaRevealFlash.style.opacity = eAlpha.toFixed(3);
           } else {
             el.gachaRevealFlash.style.opacity = '0';
           }
         }
 
-        // Damped camera shake on Legendary & Mythic laser + lightning slam!
+        // Heavy low-frequency pressure tremor during Legendary/Mythic gathering + colossal slam shake on reveal!
         let shakeX = 0;
         let shakeY = 0;
-        if (sess.revealed && isHigh && !instantReveal && dtRev < 0.44) {
-          const decay = Math.pow(1 - dtRev / 0.44, 1.8);
-          const amp = (isMythic ? 14 : 9) * podScale * decay;
+        if (!sess.revealed && isHigh && !instantReveal) {
+          const cpSh = Math.min(1, t / Math.max(0.05, CHARGE_T));
+          if (cpSh > 0.30 && cpSh < 0.89) {
+            const ramp = Math.pow((cpSh - 0.30) / 0.59, 1.7);
+            const dampEnd = cpSh > 0.82 ? Math.max(0, 1 - (cpSh - 0.82) / 0.07) : 1;
+            const amp = (isMythic ? 5.6 : 4.2) * podScale * ramp * dampEnd;
+            shakeX = Math.sin(t * 58) * amp + Math.cos(t * 91) * amp * 0.4;
+            shakeY = Math.cos(t * 67) * amp * 0.72;
+          }
+        } else if (sess.revealed && isHigh && !instantReveal && dtRev < 0.50) {
+          const decay = Math.pow(1 - dtRev / 0.50, 1.75);
+          const amp = (isMythic ? 15 : 10.5) * podScale * decay;
           shakeX = Math.sin(dtRev * 78) * amp + Math.cos(dtRev * 113) * amp * 0.45;
           shakeY = Math.cos(dtRev * 89) * amp * 0.72;
         }
@@ -2944,11 +3122,12 @@
         ctx.save();
         ctx.translate(shakeX, shakeY);
 
-        // 1. Dedicated Full-Bleed Temple Summon Stage Background (Standard / Legendary / Mythic!)
+        // 1. Dedicated Full-Bleed Temple Summon Stage Background (Slow Dramatic Zoom-In During Energy Gathering!)
         if (stageImg && stageImg.complete && stageImg.naturalWidth > 0) {
+          const cpZm = Math.min(1, t / Math.max(0.1, CHARGE_T));
           const zoom = sess.revealed
-            ? (1 + (isHigh ? 0.024 : 0.012) * Math.max(0, 1 - dtRev * 1.4))
-            : (1 + 0.03 * Math.min(1, t / Math.max(0.1, CHARGE_T)));
+            ? (1 + (isHigh ? 0.036 : 0.012) * Math.max(0, 1 - dtRev * 1.25))
+            : (1 + (isHigh ? 0.082 : 0.025) * (cpZm * cpZm));
           ctx.save();
           ctx.translate(W * 0.5, H * 0.5);
           ctx.scale(zoom, zoom);
@@ -2957,12 +3136,12 @@
           ctx.restore();
         }
 
-        // Dramatic pre-strike atmospheric darkening so Lightning & Orbital Laser pop with cinema contrast!
+        // Dramatic pre-strike atmospheric eclipse darkening so Gathering Aura, Lightning & Laser pop!
         if (!sess.revealed && isHigh) {
           const cp = Math.min(1, t / Math.max(0.05, CHARGE_T));
           ctx.fillStyle = isMythic
-            ? `rgba(12, 2, 18, ${(0.42 + cp * 0.24).toFixed(3)})`
-            : `rgba(16, 8, 22, ${(0.34 + cp * 0.20).toFixed(3)})`;
+            ? `rgba(10, 2, 18, ${(0.34 + cp * 0.40).toFixed(3)})`
+            : `rgba(14, 6, 20, ${(0.28 + cp * 0.34).toFixed(3)})`;
           ctx.fillRect(-20, -20, W + 40, H + 40);
         } else if (sess.revealed && isHigh && dtRev < 0.55) {
           const dim = Math.max(0, 1 - dtRev / 0.55) * 0.28;
@@ -2970,12 +3149,12 @@
           ctx.fillRect(-20, -20, W + 40, H + 40);
         }
 
-        // 2. Perspective Podium Energy Pool + Charge Magic Seal
+        // 2. Perspective Podium Energy Pool + Slow Immense Energy-Gathering Singularity
         if (!sess.revealed) {
           const cp = Math.min(1, t / Math.max(0.05, CHARGE_T));
           drawQuarterViewMagicSeal(ctx, podX, podY, podScale, cp, t, pal, isHigh);
           if (isHigh) {
-            drawChargeLasers(ctx, podX, podY, W, podScale, cp, pal, isMythic);
+            drawChargeLasers(ctx, podX, podY, W, H, podScale, cp, t, pal, isMythic, gatherStreams, frameDt);
           } else {
             // Snappy sky-blue / violet vertical starlight beam for Rare / Epic
             ctx.save();
@@ -3191,15 +3370,17 @@
     if (!activeRevealAnim) return;
     const sess = activeRevealAnim;
     const nowMs = performance.now();
+    const cur = sess.queue[sess.index];
+    const rar = (cur && (cur.rarity || (cur.skin && cur.skin.rarity))) || 'rare';
+    const isHighCur = rar === 'legendary' || rar === 'mythic';
     if (!sess.revealed) {
-      if ((nowMs - sess.startMs) >= 140 && typeof sess.triggerReveal === 'function') {
+      const minChargeTap = isHighCur ? 650 : 140;
+      if ((nowMs - sess.startMs) >= minChargeTap && typeof sess.triggerReveal === 'function') {
         sess.triggerReveal();
       }
       return;
     }
-    const cur = sess.queue[sess.index];
-    const rar = (cur && (cur.rarity || (cur.skin && cur.skin.rarity))) || 'rare';
-    const minWait = (rar === 'legendary' || rar === 'mythic') ? 380 : 180;
+    const minWait = isHighCur ? 420 : 180;
     if ((nowMs - sess.revealMs) >= minWait && typeof sess.advance === 'function') {
       try { SFX.click(); } catch {}
       sess.advance();
@@ -3211,29 +3392,887 @@
     const sess = activeWishAnim;
     activeWishAnim = null;
     if (sess.rafId) cancelAnimationFrame(sess.rafId);
+
+    if (skipped) {
+      if (el.gachaWishOverlay) el.gachaWishOverlay.classList.add('hidden');
+      if (el.gachaWishBanner) {
+        el.gachaWishBanner.classList.add('hidden');
+        el.gachaWishBanner.className = 'gacha-wish-banner hidden';
+      }
+      if (el.gachaWishFlash) el.gachaWishFlash.style.opacity = '0';
+      try { SFX.click(); } catch {}
+      showGachaResultModal(sess.results, sess.count);
+      return;
+    }
+
+    // Seamless bright-light handoff: start Podium reveal FIRST under luminous whiteout, then hide intro overlay!
+    playSkinRevealCinematic(sess.results, () => showGachaResultModal(sess.results, sess.count), {
+      entryFlash: true,
+      entryFlashColor: sess.flashBg || ''
+    });
     if (el.gachaWishOverlay) el.gachaWishOverlay.classList.add('hidden');
     if (el.gachaWishBanner) {
       el.gachaWishBanner.classList.add('hidden');
       el.gachaWishBanner.className = 'gacha-wish-banner hidden';
     }
-    if (el.gachaWishFlash) {
-      el.gachaWishFlash.style.opacity = '0';
-    }
-    if (skipped) {
-      try { SFX.click(); } catch {}
-      showGachaResultModal(sess.results, sess.count);
-      return;
-    }
-    playSkinRevealCinematic(sess.results, () => showGachaResultModal(sess.results, sess.count));
+    if (el.gachaWishFlash) el.gachaWishFlash.style.opacity = '0';
   }
 
   function playGachaWishAnimation(results, count) {
-    // Route directly into the unified 3-Stage Podium Skin Summon Showcase (step through every skin 1-by-1!)
-    if (!el.gachaRevealOverlay || !el.gachaRevealCanvas) {
-      showGachaResultModal(results, count);
+    if (!el.gachaWishOverlay || !el.gachaWishCanvas) {
+      if (!el.gachaRevealOverlay || !el.gachaRevealCanvas) {
+        showGachaResultModal(results, count);
+        return;
+      }
+      playSkinRevealCinematic(results, () => showGachaResultModal(results, count));
       return;
     }
-    playSkinRevealCinematic(results, () => showGachaResultModal(results, count));
+
+    if (activeWishAnim && activeWishAnim.rafId) {
+      cancelAnimationFrame(activeWishAnim.rafId);
+      activeWishAnim = null;
+    }
+
+    // Preload temple podium stages & pulled skin sprites while intro plays for zero-hitch handoff!
+    preloadGachaStages();
+    if (Renderer && typeof Renderer.preloadGhostChar === 'function') {
+      for (let i = 0; i < results.length; i++) {
+        const sk = results[i] && results[i].skin;
+        if (sk) Renderer.preloadGhostChar(getCharDef(sk.charId), sk);
+      }
+    }
+
+    const rarRank = { rare: 1, epic: 2, legendary: 3, mythic: 4 };
+    let bestRarity = 'rare';
+    results.forEach((r) => {
+      const k = (r && (r.rarity || (r.skin && r.skin.rarity))) || 'rare';
+      if ((rarRank[k] || 1) > (rarRank[bestRarity] || 1)) bestRarity = k;
+    });
+
+    const isMythic = bestRarity === 'mythic';
+    const isLegendary = bestRarity === 'legendary';
+    const isEpic = bestRarity === 'epic';
+    const isHigh = isMythic || isLegendary;
+
+    // Wuthering Waves (명조) inspired Acoustic Resonance RGB palettes (smooth real-time color lerp!)
+    const PAL_INIT = {
+      deep:   [14, 46, 118],
+      mid:    [98, 206, 255],
+      accent: [188, 240, 255],
+      core:   [238, 252, 255],
+      prism:  [145, 225, 255]
+    };
+    const PAL_MAP = {
+      rare: {
+        deep:   [10, 74, 208],
+        mid:    [52, 190, 255],
+        accent: [148, 234, 255],
+        core:   [232, 252, 255],
+        prism:  [120, 224, 255],
+        flash:  'radial-gradient(circle at center, #ffffff 0%, #d4f7ff 58%, #3cb8ff 100%)',
+        shiftT: 1.02, collapseT: 2.08, vacT: 2.48, ruptureT: 2.58, totalT: 2.98
+      },
+      epic: {
+        deep:   [78, 18, 178],
+        mid:    [186, 86, 255],
+        accent: [232, 162, 255],
+        core:   [252, 236, 255],
+        prism:  [134, 232, 255],
+        flash:  'radial-gradient(circle at center, #ffffff 0%, #f1d4ff 55%, #9c38ff 100%)',
+        shiftT: 1.04, collapseT: 2.22, vacT: 2.66, ruptureT: 2.76, totalT: 3.18
+      },
+      legendary: {
+        deep:   [174, 78, 6],
+        mid:    [255, 192, 34],
+        accent: [255, 232, 126],
+        core:   [255, 253, 228],
+        prism:  [158, 242, 255],
+        flash:  'radial-gradient(circle at center, #ffffff 0%, #fff6c4 52%, #ffba24 100%)',
+        shiftT: 1.12, collapseT: 2.50, vacT: 2.98, ruptureT: 3.20, totalT: 3.68
+      },
+      mythic: {
+        deep:   [158, 8, 56],
+        mid:    [255, 38, 112],
+        accent: [255, 214, 92],
+        core:   [255, 248, 224],
+        prism:  [112, 246, 255],
+        flash:  'radial-gradient(circle at center, #ffffff 0%, #ffd2e2 48%, #f02064 100%)',
+        shiftT: 1.06, mythicShiftT: 1.38, collapseT: 2.72, vacT: 3.22, ruptureT: 3.46, totalT: 3.96
+      }
+    };
+    const tgt = PAL_MAP[bestRarity] || PAL_MAP.rare;
+
+    const lerpNum = (a, b, u) => a + (b - a) * u;
+    const lerpRgb = (a, b, u) => [
+      Math.round(a[0] + (b[0] - a[0]) * u),
+      Math.round(a[1] + (b[1] - a[1]) * u),
+      Math.round(a[2] + (b[2] - a[2]) * u)
+    ];
+    const rgba = (rgb, alpha) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.max(0, Math.min(1, alpha)).toFixed(3)})`;
+    const smoothstep = (e0, e1, x) => {
+      const u = Math.max(0, Math.min(1, (x - e0) / Math.max(0.0001, e1 - e0)));
+      return u * u * (3 - 2 * u);
+    };
+
+    const sess = {
+      results,
+      count,
+      bestRarity,
+      flashBg: tgt.flash,
+      startMs: performance.now(),
+      rafId: 0
+    };
+    activeWishAnim = sess;
+
+    const canvas = el.gachaWishCanvas;
+    const isMob = Boolean(Renderer && Renderer.IS_MOBILE);
+    const dpr = isMob ? Math.min(1.75, window.devicePixelRatio || 1) : Math.min(2, window.devicePixelRatio || 1);
+
+    el.gachaWishOverlay.classList.remove('hidden');
+    if (el.gachaWishBanner) {
+      el.gachaWishBanner.classList.add('hidden');
+      el.gachaWishBanner.className = 'gacha-wish-banner hidden';
+    }
+    if (el.gachaWishFlash) {
+      el.gachaWishFlash.style.background = tgt.flash;
+      el.gachaWishFlash.style.opacity = '0';
+    }
+
+    let W = Math.max(320, el.gachaWishOverlay.clientWidth || window.innerWidth || 960);
+    let H = Math.max(240, el.gachaWishOverlay.clientHeight || window.innerHeight || 540);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    const ctx = canvas.getContext('2d', { alpha: false }) || canvas.getContext('2d');
+
+    // Deep starry cosmos (depth parallax + radial warp streak on portal plunge!)
+    const starCount = isMob ? 110 : 175;
+    const stars = Array.from({ length: starCount }, () => {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 0.08 + Math.pow(Math.random(), 0.72) * 0.96;
+      const tempRoll = Math.random();
+      const tint = tempRoll < 0.25 ? [210, 232, 255] : (tempRoll < 0.42 ? [255, 240, 214] : [255, 255, 255]);
+      return {
+        ang,
+        dist,
+        size: 0.7 + Math.random() * 1.9,
+        depth: 0.35 + Math.random() * 0.95,
+        phase: Math.random() * Math.PI * 2,
+        speed: 1.4 + Math.random() * 3.0,
+        tint
+      };
+    });
+
+    // Wuthering Waves signature Retroact Rain (역행우: luminous droplets drifting gently upward from cosmic sea!)
+    const rainCount = isMob ? 36 : 58;
+    const retroRain = Array.from({ length: rainCount }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      vy: 0.055 + Math.random() * 0.11,
+      len: 10 + Math.random() * 22,
+      alpha: 0.16 + Math.random() * 0.36,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    // Inward logarithmic spiral gravity streamlines converging into the Resonance Portal
+    const streamCount = isHigh ? (isMob ? 48 : 78) : (isMob ? 30 : 48);
+    const streams = Array.from({ length: streamCount }, (_, idx) => ({
+      ang: (idx / streamCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.35,
+      r: 0.32 + Math.random() * 0.88,
+      speed: 0.42 + Math.random() * 0.58,
+      spin: (Math.random() < 0.5 ? 1 : 0.72) * (1.25 + Math.random() * 1.25),
+      width: 1.0 + Math.random() * 2.2,
+      phase: Math.random() * Math.PI * 2,
+      bright: Math.random() < 0.34
+    }));
+
+    // Companion wisps for 10-pulls (subtle orbiting starlight streaks trailing the main resonance comet)
+    const companionCount = count > 1 ? Math.min(9, count - 1) : 0;
+    const companions = Array.from({ length: companionCount }, (_, idx) => {
+      const it = results[idx + 1] || results[0];
+      const rk = (it && (it.rarity || (it.skin && it.skin.rarity))) || 'rare';
+      return {
+        rarity: rk,
+        delay: 0.06 + idx * 0.032,
+        ampX: (idx % 2 === 0 ? 1 : -1) * (24 + (idx % 4) * 14),
+        ampY: ((idx % 3) - 1) * 18,
+        freq: 3.4 + idx * 0.45,
+        phase: idx * 0.9
+      };
+    });
+
+    // Dimensional fracture shards for Legendary / Mythic awakening
+    const fractureLines = Array.from({ length: isMythic ? 14 : 9 }, (_, i) => {
+      const a = (i / (isMythic ? 14 : 9)) * Math.PI * 2 + (Math.random() - 0.5) * 0.28;
+      return {
+        ang: a,
+        len: 0.32 + Math.random() * 0.48,
+        kink: (Math.random() - 0.5) * 0.22,
+        w: 1.1 + Math.random() * 1.8
+      };
+    });
+
+    function evalCometPos(u, curW, curH, cx, cy) {
+      // Sweeping 3D cubic-Bezier dive from upper-left cosmos across starry expanse into portal center
+      const p0x = curW * 0.08, p0y = curH * 0.14;
+      const p1x = curW * 0.34, p1y = curH * 0.08;
+      const p2x = curW * 0.72, p2y = curH * 0.64;
+      const p3x = cx,          p3y = cy;
+      const inv = 1 - u;
+      return {
+        x: inv * inv * inv * p0x + 3 * inv * inv * u * p1x + 3 * inv * u * u * p2x + u * u * u * p3x,
+        y: inv * inv * inv * p0y + 3 * inv * inv * u * p1y + 3 * inv * u * u * p2y + u * u * u * p3y
+      };
+    }
+
+    function drawFourPointStar(c, x, y, rx, ry, col, alpha, rot = 0) {
+      if (alpha <= 0.01) return;
+      c.save();
+      c.translate(x, y);
+      c.rotate(rot);
+      c.globalAlpha = Math.max(0, Math.min(1, alpha));
+      c.fillStyle = col;
+      c.beginPath();
+      c.moveTo(0, -ry);
+      c.quadraticCurveTo(rx * 0.14, -ry * 0.14, rx, 0);
+      c.quadraticCurveTo(rx * 0.14, ry * 0.14, 0, ry);
+      c.quadraticCurveTo(-rx * 0.14, ry * 0.14, -rx, 0);
+      c.quadraticCurveTo(-rx * 0.14, -ry * 0.14, 0, -ry);
+      c.closePath();
+      c.fill();
+      c.restore();
+    }
+
+    // Evaluates current interpolated RGB palette (supports suspense fake-out shimmer -> Legendary Gold -> Mythic Prism!)
+    function getActivePalette(t) {
+      if (isMythic) {
+        const toGold = smoothstep(tgt.shiftT - 0.06, tgt.shiftT + 0.24, t);
+        const toMyth = smoothstep(tgt.mythicShiftT - 0.04, tgt.mythicShiftT + 0.28, t);
+        const goldPal = PAL_MAP.legendary;
+        const step1 = {
+          deep:   lerpRgb(PAL_INIT.deep,   goldPal.deep,   toGold),
+          mid:    lerpRgb(PAL_INIT.mid,    goldPal.mid,    toGold),
+          accent: lerpRgb(PAL_INIT.accent, goldPal.accent, toGold),
+          core:   lerpRgb(PAL_INIT.core,   goldPal.core,   toGold),
+          prism:  lerpRgb(PAL_INIT.prism,  goldPal.prism,  toGold)
+        };
+        return {
+          deep:   lerpRgb(step1.deep,   tgt.deep,   toMyth),
+          mid:    lerpRgb(step1.mid,    tgt.mid,    toMyth),
+          accent: lerpRgb(step1.accent, tgt.accent, toMyth),
+          core:   lerpRgb(step1.core,   tgt.core,   toMyth),
+          prism:  lerpRgb(step1.prism,  tgt.prism,  toMyth)
+        };
+      }
+      if (isLegendary) {
+        // Subtle amethyst shimmer anticipation beat (0.90s–1.10s) right before bursting into Solar Gold!
+        const tease = smoothstep(0.86, 1.04, t) * (1 - smoothstep(1.06, 1.24, t));
+        const toGold = smoothstep(tgt.shiftT - 0.04, tgt.shiftT + 0.30, t);
+        const epicPal = PAL_MAP.epic;
+        const baseMid = lerpRgb(PAL_INIT.mid, epicPal.mid, tease * 0.72);
+        const baseDeep = lerpRgb(PAL_INIT.deep, epicPal.deep, tease * 0.65);
+        return {
+          deep:   lerpRgb(baseDeep,        tgt.deep,   toGold),
+          mid:    lerpRgb(baseMid,         tgt.mid,    toGold),
+          accent: lerpRgb(PAL_INIT.accent, tgt.accent, toGold),
+          core:   lerpRgb(PAL_INIT.core,   tgt.core,   toGold),
+          prism:  lerpRgb(PAL_INIT.prism,  tgt.prism,  toGold)
+        };
+      }
+      const p = smoothstep(tgt.shiftT - 0.05, tgt.shiftT + 0.32, t);
+      return {
+        deep:   lerpRgb(PAL_INIT.deep,   tgt.deep,   p),
+        mid:    lerpRgb(PAL_INIT.mid,    tgt.mid,    p),
+        accent: lerpRgb(PAL_INIT.accent, tgt.accent, p),
+        core:   lerpRgb(PAL_INIT.core,   tgt.core,   p),
+        prism:  lerpRgb(PAL_INIT.prism,  tgt.prism,  p)
+      };
+    }
+
+    let shiftAudioFired = false;
+    let mythicAudioFired = false;
+    let impactAudioFired = false;
+    let lastMs = performance.now();
+
+    try { SFX.wishLaunch(); } catch {}
+
+    function frame(nowMs) {
+      if (activeWishAnim !== sess) return;
+      const dt = Math.max(0.001, Math.min(0.04, (nowMs - lastMs) / 1000));
+      lastMs = nowMs;
+      const t = (nowMs - sess.startMs) / 1000;
+
+      if (t >= tgt.totalT) {
+        finishActiveWishAnimation(false);
+        return;
+      }
+
+      if (!shiftAudioFired && t >= tgt.shiftT) {
+        shiftAudioFired = true;
+        try { SFX.wishColorShift(isMythic ? 'legendary' : bestRarity); } catch {}
+        try { if (navigator.vibrate && isHigh) navigator.vibrate(24); } catch {}
+      }
+      if (isMythic && !mythicAudioFired && t >= tgt.mythicShiftT) {
+        mythicAudioFired = true;
+        try { SFX.wishColorShift('mythic'); } catch {}
+        try { if (navigator.vibrate) navigator.vibrate([26, 20, 42]); } catch {}
+      }
+      if (!impactAudioFired && t >= tgt.ruptureT) {
+        impactAudioFired = true;
+        try { SFX.wishImpact(bestRarity); } catch {}
+        try { if (navigator.vibrate) navigator.vibrate(isHigh ? [36, 22, 65] : 18); } catch {}
+      }
+
+      const curW = Math.max(320, el.gachaWishOverlay.clientWidth || window.innerWidth || 960);
+      const curH = Math.max(240, el.gachaWishOverlay.clientHeight || window.innerHeight || 540);
+      if (curW !== W || curH !== H) {
+        W = curW;
+        H = curH;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+      }
+
+      const sc = Math.min(W, H) / 540;
+      const cx = W * 0.5;
+      const cy = H * 0.47;
+      const horizonY = H * 0.74;
+      const pal = getActivePalette(t);
+
+      // Phase progress factors
+      const awakenP = smoothstep(tgt.shiftT - 0.05, tgt.shiftT + 0.48, t);
+      const collapseP = smoothstep(tgt.collapseT, tgt.vacT, t);
+      const vacP = smoothstep(tgt.vacT, tgt.ruptureT, t);
+      const rupP = smoothstep(tgt.ruptureT, tgt.totalT, t);
+      const shiftPulse = Math.exp(-Math.pow((t - (isMythic ? tgt.mythicShiftT : tgt.shiftT)) / 0.24, 2));
+
+      // Subtle cinematic camera breathing + pressure micro-shake right before rupture
+      let shakeX = 0;
+      let shakeY = 0;
+      if (t > tgt.shiftT && t < tgt.ruptureT) {
+        const press = (collapseP * (1 - vacP * 0.82)) * (isHigh ? 4.8 : 2.2) * sc + shiftPulse * (isHigh ? 4.2 : 1.5) * sc;
+        shakeX = Math.sin(t * 64) * press;
+        shakeY = Math.cos(t * 73) * press * 0.72;
+      } else if (t >= tgt.ruptureT) {
+        const slam = (1 - rupP) * (isHigh ? 10 : 5) * sc;
+        shakeX = Math.sin(t * 92) * slam;
+        shakeY = Math.cos(t * 105) * slam * 0.8;
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.translate(shakeX, shakeY);
+
+      // ---------- LAYER 1: OBSIDIAN-INDIGO CELESTIAL SKY + VOLUMETRIC MILKY WAY NEBULA ----------
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+      skyGrad.addColorStop(0, '#01030a');
+      skyGrad.addColorStop(0.45, '#040a1e');
+      skyGrad.addColorStop(0.82, rgba(pal.deep, 0.42 + awakenP * 0.26));
+      skyGrad.addColorStop(1, rgba(pal.mid, 0.16 + awakenP * 0.24));
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(-24, -24, W + 48, H + 48);
+
+      // Diagonal Milky Way Nebula Cloud Bands
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.translate(cx, cy * 0.85);
+      ctx.rotate(-0.34);
+      const nebG = ctx.createRadialGradient(0, 0, 10 * sc, 0, 0, Math.max(W, H) * 0.58);
+      nebG.addColorStop(0, rgba(pal.mid, 0.16 + awakenP * 0.18 + shiftPulse * 0.14));
+      nebG.addColorStop(0.42, rgba(pal.deep, 0.20 + awakenP * 0.14));
+      nebG.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = nebG;
+      ctx.scale(1.65, 0.46);
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(W, H) * 0.56, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Depth-Layered Stars + Subtle Warp-Speed Radial Streaks as Camera Plunges into Portal
+      const warpStretch = (collapseP * 0.72 + rupP * 1.4) * (isHigh ? 1.35 : 0.9);
+      const maxDim = Math.hypot(W, H) * 0.56;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        const radialAdvance = (s.dist + t * 0.045 * s.depth + collapseP * 0.18 * s.depth) % 1.05;
+        const sx = cx + Math.cos(s.ang) * radialAdvance * maxDim;
+        const sy = cy + Math.sin(s.ang) * radialAdvance * maxDim * 0.84;
+        if (sy > horizonY + 4) continue;
+        const tw = 0.45 + 0.55 * Math.sin(t * s.speed + s.phase);
+        const a = Math.min(1, tw * (0.45 + 0.55 * radialAdvance));
+        if (warpStretch > 0.08) {
+          const tail = warpStretch * radialAdvance * 46 * sc * s.depth;
+          ctx.strokeStyle = rgba(s.tint, a * 0.72);
+          ctx.lineWidth = Math.max(0.8, s.size * sc * 0.75);
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx - Math.cos(s.ang) * tail, sy - Math.sin(s.ang) * tail * 0.84);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = rgba(s.tint, a);
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.size * sc * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+
+      // ---------- LAYER 2: WUTHERING WAVES REFLECTIVE ETHERIC SEA + RETROACT RAIN ----------
+      const seaGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+      seaGrad.addColorStop(0, rgba(pal.deep, 0.56 + awakenP * 0.24));
+      seaGrad.addColorStop(0.28, '#04091b');
+      seaGrad.addColorStop(1, '#01030a');
+      ctx.fillStyle = seaGrad;
+      ctx.fillRect(-24, horizonY, W + 48, H - horizonY + 32);
+
+      // Luminous Portal Water Reflection Column + Perspective Sea Ripples
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const refW = (115 + awakenP * 110 + shiftPulse * 80) * sc;
+      const refGrad = ctx.createLinearGradient(cx, horizonY, cx, H);
+      refGrad.addColorStop(0, rgba(pal.accent, 0.34 + awakenP * 0.28));
+      refGrad.addColorStop(0.42, rgba(pal.mid, 0.18 + awakenP * 0.16));
+      refGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = refGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx - refW * 0.55, horizonY);
+      ctx.lineTo(cx + refW * 0.55, horizonY);
+      ctx.lineTo(cx + refW * 1.45, H);
+      ctx.lineTo(cx - refW * 1.45, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Perspective shimmering wave scanlines across the dark mirror sea
+      const rippleRows = isMob ? 12 : 18;
+      for (let ri = 0; ri < rippleRows; ri++) {
+        const frac = (ri + 0.5) / rippleRows;
+        const ry = horizonY + Math.pow(frac, 1.65) * (H - horizonY);
+        const rw = (72 + frac * 220 + Math.sin(ri * 2.1 - t * 4.2) * 32) * sc;
+        const ra = (1 - frac * 0.72) * (0.14 + awakenP * 0.20) * (0.65 + 0.35 * Math.sin(ri * 1.7 + t * 5.2));
+        const rGrad = ctx.createLinearGradient(cx - rw, ry, cx + rw, ry);
+        rGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        rGrad.addColorStop(0.5, rgba(pal.accent, ra));
+        rGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = rGrad;
+        ctx.fillRect(cx - rw, ry, rw * 2, Math.max(1, (1 + frac * 2.1) * sc));
+      }
+
+      // Crisp Ethereal Horizon Hairline
+      const horG = ctx.createLinearGradient(0, horizonY, W, horizonY);
+      horG.addColorStop(0, 'rgba(0,0,0,0)');
+      horG.addColorStop(0.24, rgba(pal.mid, 0.26 + awakenP * 0.25));
+      horG.addColorStop(0.50, rgba(pal.core, 0.65 + awakenP * 0.30));
+      horG.addColorStop(0.76, rgba(pal.mid, 0.26 + awakenP * 0.25));
+      horG.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = horG;
+      ctx.fillRect(0, horizonY - 1, W, 2.2);
+
+      // Retroact Rain (역행우): Delicate upward-floating crystalline water threads rising from sea
+      for (let i = 0; i < retroRain.length; i++) {
+        const d = retroRain[i];
+        d.y -= d.vy * dt * (1 + collapseP * 1.4);
+        if (d.y < -0.06) {
+          d.y = 1.04;
+          d.x = Math.random();
+        }
+        const dx = d.x * W;
+        const dy = d.y * H;
+        const fadeY = Math.sin(Math.max(0, Math.min(1, d.y)) * Math.PI);
+        const dl = d.len * sc * (0.8 + awakenP * 0.45);
+        const dg = ctx.createLinearGradient(dx, dy, dx, dy + dl);
+        dg.addColorStop(0, rgba(pal.core, d.alpha * fadeY));
+        dg.addColorStop(0.4, rgba(pal.accent, d.alpha * 0.55 * fadeY));
+        dg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.strokeStyle = dg;
+        ctx.lineWidth = Math.max(0.9, 1.3 * sc);
+        ctx.beginPath();
+        ctx.moveTo(dx, dy);
+        ctx.lineTo(dx, dy + dl);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // ---------- LAYER 3: 3D-PROJECTED HARMONIC ACOUSTIC WAVE-RING TUNNEL ----------
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const tunnelCount = isHigh ? 8 : 6;
+      const tunnelSpeed = 0.52 + awakenP * 0.45 + collapseP * 0.95;
+      const portalZoom = 1 + collapseP * 0.32 - vacP * 0.48 + rupP * 2.2;
+      for (let ti = 0; ti < tunnelCount; ti++) {
+        const z = ((t * tunnelSpeed + ti / tunnelCount) % 1);
+        const depthScale = Math.pow(z, 1.75) * portalZoom;
+        const rX = (28 + depthScale * 440) * sc;
+        const rY = rX * (0.58 + 0.14 * Math.sin(t * 0.9 + ti));
+        const ringAlpha = Math.sin(z * Math.PI) * (0.20 + awakenP * 0.44) * (1 - vacP * 0.55);
+        if (ringAlpha <= 0.015) continue;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.18 + Math.sin(t * 0.6 + ti * 0.7) * 0.08);
+
+        // Acoustic harmonic sine-wave modulated ring circumference!
+        const segs = isMob ? 56 : 84;
+        const waveAmp = (4.5 + awakenP * 9.5 + shiftPulse * 14) * sc * z;
+        ctx.beginPath();
+        for (let si = 0; si <= segs; si++) {
+          const th = (si / segs) * Math.PI * 2;
+          const harm = Math.sin(th * 6 + t * 5.4 + ti) * 0.62 + Math.cos(th * 11 - t * 7.8) * 0.38;
+          const dr = harm * waveAmp;
+          const px = Math.cos(th) * (rX + dr);
+          const py = Math.sin(th) * (rY + dr * 0.62);
+          if (si === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+
+        // Outer soft bloom pass
+        ctx.strokeStyle = rgba(pal.mid, ringAlpha * 0.42);
+        ctx.lineWidth = (5.5 + z * 5) * sc;
+        ctx.stroke();
+
+        // Crisp high-frequency hair-thin core line
+        ctx.strokeStyle = rgba(ti % 2 === 0 ? pal.accent : pal.core, ringAlpha * 0.92);
+        ctx.lineWidth = (1.2 + z * 1.4) * sc;
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // ---------- LAYER 4: CENTRAL DIMENSIONAL RESONANCE PORTAL + CIRCULAR ACOUSTIC SPECTRUM ----------
+      const portalVis = smoothstep(0.32, 1.15, t);
+      if (portalVis > 0.01) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const baseR = (76 + awakenP * 42 + shiftPulse * 34) * sc * (1 - vacP * 0.64) * (1 + rupP * 2.6);
+
+        // Deep volumetric portal halo
+        const haloR = baseR * 2.4;
+        const haloG = ctx.createRadialGradient(cx, cy, baseR * 0.08, cx, cy, haloR);
+        haloG.addColorStop(0, rgba(pal.core, (0.42 + awakenP * 0.35 + vacP * 0.25) * portalVis));
+        haloG.addColorStop(0.28, rgba(pal.accent, (0.32 + awakenP * 0.26) * portalVis));
+        haloG.addColorStop(0.62, rgba(pal.mid, (0.16 + awakenP * 0.18) * portalVis));
+        haloG.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = haloG;
+        ctx.beginPath();
+        ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Circular 64-Bar Acoustic Frequency Spectrum Equalizer around the Portal Rim!
+        const barCount = isMob ? 48 : 64;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(t * (isHigh ? 0.55 : 0.35));
+        for (let bi = 0; bi < barCount; bi++) {
+          const ang = (bi / barCount) * Math.PI * 2;
+          const wave1 = Math.abs(Math.sin(bi * 0.45 + t * 8.2));
+          const wave2 = Math.abs(Math.cos(bi * 0.92 - t * 11.4));
+          const eq = Math.pow(wave1 * 0.62 + wave2 * 0.38, 1.35);
+          const barLen = (8 + eq * (isHigh ? 44 : 28) * (0.45 + awakenP * 0.85 + shiftPulse * 0.7)) * sc * (1 - vacP * 0.72);
+          const r0 = baseR * 0.92;
+          const r1 = r0 + barLen;
+          const bx0 = Math.cos(ang) * r0;
+          const by0 = Math.sin(ang) * r0;
+          const bx1 = Math.cos(ang) * r1;
+          const by1 = Math.sin(ang) * r1;
+          ctx.strokeStyle = rgba(bi % 3 === 0 ? pal.core : (bi % 3 === 1 ? pal.accent : pal.mid), (0.35 + eq * 0.62) * portalVis);
+          ctx.lineWidth = Math.max(1.0, (1.8 + eq * 1.4) * sc);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(bx0, by0);
+          ctx.lineTo(bx1, by1);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Precision Counter-Rotating Sacred Astrolabe & Fine Geometry Rings
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.strokeStyle = rgba(pal.core, 0.84 * portalVis);
+        ctx.lineWidth = 2.0 * sc;
+        ctx.beginPath();
+        ctx.arc(0, 0, baseR * 0.88, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Outer fine dashed precision astrolabe arc
+        ctx.save();
+        ctx.rotate(-t * (isHigh ? 1.45 : 0.9));
+        ctx.strokeStyle = rgba(pal.accent, 0.78 * portalVis);
+        ctx.lineWidth = 1.6 * sc;
+        ctx.setLineDash([22 * sc, 9 * sc, 5 * sc, 9 * sc]);
+        ctx.beginPath();
+        ctx.arc(0, 0, baseR * 1.18, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Legendary / Mythic Nested Rotating Star-Astrolabe & Dimensional Space Cracks!
+        if (isHigh && awakenP > 0.08) {
+          ctx.save();
+          ctx.rotate(t * (isMythic ? 1.85 : 1.25));
+          const geomAlpha = awakenP * (1 - vacP * 0.45);
+          ctx.strokeStyle = rgba(isMythic ? pal.accent : pal.core, 0.72 * geomAlpha);
+          ctx.lineWidth = 1.7 * sc;
+          for (let sq = 0; sq < 2; sq++) {
+            ctx.save();
+            ctx.rotate(sq * (Math.PI / 4));
+            const sR = baseR * 0.84;
+            ctx.strokeRect(-sR * 0.707, -sR * 0.707, sR * 1.414, sR * 1.414);
+            ctx.restore();
+          }
+          // Third tilted chromatic prism ring for Mythic!
+          if (isMythic) {
+            ctx.save();
+            ctx.rotate(-t * 2.4);
+            ctx.scale(1, 0.34);
+            ctx.strokeStyle = rgba(pal.prism, 0.88 * geomAlpha);
+            ctx.lineWidth = 3.2 * sc;
+            ctx.beginPath();
+            ctx.arc(0, 0, baseR * 1.52, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+
+          // Dimensional Fissure Cracks radiating sharply from core during overcharge!
+          const crackP = smoothstep(tgt.shiftT + 0.12, tgt.vacT, t);
+          if (crackP > 0.04) {
+            for (let fi = 0; fi < fractureLines.length; fi++) {
+              const fl = fractureLines[fi];
+              const fLen = baseR * (1.2 + fl.len * 2.6 * crackP);
+              const mx = Math.cos(fl.ang + fl.kink) * (fLen * 0.52);
+              const my = Math.sin(fl.ang + fl.kink) * (fLen * 0.52);
+              const ex = Math.cos(fl.ang) * fLen;
+              const ey = Math.sin(fl.ang) * fLen;
+              ctx.strokeStyle = rgba(fi % 2 === 0 ? pal.core : pal.prism, 0.58 * crackP);
+              ctx.lineWidth = fl.w * sc;
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(fl.ang) * baseR * 0.35, Math.sin(fl.ang) * baseR * 0.35);
+              ctx.lineTo(mx, my);
+              ctx.lineTo(ex, ey);
+              ctx.stroke();
+            }
+          }
+        }
+        ctx.restore();
+
+        // Blazing Center Tacet 4-Point Resonance Star Core
+        const starSz = (38 + awakenP * 28 + shiftPulse * 36) * sc * (1 - vacP * 0.55) * (1 + rupP * 3.8);
+        drawFourPointStar(ctx, cx, cy, starSz * 1.85, starSz * 0.32, rgba(pal.accent, 0.72), portalVis, 0);
+        drawFourPointStar(ctx, cx, cy, starSz * 0.32, starSz * 1.65, rgba(pal.accent, 0.72), portalVis, 0);
+        drawFourPointStar(ctx, cx, cy, starSz * 1.25, starSz * 0.20, '#ffffff', portalVis, 0);
+        drawFourPointStar(ctx, cx, cy, starSz * 0.20, starSz * 1.15, '#ffffff', portalVis, 0);
+        ctx.restore();
+      }
+
+      // ---------- LAYER 5: SWEEPING SILK RESONATOR COMET + HELICAL LIGHT RIBBONS (ACTS 1–2) ----------
+      const cometEndT = tgt.collapseT + 0.14;
+      if (t < cometEndT) {
+        const uRaw = Math.min(1, t / (cometEndT * 0.92));
+        // Smooth ease-in-out acceleration as comet curves gracefully into the center portal
+        const u = uRaw < 0.5
+          ? 2 * uRaw * uRaw
+          : 1 - Math.pow(-2 * uRaw + 2, 2.2) * 0.5;
+        const cometFade = 1 - smoothstep(cometEndT - 0.28, cometEndT, t);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+
+        // Tapered silk ribbon trail sampling 28 parametric positions behind comet head
+        const trailSegs = 28;
+        const trailSpan = 0.34;
+        const headPos = evalCometPos(u, W, H, cx, cy);
+        for (let pass = 0; pass < 3; pass++) {
+          const wMult = pass === 0 ? 18 : (pass === 1 ? 8.5 : 3.2);
+          const col = pass === 0 ? rgba(pal.mid, 0.26 * cometFade) : (pass === 1 ? rgba(pal.accent, 0.65 * cometFade) : rgba(pal.core, 0.96 * cometFade));
+          for (let si = 0; si < trailSegs; si++) {
+            const f0 = si / trailSegs;
+            const f1 = (si + 1) / trailSegs;
+            const uu0 = Math.max(0, u - f0 * trailSpan);
+            const uu1 = Math.max(0, u - f1 * trailSpan);
+            if (uu0 <= 0.001) break;
+            const p0 = evalCometPos(uu0, W, H, cx, cy);
+            const p1 = evalCometPos(uu1, W, H, cx, cy);
+            const env = Math.pow(1 - f0, 1.55);
+            ctx.strokeStyle = col;
+            ctx.lineWidth = Math.max(0.7, wMult * env * sc);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+        }
+
+        // Twin delicate double-helix resonance filaments spiraling around the comet trajectory!
+        for (let hi = 0; hi < 2; hi++) {
+          ctx.strokeStyle = rgba(hi === 0 ? pal.accent : pal.prism, 0.62 * cometFade);
+          ctx.lineWidth = 1.6 * sc;
+          ctx.beginPath();
+          for (let si = 0; si <= trailSegs; si++) {
+            const frac = si / trailSegs;
+            const uu = Math.max(0, u - frac * trailSpan * 1.15);
+            const pt = evalCometPos(uu, W, H, cx, cy);
+            const env = Math.sin(frac * Math.PI);
+            const wave = Math.sin(frac * 15 - t * 18 + hi * Math.PI) * 18 * sc * env;
+            const hx = pt.x + wave * 0.55;
+            const hy = pt.y + wave;
+            if (si === 0) ctx.moveTo(hx, hy);
+            else ctx.lineTo(hx, hy);
+          }
+          ctx.stroke();
+        }
+
+        // Companion Wisps for 10-Pulls
+        for (let ci = 0; ci < companions.length; ci++) {
+          const cp = companions[ci];
+          const cu = Math.max(0, Math.min(1, (u - cp.delay) / Math.max(0.2, 1 - cp.delay)));
+          if (cu <= 0.02 || cu >= 0.99) continue;
+          const cPos = evalCometPos(cu, W, H, cx, cy);
+          const env = Math.sin(cu * Math.PI);
+          const wx = cPos.x + Math.sin(cu * cp.freq + cp.phase) * cp.ampX * sc * env;
+          const wy = cPos.y + Math.cos(cu * cp.freq + cp.phase) * cp.ampY * sc * env;
+          const prevU = Math.max(0, cu - 0.06);
+          const pPos = evalCometPos(prevU, W, H, cx, cy);
+          const pEnv = Math.sin(prevU * Math.PI);
+          const pwx = pPos.x + Math.sin(prevU * cp.freq + cp.phase) * cp.ampX * sc * pEnv;
+          const pwy = pPos.y + Math.cos(prevU * cp.freq + cp.phase) * cp.ampY * sc * pEnv;
+          const cPal = PAL_MAP[cp.rarity] || PAL_MAP.rare;
+          const cCol = t >= tgt.shiftT ? cPal.accent : PAL_INIT.accent;
+          ctx.strokeStyle = rgba(cCol, 0.65 * cometFade * env);
+          ctx.lineWidth = 2.0 * sc;
+          ctx.beginPath();
+          ctx.moveTo(pwx, pwy);
+          ctx.lineTo(wx, wy);
+          ctx.stroke();
+          drawFourPointStar(ctx, wx, wy, 9 * sc, 2.2 * sc, '#ffffff', 0.85 * cometFade * env, t * 4 + ci);
+        }
+
+        // Blazing Comet Lead Star Core
+        const coreGlow = ctx.createRadialGradient(headPos.x, headPos.y, 1, headPos.x, headPos.y, 58 * sc);
+        coreGlow.addColorStop(0, rgba(pal.core, 0.98 * cometFade));
+        coreGlow.addColorStop(0.32, rgba(pal.accent, 0.62 * cometFade));
+        coreGlow.addColorStop(0.72, rgba(pal.mid, 0.22 * cometFade));
+        coreGlow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = coreGlow;
+        ctx.beginPath();
+        ctx.arc(headPos.x, headPos.y, 58 * sc, 0, Math.PI * 2);
+        ctx.fill();
+        drawFourPointStar(ctx, headPos.x, headPos.y, 46 * sc, 6.5 * sc, '#ffffff', 0.98 * cometFade, t * 2.2);
+        drawFourPointStar(ctx, headPos.x, headPos.y, 6.5 * sc, 46 * sc, '#ffffff', 0.98 * cometFade, t * 2.2);
+        ctx.restore();
+      }
+
+      // ---------- LAYER 6: INWARD SPIRALING GRAVITY ENERGY STREAMERS (CONVERGENCE!) ----------
+      const streamVis = smoothstep(tgt.shiftT - 0.1, tgt.collapseT + 0.25, t) * (1 - rupP);
+      if (streamVis > 0.01) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const pullMult = 1 + collapseP * 2.1 + vacP * 2.8;
+        const maxR = Math.hypot(W, H) * 0.56;
+        for (let i = 0; i < streams.length; i++) {
+          const st = streams[i];
+          st.r -= st.speed * dt * 0.62 * pullMult;
+          st.ang += st.spin * dt * (0.65 + (1 - Math.max(0.05, st.r)) * 1.4);
+          if (st.r <= 0.04) {
+            st.r = 0.78 + Math.random() * 0.34;
+            st.ang = Math.random() * Math.PI * 2;
+          }
+          const rNow = st.r * maxR;
+          const rTail = Math.min(maxR * 1.1, (st.r + 0.10 * pullMult) * maxR);
+          const angTail = st.ang - 0.16 * st.spin;
+          const x0 = cx + Math.cos(st.ang) * rNow;
+          const y0 = cy + Math.sin(st.ang) * rNow * 0.86;
+          const x1 = cx + Math.cos(angTail) * rTail;
+          const y1 = cy + Math.sin(angTail) * rTail * 0.86;
+          const a = Math.sin(Math.min(1, st.r) * Math.PI) * streamVis * (st.bright ? 0.92 : 0.56);
+          const sg = ctx.createLinearGradient(x0, y0, x1, y1);
+          sg.addColorStop(0, rgba(st.bright ? pal.core : pal.accent, a));
+          sg.addColorStop(0.55, rgba(pal.mid, a * 0.55));
+          sg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.strokeStyle = sg;
+          ctx.lineWidth = st.width * sc * (0.8 + collapseP * 0.6);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // ---------- LAYER 7: CINEMA HORIZONTAL ANAMORPHIC LENS FLARE + CHROMATIC BOKEH ----------
+      const flareInt = Math.min(1, (awakenP * 0.55 + shiftPulse * 0.68 + collapseP * 0.55 + rupP * 1.2));
+      if (flareInt > 0.04) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const flW = (240 + flareInt * (W * 0.44)) * (1 - vacP * 0.35 + rupP * 0.8);
+        const flH = (3.5 + flareInt * (isHigh ? 14 : 8) + rupP * 26) * sc;
+        const flG = ctx.createLinearGradient(cx - flW, cy, cx + flW, cy);
+        flG.addColorStop(0, 'rgba(0,0,0,0)');
+        flG.addColorStop(0.22, rgba(pal.mid, 0.28 * flareInt));
+        flG.addColorStop(0.45, rgba(pal.accent, 0.72 * flareInt));
+        flG.addColorStop(0.50, rgba(pal.core, Math.min(1, 0.96 * flareInt)));
+        flG.addColorStop(0.55, rgba(pal.accent, 0.72 * flareInt));
+        flG.addColorStop(0.78, rgba(pal.mid, 0.28 * flareInt));
+        flG.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = flG;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, flW, flH, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle Chromatic Anamorphic Lens Ghost Orbs along horizontal axis
+        const ghosts = [-0.52, -0.26, 0.28, 0.58];
+        for (let gi = 0; gi < ghosts.length; gi++) {
+          const gx = cx + ghosts[gi] * flW * 0.72;
+          const gr = (12 + (gi % 2) * 10) * sc * (0.7 + flareInt * 0.5);
+          const gg = ctx.createRadialGradient(gx, cy, 1, gx, cy, gr);
+          gg.addColorStop(0, rgba(gi % 2 === 0 ? pal.prism : pal.accent, 0.22 * flareInt));
+          gg.addColorStop(0.7, rgba(pal.mid, 0.12 * flareInt));
+          gg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = gg;
+          ctx.beginPath();
+          ctx.arc(gx, cy, gr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // ---------- LAYER 8: SPATIAL RUPTURE SUPERNOVA + SEAMLESS LUMINOUS HANDOFF ----------
+      if (rupP > 0.001) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const shockR = Math.pow(rupP, 0.62) * Math.hypot(W, H) * 0.85;
+        ctx.strokeStyle = rgba(pal.core, (1 - rupP) * 0.95);
+        ctx.lineWidth = Math.max(2, (1 - rupP) * 28 * sc);
+        ctx.beginPath();
+        ctx.arc(cx, cy, shockR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Shattering radial light spears
+        const rayCnt = isHigh ? 16 : 10;
+        for (let ri = 0; ri < rayCnt; ri++) {
+          const ra = (ri / rayCnt) * Math.PI * 2 + 0.18;
+          const rLen = shockR * (0.95 + (ri % 3) * 0.25);
+          ctx.strokeStyle = rgba(ri % 2 === 0 ? pal.core : pal.accent, (1 - rupP * 0.6) * 0.75);
+          ctx.lineWidth = (2.5 + (ri % 2) * 3.5) * sc;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(ra) * rLen, cy + Math.sin(ra) * rLen);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Smooth bright-light whiteout flash rising directly into Podium reveal
+      if (el.gachaWishFlash) {
+        const fA = rupP > 0 ? Math.pow(rupP, 1.15) : (shiftPulse * (isHigh ? 0.24 : 0.10));
+        el.gachaWishFlash.style.opacity = Math.max(0, Math.min(1, fA)).toFixed(3);
+      }
+
+      ctx.restore();
+      sess.rafId = requestAnimationFrame(frame);
+    }
+
+    sess.rafId = requestAnimationFrame(frame);
   }
 
   let lastGachaPullCount = 1;
@@ -23941,11 +24980,20 @@
       });
     }
 
-    // Genshin Impact Style Skin Gacha Wish Animation Skip Button
+    // Wuthering Waves Style Skin Gacha Intro Skip & Tap-Through Controls
     if (el.btnGachaWishSkip) {
       el.btnGachaWishSkip.addEventListener('click', (e) => {
         e.stopPropagation();
         finishActiveWishAnimation(true);
+      });
+    }
+    if (el.gachaWishOverlay) {
+      el.gachaWishOverlay.addEventListener('click', (e) => {
+        if (!activeWishAnim) return;
+        if (e.target && e.target.closest && e.target.closest('#btn-gacha-wish-skip')) return;
+        if ((performance.now() - activeWishAnim.startMs) >= 850) {
+          finishActiveWishAnimation(false);
+        }
       });
     }
 

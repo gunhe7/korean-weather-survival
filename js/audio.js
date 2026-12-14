@@ -1239,42 +1239,73 @@ window.SFX = (function () {
       slideTone(isMythic ? 150 : 125, 38, 0.28, 'sine', isMythic ? 0.16 : 0.12, 0.01);
     },
     skinRevealCharge(isMythic = false) {
-      // High-end orbital laser lock-on hum + crackling pre-discharge electricity + ascending chimes
+      // Deep gravity-well energy gathering buildup (2.15s Legendary / 2.75s Mythic) before detonation!
+      const totalDur = isMythic ? 2.72 : 2.12;
+      // 1. Sub-bass gravitational vortex drone rising steadily into immense tension
+      slideTone(isMythic ? 44 : 52, isMythic ? 118 : 98, totalDur * 0.88, 'sine', isMythic ? 0.17 : 0.14, 0);
+      slideTone(isMythic ? 66 : 78, isMythic ? 280 : 230, totalDur * 0.90, 'triangle', isMythic ? 0.082 : 0.068, 0.06);
+      slideTone(isMythic ? 92 : 112, isMythic ? 520 : 410, totalDur * 0.86, 'sawtooth', isMythic ? 0.036 : 0.028, 0.25);
+
+      // 2. Swirling atmospheric wind & plasma inflow whoosh (2 layered swells)
       playNoiseBurst({
         bufType: 'pink',
-        dur: isMythic ? 0.78 : 0.58,
+        dur: totalDur * 0.62,
+        delay: 0.04,
         filterType: 'bandpass',
-        startFreq: isMythic ? 280 : 380,
-        midFreq: isMythic ? 1680 : 1350,
-        endFreq: isMythic ? 3800 : 2800,
-        Q: 1.8,
-        gainVal: isMythic ? 0.17 : 0.13,
-        attack: 0.32
+        startFreq: 180,
+        midFreq: isMythic ? 920 : 760,
+        endFreq: isMythic ? 2100 : 1650,
+        Q: 2.1,
+        gainVal: isMythic ? 0.14 : 0.11,
+        attack: totalDur * 0.34
       });
-      // Rising laser turbine harmonic
-      slideTone(isMythic ? 76 : 98, isMythic ? 420 : 320, isMythic ? 0.76 : 0.56, 'sawtooth', 0.045, 0);
-      slideTone(isMythic ? 152 : 196, isMythic ? 840 : 640, isMythic ? 0.76 : 0.56, 'sine', 0.085, 0);
-      // Pre-strike electric crackle ticks
-      const crackTimes = isMythic ? [0.16, 0.34, 0.52, 0.64] : [0.18, 0.38];
-      crackTimes.forEach((dt) => {
+      playNoiseBurst({
+        bufType: 'pink',
+        dur: totalDur * 0.44,
+        delay: totalDur * 0.46,
+        filterType: 'bandpass',
+        startFreq: isMythic ? 680 : 540,
+        midFreq: isMythic ? 2600 : 2100,
+        endFreq: isMythic ? 4800 : 3800,
+        Q: 2.4,
+        gainVal: isMythic ? 0.17 : 0.13,
+        attack: totalDur * 0.28
+      });
+
+      // 3. Slow heartbeat-like energy implosion pulses accelerating toward singularity
+      const pulseTimes = isMythic
+        ? [0.18, 0.72, 1.22, 1.66, 2.02, 2.30]
+        : [0.16, 0.64, 1.08, 1.46, 1.76];
+      pulseTimes.forEach((pt, idx) => {
+        const prog = idx / Math.max(1, pulseTimes.length - 1);
+        slideTone(135 + prog * 110, 56 + prog * 30, 0.24, 'sine', 0.07 + prog * 0.06, pt);
+        // Subtle crisp static electric filament crackle
         playNoiseBurst({
           bufType: 'white',
-          dur: 0.055,
-          delay: dt,
+          dur: 0.045 + prog * 0.03,
+          delay: pt + 0.04,
           filterType: 'highpass',
-          startFreq: 3200,
+          startFreq: 2800 + prog * 1800,
           endFreq: 5200,
-          Q: 1.1,
-          gainVal: 0.085,
-          attack: 0.003
+          Q: 1.2,
+          gainVal: 0.045 + prog * 0.06,
+          attack: 0.004
         });
       });
+
+      // 4. Slow celestial harmonic gathering chimes climbing in pitch
       const shimmer = isMythic
-        ? [392.0, 493.88, 587.33, 739.99, 880.0, 1174.66]
-        : [440.0, 554.37, 659.25, 880.0, 1108.73];
+        ? [293.66, 369.99, 440.0, 554.37, 659.25, 880.0, 1108.73, 1318.51, 1760.0]
+        : [329.63, 440.0, 554.37, 659.25, 880.0, 1108.73, 1318.51];
       shimmer.forEach((f, i) => {
-        tone(f, 0.22, 'sine', 0.042, 0.06 + i * 0.085);
+        const d = 0.14 + (i / shimmer.length) * (totalDur * 0.76);
+        tone(f, 0.42, 'sine', 0.032 + (i / shimmer.length) * 0.032, d);
+        tone(f * 2, 0.26, 'triangle', 0.015 + (i / shimmer.length) * 0.016, d + 0.02);
       });
+
+      // 5. Final vacuum inhale high-crystal convergence shimmer right before impact
+      const vacAt = totalDur - 0.26;
+      slideTone(isMythic ? 880 : 740, isMythic ? 2480 : 1960, 0.24, 'sine', isMythic ? 0.075 : 0.058, vacAt);
     },
     skinRevealDrop(isMythic = false) {
       // Colossal Orbital Laser + Multi-Bolt Lightning Thunderclap + Royal Fanfare
@@ -1422,52 +1453,64 @@ window.SFX = (function () {
       }
     },
     wishLaunch() {
-      // Genshin-style airy celestial comet whoosh + shimmering starry chime rise
-      playNoiseBurst({ bufType: 'pink', dur: 0.78, filterType: 'bandpass', startFreq: 320, midFreq: 1450, endFreq: 780, Q: 1.6, gainVal: 0.16, attack: 0.14 });
-      slideTone(293.66, 880, 0.62, 'sine', 0.065, 0.02);
-      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
-        tone(f, 0.24, 'sine', 0.05, 0.06 + i * 0.085);
+      // Wuthering Waves inspired deep acoustic sea resonance + crystalline tuning-fork chime + air-tear sweep
+      slideTone(58, 112, 0.95, 'sine', 0.12, 0);
+      playNoiseBurst({ bufType: 'pink', dur: 0.95, filterType: 'bandpass', startFreq: 220, midFreq: 1180, endFreq: 540, Q: 2.2, gainVal: 0.14, attack: 0.22 });
+      // Ethereal crystalline resonance harmonics
+      [392.0, 587.33, 783.99, 1174.66, 1567.98].forEach((f, i) => {
+        tone(f, 0.52, 'sine', 0.048 - i * 0.005, 0.04 + i * 0.095);
+        tone(f * 1.5, 0.30, 'triangle', 0.018, 0.07 + i * 0.095);
       });
     },
     wishColorShift(rarity = 'rare') {
-      // Mid-air meteor color transformation flare!
+      // Wuthering Waves frequency-portal rarity awakening resonance!
       if (rarity === 'mythic') {
-        playNoiseBurst({ bufType: 'white', dur: 0.55, filterType: 'bandpass', startFreq: 900, midFreq: 3400, endFreq: 1800, Q: 1.8, gainVal: 0.16, attack: 0.05 });
-        slideTone(440, 1760, 0.45, 'triangle', 0.085, 0);
-        [659.25, 880, 1174.66, 1318.51, 1760, 2093].forEach((f, i) => tone(f, 0.28, 'triangle', 0.072, i * 0.055));
+        playNoiseBurst({ bufType: 'white', dur: 0.85, filterType: 'bandpass', startFreq: 680, midFreq: 3200, endFreq: 1650, Q: 2.1, gainVal: 0.17, attack: 0.12 });
+        slideTone(110, 220, 0.85, 'sine', 0.15, 0);
+        slideTone(440, 1760, 0.72, 'triangle', 0.072, 0.04);
+        // Goosebump-inducing prismatic ascending acoustic chord
+        [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093.0, 2637.02].forEach((f, i) => {
+          tone(f, 0.55, 'sine', 0.068, i * 0.068);
+          tone(f * 0.5, 0.48, 'triangle', 0.036, i * 0.068);
+        });
       } else if (rarity === 'legendary') {
-        playNoiseBurst({ bufType: 'pink', dur: 0.5, filterType: 'bandpass', startFreq: 720, midFreq: 2600, endFreq: 1400, Q: 1.7, gainVal: 0.15, attack: 0.05 });
-        slideTone(392, 1568, 0.42, 'triangle', 0.08, 0);
-        [587.33, 880, 1174.66, 1567.98, 1760].forEach((f, i) => tone(f, 0.25, 'triangle', 0.068, i * 0.06));
+        playNoiseBurst({ bufType: 'pink', dur: 0.78, filterType: 'bandpass', startFreq: 540, midFreq: 2550, endFreq: 1280, Q: 2.0, gainVal: 0.16, attack: 0.10 });
+        slideTone(98, 196, 0.78, 'sine', 0.14, 0);
+        slideTone(392, 1568, 0.65, 'triangle', 0.068, 0.04);
+        [440.0, 554.37, 659.25, 880.0, 1108.73, 1318.51, 1760.0].forEach((f, i) => {
+          tone(f, 0.48, 'sine', 0.064, i * 0.072);
+          tone(f * 0.5, 0.40, 'triangle', 0.032, i * 0.072);
+        });
       } else if (rarity === 'epic') {
-        playNoiseBurst({ bufType: 'pink', dur: 0.42, filterType: 'bandpass', startFreq: 600, midFreq: 1950, endFreq: 1100, Q: 1.8, gainVal: 0.13, attack: 0.05 });
-        slideTone(349.23, 1174.66, 0.36, 'sine', 0.07, 0);
-        [523.25, 659.25, 987.77, 1318.51].forEach((f, i) => tone(f, 0.22, 'sine', 0.06, i * 0.065));
+        playNoiseBurst({ bufType: 'pink', dur: 0.52, filterType: 'bandpass', startFreq: 520, midFreq: 1850, endFreq: 980, Q: 1.9, gainVal: 0.13, attack: 0.06 });
+        slideTone(329.63, 1174.66, 0.44, 'sine', 0.062, 0);
+        [493.88, 659.25, 880.0, 1174.66, 1318.51].forEach((f, i) => tone(f, 0.34, 'sine', 0.056, i * 0.065));
       } else {
-        slideTone(330, 987.77, 0.32, 'sine', 0.055, 0);
-        [523.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.18, 'sine', 0.05, i * 0.07));
+        slideTone(293.66, 880.0, 0.38, 'sine', 0.052, 0);
+        [440.0, 587.33, 880.0, 1046.5].forEach((f, i) => tone(f, 0.28, 'sine', 0.048, i * 0.065));
       }
     },
     wishImpact(rarity = 'rare') {
-      // Resonant supernova impact + heavenly reveal chord
+      // Dimensional portal crystalline rupture + deep resonance boom -> seamless whiteout into podium!
       const isBig = rarity === 'mythic' || rarity === 'legendary';
-      playNoiseBurst({ bufType: 'pink', dur: isBig ? 0.65 : 0.4, filterType: 'lowpass', startFreq: isBig ? 2400 : 1500, endFreq: 180, Q: 0.9, gainVal: isBig ? 0.22 : 0.14, attack: 0.01 });
-      slideTone(isBig ? 140 : 120, 48, 0.38, 'sine', isBig ? 0.14 : 0.09, 0);
+      playNoiseBurst({ bufType: 'white', dur: isBig ? 0.55 : 0.32, filterType: 'bandpass', startFreq: isBig ? 3600 : 2400, endFreq: 480, Q: 1.1, gainVal: isBig ? 0.20 : 0.13, attack: 0.008 });
+      playNoiseBurst({ bufType: 'brown', dur: isBig ? 0.95 : 0.52, delay: 0.02, filterType: 'lowpass', startFreq: isBig ? 360 : 260, endFreq: 52, Q: 0.85, gainVal: isBig ? 0.24 : 0.15, attack: 0.015 });
+      slideTone(isBig ? 165 : 125, 38, isBig ? 0.52 : 0.36, 'sine', isBig ? 0.20 : 0.12, 0);
       if (rarity === 'mythic') {
-        [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093, 2637.02].forEach((f, i) => {
-          tone(f, 0.42, i < 4 ? 'triangle' : 'sine', 0.08, i * 0.042);
+        [523.25, 783.99, 1046.5, 1318.51, 1567.98, 2093.0, 2637.02].forEach((f, i) => {
+          tone(f, 0.58, i < 3 ? 'triangle' : 'sine', 0.072, i * 0.036);
         });
       } else if (rarity === 'legendary') {
-        [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093].forEach((f, i) => {
-          tone(f, 0.36, 'triangle', 0.075, i * 0.048);
+        [440.0, 659.25, 880.0, 1108.73, 1318.51, 1760.0].forEach((f, i) => {
+          tone(f, 0.50, 'sine', 0.068, i * 0.042);
         });
       } else if (rarity === 'epic') {
-        [440, 554.37, 659.25, 880, 1108.73, 1318.51].forEach((f, i) => {
-          tone(f, 0.30, 'triangle', 0.07, i * 0.05);
+        [440.0, 659.25, 880.0, 1108.73, 1318.51].forEach((f, i) => {
+          tone(f, 0.36, 'sine', 0.060, i * 0.045);
         });
       } else {
         [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-          tone(f, 0.24, 'sine', 0.065, i * 0.052);
+          tone(f, 0.28, 'sine', 0.052, i * 0.048);
         });
       }
     },

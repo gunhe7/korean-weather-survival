@@ -51753,18 +51753,28 @@ button.hidden {
   pointer-events: auto;
 }
 
-/* Dramatic Charge-Phase Teaser Centered High Above Podium */
+/* Dramatic Charge-Phase Teaser Centered High Above Gathering Singularity */
 #gacha-reveal-overlay .grv-teaser {
-  top: 22% !important;
+  top: 16% !important;
   bottom: auto !important;
-  font-size: clamp(16px, 2.8vw, 24px) !important;
-  letter-spacing: 0.04em;
-  text-shadow:
-    -2px -2px 0 #040a1e,
-     2px -2px 0 #040a1e,
-    -2px  2px 0 #040a1e,
-     2px  2px 0 #040a1e,
-     0    4px 18px var(--grv-glow, #ffd545) !important;
+  padding: 6px 20px !important;
+  border-width: 1.8px !important;
+  background: rgba(8, 6, 22, 0.62) !important;
+  font-size: clamp(14px, 2.3vw, 22px) !important;
+  letter-spacing: 0.05em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3.4px #060a1e;
+  text-shadow: 0 2px 18px var(--grv-glow, #ffd545) !important;
+  white-space: nowrap;
+}
+
+#gacha-reveal-overlay.phase-charge .grv-teaser {
+  animation: grvSlowGatherTeaser 1.35s ease-in-out infinite alternate !important;
+}
+
+@keyframes grvSlowGatherTeaser {
+  0%   { opacity: 0.72; transform: translate3d(-50%, 4px, 0) scale(0.97); }
+  100% { opacity: 1;    transform: translate3d(-50%, 0px, 0) scale(1.03); }
 }
 
 /* Bottom Docked Showcase Bar (Leaves Full Podium + Running Character + Lightning Unobstructed!) */
@@ -54718,6 +54728,68 @@ img.ticket-ico.lg {
     flex-direction: column;
     align-items: center;
     gap: 4px;
+  }
+}
+
+/* =========================================================================
+   29. WUTHERING WAVES STYLE GACHA RESONANCE INTRO FULL-BLEED GUARD (hd301)
+   Ensures #gacha-wish-overlay opens seamlessly edge-to-edge without modal
+   popup bounce/blur, with sleek cinema Skip control on top-right!
+   ========================================================================= */
+#gacha-wish-overlay.gacha-wish-overlay:not(.hidden) {
+  animation: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: #01030a !important;
+  z-index: 84 !important;
+}
+
+#gacha-wish-overlay.gacha-wish-overlay:not(.hidden) > :first-child {
+  animation: none !important;
+  transform: none !important;
+}
+
+#gacha-wish-overlay .gacha-wish-canvas {
+  cursor: pointer;
+}
+
+#gacha-wish-overlay .gacha-wish-flash {
+  transition: none !important;
+  will-change: opacity;
+}
+
+#gacha-wish-overlay #btn-gacha-wish-skip.gacha-wish-skip-btn {
+  top: calc(max(12px, var(--safe-top, 0px)) + 4px) !important;
+  right: calc(max(14px, var(--safe-right, 0px)) + 4px) !important;
+  padding: 6px 16px !important;
+  border-radius: 999px !important;
+  border: 1.8px solid rgba(255, 255, 255, 0.52) !important;
+  background: rgba(6, 12, 32, 0.62) !important;
+  color: #f4f9ff !important;
+  font-size: 12.5px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.3px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+#gacha-wish-overlay #btn-gacha-wish-skip.gacha-wish-skip-btn::before,
+#gacha-wish-overlay #btn-gacha-wish-skip.gacha-wish-skip-btn::after {
+  display: none !important;
+  content: none !important;
+}
+
+@media (max-height: 500px) {
+  #gacha-reveal-overlay .grv-teaser {
+    top: 13% !important;
+    padding: 4px 14px !important;
+    font-size: clamp(11.5px, 2vw, 15px) !important;
+    -webkit-text-stroke: 2.6px #060a1e;
+  }
+  #gacha-wish-overlay #btn-gacha-wish-skip.gacha-wish-skip-btn {
+    padding: 4.5px 12px !important;
+    font-size: 11px !important;
   }
 }
 
