@@ -49414,44 +49414,10 @@ button.hidden {
   border: 2px solid var(--cl-ink) !important;
 }
 
-/* Bottom Touch Control Sub-Pills & Active Buff Orbs */
-#mobile-controls .gear-mini-pill {
-  border-radius: 999px !important;
-  border: 2px solid var(--cl-ink) !important;
-  background: linear-gradient(180deg, #284b9c 0%, #162e6b 100%) !important;
-  box-shadow:
-    0 2.2px 0 #010e32,
-    inset 0 1.6px 0 rgba(134, 198, 255, 0.48),
-    inset 0 -1.6px 0 #071236 !important;
-}
-
-#mobile-controls .img-ctrl-btn.gear-img-btn.on .gear-mini-pill {
-  background: var(--cl-bg-green) !important;
-  box-shadow:
-    0 2.2px 0 #010e32,
-    0 0 10px rgba(36, 214, 101, 0.55),
-    inset 0 1.8px 0 #a6ffca,
-    inset 0 -1.8px 0 #045722 !important;
-}
-
-#mobile-controls .img-ctrl-btn.gear-img-btn.broken .gear-mini-pill,
-#mobile-controls .img-ctrl-btn.gear-img-btn.urgent-fold .gear-mini-pill {
-  background: var(--cl-bg-red) !important;
-  box-shadow:
-    0 2.2px 0 #010e32,
-    0 0 10px rgba(244, 52, 80, 0.62),
-    inset 0 1.8px 0 #ffc2cc,
-    inset 0 -1.8px 0 #6e0415 !important;
-}
-
-#mobile-controls .img-ctrl-btn.gear-img-btn.urgent-open .gear-mini-pill {
-  background: var(--cl-bg-gold) !important;
-  color: #1c0c00 !important;
-  box-shadow:
-    0 2.2px 0 #010e32,
-    0 0 12px rgba(255, 206, 48, 0.72),
-    inset 0 1.8px 0 #fff99e,
-    inset 0 -1.8px 0 #a14800 !important;
+/* Hide bottom label/progress bar under Umbrella & Mask buttons; keep item tray original */
+#mobile-controls .gear-mini-pill,
+#mobile-controls .img-ctrl-btn.gear-img-btn .gear-mini-pill {
+  display: none !important;
 }
 
 #mobile-controls .ctrl-key-badge {
@@ -49461,23 +49427,6 @@ button.hidden {
   box-shadow:
     0 2px 0 #010e32,
     inset 0 1.4px 0 rgba(146, 208, 255, 0.46) !important;
-}
-
-#mobile-controls .status-orbs-row.four-orbs .status-orb {
-  border-radius: 999px !important;
-  border: 2.4px solid var(--cl-ink) !important;
-  background: linear-gradient(180deg, #2a54b2 0%, #142c6a 100%) !important;
-  box-shadow:
-    0 3px 0 #010e32,
-    0 6px 12px rgba(1, 14, 50, 0.44),
-    inset 0 2.2px 0 rgba(134, 210, 255, 0.56),
-    inset 0 -2.2px 0 #071236 !important;
-}
-
-#mobile-controls .status-orbs-row.four-orbs .status-orb .orb-timer-track {
-  border-radius: 999px !important;
-  border: 1.6px solid var(--cl-ink) !important;
-  overflow: hidden !important;
 }
 
 @media (min-width: 760px) and (min-height: 520px) {
