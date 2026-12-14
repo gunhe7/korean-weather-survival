@@ -9855,22 +9855,45 @@
     closeOverlayChewy(el.friendsOverlay);
   }
 
+  function getWeatherIconNameForCode(code, isDay = true, precipMm = 0, snowCm = 0) {
+    const c = Number(code);
+    if (c === 95 || c === 96 || c === 99) return 'w_storm';
+    if (snowCm >= 0.2 || c === 71 || c === 73 || c === 75 || c === 77 || c === 85 || c === 86) return 'w_snow';
+    if (precipMm >= 0.2 || (c >= 51 && c <= 67) || c === 80 || c === 81 || c === 82) return 'w_rain';
+    if (c === 3 || c === 45 || c === 48) return 'w_cloud';
+    if (c === 1 || c === 2) return isDay ? 'w_partly' : 'w_moon_cloud';
+    return isDay ? 'w_sun' : 'w_moon';
+  }
+
+  function weatherIconImg(name, cls = 'w-ico-img') {
+    return `<img src="assets/weather/${name}.png?v=20261121hd290" alt="" class="${cls}" aria-hidden="true" />`;
+  }
+
   function getWeatherHeroSvg(mods) {
-    const lbl = (mods && mods.desc && mods.desc.label) || '';
-    const pw = (mods && mods.primaryWeather) || '';
-    if (lbl.includes('눈') || lbl.includes('폭설') || pw === 'snow' || pw === 'ice_road') {
-      return '<svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2L3.8 16.8M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5" fill="none" stroke="#9ee8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const snap = mods && mods.snapshot;
+    if (snap) {
+      const kstHour = new Date(Date.now() + 9 * 60 * 60 * 1000).getUTCHours();
+      const isDay = snap.isDay !== undefined ? Boolean(snap.isDay) : (kstHour >= 6 && kstHour < 19);
+      const iconName = getWeatherIconNameForCode(snap.weatherCode, isDay, snap.precipMm || 0, snap.snowCm || 0);
+      return weatherIconImg(iconName, 'aw-hero-ico-img');
     }
-    if (lbl.includes('비') || lbl.includes('폭우') || lbl.includes('뇌우') || pw === 'rain') {
-      return '<svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M6.5 14.5h10.2a3.3 3.3 0 0 0 .4-6.56A4.8 4.8 0 0 0 7.7 6.6 3.9 3.9 0 0 0 6.5 14.5z" fill="#d8eeff" stroke="#071022" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3" stroke="#62d2ff" stroke-width="2.1" stroke-linecap="round"/></svg>';
+    return weatherIconImg('w_cloud', 'aw-hero-ico-img');
+  }
+
+  function getWeatherFactorIconName(factor, snap) {
+    const id = factor && factor.id;
+    const lbl = (factor && factor.label) || '';
+    if (id === 'temp') return 'w_thermo';
+    if (id === 'air') return 'w_leaf';
+    if (id === 'wind') return 'w_wind_swirl';
+    if (id === 'precip') {
+      if (lbl.includes('눈') || lbl.includes('폭설')) return 'w_snow';
+      if (lbl.includes('뇌우')) return 'w_storm';
+      if (lbl.includes('비') || lbl.includes('폭우') || lbl.includes('이슬비')) return 'w_rain';
+      if (lbl.includes('흐림') || lbl.includes('구름') || lbl.includes('안개')) return 'w_cloud';
+      return snap ? getWeatherIconNameForCode(snap.weatherCode, snap.isDay !== false, snap.precipMm || 0, snap.snowCm || 0) : 'w_sun';
     }
-    if (lbl.includes('안개') || pw === 'dust') {
-      return '<svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M4 8.5h14a2.5 2.5 0 1 0-2.2-3.7M3 13h17a2.5 2.5 0 1 1-2.2 3.7M5 17.5h10" fill="none" stroke="#c8e2ff" stroke-width="2.2" stroke-linecap="round"/></svg>';
-    }
-    if (lbl.includes('흐림') || lbl.includes('구름')) {
-      return '<svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><circle cx="15.5" cy="8.5" r="3.6" fill="#ffe14a" stroke="#071022" stroke-width="1.5"/><path d="M6.2 17.8h10.6a3.4 3.4 0 0 0 .4-6.76A4.8 4.8 0 0 0 7.5 9.8a3.9 3.9 0 0 0-1.3 8z" fill="#ffffff" stroke="#071022" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-    }
-    return '<svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#ffe14a" stroke="#071022" stroke-width="1.6"/><path d="M12 2.2v2.4M12 19.4v2.4M2.2 12h2.4M19.4 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19" stroke="#ffe14a" stroke-width="2.1" stroke-linecap="round"/></svg>';
+    return 'w_bolt';
   }
 
   function renderHomeWeatherTab() {
@@ -9894,7 +9917,7 @@
     if (el.weatherHeroDesc) el.weatherHeroDesc.textContent = `${mods.desc.label} · 대기 ${mods.airGrade.grade}`;
     if (el.weatherHeroMeta) {
       const feelsNum = Number.isFinite(Number(snap.feelsLikeC)) ? Math.round(Number(snap.feelsLikeC)) : Math.round(snap.tempC);
-      el.weatherHeroMeta.textContent = `체감 ${feelsNum}° · 습도 ${snap.humidity}% · 바람 ${snap.windMs.toFixed(1)}m/s`;
+      el.weatherHeroMeta.textContent = `체감 ${feelsNum}°  |  습도 ${snap.humidity}%  |  바람 ${snap.windMs.toFixed(1)}m/s`;
     }
 
     const awFeels = document.getElementById('aw-val-feels');
@@ -9908,7 +9931,7 @@
     const feelsVal = Number.isFinite(Number(snap.feelsLikeC)) ? Number(snap.feelsLikeC) : Number(snap.tempC || 0);
     const gustVal = Number.isFinite(Number(snap.gustMs)) ? Number(snap.gustMs) : Number(snap.windMs || 0);
     if (awFeels) awFeels.textContent = `${feelsVal.toFixed(1)}°`;
-    if (awSubFeels) awSubFeels.textContent = `${mods.season.name} · 실측 ${snap.tempC.toFixed(1)}°`;
+    if (awSubFeels) awSubFeels.textContent = `실제 ${Math.round(snap.tempC)}°`;
     if (awWind) awWind.textContent = `${snap.windMs.toFixed(1)} m/s`;
     if (awSubWind) awSubWind.textContent = `돌풍 ${gustVal.toFixed(1)} m/s`;
     if (awHumid) awHumid.textContent = `${snap.humidity}%`;
@@ -9916,17 +9939,37 @@
     if (awAir) awAir.textContent = mods.airGrade.grade;
     if (awSubAir) awSubAir.textContent = `PM10 ${snap.pm10 || 0} · PM2.5 ${snap.pm25 || 0}`;
 
+    // Hourly Forecast Row (6 slots: 지금 + 3-hour live intervals!)
+    const hourlyEl = document.getElementById('aw-hourly-row');
+    if (hourlyEl) {
+      const slots = (Array.isArray(snap.hourly) && snap.hourly.length >= 6)
+        ? snap.hourly.slice(0, 6)
+        : (LIVE_WEATHER.buildFallbackHourly ? LIVE_WEATHER.buildFallbackHourly(snap.tempC, snap.weatherCode) : []);
+      hourlyEl.innerHTML = slots.map((slot, idx) => {
+        const icoName = getWeatherIconNameForCode(slot.weatherCode, slot.isDay !== false, idx === 0 ? (snap.precipMm || 0) : 0, idx === 0 ? (snap.snowCm || 0) : 0);
+        return `
+          <div class="aw-hour-tile${slot.isNow ? ' is-now' : ''}">
+            <span class="aw-hour-time">${slot.label}</span>
+            <span class="aw-hour-ico">${weatherIconImg(icoName, 'aw-hour-ico-img')}</span>
+            <strong class="aw-hour-temp">${slot.tempC}°</strong>
+          </div>
+        `;
+      }).join('');
+    }
+
     if (el.weatherBuffGrid) {
       el.weatherBuffGrid.innerHTML = '';
       mods.factors.slice(0, 4).forEach((f) => {
         const card = document.createElement('div');
         card.className = `weather-factor-card is-${f.kind}`;
+        const icoName = getWeatherFactorIconName(f, snap);
         card.innerHTML = `
-          <div class="wfc-top">
+          <div class="wfc-ico-box" aria-hidden="true">${weatherIconImg(icoName, 'wfc-ico-img')}</div>
+          <div class="wfc-copy">
             <strong class="wfc-lbl">${f.label}</strong>
-            <span class="wfc-badge ${f.kind}">${f.badge}</span>
+            <div class="wfc-eff">${f.effectText}</div>
           </div>
-          <div class="wfc-eff">${f.effectText}</div>
+          <span class="wfc-badge ${f.kind}">${f.badge}</span>
         `;
         el.weatherBuffGrid.appendChild(card);
       });
@@ -9934,12 +9977,17 @@
 
     if (el.weatherModSummary) {
       const pills = [
-        `<span class="wmod-pill score">점수 ×${mods.scoreMult.toFixed(2)}</span>`,
-        `<span class="wmod-pill gold">골드 ×${mods.goldMult.toFixed(2)}</span>`
+        `<span class="wmod-pill score">${weatherIconImg('w_crown', 'wmod-ico-img')}<span>점수 ×${mods.scoreMult.toFixed(2)}</span></span>`,
+        `<span class="wmod-pill gold">${weatherIconImg('w_coin', 'wmod-ico-img')}<span>골드 ×${mods.goldMult.toFixed(2)}</span></span>`
       ];
-      if (mods.extraHp > 0) pills.push(`<span class="wmod-pill bonus">체력 +${mods.extraHp}</span>`);
-      if (mods.feverGainMult > 1.01) pills.push(`<span class="wmod-pill bonus">피버 ×${mods.feverGainMult.toFixed(2)}</span>`);
-      if (mods.magnetBonus > 0) pills.push(`<span class="wmod-pill bonus">자석 +${mods.magnetBonus}</span>`);
+      if (mods.feverGainMult > 1.005) {
+        pills.push(`<span class="wmod-pill fever">${weatherIconImg('w_shield', 'wmod-ico-img')}<span>피버 ×${mods.feverGainMult.toFixed(2)}</span></span>`);
+      } else if (mods.extraHp > 0) {
+        pills.push(`<span class="wmod-pill fever">${weatherIconImg('w_shield', 'wmod-ico-img')}<span>체력 +${mods.extraHp}</span></span>`);
+      }
+      if (mods.magnetBonus > 0) {
+        pills.push(`<span class="wmod-pill magnet">${weatherIconImg('w_gem', 'wmod-ico-img')}<span>자석 +${mods.magnetBonus}</span></span>`);
+      }
       el.weatherModSummary.innerHTML = pills.join('');
     }
 

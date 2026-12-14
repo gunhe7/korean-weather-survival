@@ -89,6 +89,70 @@ window.LiveWeather = (function () {
     return snap;
   }
 
+  function buildFallbackHourly(tempC, weatherCode, nowMs = Date.now()) {
+    const kst = new Date(nowMs + KST_OFFSET_MS);
+    const curHour = kst.getUTCHours();
+    const baseT = Number.isFinite(Number(tempC)) ? Number(tempC) : 12;
+    const baseCode = Number.isFinite(Number(weatherCode)) ? Number(weatherCode) : 1;
+    const out = [];
+    const curDiurnal = Math.sin(((curHour - 9) / 24) * Math.PI * 2) * 3.2;
+    for (let s = 0; s < 6; s++) {
+      const h = (curHour + s * 3) % 24;
+      const isDay = h >= 6 && h < 19;
+      const delta = s === 0 ? 0 : (Math.sin(((h - 9) / 24) * Math.PI * 2) * 3.2 - curDiurnal);
+      const tVal = Math.round(baseT + delta);
+      out.push({
+        label: s === 0 ? '지금' : `${h}시`,
+        hour: h,
+        tempC: tVal,
+        weatherCode: baseCode,
+        isDay,
+        isNow: s === 0
+      });
+    }
+    return out;
+  }
+
+  function extractHourlyForecast(weatherData, curTemp, curCode, curIsDay, nowMs = Date.now()) {
+    const hr = weatherData && weatherData.hourly;
+    if (!hr || !Array.isArray(hr.time) || !Array.isArray(hr.temperature_2m)) {
+      return buildFallbackHourly(curTemp, curCode, nowMs);
+    }
+    const kst = new Date(nowMs + KST_OFFSET_MS);
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const curPrefix = `${kst.getUTCFullYear()}-${pad2(kst.getUTCMonth() + 1)}-${pad2(kst.getUTCDate())}T${pad2(kst.getUTCHours())}`;
+    let startIdx = hr.time.findIndex((ts) => typeof ts === 'string' && ts.startsWith(curPrefix));
+    if (startIdx < 0) startIdx = Math.min(kst.getUTCHours(), Math.max(0, hr.time.length - 1));
+
+    const slots = [{
+      label: '지금',
+      hour: kst.getUTCHours(),
+      tempC: Math.round(curTemp),
+      weatherCode: curCode,
+      isDay: curIsDay,
+      isNow: true
+    }];
+    for (let step = 1; step < 6; step++) {
+      const idx = startIdx + step * 3;
+      if (idx >= hr.time.length) break;
+      const ts = String(hr.time[idx] || '');
+      const m = ts.match(/T(\d{2}):/);
+      const h = m ? parseInt(m[1], 10) : ((kst.getUTCHours() + step * 3) % 24);
+      const tRaw = hr.temperature_2m[idx];
+      const cRaw = Array.isArray(hr.weather_code) ? hr.weather_code[idx] : curCode;
+      const dRaw = Array.isArray(hr.is_day) ? hr.is_day[idx] : (h >= 6 && h < 19 ? 1 : 0);
+      slots.push({
+        label: `${h}시`,
+        hour: h,
+        tempC: (typeof tRaw === 'number' && Number.isFinite(tRaw)) ? Math.round(tRaw) : Math.round(curTemp),
+        weatherCode: (typeof cRaw === 'number' && Number.isFinite(cRaw)) ? Math.round(cRaw) : curCode,
+        isDay: dRaw != null ? Boolean(Number(dRaw)) : (h >= 6 && h < 19),
+        isNow: false
+      });
+    }
+    return slots.length >= 6 ? slots : buildFallbackHourly(curTemp, curCode, nowMs);
+  }
+
   function buildFallbackSnapshot(cityId) {
     const city = getCityById(cityId);
     const season = getCurrentKstSeasonInfo();
@@ -99,11 +163,14 @@ window.LiveWeather = (function () {
       winter: { tempC: 1,  feelsLikeC: -2, humidity: 48, precipMm: 0, snowCm: 0, weatherCode: 2, cloudCover: 35, windMs: 4.2, gustMs: 7.0, pm10: 34, pm25: 18 }
     };
     const d = defaultsBySeason[season.id] || defaultsBySeason.spring;
+    const kstHour = new Date(Date.now() + KST_OFFSET_MS).getUTCHours();
     return {
       cityId: city.id,
       cityName: city.name,
       region: city.region,
       ...d,
+      isDay: kstHour >= 6 && kstHour < 19,
+      hourly: buildFallbackHourly(d.tempC, d.weatherCode),
       seasonId: season.id,
       source: 'fallback',
       sourceLabel: '기상청 오프라인 추정',
@@ -133,7 +200,7 @@ window.LiveWeather = (function () {
   async function fetchLiveWeather(cityId = null, forceRefresh = false) {
     const city = getCityById(cityId || getSelectedCityId());
     const cached = getCachedWeather(city.id);
-    if (!forceRefresh && cached && cached.source === 'kma_live' && (Date.now() - (cached.fetchedAt || 0)) < CACHE_TTL_MS) {
+    if (!forceRefresh && cached && cached.source === 'kma_live' && Array.isArray(cached.hourly) && cached.hourly.length >= 6 && (Date.now() - (cached.fetchedAt || 0)) < CACHE_TTL_MS) {
       return cached;
     }
     if (inflightMap[city.id] && !forceRefresh) {
@@ -141,9 +208,10 @@ window.LiveWeather = (function () {
     }
 
     const req = (async () => {
-      const currentFields = 'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,showers,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m';
-      const kmaUrl = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=${currentFields}&models=kma_seamless&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=1`;
-      const fallbackUrl = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=${currentFields}&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=1`;
+      const currentFields = 'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,showers,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,is_day';
+      const hourlyFields = 'temperature_2m,weather_code,is_day';
+      const kmaUrl = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=${currentFields}&hourly=${hourlyFields}&models=kma_seamless&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=2`;
+      const fallbackUrl = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=${currentFields}&hourly=${hourlyFields}&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=2`;
       const airUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${city.lat}&longitude=${city.lon}&current=pm10,pm2_5&timezone=Asia%2FSeoul`;
 
       const [kmaData, airData] = await Promise.all([
@@ -172,16 +240,23 @@ window.LiveWeather = (function () {
         num(cur.rain, 0) + num(cur.showers, 0)
       );
 
+      const curTemp = Math.round(num(cur.temperature_2m, 15) * 10) / 10;
+      const curCode = Math.round(num(cur.weather_code, 0));
+      const kstHourNow = new Date(Date.now() + KST_OFFSET_MS).getUTCHours();
+      const curIsDay = cur.is_day != null ? Boolean(Number(cur.is_day)) : (kstHourNow >= 6 && kstHourNow < 19);
+
       const snapshot = {
         cityId: city.id,
         cityName: city.name,
         region: city.region,
-        tempC: Math.round(num(cur.temperature_2m, 15) * 10) / 10,
+        tempC: curTemp,
         feelsLikeC: Math.round(num(cur.apparent_temperature, num(cur.temperature_2m, 15)) * 10) / 10,
         humidity: Math.round(num(cur.relative_humidity_2m, 50)),
         precipMm: Math.round(precipRaw * 10) / 10,
         snowCm: Math.round(num(cur.snowfall, 0) * 10) / 10,
-        weatherCode: Math.round(num(cur.weather_code, 0)),
+        weatherCode: curCode,
+        isDay: curIsDay,
+        hourly: extractHourlyForecast(weatherData, curTemp, curCode, curIsDay),
         cloudCover: Math.round(num(cur.cloud_cover, 0)),
         windMs: Math.round(num(cur.wind_speed_10m, 2) * 10) / 10,
         gustMs: Math.round(num(cur.wind_gusts_10m, num(cur.wind_speed_10m, 2)) * 10) / 10,
@@ -498,6 +573,7 @@ window.LiveWeather = (function () {
     getWeatherDesc,
     getAirGrade,
     getCachedWeather,
+    buildFallbackHourly,
     buildFallbackSnapshot,
     fetchLiveWeather,
     computeWeatherModifiers

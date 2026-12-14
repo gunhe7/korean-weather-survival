@@ -24,7 +24,7 @@
   <link rel="preload" as="image" href="assets/nav/nav_ico_mission.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_char.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_rank.svg?v=20261121hd272" />
-  <link rel="stylesheet" href="style.css?v=20261121hd289" />
+  <link rel="stylesheet" href="style.css?v=20261121hd290" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -2904,13 +2904,11 @@
       <div class="cr-modal settings-arcade-modal bs-weather-modal">
         <div class="cr-modal-bar settings-arcade-bar bs-weather-bar">
           <span class="settings-bar-title">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <circle cx="15" cy="9" r="4" fill="#ffe14a" stroke="#071022" stroke-width="1.6"/>
-              <path d="M6.5 18.5h10.2a3.3 3.3 0 0 0 .4-6.56A4.8 4.8 0 0 0 7.7 10.6 3.9 3.9 0 0 0 6.5 18.5z" fill="#ffffff" stroke="#071022" stroke-width="1.6" stroke-linejoin="round"/>
-            </svg>
+            <img src="assets/weather/w_partly.png?v=20261121hd290" alt="" class="w-bar-ico" aria-hidden="true" />
             <span>서울 실시간 날씨</span>
           </span>
           <div class="score-road-bar-actions">
+            <button id="btn-weather-play-today" class="cr-gold-btn weather-play-cta aw-play-cta" type="button">오늘의 날씨 플레이</button>
             <button id="btn-weather-refresh" class="weather-refresh-btn bs-refresh-btn" type="button" aria-label="날씨 갱신">
               <svg class="bs-refresh-svg" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
                 <path d="M20 12a8 8 0 1 1-2.35-5.65L20 8.7" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2924,49 +2922,136 @@
           </div>
         </div>
         <div class="modal-body bs-weather-modal-body aw-weather-body">
-          <!-- Apple Weather Style Centered Top Hero -->
+          <!-- 1. Panoramic Seoul Namsan Skyline Hero Banner -->
           <div id="weather-live-hero" class="weather-live-hero aw-hero">
-            <div class="wlh-city-row aw-city-row">
-              <strong id="weather-hero-city" class="aw-city">서울</strong>
-              <span id="weather-hero-season" class="wlh-season-pill">봄</span>
-              <span id="weather-hero-live-tag" class="wlh-live-tag">LIVE</span>
-            </div>
+            <svg class="aw-seoul-skyline-bg" viewBox="0 0 760 155" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="seoulSkyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#2bb8ff"/>
+                  <stop offset="56%" stop-color="#248df4"/>
+                  <stop offset="100%" stop-color="#3c8cf0"/>
+                </linearGradient>
+                <linearGradient id="namsanHill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#2692c8"/>
+                  <stop offset="100%" stop-color="#175ba8"/>
+                </linearGradient>
+                <linearGradient id="cityFar" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#3f94f2"/>
+                  <stop offset="100%" stop-color="#215cc9"/>
+                </linearGradient>
+                <linearGradient id="cityNear" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#2364cc"/>
+                  <stop offset="100%" stop-color="#143c96"/>
+                </linearGradient>
+              </defs>
+              <rect width="760" height="155" fill="url(#seoulSkyGrad)"/>
+              <!-- Soft Daylight Clouds -->
+              <path d="M518 52 C528 36 552 36 562 48 C574 28 606 28 618 48 C632 44 648 54 646 68 L508 68 C506 58 512 54 518 52 Z" fill="#ffffff" opacity="0.46"/>
+              <path d="M674 36 C684 18 712 16 724 30 C738 14 762 18 766 38 L766 64 L662 64 C662 48 668 40 674 36 Z" fill="#ffffff" opacity="0.54"/>
+              <path d="M180 128 C196 112 228 112 242 126 C254 116 278 122 284 136 L168 136 Z" fill="#ffffff" opacity="0.22"/>
+              <!-- Namsan Mountain Silhouette -->
+              <path d="M532 155 Q622 92 674 88 Q724 88 766 124 L766 155 Z" fill="url(#namsanHill)"/>
+              <!-- Iconic N Seoul Tower (남산서울타워) -->
+              <g transform="translate(668, 12)">
+                <!-- Spire Antenna -->
+                <rect x="-1.6" y="0" width="3.2" height="24" rx="1.5" fill="#e6f4ff"/>
+                <rect x="-1.6" y="5" width="3.2" height="5" fill="#ff5b6e"/>
+                <rect x="-1.6" y="14" width="3.2" height="4" fill="#ff5b6e"/>
+                <!-- Observation Pod -->
+                <rect x="-9" y="23" width="18" height="4" rx="2" fill="#e0f2ff" stroke="#16479e" stroke-width="1.2"/>
+                <rect x="-12" y="27" width="24" height="9" rx="3" fill="#ffffff" stroke="#16479e" stroke-width="1.4"/>
+                <rect x="-9" y="29.5" width="18" height="3.5" rx="1" fill="#46c2ff"/>
+                <rect x="-8" y="36" width="16" height="4" rx="1.5" fill="#c7e6ff" stroke="#16479e" stroke-width="1.2"/>
+                <!-- Tower Shaft -->
+                <rect x="-4.5" y="40" width="9" height="40" fill="#e8f5ff" stroke="#16479e" stroke-width="1.3"/>
+                <rect x="-1.2" y="40" width="3" height="40" fill="#a8d8ff"/>
+                <!-- Base Terrace -->
+                <rect x="-13" y="75" width="26" height="8" rx="2" fill="#1b58b0"/>
+              </g>
+              <!-- Far Horizon Seoul Skyline -->
+              <g fill="url(#cityFar)" opacity="0.65">
+                <rect x="6" y="128" width="18" height="27"/>
+                <rect x="28" y="118" width="22" height="37"/>
+                <rect x="54" y="132" width="16" height="23"/>
+                <rect x="76" y="122" width="24" height="33"/>
+                <rect x="106" y="130" width="18" height="25"/>
+                <rect x="386" y="134" width="20" height="21"/>
+                <rect x="412" y="124" width="24" height="31"/>
+                <rect x="442" y="130" width="18" height="25"/>
+                <rect x="466" y="120" width="26" height="35"/>
+                <rect x="498" y="126" width="22" height="29"/>
+              </g>
+              <!-- Foreground Detailed Seoul Buildings Right Side -->
+              <g fill="url(#cityNear)" stroke="#133482" stroke-width="1.2">
+                <rect x="536" y="114" width="24" height="41" rx="2"/>
+                <rect x="564" y="100" width="28" height="55" rx="2"/>
+                <rect x="596" y="110" width="26" height="45" rx="2"/>
+                <rect x="626" y="120" width="24" height="35" rx="2"/>
+                <rect x="654" y="106" width="30" height="49" rx="2"/>
+                <rect x="688" y="116" width="24" height="39" rx="2"/>
+                <rect x="716" y="88" width="34" height="67" rx="2"/>
+              </g>
+              <!-- Bright Building Windows -->
+              <g fill="#9be4ff" opacity="0.72">
+                <rect x="570" y="108" width="4" height="5" rx="0.8"/><rect x="577" y="108" width="4" height="5" rx="0.8"/><rect x="584" y="108" width="4" height="5" rx="0.8"/>
+                <rect x="570" y="117" width="4" height="5" rx="0.8"/><rect x="577" y="117" width="4" height="5" rx="0.8"/><rect x="584" y="117" width="4" height="5" rx="0.8"/>
+                <rect x="570" y="126" width="4" height="5" rx="0.8"/><rect x="577" y="126" width="4" height="5" rx="0.8"/><rect x="584" y="126" width="4" height="5" rx="0.8"/>
+                <rect x="602" y="118" width="4" height="5" rx="0.8"/><rect x="610" y="118" width="4" height="5" rx="0.8"/>
+                <rect x="602" y="127" width="4" height="5" rx="0.8"/><rect x="610" y="127" width="4" height="5" rx="0.8"/>
+                <rect x="661" y="114" width="5" height="5" rx="0.8"/><rect x="670" y="114" width="5" height="5" rx="0.8"/>
+                <rect x="661" y="123" width="5" height="5" rx="0.8"/><rect x="670" y="123" width="5" height="5" rx="0.8"/>
+                <rect x="723" y="96" width="5" height="6" rx="0.8"/><rect x="732" y="96" width="5" height="6" rx="0.8"/><rect x="741" y="96" width="5" height="6" rx="0.8"/>
+                <rect x="723" y="107" width="5" height="6" rx="0.8"/><rect x="732" y="107" width="5" height="6" rx="0.8"/><rect x="741" y="107" width="5" height="6" rx="0.8"/>
+                <rect x="723" y="118" width="5" height="6" rx="0.8"/><rect x="732" y="118" width="5" height="6" rx="0.8"/><rect x="741" y="118" width="5" height="6" rx="0.8"/>
+                <rect x="723" y="129" width="5" height="6" rx="0.8"/><rect x="732" y="129" width="5" height="6" rx="0.8"/><rect x="741" y="129" width="5" height="6" rx="0.8"/>
+              </g>
+            </svg>
 
-            <div class="aw-temp-row">
-              <div id="weather-hero-icon" class="wlh-icon aw-hero-ico" aria-hidden="true"></div>
-              <span id="weather-hero-temp" class="wlh-temp aw-big-temp">--°</span>
-            </div>
-
-            <div id="weather-hero-desc" class="wlh-desc aw-cond">날씨 불러오는 중</div>
-            <div id="weather-hero-meta" class="wlh-meta aw-submeta">체감 --° · 습도 --% · 바람 --m/s</div>
-          </div>
-
-          <!-- Apple Weather Style Full-Width Summary & Play Bar -->
-          <div class="aw-summary-card">
-            <div class="aw-summary-left">
-              <div class="aw-card-kicker">
-                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M8 1.5l1.9 4.1 4.5.5-3.3 3 0.9 4.4L8 11.3 4 13.5l0.9-4.4-3.3-3 4.5-.5z" fill="#ffe14a"/></svg>
-                <span>오늘의 날씨 적용 보너스</span>
+            <div class="aw-hero-content">
+              <div class="aw-hero-left">
+                <div class="wlh-city-row aw-city-row">
+                  <strong id="weather-hero-city" class="aw-city">서울</strong>
+                  <span id="weather-hero-season" class="wlh-season-pill">겨울</span>
+                  <span id="weather-hero-live-tag" class="wlh-live-tag">LIVE</span>
+                </div>
+                <div class="aw-temp-row">
+                  <div id="weather-hero-icon" class="wlh-icon aw-hero-ico" aria-hidden="true"></div>
+                  <span id="weather-hero-temp" class="wlh-temp aw-big-temp">--°</span>
+                </div>
               </div>
-              <div id="weather-mod-summary" class="weather-mod-summary aw-mod-pills"></div>
+
+              <span class="aw-hero-divider" aria-hidden="true"></span>
+
+              <div class="aw-hero-right">
+                <div id="weather-hero-desc" class="wlh-desc aw-cond">날씨 불러오는 중</div>
+                <div id="weather-hero-meta" class="wlh-meta aw-submeta">체감 --°  |  습도 --%  |  바람 --m/s</div>
+              </div>
             </div>
-            <button id="btn-weather-play-today" class="cr-gold-btn weather-play-cta aw-play-cta" type="button">오늘의 날씨 플레이</button>
           </div>
 
-          <!-- Apple Weather Style 4-Tile Bento Metric Grid -->
+          <!-- 2. Active Today's Weather Bonus Strip -->
+          <div class="aw-summary-card">
+            <div class="aw-summary-head">
+              <img src="assets/weather/w_star.png?v=20261121hd290" alt="" class="aw-kicker-ico lg" aria-hidden="true" />
+              <span class="aw-summary-title">오늘의 날씨 적용 보너스</span>
+            </div>
+            <div id="weather-mod-summary" class="weather-mod-summary aw-mod-pills"></div>
+          </div>
+
+          <!-- 3. 4-Column Metric Tile Grid -->
           <div class="aw-bento-metrics">
             <div class="aw-metric-tile">
               <div class="aw-card-kicker">
-                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M8 2a2 2 0 0 0-2 2v5.3a3.2 3.2 0 1 0 4 0V4a2 2 0 0 0-2-2z" fill="none" stroke="#8fd8ff" stroke-width="1.6"/><circle cx="8" cy="11.5" r="1.5" fill="#ffe14a"/></svg>
+                <img src="assets/weather/w_thermo.png?v=20261121hd290" alt="" class="aw-kicker-ico" aria-hidden="true" />
                 <span>체감 온도</span>
               </div>
               <strong id="aw-val-feels" class="aw-metric-val">--°</strong>
-              <span id="aw-sub-feels" class="aw-metric-sub">현재 계절</span>
+              <span id="aw-sub-feels" class="aw-metric-sub">실제 --°</span>
             </div>
 
             <div class="aw-metric-tile">
               <div class="aw-card-kicker">
-                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M2 6h8.5a2 2 0 1 0-1.6-3.2M2 9.5h11a1.8 1.8 0 1 1-1.4 2.9M2 12.5h5.5" fill="none" stroke="#8fd8ff" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <img src="assets/weather/w_wind_swirl.png?v=20261121hd290" alt="" class="aw-kicker-ico" aria-hidden="true" />
                 <span>바람</span>
               </div>
               <strong id="aw-val-wind" class="aw-metric-val">-- m/s</strong>
@@ -2975,7 +3060,7 @@
 
             <div class="aw-metric-tile">
               <div class="aw-card-kicker">
-                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M8 2C5.4 5.4 4 7.6 4 9.8a4 4 0 0 0 8 0C12 7.6 10.6 5.4 8 2z" fill="#62d2ff" stroke="#071022" stroke-width="1.1"/></svg>
+                <img src="assets/weather/w_drop.png?v=20261121hd290" alt="" class="aw-kicker-ico" aria-hidden="true" />
                 <span>습도</span>
               </div>
               <strong id="aw-val-humid" class="aw-metric-val">--%</strong>
@@ -2984,19 +3069,28 @@
 
             <div class="aw-metric-tile">
               <div class="aw-card-kicker">
-                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="#7ef5b4" stroke-width="1.6"/><circle cx="8" cy="8" r="2.2" fill="#7ef5b4"/></svg>
+                <img src="assets/weather/w_leaf.png?v=20261121hd290" alt="" class="aw-kicker-ico" aria-hidden="true" />
                 <span>대기질</span>
               </div>
               <strong id="aw-val-air" class="aw-metric-val">보통</strong>
-              <span id="aw-sub-air" class="aw-metric-sub">미세 -- · 초미세 --</span>
+              <span id="aw-sub-air" class="aw-metric-sub">PM10 -- · PM2.5 --</span>
             </div>
           </div>
 
-          <!-- Apple Weather Style 2x2 Active Game Weather Effects Bento Section -->
+          <!-- 4. Live Hourly Forecast Strip (시간별 예보) -->
+          <div class="aw-hourly-card">
+            <div class="aw-hourly-head">
+              <img src="assets/weather/w_calendar.png?v=20261121hd290" alt="" class="aw-kicker-ico lg" aria-hidden="true" />
+              <span class="aw-hourly-title">시간별 예보</span>
+            </div>
+            <div id="aw-hourly-row" class="aw-hourly-row"></div>
+          </div>
+
+          <!-- 5. 2x2 Active Game Weather Effects Section -->
           <div class="aw-effects-panel">
-            <div class="aw-card-kicker">
-              <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M9.5 1.5L4 9h4l-1.5 5.5L12 7H8l1.5-5.5z" fill="#62d2ff"/></svg>
-              <span>실시간 날씨 효과 상세</span>
+            <div class="aw-effects-head">
+              <img src="assets/weather/w_bolt.png?v=20261121hd290" alt="" class="aw-kicker-ico lg" aria-hidden="true" />
+              <span class="aw-effects-title">실시간 날씨 효과 상세</span>
             </div>
             <div id="weather-buff-grid" class="weather-buff-grid aw-buff-grid"></div>
           </div>
@@ -3162,21 +3256,21 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="js/data.js?v=20261121hd282"></script>
   <script src="js/ui-icons.js?v=20261121hd222"></script>
-  <script src="js/weather-live.js?v=20261121hd175"></script>
+  <script src="js/weather-live.js?v=20261121hd290"></script>
   <script src="js/audio.js?v=20261121hd186"></script>
   <script src="js/studio-intro.js?v=20261121hd156"></script>
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd282"></script>
-  <script src="js/game.js?v=20261121hd286"></script>
+  <script src="js/game.js?v=20261121hd290"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd289') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd289');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd290') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd290');
         } catch {}
         swReloading = true;
         location.reload();
