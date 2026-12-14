@@ -1389,12 +1389,18 @@
     runPortraitImg: document.getElementById('run-portrait-img'),
     runYearNum: document.getElementById('run-year-num'),
     runSeasonLabel: document.getElementById('run-season-label'),
+    runSeasonPillIco: document.getElementById('run-season-pill-ico'),
+    runSeasonPillText: document.getElementById('run-season-pill-text'),
+    runSeasonPillDot: document.getElementById('run-season-pill-dot'),
+    runSeasonPillMult: document.getElementById('run-season-pill-mult'),
     runScoreText: document.getElementById('run-score-text'),
     runHearts: document.getElementById('run-hearts'),
     runFeverFill: document.getElementById('run-fever-fill'),
     runFeverText: document.getElementById('run-fever-text'),
     runGoldText: document.getElementById('run-gold-text'),
     runSeasonExpWrap: document.getElementById('run-season-exp-wrap'),
+    runSeasonThumb: document.getElementById('run-season-thumb'),
+    runSeasonSegments: document.getElementById('run-season-segments'),
     runYearFill: document.getElementById('run-year-fill'),
     runWeatherBar: document.getElementById('run-weather-bar'),
     runWeatherLogo: document.getElementById('run-weather-logo'),
@@ -21336,9 +21342,207 @@
   let hudCache = {};
   let hudSlowAccum = 0;
 
+  const RUN_SEASON_ICON_URLS = [
+    'assets/ui/season_spring.png?v=20261121hd291',
+    'assets/ui/season_summer.png?v=20261121hd291',
+    'assets/ui/season_autumn.png?v=20261121hd291',
+    'assets/ui/season_winter.png?v=20261121hd291'
+  ];
+
+  const runSeasonLiquid = {
+    pos: 0,
+    vel: 0,
+    targetPos: 0,
+    swell: 0,
+    swellVel: 0,
+    targetSwell: 0,
+    tapHoldUntil: 0,
+    rafId: 0,
+    lastTs: 0,
+    initialized: false,
+    lastIdx: -1
+  };
+
+  function paintRunSeasonLiquidThumb() {
+    const wrapEl = el.runSeasonExpWrap;
+    const thumbEl = el.runSeasonThumb;
+    const segWrap = el.runSeasonSegments;
+    if (!wrapEl || !thumbEl || !segWrap) return false;
+
+    const segs = segWrap.querySelectorAll('.season-seg');
+    if (segs.length < 4) return false;
+    const w0 = segs[0].offsetWidth;
+    const w3 = segs[3].offsetWidth;
+    if (w0 <= 0 || w3 <= 0) return false;
+
+    const p = runSeasonLiquid.pos;
+    const s = Math.max(0, Math.min(1.25, runSeasonLiquid.swell));
+    const speed = Math.abs(runSeasonLiquid.vel);
+
+    // Continuous sub-pixel position + width interpolation across 4 seasons (with smooth spring overshoot)
+    let curX = 0;
+    let curW = w0;
+    if (p < 0) {
+      const stepW = segs[1].offsetLeft - segs[0].offsetLeft;
+      curX = segs[0].offsetLeft + p * stepW;
+      curW = segs[0].offsetWidth;
+    } else if (p > 3) {
+      const stepW = segs[3].offsetLeft - segs[2].offsetLeft;
+      curX = segs[3].offsetLeft + (p - 3) * stepW;
+      curW = segs[3].offsetWidth;
+    } else {
+      const idxLow = Math.floor(p);
+      const idxHigh = Math.min(3, idxLow + 1);
+      const frac = p - idxLow;
+      const segLow = segs[idxLow];
+      const segHigh = segs[idxHigh];
+      curX = segLow.offsetLeft + (segHigh.offsetLeft - segLow.offsetLeft) * frac;
+      curW = segLow.offsetWidth + (segHigh.offsetWidth - segLow.offsetWidth) * frac;
+    }
+
+    // Thick Liquid-Paint swell + volume-preserving stretch (matches 1v1/2v2 switcher feel!)
+    const stretch = Math.min(0.26, speed * 0.042);
+    const scaleX = 1 + s * 0.12 + stretch;
+    const scaleY = 1 + s * 0.24 - stretch * 0.26;
+
+    thumbEl.style.width = `${curW.toFixed(2)}px`;
+    thumbEl.style.transform = `translate3d(${curX.toFixed(2)}px, 0, 0) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+    thumbEl.style.setProperty('--lg-swell', Math.min(1, s).toFixed(3));
+    const sheenShift = Math.max(-18, Math.min(18, runSeasonLiquid.vel * 2.2));
+    thumbEl.style.setProperty('--lg-sheen-x', `${sheenShift.toFixed(1)}%`);
+
+    const isGlassActive = s > 0.045 || speed > 0.08;
+    thumbEl.classList.toggle('is-liquid-glass', isGlassActive);
+    wrapEl.classList.toggle('is-liquid-active', isGlassActive);
+
+    const activeIdx = Math.max(0, Math.min(3, Math.round(runSeasonLiquid.targetPos)));
+    const focusIdx = Math.max(0, Math.min(3, Math.round(p)));
+    for (let i = 0; i < segs.length; i++) {
+      segs[i].classList.toggle('is-active', i === activeIdx);
+      segs[i].classList.toggle('is-lens-focus', isGlassActive && i === focusIdx);
+    }
+    return true;
+  }
+
+  function stepRunSeasonLiquid(ts) {
+    const st = runSeasonLiquid;
+    const dt = st.lastTs ? Math.min(0.035, Math.max(0.001, (ts - st.lastTs) / 1000)) : (1 / 120);
+    st.lastTs = ts;
+
+    if (st.tapHoldUntil > 0 && ts >= st.tapHoldUntil) {
+      st.tapHoldUntil = 0;
+      st.targetSwell = 0;
+    }
+
+    // Damped spring for horizontal glide (identical snappy overshoot & silky settle to 1v1/2v2)
+    const posK = 285;
+    const posD = 20.5;
+    const posAcc = (st.targetPos - st.pos) * posK - st.vel * posD;
+    st.vel += posAcc * dt;
+    st.pos += st.vel * dt;
+
+    // Damped spring for optical liquid bubble swell & settle
+    const swK = st.targetSwell > 0.5 ? 420 : 260;
+    const swD = st.targetSwell > 0.5 ? 24 : 20;
+    const swAcc = (st.targetSwell - st.swell) * swK - st.swellVel * swD;
+    st.swellVel += swAcc * dt;
+    st.swell += st.swellVel * dt;
+
+    paintRunSeasonLiquidThumb();
+
+    const settled = st.tapHoldUntil === 0
+      && Math.abs(st.targetPos - st.pos) < 0.0018
+      && Math.abs(st.vel) < 0.004
+      && Math.abs(st.targetSwell - st.swell) < 0.004
+      && Math.abs(st.swellVel) < 0.006;
+
+    if (settled) {
+      st.pos = st.targetPos;
+      st.vel = 0;
+      st.swell = st.targetSwell;
+      st.swellVel = 0;
+      st.rafId = 0;
+      st.lastTs = 0;
+      paintRunSeasonLiquidThumb();
+      return;
+    }
+    st.rafId = requestAnimationFrame(stepRunSeasonLiquid);
+  }
+
+  function syncRunSeasonThumb(seasonIdx, animate = true) {
+    const idx = Math.max(0, Math.min(3, Number(seasonIdx) || 0));
+    const st = runSeasonLiquid;
+    if (el.runSeasonExpWrap) {
+      el.runSeasonExpWrap.dataset.season = String(idx);
+    }
+
+    const shouldAnimate = Boolean(animate && st.initialized && !cachedReducedMotion);
+    st.targetPos = idx;
+
+    if (!shouldAnimate) {
+      st.pos = idx;
+      st.vel = 0;
+      st.swell = 0;
+      st.swellVel = 0;
+      st.targetSwell = 0;
+      st.tapHoldUntil = 0;
+      if (st.rafId) {
+        cancelAnimationFrame(st.rafId);
+        st.rafId = 0;
+      }
+      st.lastTs = 0;
+      if (paintRunSeasonLiquidThumb()) {
+        st.initialized = true;
+        st.lastIdx = idx;
+      }
+      return;
+    }
+
+    const moving = Math.abs(st.pos - idx) > 0.02;
+    st.lastIdx = idx;
+    if (moving) {
+      // Liquid-Paint burst: lift into glowing droplet while gliding to next season, then settle cleanly
+      st.targetSwell = 1;
+      st.swellVel = Math.max(st.swellVel, 3.6);
+      st.tapHoldUntil = performance.now() + 230;
+    } else {
+      st.targetSwell = 0;
+      st.tapHoldUntil = 0;
+    }
+    if (!st.rafId) {
+      st.lastTs = 0;
+      st.rafId = requestAnimationFrame(stepRunSeasonLiquid);
+    }
+  }
+
+  function resetRunSeasonLiquid() {
+    const st = runSeasonLiquid;
+    if (st.rafId) {
+      cancelAnimationFrame(st.rafId);
+      st.rafId = 0;
+    }
+    st.pos = 0;
+    st.vel = 0;
+    st.targetPos = 0;
+    st.swell = 0;
+    st.swellVel = 0;
+    st.targetSwell = 0;
+    st.tapHoldUntil = 0;
+    st.lastTs = 0;
+    st.initialized = false;
+    st.lastIdx = -1;
+  }
+
+  window.addEventListener('resize', () => {
+    if (run && runSeasonLiquid.initialized) {
+      paintRunSeasonLiquidThumb();
+    }
+  });
+
   function resetHudCache() {
     hudCache = {};
     hudSlowAccum = 1;
+    resetRunSeasonLiquid();
   }
 
   function hudText(key, node, val) {
@@ -21380,7 +21584,8 @@
 
     const ch = getCharDef(run.charId);
     const diff = DATA.getYearDifficulty(run.year, run.elapsed);
-    const seasonObj = DATA.SEASONS[run.seasonIdx] || DATA.SEASONS[0];
+    const curSIdx = Math.max(0, Math.min(3, Number(run.seasonIdx) || 0));
+    const seasonObj = DATA.SEASONS[curSIdx] || DATA.SEASONS[0];
 
     const isTodayWeather = run.gameMode === 'today_weather' && Boolean(run.todayWeather);
     const isCompRun = run.gameMode === 'competitive' && Boolean(run.compMatch);
@@ -21395,20 +21600,41 @@
       const yrTier = run.year >= 4 ? 'yr-4' : (run.year === 3 ? 'yr-3' : (run.year === 2 ? 'yr-2' : 'yr-1'));
       hudClass('yrCls', el.runYearNum, `portrait-yr-badge ${yrTier}`);
     }
-    hudToggle('seasonBarHide', el.runSeasonExpWrap, 'hidden', isTodayWeather || Boolean(run.isTutorial));
+    const hideSeasonBar = isTodayWeather || Boolean(run.isTutorial);
+    hudToggle('seasonBarHide', el.runSeasonExpWrap, 'hidden', hideSeasonBar);
+    if (!hideSeasonBar && (!runSeasonLiquid.initialized || runSeasonLiquid.lastIdx !== curSIdx)) {
+      syncRunSeasonThumb(curSIdx, runSeasonLiquid.initialized);
+    }
     if (doSlow) {
-      let seasonLbl;
+      let pillText = '';
+      let pillMult = '';
+      let showMult = true;
       if (run.isTutorial) {
-        seasonLbl = '실전 튜토리얼';
+        pillText = '실전 튜토리얼';
+        showMult = false;
       } else if (isCompRun) {
-        seasonLbl = `경쟁전 · ${seasonObj.name} · ×${diff.speedMult.toFixed(2)}`;
+        pillText = `경쟁전 · ${seasonObj.name}`;
+        pillMult = `×${diff.speedMult.toFixed(2)}`;
       } else if (isTodayWeather) {
         const snap = run.todayWeather.snapshot;
-        seasonLbl = `${snap.cityName} ${Math.round(snap.tempC)}°C · ${run.todayWeather.desc.label} · ×${diff.speedMult.toFixed(2)}`;
+        pillText = `${snap.cityName} ${Math.round(snap.tempC)}°C · ${run.todayWeather.desc.label}`;
+        pillMult = `×${diff.speedMult.toFixed(2)}`;
       } else {
-        seasonLbl = `${run.year}년 차 ${seasonObj.name} · ×${diff.speedMult.toFixed(2)}`;
+        pillText = `${run.year}년 차 · ${seasonObj.name}`;
+        pillMult = `×${diff.speedMult.toFixed(2)}`;
       }
-      hudText('seasonLbl', el.runSeasonLabel, seasonLbl);
+      const icoIdx = run.isTutorial ? 0 : curSIdx;
+      const icoSrc = RUN_SEASON_ICON_URLS[icoIdx] || RUN_SEASON_ICON_URLS[0];
+      if (el.runSeasonPillIco && hudCache._seasonPillIco !== icoSrc) {
+        hudCache._seasonPillIco = icoSrc;
+        el.runSeasonPillIco.src = icoSrc;
+      }
+      hudText('seasonPillText', el.runSeasonPillText, pillText);
+      hudToggle('seasonPillDotHide', el.runSeasonPillDot, 'hidden', !showMult);
+      hudToggle('seasonPillMultHide', el.runSeasonPillMult, 'hidden', !showMult);
+      if (showMult) {
+        hudText('seasonPillMult', el.runSeasonPillMult, pillMult);
+      }
       const scoreInt = Math.floor(run.score);
       const scoreKey = `${run.distanceM}|${scoreInt}`;
       if (hudCache._scoreKey !== scoreKey) {
@@ -21435,7 +21661,7 @@
       el.runHearts.innerHTML = heartHtml;
     }
 
-    // Rainbow FEVER & Year Progress Gauges (throttled ~15Hz to skip per-frame layout reflow!)
+    // Rainbow FEVER Gauge (throttled ~15Hz to skip per-frame layout reflow!)
     if (doSlow) {
       const feverPct = Math.max(0, Math.min(100, run.feverCharge));
       hudWidth('fevW', el.runFeverFill, `${feverPct.toFixed(1)}%`);
@@ -21444,10 +21670,6 @@
         el.runFeverText,
         run.feverTimer > 0 ? `FEVER! ${run.feverTimer.toFixed(1)}s` : `FEVER ${Math.floor(feverPct)}%`
       );
-      if (!isTodayWeather) {
-        const yearPct = ((run.elapsed % DATA.YEAR_DURATION) / DATA.YEAR_DURATION) * 100;
-        hudWidth('yrW', el.runYearFill, `${yearPct.toFixed(1)}%`);
-      }
     }
 
     // Colored Screen-Edge Vignette + Minimal Non-Duplicate Action Chip (No long competing prose!)
@@ -21994,6 +22216,7 @@
     const wasCompRun = Boolean(run && run.gameMode === 'competitive');
     run = null;
     paused = false;
+    resetRunSeasonLiquid();
     if (dockAutoHideTimer) {
       clearTimeout(dockAutoHideTimer);
       dockAutoHideTimer = null;

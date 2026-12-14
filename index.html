@@ -24,7 +24,7 @@
   <link rel="preload" as="image" href="assets/nav/nav_ico_mission.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_char.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_rank.svg?v=20261121hd272" />
-  <link rel="stylesheet" href="style.css?v=20261121hd290" />
+  <link rel="stylesheet" href="style.css?v=20261121hd291" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -1920,17 +1920,24 @@
           </div>
         </div>
 
-        <!-- Score + Distance (m) + 4-Season Cycle Progress (Hidden in Today's Weather Mode!) -->
+        <!-- Score + Distance (m) + 4-Season Liquid-Paint Switcher (Hidden in Today's Weather Mode!) -->
         <div class="run-sub-strip">
-          <span id="run-season-label" class="season-pill">1년 차 봄</span>
-          <div id="run-season-exp-wrap" class="season-exp-wrap custom-frame">
+          <span id="run-season-label" class="season-pill">
+            <img id="run-season-pill-ico" src="assets/ui/season_spring.png?v=20261121hd291" alt="" class="season-pill-ico" aria-hidden="true" />
+            <span id="run-season-pill-text" class="season-pill-text">1년 차 · 봄</span>
+            <span id="run-season-pill-dot" class="season-pill-dot" aria-hidden="true">·</span>
+            <span id="run-season-pill-mult" class="season-pill-mult">×1.00</span>
+          </span>
+          <div id="run-season-exp-wrap" class="season-exp-wrap season-liquid-bar" data-season="0">
             <div class="season-exp-inner">
-              <div id="run-year-fill" class="season-exp-fill" style="width: 0%"></div>
-              <div class="season-exp-segments">
-                <span>봄</span><span>여름</span><span>가을</span><span>겨울</span>
+              <span id="run-season-thumb" class="season-liquid-thumb" aria-hidden="true"></span>
+              <div id="run-season-segments" class="season-exp-segments">
+                <span class="season-seg is-active" data-sidx="0"><img src="assets/ui/season_spring.png?v=20261121hd291" alt="" class="season-seg-ico" aria-hidden="true" /><span class="season-seg-txt">봄</span></span>
+                <span class="season-seg" data-sidx="1"><img src="assets/ui/season_summer.png?v=20261121hd291" alt="" class="season-seg-ico" aria-hidden="true" /><span class="season-seg-txt">여름</span></span>
+                <span class="season-seg" data-sidx="2"><img src="assets/ui/season_autumn.png?v=20261121hd291" alt="" class="season-seg-ico" aria-hidden="true" /><span class="season-seg-txt">가을</span></span>
+                <span class="season-seg" data-sidx="3"><img src="assets/ui/season_winter.png?v=20261121hd291" alt="" class="season-seg-ico" aria-hidden="true" /><span class="season-seg-txt">겨울</span></span>
               </div>
             </div>
-            <img src="assets/ui/gauge_season_frame.png?v=20261121hd156" alt="" class="season-frame-img" aria-hidden="true" />
           </div>
           <span id="run-score-text" class="score-num bs-score-badge"><span class="bs-score-dist">0m</span><span class="bs-score-sep" aria-hidden="true"></span><span class="bs-score-pts">0점</span></span>
         </div>
@@ -3262,15 +3269,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd282"></script>
-  <script src="js/game.js?v=20261121hd290"></script>
+  <script src="js/game.js?v=20261121hd291"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd290') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd290');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd291') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd291');
         } catch {}
         swReloading = true;
         location.reload();

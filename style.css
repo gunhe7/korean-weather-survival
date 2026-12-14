@@ -50898,6 +50898,335 @@ button.hidden {
   }
 }
 
+/* =========================================================================
+   23. IN-GAME 4-SEASON LIQUID-PAINT SWITCHER & ICON SEASON PILL (hd291)
+   Replaces the linear 4-season progress fill bar with a 120fps Liquid-Paint
+   sliding season indicator (identical spring feel to 1v1/2v2 toggle!) +
+   matches the left season pill with dynamic season icon & gold multiplier.
+   ========================================================================= */
+
+/* Left Season Pill ([Icon] 1년 차 · 봄 · ×1.02) */
+#run-hud #run-season-label.season-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 4px 13px 4px 6px !important;
+  height: 30px !important;
+  border-radius: 999px !important;
+  border: 2.5px solid var(--cl-ink) !important;
+  background: linear-gradient(180deg, #274da6 0%, #163075 54%, #0d1f54 100%) !important;
+  box-shadow:
+    0 3.2px 0 #010e32,
+    0 6px 12px rgba(1, 14, 50, 0.36),
+    inset 0 2.4px 0 rgba(134, 204, 255, 0.56),
+    inset 0 -2.4px 0 #061032 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+
+#run-hud .season-pill-ico {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1.5px 2.5px rgba(1, 12, 36, 0.55));
+}
+
+#run-hud .season-pill-text {
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: var(--bs-outline-sm);
+  letter-spacing: 0.1px;
+}
+
+#run-hud .season-pill-dot {
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: var(--bs-outline-sm);
+}
+
+#run-hud .season-pill-mult {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #ffe848;
+  text-shadow: var(--bs-outline-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Center 4-Season Liquid-Paint Switcher Tray */
+#run-hud #run-season-exp-wrap.season-liquid-bar {
+  position: relative !important;
+  flex: 0 0 auto !important;
+  width: clamp(248px, 36vw, 358px) !important;
+  max-width: none !important;
+  height: 30px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  border: 2.6px solid var(--cl-ink) !important;
+  background: linear-gradient(180deg, #1b3678 0%, #102356 54%, #09163d 100%) !important;
+  box-shadow:
+    0 3.2px 0 #010e32,
+    0 6px 14px rgba(1, 14, 50, 0.42),
+    inset 0 2.2px 0 rgba(124, 194, 255, 0.42),
+    inset 0 -2.4px 0 #050d29 !important;
+  overflow: visible !important;
+}
+
+#run-hud #run-season-exp-wrap.season-liquid-bar .season-exp-inner {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 2px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+
+/* 120fps Liquid-Paint Sliding Active Season Thumb (Exact 1v1/2v2 Physics & Texture!) */
+#run-hud .season-liquid-thumb {
+  --lg-swell: 0;
+  --lg-sheen-x: 0%;
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: 24%;
+  border-radius: 999px;
+  z-index: 1;
+  pointer-events: none;
+  will-change: transform, width;
+  transform-origin: center center;
+  border: 1.8px solid rgba(255, 255, 255, 0.65);
+  transition: background 0.34s ease, box-shadow 0.34s ease, border-color 0.34s ease;
+  overflow: hidden;
+}
+
+#run-hud .season-liquid-thumb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 68% 58% at calc(26% + var(--lg-sheen-x)) 18%, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0) 48%);
+  pointer-events: none;
+}
+
+#run-hud .season-liquid-thumb.is-liquid-glass {
+  filter: brightness(1.08) saturate(1.12);
+}
+
+/* Season 0: Spring — Glowing Luminous Lime-Green (Matches Reference Image!) */
+#run-hud #run-season-exp-wrap[data-season="0"] .season-liquid-thumb {
+  border-color: #ecffae;
+  background: linear-gradient(180deg, #ceff52 0%, #94ee16 54%, #60c806 100%);
+  box-shadow:
+    0 0 14px rgba(154, 246, 46, 0.80),
+    0 2px 6px rgba(1, 14, 50, 0.44),
+    inset 0 2.4px 0 #f4ffc9,
+    inset 0 -2.4px 0 #3a8400;
+}
+
+/* Season 1: Summer — Radiant Solar Gold-Orange */
+#run-hud #run-season-exp-wrap[data-season="1"] .season-liquid-thumb {
+  border-color: #fff6b0;
+  background: linear-gradient(180deg, #fff06a 0%, #ffb514 54%, #e56c00 100%);
+  box-shadow:
+    0 0 14px rgba(255, 198, 42, 0.82),
+    0 2px 6px rgba(1, 14, 50, 0.44),
+    inset 0 2.4px 0 #fffbd6,
+    inset 0 -2.4px 0 #9c4400;
+}
+
+/* Season 2: Autumn — Fiery Maple Coral-Orange */
+#run-hud #run-season-exp-wrap[data-season="2"] .season-liquid-thumb {
+  border-color: #ffd6b2;
+  background: linear-gradient(180deg, #ff994d 0%, #f24a18 54%, #be1d08 100%);
+  box-shadow:
+    0 0 14px rgba(255, 108, 44, 0.82),
+    0 2px 6px rgba(1, 14, 50, 0.44),
+    inset 0 2.4px 0 #ffe0c4,
+    inset 0 -2.4px 0 #7a1004;
+}
+
+/* Season 3: Winter — Crystal Icy Sky-Blue */
+#run-hud #run-season-exp-wrap[data-season="3"] .season-liquid-thumb {
+  border-color: #ccf9ff;
+  background: linear-gradient(180deg, #74f2ff 0%, #1ea0ff 54%, #085ce0 100%);
+  box-shadow:
+    0 0 14px rgba(84, 224, 255, 0.84),
+    0 2px 6px rgba(1, 14, 50, 0.44),
+    inset 0 2.4px 0 #e0fdff,
+    inset 0 -2.4px 0 #043299;
+}
+
+/* 4 Equal Season Segments Overlaid on Top of Sliding Thumb */
+#run-hud #run-season-exp-wrap.season-liquid-bar .season-exp-segments {
+  position: relative !important;
+  inset: auto !important;
+  z-index: 2 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  align-items: center !important;
+}
+
+#run-hud #run-season-exp-wrap.season-liquid-bar .season-seg {
+  position: relative !important;
+  height: 100% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  padding: 0 4px !important;
+  border-right: none !important;
+  opacity: 0.92;
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1.32, 0.36, 1);
+  white-space: nowrap !important;
+}
+
+#run-hud #run-season-exp-wrap.season-liquid-bar .season-seg::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 1.5px;
+  border-radius: 999px;
+  background: rgba(146, 204, 255, 0.30);
+  transition: opacity 0.2s ease;
+}
+
+#run-hud #run-season-exp-wrap.season-liquid-bar .season-seg:last-child::after,
+#run-hud #run-season-exp-wrap.season-liquid-bar .season-seg.is-active::after,
+#run-hud #run-season-exp-wrap.season-liquid-bar .season-seg:has(+ .season-seg.is-active)::after {
+  opacity: 0;
+}
+
+#run-hud #run-season-exp-wrap.season-liquid-bar .season-seg.is-active {
+  opacity: 1;
+}
+
+#run-hud #run-season-exp-wrap.season-liquid-bar .season-seg.is-lens-focus {
+  transform: scale(1.06);
+}
+
+#run-hud .season-seg-ico {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1.5px 2px rgba(1, 12, 36, 0.56));
+  transition: transform 0.22s cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+
+#run-hud .season-seg.is-active .season-seg-ico {
+  transform: scale(1.10);
+}
+
+#run-hud .season-seg-txt {
+  display: inline !important;
+  border-right: none !important;
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: var(--bs-outline-sm);
+  line-height: 1;
+}
+
+/* Tablet / Desktop Wide Scaling */
+@media (min-width: 760px) and (min-height: 520px) {
+  #run-hud #run-season-label.season-pill {
+    height: 36px !important;
+    padding: 5px 15px 5px 7px !important;
+    gap: 6px !important;
+  }
+  #run-hud .season-pill-ico {
+    width: 26px;
+    height: 26px;
+  }
+  #run-hud .season-pill-text,
+  #run-hud .season-pill-dot {
+    font-size: 15px;
+  }
+  #run-hud .season-pill-mult {
+    font-size: 15.5px;
+  }
+  #run-hud #run-season-exp-wrap.season-liquid-bar {
+    width: clamp(320px, 38vw, 420px) !important;
+    height: 36px !important;
+  }
+  #run-hud .season-seg-ico {
+    width: 22px;
+    height: 22px;
+  }
+  #run-hud .season-seg-txt {
+    font-size: 14px;
+  }
+}
+
+/* Compact Landscape Mobile Scaling */
+@media (max-height: 430px) {
+  #run-hud #run-season-label.season-pill {
+    height: 24px !important;
+    padding: 2px 9px 2px 4px !important;
+    gap: 3.5px !important;
+  }
+  #run-hud .season-pill-ico {
+    width: 17px;
+    height: 17px;
+  }
+  #run-hud .season-pill-text,
+  #run-hud .season-pill-dot,
+  #run-hud .season-pill-mult {
+    font-size: 11px;
+  }
+  #run-hud #run-season-exp-wrap.season-liquid-bar {
+    width: clamp(206px, 38vw, 276px) !important;
+    height: 25px !important;
+  }
+  #run-hud .season-seg-ico {
+    width: 15px;
+    height: 15px;
+  }
+  #run-hud .season-seg-txt {
+    font-size: 10.5px;
+  }
+}
+
+/* Portrait Mobile Clean 2-Row Sub-Strip Layout */
+@media (orientation: portrait) and (max-width: 739px) {
+  #run-hud .run-sub-strip {
+    grid-template-columns: auto auto !important;
+    justify-content: space-between !important;
+    row-gap: 6px !important;
+  }
+  #run-hud #run-season-label.season-pill {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  #run-hud #run-score-text.score-num.bs-score-badge {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+  }
+  #run-hud #run-season-exp-wrap.season-liquid-bar {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(330px, 100%) !important;
+    max-width: 100% !important;
+  }
+}
+
+
 
 
 
