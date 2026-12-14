@@ -53269,6 +53269,69 @@ button.hidden {
   }
 }
 
+/* =========================================================================
+   28. SKIN GACHA CUSTOM ILLUSTRATED BANNER ARTWORK (hd298)
+   Replaces procedural purple flame backdrop with uploaded cosmic cloud &
+   golden crown "사계절 기상 스킨 소환" banner while keeping controls clean!
+   ========================================================================= */
+#view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art {
+  position: relative !important;
+  background: #23065c !important;
+  overflow: hidden !important;
+}
+
+#view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art .gacha-banner-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Hide duplicate HTML text title since golden crown + "사계절 기상 스킨 소환" is baked into banner art */
+#view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art .gacha-season-kicker,
+#view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art .gacha-main-title {
+  display: none !important;
+}
+
+#view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art .gacha-hero-zone {
+  align-items: flex-end !important;
+  padding-top: 64px !important;
+  padding-bottom: 4px !important;
+}
+
+#view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art .gacha-title-col {
+  justify-content: flex-end;
+  gap: 6px;
+  padding-bottom: 4px;
+}
+
+#view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art .gr-chip {
+  transform: none !important;
+  border-radius: 999px !important;
+}
+
+@media (max-height: 500px) {
+  #view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art .gacha-hero-zone {
+    padding-top: 48px !important;
+    padding-bottom: 2px !important;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 739px) {
+  #view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art .gacha-banner-bg-img {
+    object-position: 14% top;
+  }
+  #view-shop .bs-gacha-screen .gacha-main-stage.has-banner-art .gacha-hero-zone {
+    padding-top: 76px !important;
+  }
+}
+
 
 
 

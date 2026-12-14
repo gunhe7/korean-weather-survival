@@ -17823,65 +17823,8 @@
           </button>
         </aside>
 
-        <div class="gacha-main-stage">
-          <div class="gacha-weather-clouds" aria-hidden="true"></div>
-          <div class="gacha-weather-sunbeam" aria-hidden="true"></div>
-          <div class="gacha-violet-fire-layer" aria-hidden="true">
-            <div class="gc-vfire-floor"></div>
-            <svg class="gc-vfire-wave back" viewBox="0 0 1200 180" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="gcVioletFlameBack" x1="0" y1="1" x2="0" y2="0">
-                  <stop offset="0%" stop-color="#360570" stop-opacity="0.96"/>
-                  <stop offset="46%" stop-color="#8b22f0" stop-opacity="0.72"/>
-                  <stop offset="78%" stop-color="#d45cff" stop-opacity="0.34"/>
-                  <stop offset="100%" stop-color="#ff9cf5" stop-opacity="0"/>
-                </linearGradient>
-              </defs>
-              <path fill="url(#gcVioletFlameBack)" d="M0,180 L0,124 Q34,74 68,116 Q104,36 146,104 Q188,52 224,114 Q266,26 312,98 Q356,56 398,112 Q444,22 492,94 Q538,48 584,108 Q634,18 686,96 Q734,44 778,108 Q828,24 876,94 Q926,50 968,110 Q1018,28 1068,100 Q1114,58 1154,112 Q1180,82 1200,118 L1200,180 Z"/>
-            </svg>
-            <svg class="gc-vfire-wave front" viewBox="0 0 1200 150" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="gcVioletFlameFront" x1="0" y1="1" x2="0" y2="0">
-                  <stop offset="0%" stop-color="#5d10c9" stop-opacity="0.95"/>
-                  <stop offset="42%" stop-color="#c33dff" stop-opacity="0.78"/>
-                  <stop offset="76%" stop-color="#ff78ee" stop-opacity="0.44"/>
-                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-                </linearGradient>
-              </defs>
-              <path fill="url(#gcVioletFlameFront)" d="M0,150 L0,108 Q42,60 84,102 Q130,30 176,94 Q216,58 260,104 Q308,24 358,92 Q408,52 454,102 Q502,22 552,90 Q602,54 648,100 Q700,18 750,88 Q798,48 846,98 Q896,24 946,92 Q996,52 1042,100 Q1094,30 1142,96 Q1174,70 1200,104 L1200,150 Z"/>
-            </svg>
-            <span class="gc-vfire-wisp w1"></span>
-            <span class="gc-vfire-wisp w2"></span>
-            <span class="gc-vfire-wisp w3"></span>
-            <span class="gc-vfire-wisp w4"></span>
-            <span class="gc-vfire-wisp w5"></span>
-            <span class="gc-vfire-wisp w6"></span>
-            <span class="gc-vfire-spark s1"></span>
-            <span class="gc-vfire-spark s2"></span>
-            <span class="gc-vfire-spark s3"></span>
-            <span class="gc-vfire-spark s4"></span>
-            <span class="gc-vfire-spark s5"></span>
-            <span class="gc-vfire-spark s6"></span>
-            <span class="gc-vfire-spark s7"></span>
-            <span class="gc-vfire-spark s8"></span>
-            <span class="gc-vfire-spark s9"></span>
-            <span class="gc-vfire-spark s10"></span>
-            <span class="gc-vfire-spark s11"></span>
-            <span class="gc-vfire-spark s12"></span>
-            <span class="gc-vfire-spark s13"></span>
-            <span class="gc-vfire-spark s14"></span>
-            <span class="gc-vfire-spark s15"></span>
-            <span class="gc-vfire-spark s16"></span>
-          </div>
-          <div class="gacha-violet-fire-front" aria-hidden="true">
-            <span class="gc-vfire-spark fg f1"></span>
-            <span class="gc-vfire-spark fg f2"></span>
-            <span class="gc-vfire-spark fg f3"></span>
-            <span class="gc-vfire-spark fg f4"></span>
-            <span class="gc-vfire-spark fg f5"></span>
-            <span class="gc-vfire-spark fg f6"></span>
-          </div>
-
+        <div class="gacha-main-stage has-banner-art">
+          <img src="assets/gacha/gacha_banner_bg.jpg?v=20261121hd298" alt="" class="gacha-banner-bg-img" aria-hidden="true" />
           <div class="gacha-top-row">
             <button type="button" class="gacha-pill-btn" data-gaction="history">소환 내역</button>
             <div class="gacha-cur-bar">
