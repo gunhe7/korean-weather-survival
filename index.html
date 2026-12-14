@@ -11,9 +11,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png?v=20261121hd199" />
   <link rel="manifest" href="manifest.json?v=20261121hd202" />
   <title>한국 날씨에서 살아남기</title>
-  <link rel="preload" as="image" href="assets/studio/yagun_left.png?v=20261121hd59" />
-  <link rel="preload" as="image" href="assets/studio/yagun_right.png?v=20261121hd59" />
-  <link rel="preload" as="image" href="assets/studio/yagun_text.png?v=20261121hd59" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=block" rel="stylesheet" />
+  <link rel="preload" as="image" href="assets/studio/yagun_mark.webp?v=20261121hd304" />
   <link rel="preload" as="image" href="assets/logo.png?v=20261121hd198" />
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/Bithumb_Gothic_Basic.ttf?v=20261121hd202" crossorigin />
   <link rel="preload" as="image" href="assets/world/bg_sky_spring.jpg?v=20261121hd100" />
@@ -24,7 +25,7 @@
   <link rel="preload" as="image" href="assets/nav/nav_ico_mission.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_char.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_rank.svg?v=20261121hd272" />
-  <link rel="stylesheet" href="style.css?v=20261121hd302" />
+  <link rel="stylesheet" href="style.css?v=20261121hd304" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -42,9 +43,41 @@
       </div>
     </div>
 
-    <!-- ================= YAGUN STUDIO CINEMATIC COMPANY LOGO INTRO ================= -->
+    <!-- ================= YAGUN STUDIO COMPANY LOGO INTRO (PURE WHITE · NON-SKIPPABLE) ================= -->
     <div id="studio-splash-overlay" class="studio-splash-overlay" role="region" aria-label="YAGUN STUDIO">
-      <canvas id="studio-splash-canvas" class="studio-splash-canvas"></canvas>
+      <div class="ys-stage" id="ys-intro-stage">
+        <div class="ys-mark" aria-label="YAGUN STUDIO 심볼" role="img">
+          <div class="ys-shock"></div>
+          <div class="ys-pop">
+            <div class="ys-img"></div>
+            <div class="ys-gloss"></div>
+            <div class="ys-flare">
+              <span class="ys-glow"></span>
+              <span class="ys-ray"></span>
+              <span class="ys-ray v"></span>
+              <span class="ys-spark"   style="--dx:0.55em;  --dy:-0.3em"></span>
+              <span class="ys-spark c" style="--dx:0.45em;  --dy:0.4em"></span>
+              <span class="ys-spark"   style="--dx:-0.1em;  --dy:-0.6em"></span>
+              <span class="ys-spark c" style="--dx:-0.5em;  --dy:-0.25em"></span>
+              <span class="ys-spark"   style="--dx:0.65em;  --dy:0.05em"></span>
+            </div>
+          </div>
+        </div>
+        <div class="ys-word">
+          <div class="ys-yagun" aria-label="YAGUN">
+            <span class="ys-l" data-l="Y" style="--i:0">Y</span>
+            <span class="ys-l" data-l="A" style="--i:1">A</span>
+            <span class="ys-l" data-l="G" style="--i:2">G</span>
+            <span class="ys-l" data-l="U" style="--i:3">U</span>
+            <span class="ys-l" data-l="N" style="--i:4">N</span>
+          </div>
+          <div class="ys-studio" aria-label="STUDIO">
+            <span class="ys-bar left"></span>
+            <span class="ys-txt">STUDIO</span>
+            <span class="ys-bar right"></span>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- ================= GAME LAUNCH INTRO OVERLAY (LOGO + LOGIN BUTTONS RIGHT BELOW!) ================= -->
@@ -3303,7 +3336,7 @@
   <script src="js/ui-icons.js?v=20261121hd300"></script>
   <script src="js/weather-live.js?v=20261121hd290"></script>
   <script src="js/audio.js?v=20261121hd301"></script>
-  <script src="js/studio-intro.js?v=20261121hd156"></script>
+  <script src="js/studio-intro.js?v=20261121hd304"></script>
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd293"></script>
@@ -3314,8 +3347,8 @@
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd303') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd303');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd304') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd304');
         } catch {}
         swReloading = true;
         location.reload();

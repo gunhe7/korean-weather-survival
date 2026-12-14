@@ -11348,29 +11348,348 @@ input:focus-visible {
 }
 
 /* =========================================================================
-   YAGUN STUDIO CINEMATIC PRE-LAUNCH LOGO SPLASH OVERLAY
+   YAGUN STUDIO COMPANY LOGO INTRO (PURE WHITE · NON-SKIPPABLE · hd304)
    ========================================================================= */
-.studio-splash-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  background: #020308;
-  overflow: hidden;
-  opacity: 1;
-  transition: opacity 0.32s ease;
+@property --ys-sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
 }
 
-.studio-splash-overlay.leaving {
+#studio-splash-overlay.studio-splash-overlay {
+  --ys-mark: url('assets/studio/yagun_mark.webp?v=20261121hd304');
+  --ys-ink: #1b1236;
+  --ys-lav: #b9a2f2;
+  --ys-lav-line: #cdbcf6;
+  --ys-hold: 4.7s;
+  --ys-fade: 0.7s;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  opacity: 1;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: opacity 0.34s ease;
+}
+
+#studio-splash-overlay.studio-splash-overlay.leaving {
   opacity: 0;
   pointer-events: none;
 }
 
-.studio-splash-canvas {
+#studio-splash-overlay.studio-splash-overlay.hidden {
+  display: none !important;
+}
+
+#studio-splash-overlay .ys-stage {
+  font-size: min(7.6vw, 13.5vh);
+  display: flex;
+  align-items: center;
+  gap: 0.22em;
+  opacity: 0;
+  animation: ysStageOut var(--ys-fade) ease-in var(--ys-hold) forwards;
+}
+
+#studio-splash-overlay .ys-stage.ready {
+  opacity: 1;
+}
+
+#studio-splash-overlay .ys-stage:not(.ready),
+#studio-splash-overlay .ys-stage:not(.ready) *,
+#studio-splash-overlay .ys-stage:not(.ready)::before,
+#studio-splash-overlay .ys-stage:not(.ready) *::before,
+#studio-splash-overlay .ys-stage:not(.ready) *::after {
+  animation-play-state: paused !important;
+}
+
+@keyframes ysStageOut {
+  0%   { opacity: 1; transform: scale(1);    filter: blur(0); }
+  100% { opacity: 0; transform: scale(1.04); filter: blur(4px); }
+}
+
+/* Symbol (Original YAGUN Mark Artwork) */
+#studio-splash-overlay .ys-mark {
+  position: relative;
+  width: 2.75em;
+  aspect-ratio: 557 / 491;
+  flex-shrink: 0;
+}
+
+#studio-splash-overlay .ys-mark .ys-shock {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 120%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0.05em solid #cdbcfa;
+  transform: translate(-50%, -50%) scale(0.2);
+  opacity: 0;
+  animation: ysShock 0.9s ease-out 0.7s forwards;
+}
+
+@keyframes ysShock {
+  0%   { transform: translate(-50%, -50%) scale(0.2); opacity: 0.85; border-width: 0.08em; }
+  100% { transform: translate(-50%, -50%) scale(1.25); opacity: 0;   border-width: 0.005em; }
+}
+
+#studio-splash-overlay .ys-mark .ys-pop {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  transform-origin: 50% 60%;
+  transform: scale(0.35) rotate(-28deg);
+  opacity: 0;
+  animation: ysMarkPop 0.85s cubic-bezier(.34, 1.56, .64, 1) 0.15s forwards;
+}
+
+@keyframes ysMarkPop {
+  0%   { transform: scale(0.35) rotate(-28deg); opacity: 0; }
+  25%  { opacity: 1; }
+  100% { transform: scale(1) rotate(0deg);      opacity: 1; }
+}
+
+#studio-splash-overlay .ys-mark .ys-img {
+  position: absolute;
+  inset: 0;
+  background: var(--ys-mark) center / contain no-repeat;
+  -webkit-mask-image: conic-gradient(from 200deg at 50% 58%, #000 var(--ys-sweep), transparent calc(var(--ys-sweep) + 1deg));
+          mask-image: conic-gradient(from 200deg at 50% 58%, #000 var(--ys-sweep), transparent calc(var(--ys-sweep) + 1deg));
+  animation: ysSweep 0.7s cubic-bezier(.45, .05, .35, 1) 0.15s forwards;
+}
+
+@keyframes ysSweep {
+  from { --ys-sweep: 0deg; }
+  to   { --ys-sweep: 361deg; }
+}
+
+#studio-splash-overlay .ys-mark .ys-gloss {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--ys-mark) center / contain no-repeat;
+          mask: var(--ys-mark) center / contain no-repeat;
+  background: linear-gradient(115deg,
+    transparent 44%,
+    rgba(255, 255, 255, .55) 48.5%,
+    rgba(255, 255, 255, .8) 50%,
+    rgba(255, 255, 255, .55) 51.5%,
+    transparent 56%) no-repeat;
+  background-size: 300% 100%;
+  background-position: 130% 0;
+  mix-blend-mode: screen;
+  animation: ysGloss 0.95s ease-in-out 2.3s forwards;
+}
+
+@keyframes ysGloss {
+  from { background-position: 130% 0; }
+  to   { background-position: -30% 0; }
+}
+
+/* Star Flare & Sparks Overlapping Top-Right Star of Mark */
+#studio-splash-overlay .ys-flare {
+  position: absolute;
+  left: 85.8%;
+  top: 18.2%;
+  width: 0;
+  height: 0;
+}
+
+#studio-splash-overlay .ys-flare .ys-glow {
+  position: absolute;
+  left: -0.55em;
+  top: -0.55em;
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .95) 0%, rgba(214, 196, 255, .55) 35%, rgba(214, 196, 255, 0) 70%);
+  transform: scale(0);
+  opacity: 0;
+  animation:
+    ysGlowIn 0.6s ease-out 0.95s forwards,
+    ysGlowPulse 1.4s ease-in-out 1.55s infinite;
+}
+
+@keyframes ysGlowIn {
+  0%   { transform: scale(0);   opacity: 0; }
+  40%  { transform: scale(1.5); opacity: 1; }
+  100% { transform: scale(0.7); opacity: 0.55; }
+}
+
+@keyframes ysGlowPulse {
+  0%, 100% { transform: scale(0.7);  opacity: 0.55; }
+  50%      { transform: scale(0.95); opacity: 0.85; }
+}
+
+#studio-splash-overlay .ys-flare .ys-ray {
+  position: absolute;
+  left: -0.9em;
+  top: -0.02em;
+  width: 1.8em;
+  height: 0.04em;
+  border-radius: 1em;
+  background: linear-gradient(90deg, transparent, #ffffff 45%, #ffffff 55%, transparent);
+  transform: scaleX(0);
+  animation: ysRay 0.7s ease-out 1.0s forwards;
+}
+
+#studio-splash-overlay .ys-flare .ys-ray.v {
+  transform: rotate(90deg) scaleX(0);
+  animation-name: ysRayV;
+}
+
+@keyframes ysRay  {
+  0%   { transform: scaleX(0);   opacity: 1; }
+  45%  { transform: scaleX(1);   opacity: 1; }
+  100% { transform: scaleX(0.2); opacity: 0; }
+}
+
+@keyframes ysRayV {
+  0%   { transform: rotate(90deg) scaleX(0);   opacity: 1; }
+  45%  { transform: rotate(90deg) scaleX(1);   opacity: 1; }
+  100% { transform: rotate(90deg) scaleX(0.2); opacity: 0; }
+}
+
+#studio-splash-overlay .ys-flare .ys-spark {
+  position: absolute;
+  left: -0.04em;
+  top: -0.04em;
+  width: 0.08em;
+  height: 0.08em;
+  border-radius: 50%;
+  background: #c7b3ff;
+  opacity: 0;
+  animation: ysSpark 0.8s ease-out 1.05s forwards;
+}
+
+#studio-splash-overlay .ys-flare .ys-spark.c {
+  background: #7fd6f5;
+}
+
+@keyframes ysSpark {
+  0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3); }
+}
+
+/* Wordmark ("YAGUN" + "STUDIO") */
+#studio-splash-overlay .ys-word {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'Lilita One', 'Arial Black', 'Segoe UI Black', sans-serif;
+}
+
+#studio-splash-overlay .ys-yagun {
+  display: flex;
+  font-size: 1.62em;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  transform: skewX(-7deg);
+}
+
+#studio-splash-overlay .ys-l {
+  position: relative;
+  display: inline-block;
+  color: transparent;
+  opacity: 0;
+  transform: translateY(-0.9em) scale(0.6);
+  animation: ysDrop 0.6s cubic-bezier(.34, 1.56, .64, 1) forwards;
+  animation-delay: calc(1.15s + var(--i) * 0.085s);
+}
+
+@keyframes ysDrop {
+  0%   { opacity: 0; transform: translateY(-0.9em) scale(0.6); }
+  40%  { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+#studio-splash-overlay .ys-l::before,
+#studio-splash-overlay .ys-l::after {
+  content: attr(data-l);
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+#studio-splash-overlay .ys-l::before {
+  color: var(--ys-ink);
+  -webkit-text-stroke: 0.15em var(--ys-ink);
+}
+
+#studio-splash-overlay .ys-l::after {
+  color: transparent;
+  background-image:
+    linear-gradient(105deg,
+      transparent 38%,
+      rgba(196, 170, 255, .95) 46%,
+      rgba(150, 225, 250, .95) 52%,
+      transparent 60%),
+    linear-gradient(180deg, #ffffff 0%, #f1ecff 50%, #d8cbfb 100%);
+  background-size: 320% 100%, 100% 100%;
+  background-position: 120% 0, 0 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+          background-clip: text;
+  animation: ysShine 0.85s ease-in-out forwards;
+  animation-delay: calc(2.45s + var(--i) * 0.07s);
+}
+
+@keyframes ysShine {
+  from { background-position: 120% 0, 0 0; }
+  to   { background-position: -20% 0, 0 0; }
+}
+
+#studio-splash-overlay .ys-studio {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-top: 0.12em;
+  font-size: 0.42em;
+  color: var(--ys-lav);
+}
+
+#studio-splash-overlay .ys-studio .ys-txt {
+  letter-spacing: 0.85em;
+  margin-right: -0.85em;
+  opacity: 0;
+  animation: ysSpread 0.9s cubic-bezier(.22, .61, .36, 1) 1.85s forwards;
+}
+
+@keyframes ysSpread {
+  0%   { opacity: 0; letter-spacing: 0.1em;  margin-right: -0.1em;  filter: blur(3px); }
+  100% { opacity: 1; letter-spacing: 0.85em; margin-right: -0.85em; filter: blur(0); }
+}
+
+#studio-splash-overlay .ys-studio .ys-bar {
   display: block;
+  width: 2.7em;
+  height: 0.36em;
+  border-radius: 1em;
+  background: var(--ys-lav-line);
+  transform: scaleX(0);
+  animation: ysBar 0.6s cubic-bezier(.22, .61, .36, 1) 2.15s forwards;
+}
+
+#studio-splash-overlay .ys-studio .ys-bar.left  { transform-origin: right center; }
+#studio-splash-overlay .ys-studio .ys-bar.right { transform-origin: left center; }
+
+@keyframes ysBar {
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #studio-splash-overlay .ys-stage *,
+  #studio-splash-overlay .ys-stage *::before,
+  #studio-splash-overlay .ys-stage *::after {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 /* =========================================================================
