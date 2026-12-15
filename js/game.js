@@ -1085,6 +1085,7 @@
     homeWmTemp: document.getElementById('home-wm-temp'),
     homeWmCity: document.getElementById('home-wm-city'),
     homeWmCond: document.getElementById('home-wm-cond'),
+    homeWmHeroIco: document.getElementById('home-wm-hero-ico'),
     homeWmBuffs: document.getElementById('home-wm-buffs'),
     homeWmBest: document.getElementById('home-wm-best'),
     modeNormalCta: document.getElementById('mode-normal-cta'),
@@ -9617,22 +9618,65 @@
     // 4. Home Right-Side Today's Weather Panel
     if (mods && mods.snapshot) {
       const snap = mods.snapshot;
-      if (el.homeWmTemp) el.homeWmTemp.textContent = `${Math.round(snap.tempC)}°C`;
+      const tempTxt = `${Math.round(snap.tempC)}°C`;
+      if (el.homeWmTemp) {
+        el.homeWmTemp.textContent = tempTxt;
+        el.homeWmTemp.dataset.temp = tempTxt;
+      }
       if (el.homeWmCity) el.homeWmCity.textContent = `${snap.cityName} 실시간 날씨`;
       if (el.homeWmCond) {
         const sObj = (DATA.SEASONS || []).find((x) => x.id === mods.seasonId);
         el.homeWmCond.textContent = `${mods.desc.label} · ${sObj ? sObj.name : '봄'} 배경`;
       }
+      if (el.homeWmHeroIco) {
+        const kstHour = new Date(Date.now() + 9 * 60 * 60 * 1000).getUTCHours();
+        const isDay = snap.isDay !== undefined ? Boolean(snap.isDay) : (kstHour >= 6 && kstHour < 19);
+        const baseIco = getWeatherIconNameForCode(snap.weatherCode, isDay, snap.precipMm || 0, snap.snowCm || 0);
+        const heroMap = {
+          w_partly: 'w_hero_partly',
+          w_sun: 'w_hero_sun',
+          w_cloud: 'w_hero_cloud',
+          w_rain: 'w_hero_rain',
+          w_snow: 'w_hero_snow',
+          w_storm: 'w_hero_storm',
+          w_moon: 'w_hero_moon',
+          w_moon_cloud: 'w_hero_moon_cloud'
+        };
+        const heroFile = heroMap[baseIco] || 'w_hero_partly';
+        const nextSrc = `assets/weather/${heroFile}.png?v=20261121hd312`;
+        if (el.homeWmHeroIco.getAttribute('src') !== nextSrc) {
+          el.homeWmHeroIco.src = nextSrc;
+        }
+      }
       if (el.homeWmBuffs) {
         const sMult = Number(mods.scoreMult || 1).toFixed(2);
         const gMult = Number(mods.goldMult || 1).toFixed(2);
-        el.homeWmBuffs.innerHTML = `<span class="hwp-buff-chip">점수 ×${sMult}</span><span class="hwp-buff-chip gold">골드 ×${gMult}</span>`;
+        el.homeWmBuffs.innerHTML =
+          `<span class="hwp-buff-chip score">` +
+            `<svg class="hwp-sparkle left" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1 L12.4 7.6 L19 10 L12.4 12.4 L10 19 L7.6 12.4 L1 10 L7.6 7.6 Z" fill="#e6fcff"/></svg>` +
+            `<img src="assets/design/item_star.png?v=20261121hd312" alt="" class="hwp-buff-ico" aria-hidden="true" />` +
+            `<span class="hwp-buff-txt">점수 ×${sMult}</span>` +
+            `<svg class="hwp-sparkle right" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1 L12.4 7.6 L19 10 L12.4 12.4 L10 19 L7.6 12.4 L1 10 L7.6 7.6 Z" fill="#e6fcff"/></svg>` +
+          `</span>` +
+          `<span class="hwp-buff-chip gold">` +
+            `<img src="assets/design/item_coin.png?v=20261121hd312" alt="" class="hwp-buff-ico" aria-hidden="true" />` +
+            `<span class="hwp-buff-txt">골드 ×${gMult}</span>` +
+          `</span>`;
       }
     }
     if (el.homeWmBest) {
       const todayKey = getKstDateKey();
       const dayBest = (save.todayWeatherBest && save.todayWeatherBest.date === todayKey) ? (save.todayWeatherBest.score || 0) : 0;
-      el.homeWmBest.textContent = `오늘 최고 기록 · ${dayBest.toLocaleString('ko-KR')}점`;
+      const numEl = el.homeWmBest.querySelector('.hwp-best-num');
+      if (numEl) {
+        numEl.textContent = `${dayBest.toLocaleString('ko-KR')}점`;
+      } else {
+        el.homeWmBest.innerHTML =
+          `<svg class="hwp-best-laurel left" viewBox="0 0 26 24" aria-hidden="true"><path d="M22 22 C13 19 8 12 7 3" fill="none" stroke="#64c0ff" stroke-width="2.1" stroke-linecap="round"/><ellipse cx="5" cy="6" rx="3.2" ry="1.8" transform="rotate(-48 5 6)" fill="#78ceff"/><ellipse cx="10" cy="8" rx="3.1" ry="1.7" transform="rotate(24 10 8)" fill="#78ceff"/><ellipse cx="6.5" cy="12.5" rx="3.3" ry="1.8" transform="rotate(-38 6.5 12.5)" fill="#78ceff"/><ellipse cx="12.5" cy="14" rx="3.2" ry="1.7" transform="rotate(28 12.5 14)" fill="#78ceff"/><ellipse cx="10.5" cy="18.5" rx="3.4" ry="1.8" transform="rotate(-22 10.5 18.5)" fill="#78ceff"/><ellipse cx="17" cy="19.5" rx="3.2" ry="1.7" transform="rotate(18 17 19.5)" fill="#78ceff"/></svg>` +
+          `<img src="assets/weather/w_best_crown.png?v=20261121hd312" alt="" class="hwp-best-crown-ico" aria-hidden="true" />` +
+          `<span class="hwp-best-txt">오늘 최고 기록 : <em class="hwp-best-num">${dayBest.toLocaleString('ko-KR')}점</em></span>` +
+          `<svg class="hwp-best-laurel right" viewBox="0 0 26 24" aria-hidden="true"><path d="M4 22 C13 19 18 12 19 3" fill="none" stroke="#64c0ff" stroke-width="2.1" stroke-linecap="round"/><ellipse cx="21" cy="6" rx="3.2" ry="1.8" transform="rotate(48 21 6)" fill="#78ceff"/><ellipse cx="16" cy="8" rx="3.1" ry="1.7" transform="rotate(-24 16 8)" fill="#78ceff"/><ellipse cx="19.5" cy="12.5" rx="3.3" ry="1.8" transform="rotate(38 19.5 12.5)" fill="#78ceff"/><ellipse cx="13.5" cy="14" rx="3.2" ry="1.7" transform="rotate(-28 13.5 14)" fill="#78ceff"/><ellipse cx="15.5" cy="18.5" rx="3.4" ry="1.8" transform="rotate(22 15.5 18.5)" fill="#78ceff"/><ellipse cx="9" cy="19.5" rx="3.2" ry="1.7" transform="rotate(-18 9 19.5)" fill="#78ceff"/></svg>`;
+      }
     }
   }
 

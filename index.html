@@ -25,7 +25,7 @@
   <link rel="preload" as="image" href="assets/nav/nav_ico_mission.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_char.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_rank.svg?v=20261121hd272" />
-  <link rel="stylesheet" href="style.css?v=20261121hd311" />
+  <link rel="stylesheet" href="style.css?v=20261121hd312" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -652,22 +652,59 @@
 
           <!-- Dynamic Right-Side Home Today's Weather Panel (Shown smoothly when Today's Weather mode is selected!) -->
           <aside id="home-weather-panel" class="home-mode-panel home-weather-panel" aria-label="오늘의 날씨 모드 정보" aria-hidden="true">
+            <div class="hwp-frame-bg" aria-hidden="true">
+              <svg class="hwp-outer-cloud" viewBox="0 0 180 68">
+                <path d="M18 64 C8 64 4 56 6 48 C8 40 16 36 24 38 C28 24 42 16 58 20 C68 6 92 2 110 14 C122 10 138 16 144 30 C158 30 172 40 172 54 C172 60 166 64 156 64 Z" fill="rgba(130,214,255,0.34)"/>
+              </svg>
+            </div>
             <div class="hwp-head-row">
-              <span class="hwp-live-pill"><span class="live-dot"></span>LIVE 기상청</span>
-              <button id="btn-home-wm-detail" class="hcp-reward-btn" type="button">날씨 상세</button>
+              <span class="hwp-live-pill">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span class="hwp-live-txt"><em class="hwp-live-en">LIVE</em> 기상청</span>
+                <img src="assets/weather/w_live_cloud.png?v=20261121hd312" alt="" class="hwp-live-cloud-ico" aria-hidden="true" />
+              </span>
+              <button id="btn-home-wm-detail" class="hcp-reward-btn hwp-detail-btn" type="button">
+                <img src="assets/weather/w_search_cloud.png?v=20261121hd312" alt="" class="hwp-detail-ico" aria-hidden="true" />
+                <span>날씨 상세</span>
+              </button>
             </div>
             <div class="hwp-hero-row">
-              <div id="home-wm-temp" class="hwp-temp-big">--°C</div>
+              <div class="hwp-hero-bg" aria-hidden="true">
+                <svg class="hwp-hero-clouds" viewBox="0 0 420 120" preserveAspectRatio="none">
+                  <path d="M-12 122 L-12 88 C4 76 22 78 32 88 C42 74 66 76 74 96 C84 96 94 106 94 122 Z" fill="rgba(126,204,255,0.30)"/>
+                  <path d="M236 122 C236 106 248 98 260 100 C268 88 288 88 298 102 C308 100 320 108 320 122 Z" fill="rgba(126,204,255,0.22)"/>
+                  <path d="M266 56 C258 56 254 50 256 44 C258 38 264 36 270 37 C274 26 286 22 298 27 C306 24 316 28 320 38 C328 38 334 45 332 52 C330 55 326 56 320 56 Z" fill="rgba(116,196,255,0.22)"/>
+                  <path d="M332 122 C334 94 356 80 378 86 C388 64 416 62 432 78 L432 122 Z" fill="rgba(130,210,255,0.30)"/>
+                </svg>
+              </div>
+              <div id="home-wm-temp" class="hwp-temp-big" data-temp="--°C">--°C</div>
+              <span class="hwp-hero-sep" aria-hidden="true"></span>
               <div class="hwp-meta">
                 <strong id="home-wm-city" class="hwp-city">서울 실시간 날씨</strong>
-                <span id="home-wm-cond" class="hwp-cond">맑음 · 봄 날씨</span>
+                <span id="home-wm-cond" class="hwp-cond">구름 조금 · 겨울 배경</span>
+              </div>
+              <div class="hwp-hero-ico-stage" aria-hidden="true">
+                <img id="home-wm-hero-ico" src="assets/weather/w_hero_partly.png?v=20261121hd312" alt="" class="hwp-hero-ico-img" />
               </div>
             </div>
             <div id="home-wm-buffs" class="hwp-buff-row">
-              <span class="hwp-buff-chip">점수 ×1.00</span>
-              <span class="hwp-buff-chip gold">골드 ×1.00</span>
+              <span class="hwp-buff-chip score">
+                <svg class="hwp-sparkle left" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1 L12.4 7.6 L19 10 L12.4 12.4 L10 19 L7.6 12.4 L1 10 L7.6 7.6 Z" fill="#e6fcff"/></svg>
+                <img src="assets/design/item_star.png?v=20261121hd312" alt="" class="hwp-buff-ico" aria-hidden="true" />
+                <span class="hwp-buff-txt">점수 ×1.00</span>
+                <svg class="hwp-sparkle right" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1 L12.4 7.6 L19 10 L12.4 12.4 L10 19 L7.6 12.4 L1 10 L7.6 7.6 Z" fill="#e6fcff"/></svg>
+              </span>
+              <span class="hwp-buff-chip gold">
+                <img src="assets/design/item_coin.png?v=20261121hd312" alt="" class="hwp-buff-ico" aria-hidden="true" />
+                <span class="hwp-buff-txt">골드 ×1.00</span>
+              </span>
             </div>
-            <div id="home-wm-best" class="hwp-best-strip">오늘 최고 기록 · 0점</div>
+            <div id="home-wm-best" class="hwp-best-strip">
+              <svg class="hwp-best-laurel left" viewBox="0 0 26 24" aria-hidden="true"><path d="M22 22 C13 19 8 12 7 3" fill="none" stroke="#64c0ff" stroke-width="2.1" stroke-linecap="round"/><ellipse cx="5" cy="6" rx="3.2" ry="1.8" transform="rotate(-48 5 6)" fill="#78ceff"/><ellipse cx="10" cy="8" rx="3.1" ry="1.7" transform="rotate(24 10 8)" fill="#78ceff"/><ellipse cx="6.5" cy="12.5" rx="3.3" ry="1.8" transform="rotate(-38 6.5 12.5)" fill="#78ceff"/><ellipse cx="12.5" cy="14" rx="3.2" ry="1.7" transform="rotate(28 12.5 14)" fill="#78ceff"/><ellipse cx="10.5" cy="18.5" rx="3.4" ry="1.8" transform="rotate(-22 10.5 18.5)" fill="#78ceff"/><ellipse cx="17" cy="19.5" rx="3.2" ry="1.7" transform="rotate(18 17 19.5)" fill="#78ceff"/></svg>
+              <img src="assets/weather/w_best_crown.png?v=20261121hd312" alt="" class="hwp-best-crown-ico" aria-hidden="true" />
+              <span class="hwp-best-txt">오늘 최고 기록 : <em class="hwp-best-num">0점</em></span>
+              <svg class="hwp-best-laurel right" viewBox="0 0 26 24" aria-hidden="true"><path d="M4 22 C13 19 18 12 19 3" fill="none" stroke="#64c0ff" stroke-width="2.1" stroke-linecap="round"/><ellipse cx="21" cy="6" rx="3.2" ry="1.8" transform="rotate(48 21 6)" fill="#78ceff"/><ellipse cx="16" cy="8" rx="3.1" ry="1.7" transform="rotate(-24 16 8)" fill="#78ceff"/><ellipse cx="19.5" cy="12.5" rx="3.3" ry="1.8" transform="rotate(38 19.5 12.5)" fill="#78ceff"/><ellipse cx="13.5" cy="14" rx="3.2" ry="1.7" transform="rotate(-28 13.5 14)" fill="#78ceff"/><ellipse cx="15.5" cy="18.5" rx="3.4" ry="1.8" transform="rotate(22 15.5 18.5)" fill="#78ceff"/><ellipse cx="9" cy="19.5" rx="3.2" ry="1.7" transform="rotate(-18 9 19.5)" fill="#78ceff"/></svg>
+            </div>
           </aside>
 
           <!-- Transparent Click-Outside Backdrop for Rising Inline Mode Stack -->
@@ -3486,15 +3523,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd293"></script>
-  <script src="js/game.js?v=20261121hd311"></script>
+  <script src="js/game.js?v=20261121hd312"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd311') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd311');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd312') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd312');
         } catch {}
         swReloading = true;
         location.reload();
