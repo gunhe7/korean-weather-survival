@@ -56568,6 +56568,677 @@ img.ticket-ico.lg {
   }
 }
 
+/* =========================================================================
+   31. LUMINOUS ROYAL-SAPPHIRE HOME COMPETITIVE TIER PANEL (hd311)
+   Matches reference glossy cobalt super-frame with top specular flares, red
+   clock chip, golden 1v1/2v2 liquid pill, purple gift reward pill, radiant
+   emblem starburst hero card, diagonal orange-gold gauge & info pill!
+   ========================================================================= */
+#home-lobby-pane #home-comp-panel.home-mode-panel.home-comp-panel {
+  width: clamp(286px, 37vw, 396px);
+  gap: 8px;
+  padding: 10px 12px 11px;
+  border-radius: 24px !important;
+  border: 3.2px solid #040c24 !important;
+  background:
+    radial-gradient(ellipse 36% 10% at 34% 0%, rgba(214, 244, 255, 0.72) 0%, rgba(120, 194, 255, 0) 76%),
+    radial-gradient(ellipse 28% 8% at 78% 100%, rgba(182, 224, 255, 0.56) 0%, rgba(100, 170, 255, 0) 76%),
+    linear-gradient(180deg, #2554cc 0%, #163696 34%, #0d226d 74%, #081548 100%) !important;
+  box-shadow:
+    0 6px 0 #040c24,
+    0 16px 32px rgba(3, 8, 28, 0.62),
+    inset 0 0 0 2.4px rgba(132, 200, 255, 0.74),
+    inset 0 3px 8px rgba(196, 232, 255, 0.42),
+    inset 0 -3px 8px rgba(4, 12, 42, 0.72) !important;
+  overflow: visible;
+}
+
+/* Top Header Row: Red Clock Timer + 1v1/2v2 Liquid Toggle + Purple Gift Tier Reward Pill */
+#home-comp-panel .hcp-head-row {
+  gap: 7px;
+  padding: 0 1px;
+}
+
+#home-comp-panel .hcp-season-chip {
+  height: 30px;
+  padding: 0 11px 0 6px;
+  gap: 6px;
+  border-radius: 999px;
+  border: 2px solid #040c24;
+  background: linear-gradient(180deg, #163078 0%, #0a194a 100%);
+  box-shadow:
+    0 2.5px 0 #040c24,
+    inset 0 0 0 1.4px rgba(132, 192, 255, 0.46),
+    inset 0 2px 4px rgba(4, 10, 32, 0.52);
+  color: #fff6c8;
+  font-size: 11.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.2px #050d26;
+  -webkit-text-fill-color: #fff6c8;
+  text-shadow: 0 1.5px 0 #050d26;
+}
+
+#home-comp-panel .hcp-clock-svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1.5px 2px rgba(4, 10, 28, 0.55));
+}
+
+#home-comp-panel .hcp-head-actions {
+  gap: 7px;
+}
+
+#home-comp-panel #home-comp-mode-toggle.hcp-mode-toggle {
+  height: 30px;
+  padding: 2.5px;
+  border-radius: 999px !important;
+  border: 2px solid #040c24 !important;
+  background: linear-gradient(180deg, #122866 0%, #07133a 100%) !important;
+  box-shadow:
+    0 2.5px 0 #040c24,
+    inset 0 0 0 1.3px rgba(124, 184, 255, 0.42),
+    inset 0 2px 5px rgba(2, 6, 22, 0.65) !important;
+}
+
+#home-comp-panel #home-comp-mode-toggle .hcp-mtab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  height: 100%;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #dcebff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.2px #050d26;
+  -webkit-text-fill-color: #dcebff;
+  text-shadow: 0 1.5px 0 #050d26;
+}
+
+#home-comp-panel #home-comp-mode-toggle .hcp-mtab.active {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+}
+
+#home-comp-panel .hcp-mode-thumb {
+  background:
+    radial-gradient(ellipse 84% 48% at 50% 10%, rgba(255, 255, 224, 0.72) 0%, rgba(255, 212, 54, 0) 64%),
+    linear-gradient(180deg, #fff064 0%, #ffbe16 52%, #e88200 100%);
+  box-shadow:
+    0 2px 6px rgba(4, 10, 28, 0.52),
+    inset 0 2px 0 rgba(255, 254, 228, 0.92),
+    inset 0 -2.5px 0 rgba(164, 68, 0, 0.62);
+}
+
+#home-comp-panel .hcp-mode-thumb.is-liquid-glass {
+  box-shadow:
+    0 4px 10px rgba(1, 14, 50, 0.56),
+    0 2px 0 #010e32,
+    0 0 0 1.8px #010e32,
+    inset 0 2.5px 0 #fff99e,
+    inset 0 -2.2px 0 #a14800,
+    inset 0 -4.2px 0.8px #ffd43b;
+}
+
+/* Vibrant Glossy Purple Gift "티어 보상" Pill */
+#mobile-app #home-comp-panel #btn-home-comp-rewards.hcp-reward-btn {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: 30px !important;
+  padding: 0 12px 0 9px !important;
+  border-radius: 999px !important;
+  border: 2.2px solid #040c24 !important;
+  background:
+    radial-gradient(ellipse 84% 46% at 50% 10%, rgba(248, 212, 255, 0.62) 0%, rgba(196, 114, 255, 0) 68%),
+    linear-gradient(180deg, #c268ff 0%, #862ee8 54%, #5912ba 100%) !important;
+  box-shadow:
+    0 3px 0 #040c24,
+    0 0 14px rgba(176, 86, 255, 0.48),
+    inset 0 2.2px 0 rgba(248, 224, 255, 0.90),
+    inset 0 -3px 0 rgba(56, 8, 128, 0.68) !important;
+  font-size: 11.5px !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.6px #090c1c;
+  -webkit-text-fill-color: #ffffff;
+  text-shadow: 0 1.6px 0 #090c1c !important;
+  overflow: hidden !important;
+}
+
+#mobile-app #home-comp-panel #btn-home-comp-rewards.hcp-reward-btn::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  top: 2px !important;
+  left: 8px !important;
+  right: 8px !important;
+  height: 38% !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0) 100%) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+#mobile-app #home-comp-panel #btn-home-comp-rewards.hcp-reward-btn::after {
+  display: none !important;
+  content: none !important;
+}
+
+#home-comp-panel .hcp-gift-svg {
+  position: relative;
+  z-index: 2;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1.5px 2px rgba(8, 3, 28, 0.55));
+}
+
+#home-comp-panel #btn-home-comp-rewards span {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- Upper Luminous Hero Tier Card (Original Tier Emblem + Warm Radiant Starburst) ---------- */
+#home-comp-panel #btn-home-comp-emblem.hcp-tier-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 10px 14px 10px 12px;
+  border-radius: 17px !important;
+  border: 2px solid rgba(146, 212, 255, 0.78) !important;
+  background:
+    radial-gradient(ellipse 42% 8% at 24% 0%, rgba(232, 248, 255, 0.85) 0%, rgba(128, 202, 255, 0) 76%),
+    radial-gradient(ellipse 34% 8% at 72% 100%, rgba(196, 232, 255, 0.65) 0%, rgba(110, 184, 255, 0) 76%),
+    radial-gradient(circle 106px at 22% 52%, rgba(255, 214, 136, 0.32) 0%, rgba(52, 118, 246, 0.14) 56%, rgba(12, 32, 98, 0) 100%),
+    linear-gradient(180deg, #1b46be 0%, #123092 52%, #0c216e 100%) !important;
+  box-shadow:
+    0 0 0 2px #050d28,
+    0 5px 14px rgba(3, 8, 28, 0.45),
+    inset 0 2px 0 rgba(204, 238, 255, 0.56),
+    inset 0 -2px 6px rgba(6, 16, 56, 0.68) !important;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+#home-comp-panel #btn-home-comp-emblem.hcp-tier-hero::before,
+#home-comp-panel #btn-home-comp-emblem.hcp-tier-hero::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Rotating Soft Golden Starburst Beams Behind Left Tier Emblem */
+#home-comp-panel .hcp-hero-rays {
+  position: absolute;
+  left: 56px;
+  top: 50%;
+  width: 240px;
+  height: 240px;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 236, 178, 0.24) 0deg 10deg,
+    rgba(255, 236, 178, 0) 10deg 22deg
+  );
+  -webkit-mask-image: radial-gradient(circle at center, #000 18%, transparent 68%);
+  mask-image: radial-gradient(circle at center, #000 18%, transparent 68%);
+  pointer-events: none;
+  z-index: 0;
+  animation: hcpRaysSpin 28s linear infinite;
+}
+
+@keyframes hcpRaysSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+#home-comp-panel .hcp-hero-bg-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#home-comp-panel .hcp-emblem-stage {
+  position: relative;
+  z-index: 2;
+  width: 92px;
+  height: 92px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#home-comp-panel .hcp-emblem-burst {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 168, 0.68) 0%, rgba(255, 192, 92, 0.28) 44%, rgba(255, 160, 64, 0) 72%);
+  filter: blur(6px);
+  pointer-events: none;
+  animation: hcpEmblemPulse 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes hcpEmblemPulse {
+  0%   { opacity: 0.72; transform: scale(0.95); }
+  100% { opacity: 1;    transform: scale(1.06); }
+}
+
+#home-comp-panel .hcp-emblem-glow {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--tier-color, #ffbe54) 0%, transparent 72%);
+  opacity: 0.44;
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+#home-comp-panel .hcp-emblem-img {
+  position: relative;
+  z-index: 3;
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 10px rgba(4, 10, 28, 0.72)) drop-shadow(0 0 12px rgba(255, 224, 134, 0.45));
+}
+
+#home-comp-panel .hcp-tier-meta {
+  position: relative;
+  z-index: 2;
+  gap: 3px;
+}
+
+#home-comp-panel .hcp-tier-kicker {
+  font-size: 11px;
+  font-weight: 900;
+  color: #e4f4ff;
+  text-shadow: 0 1.4px 0 #050d26;
+  letter-spacing: 0.2px;
+}
+
+#home-comp-panel .hcp-tier-name {
+  font-size: clamp(23px, 2.8vw, 29px);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: 0.2px;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 5px #050d26;
+  text-shadow: 0 3px 0 #050d26, 0 0 14px rgba(255, 206, 106, 0.36);
+}
+
+/* Dark Recessed Rounded Trophy Pill (558 트로피) */
+#home-comp-panel .hcp-trophy-row {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  margin-top: 2px;
+  padding: 3px 12px 3px 8px;
+  border-radius: 999px;
+  border: 1.6px solid rgba(118, 178, 255, 0.44);
+  background: linear-gradient(180deg, rgba(8, 18, 56, 0.86) 0%, rgba(5, 11, 36, 0.94) 100%);
+  box-shadow: inset 0 2px 4px rgba(2, 6, 20, 0.65), 0 1.5px 0 rgba(132, 198, 255, 0.24);
+}
+
+#home-comp-panel .hcp-trophy-row .comp-trophy-ico {
+  width: 20px !important;
+  height: 20px !important;
+  object-fit: contain;
+  filter: drop-shadow(0 1.5px 2px rgba(4, 10, 28, 0.65));
+}
+
+#home-comp-panel .hcp-trophy-row strong {
+  font-size: 19px;
+  font-weight: 900;
+  color: #ffe856;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3.4px #050d26;
+  -webkit-text-fill-color: #ffe856;
+  text-shadow: 0 2px 0 #050d26;
+  line-height: 1;
+}
+
+#home-comp-panel .hcp-trophy-unit {
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.2px #050d26;
+  -webkit-text-fill-color: #ffffff;
+}
+
+#home-comp-panel .hcp-record-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  min-width: 0;
+}
+
+#home-comp-panel .hcp-stat-bars-svg {
+  width: 15px;
+  height: 14px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1.5px 2px rgba(4, 10, 28, 0.55));
+}
+
+#home-comp-panel .hcp-record-line {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #eef6ff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2px #050d26;
+  -webkit-text-fill-color: #eef6ff;
+  text-shadow: 0 1.4px 0 #050d26;
+}
+
+/* ---------- Lower Luminous Progress Card (Laurels + Diagonal Orange-Gold Gauge + Info Pill) ---------- */
+#home-comp-panel .hcp-prog-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 13px 10px;
+  border-radius: 17px;
+  border: 2px solid rgba(146, 212, 255, 0.72);
+  background:
+    radial-gradient(ellipse 34% 8% at 26% 0%, rgba(226, 246, 255, 0.78) 0%, rgba(126, 200, 255, 0) 76%),
+    radial-gradient(ellipse 30% 8% at 78% 100%, rgba(196, 232, 255, 0.62) 0%, rgba(110, 184, 255, 0) 76%),
+    linear-gradient(180deg, #183fae 0%, #102b82 54%, #0a1d60 100%);
+  box-shadow:
+    0 0 0 2px #050d28,
+    0 5px 14px rgba(3, 8, 28, 0.45),
+    inset 0 2px 0 rgba(204, 238, 255, 0.48),
+    inset 0 -2px 6px rgba(6, 16, 56, 0.68);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+#home-comp-panel .hcp-prog-laurel {
+  position: absolute;
+  bottom: 4px;
+  width: 28px;
+  height: 44px;
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#home-comp-panel .hcp-prog-laurel.left {
+  left: 6px;
+}
+
+#home-comp-panel .hcp-prog-laurel.right {
+  right: 6px;
+}
+
+#home-comp-panel .hcp-prog-ends {
+  position: relative;
+  z-index: 2;
+  gap: 6px;
+}
+
+#home-comp-panel .hcp-end {
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.4px #050d26;
+  -webkit-text-fill-color: #ffffff;
+  text-shadow: 0 1.5px 0 #050d26;
+}
+
+#home-comp-panel .hcp-mini-ico {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(4, 10, 28, 0.6));
+}
+
+#home-comp-panel .hcp-pct {
+  font-size: 14px;
+  font-weight: 900;
+  color: #ffe856 !important;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.8px #050d26;
+  -webkit-text-fill-color: #ffe856;
+  text-shadow: 0 1.8px 0 #050d26;
+}
+
+/* Plush Diagonal-Striped Orange-to-Gold Progress Bar */
+#home-comp-panel .hcp-prog-track {
+  position: relative;
+  z-index: 2;
+  height: 22px;
+  border-radius: 999px;
+  border: 2.4px solid #040c24;
+  background: linear-gradient(180deg, #071236 0%, #0d1f54 100%);
+  box-shadow:
+    inset 0 3px 6px rgba(2, 6, 20, 0.78),
+    0 0 0 1.4px rgba(122, 186, 255, 0.36);
+  overflow: hidden;
+}
+
+#home-comp-panel .hcp-prog-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 999px;
+  background:
+    repeating-linear-gradient(
+      -52deg,
+      rgba(255, 255, 255, 0.16) 0px 10px,
+      rgba(255, 255, 255, 0) 10px 20px
+    ),
+    linear-gradient(90deg, #ff7012 0%, #ffa814 52%, #fff054 100%) !important;
+  box-shadow:
+    inset 0 2.6px 0 rgba(255, 255, 224, 0.78),
+    inset 0 -2.6px 0 rgba(176, 62, 0, 0.56),
+    0 0 14px rgba(255, 198, 42, 0.55);
+  transition: width 0.72s var(--apple-fluid);
+}
+
+#home-comp-panel .hcp-prog-val {
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3.4px #050d26;
+  -webkit-text-fill-color: #ffffff;
+  text-shadow: 0 1.8px 0 #050d26;
+}
+
+/* Bottom Centered Dark-Navy Info Pill ("(i) 브론즈 3 승급까지 42 트로피 남음") */
+#home-comp-panel .hcp-remain-pill {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3.5px 13px 3.5px 7px;
+  border-radius: 999px;
+  border: 1.6px solid rgba(126, 188, 255, 0.48);
+  background: linear-gradient(180deg, rgba(9, 22, 66, 0.88) 0%, rgba(5, 12, 40, 0.94) 100%);
+  box-shadow: inset 0 2px 4px rgba(2, 6, 20, 0.62), 0 1.5px 0 rgba(132, 198, 255, 0.22);
+}
+
+#home-comp-panel .hcp-info-mini-svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+#home-comp-panel .hcp-remain-txt {
+  display: inline !important;
+  font-size: 11px;
+  font-weight: 900;
+  color: #eef6ff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 1.8px #050d26;
+  -webkit-text-fill-color: #eef6ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#home-comp-panel .hcp-remain-txt .hcp-rem-num {
+  font-style: normal;
+  color: #ffe854;
+  -webkit-text-fill-color: #ffe854;
+}
+
+/* ---------- Responsive Scaling for #home-comp-panel ---------- */
+@media (max-height: 540px) {
+  #home-lobby-pane #home-comp-panel.home-mode-panel.home-comp-panel {
+    width: clamp(256px, 35vw, 326px);
+    gap: 5px;
+    padding: 6px 8px 7px;
+    border-radius: 17px !important;
+    border-width: 2.4px !important;
+    max-height: calc(100% - 82px);
+  }
+  #home-comp-panel .hcp-season-chip,
+  #home-comp-panel #home-comp-mode-toggle.hcp-mode-toggle,
+  #mobile-app #home-comp-panel #btn-home-comp-rewards.hcp-reward-btn {
+    height: 23px !important;
+    font-size: 9.5px !important;
+  }
+  #home-comp-panel .hcp-season-chip {
+    padding: 0 7px 0 4px;
+    gap: 4px;
+  }
+  #home-comp-panel .hcp-clock-svg,
+  #home-comp-panel .hcp-gift-svg {
+    width: 13px;
+    height: 13px;
+  }
+  #home-comp-panel #home-comp-mode-toggle .hcp-mtab {
+    padding: 0 7px;
+    font-size: 9.5px;
+  }
+  #mobile-app #home-comp-panel #btn-home-comp-rewards.hcp-reward-btn {
+    padding: 0 8px 0 6px !important;
+    gap: 3.5px !important;
+  }
+  #home-comp-panel #btn-home-comp-emblem.hcp-tier-hero {
+    padding: 6px 9px 6px 8px;
+    gap: 9px;
+    border-radius: 13px !important;
+  }
+  #home-comp-panel .hcp-emblem-stage {
+    width: 62px;
+    height: 62px;
+  }
+  #home-comp-panel .hcp-emblem-img {
+    width: 60px;
+    height: 60px;
+  }
+  #home-comp-panel .hcp-tier-kicker {
+    display: block !important;
+    font-size: 8.5px;
+  }
+  #home-comp-panel .hcp-tier-name {
+    font-size: 18px;
+    -webkit-text-stroke: 3.6px #050d26;
+  }
+  #home-comp-panel .hcp-trophy-row {
+    padding: 1.5px 8px 1.5px 5px;
+    gap: 4px;
+  }
+  #home-comp-panel .hcp-trophy-row .comp-trophy-ico {
+    width: 14px !important;
+    height: 14px !important;
+  }
+  #home-comp-panel .hcp-trophy-row strong {
+    font-size: 13.5px;
+    -webkit-text-stroke: 2.5px #050d26;
+  }
+  #home-comp-panel .hcp-trophy-unit {
+    font-size: 9px;
+  }
+  #home-comp-panel .hcp-stat-bars-svg {
+    width: 12px;
+    height: 11px;
+  }
+  #home-comp-panel .hcp-record-line {
+    font-size: 9px;
+  }
+  #home-comp-panel .hcp-prog-box {
+    padding: 5px 9px 6px;
+    gap: 4px;
+    border-radius: 13px;
+  }
+  #home-comp-panel .hcp-prog-laurel {
+    width: 20px;
+    height: 30px;
+  }
+  #home-comp-panel .hcp-end {
+    font-size: 9.5px;
+    gap: 3px;
+  }
+  #home-comp-panel .hcp-mini-ico {
+    width: 16px;
+    height: 16px;
+  }
+  #home-comp-panel .hcp-pct {
+    font-size: 10.5px;
+  }
+  #home-comp-panel .hcp-prog-track {
+    height: 16px;
+    border-width: 1.8px;
+  }
+  #home-comp-panel .hcp-prog-val {
+    font-size: 10px;
+    -webkit-text-stroke: 2.4px #050d26;
+  }
+  #home-comp-panel .hcp-remain-pill {
+    padding: 2px 9px 2px 5px;
+    gap: 4px;
+  }
+  #home-comp-panel .hcp-info-mini-svg {
+    width: 12px;
+    height: 12px;
+  }
+  #home-comp-panel .hcp-remain-txt {
+    font-size: 8.8px;
+  }
+}
+
+@media (max-height: 390px) {
+  #home-comp-panel .hcp-tier-kicker {
+    display: none !important;
+  }
+  #home-comp-panel .hcp-remain-pill {
+    padding: 1.5px 8px 1.5px 4px;
+  }
+  #home-comp-panel .hcp-emblem-stage {
+    width: 54px;
+    height: 54px;
+  }
+  #home-comp-panel .hcp-emblem-img {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+
 
 
 

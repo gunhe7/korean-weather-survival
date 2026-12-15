@@ -9591,7 +9591,7 @@
     if (el.homeCompCurLbl) el.homeCompCurLbl.textContent = tier.name;
     if (el.homeCompPct) {
       el.homeCompPct.textContent = tier.next ? `${pctNum}%` : 'MAX';
-      el.homeCompPct.style.color = tier.color;
+      el.homeCompPct.style.color = '';
     }
     if (el.homeCompNextLbl) el.homeCompNextLbl.textContent = tier.next ? tier.next.name : '챔피언 1';
     if (el.homeCompNextIco) {
@@ -9601,7 +9601,7 @@
     }
     if (el.homeCompProgFill) {
       el.homeCompProgFill.style.width = `${tier.next ? pctNum : 100}%`;
-      el.homeCompProgFill.style.background = `linear-gradient(90deg, ${tier.color}, #ffe866)`;
+      el.homeCompProgFill.style.background = '';
     }
     if (el.homeCompProgVal) {
       el.homeCompProgVal.textContent = tier.next
@@ -9609,9 +9609,9 @@
         : `${myTrophies.toLocaleString('ko-KR')} MAX`;
     }
     if (el.homeCompRemainTxt) {
-      el.homeCompRemainTxt.textContent = tier.next
-        ? `${tier.next.name} 승급까지 ${Math.max(0, (tier.divSpan || 300) - (tier.inDivTrophies || 0)).toLocaleString('ko-KR')} 트로피 남음`
-        : '최고 티어 챔피언 1 달성!';
+      el.homeCompRemainTxt.innerHTML = tier.next
+        ? `${tier.next.name} 승급까지 <em class="hcp-rem-num">${Math.max(0, (tier.divSpan || 300) - (tier.inDivTrophies || 0)).toLocaleString('ko-KR')}</em> 트로피 남음`
+        : '최고 티어 <em class="hcp-rem-num">챔피언 1</em> 달성!';
     }
 
     // 4. Home Right-Side Today's Weather Panel
