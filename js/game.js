@@ -1305,6 +1305,9 @@
     compPendingPillTxt: document.getElementById('comp-pending-pill-txt'),
     rankGuestBannerSub: document.getElementById('rank-guest-banner-sub'),
     btnRankLinkAccountSub: document.getElementById('btn-rank-link-account-sub'),
+    rankHeaderIco: document.getElementById('rank-header-ico'),
+    rankStatIco1: document.getElementById('rank-stat-ico-1'),
+    rankStatIco2: document.getElementById('rank-stat-ico-2'),
     rankStatLbl1: document.getElementById('rank-stat-lbl-1'),
     rankStatLbl2: document.getElementById('rank-stat-lbl-2'),
     rankStatLbl3: document.getElementById('rank-stat-lbl-3'),
@@ -11989,47 +11992,17 @@
       const cx = cw * 0.5;
       const heroY = ch * 0.34;
 
-      // Sweeping left & right championship searchlight beams
-      const beamColorA = mode === 'today'
-        ? 'rgba(92, 232, 255, 0.20)'
-        : (mode === 'comp' ? 'rgba(255, 198, 66, 0.22)' : 'rgba(116, 212, 255, 0.20)');
-      const beamColorB = mode === 'today'
-        ? 'rgba(130, 146, 255, 0.18)'
-        : (mode === 'comp' ? 'rgba(255, 118, 84, 0.18)' : 'rgba(255, 220, 96, 0.20)');
-
-      [
-        { ox: cw * 0.12, ang: 0.36 + Math.sin(t * 0.85) * 0.20, col: beamColorA, w: 68 },
-        { ox: cw * 0.88, ang: -0.36 + Math.cos(t * 0.78) * 0.20, col: beamColorB, w: 68 }
-      ].forEach((b) => {
-        bgCtx.save();
-        bgCtx.translate(b.ox, -10);
-        bgCtx.rotate(b.ang);
-        const g = bgCtx.createLinearGradient(0, 0, 0, ch * 1.15);
-        g.addColorStop(0, b.col);
-        g.addColorStop(0.7, b.col.replace(/[\d.]+\)$/, '0.06)'));
-        g.addColorStop(1, 'rgba(255,255,255,0)');
-        bgCtx.fillStyle = g;
-        bgCtx.beginPath();
-        bgCtx.moveTo(-14, 0);
-        bgCtx.lineTo(14, 0);
-        bgCtx.lineTo(b.w, ch * 1.15);
-        bgCtx.lineTo(-b.w, ch * 1.15);
-        bgCtx.closePath();
-        bgCtx.fill();
-        bgCtx.restore();
-      });
-
-      // Central 1st-place vertical golden glory spotlight
-      const centerBeam = bgCtx.createLinearGradient(cx, 0, cx, ch * 0.88);
-      centerBeam.addColorStop(0, 'rgba(255, 230, 110, 0.24)');
-      centerBeam.addColorStop(0.55, 'rgba(255, 208, 72, 0.11)');
-      centerBeam.addColorStop(1, 'rgba(255, 208, 72, 0)');
+      // Subtle animated golden spotlight shimmer (preserves crisp painted spotlights & flags in rank_stage_bg.jpg!)
+      const centerBeam = bgCtx.createLinearGradient(cx, 0, cx, ch * 0.85);
+      centerBeam.addColorStop(0, 'rgba(255, 236, 140, 0.14)');
+      centerBeam.addColorStop(0.52, 'rgba(255, 214, 96, 0.06)');
+      centerBeam.addColorStop(1, 'rgba(255, 214, 96, 0)');
       bgCtx.fillStyle = centerBeam;
       bgCtx.beginPath();
-      bgCtx.moveTo(cx - 28, 0);
-      bgCtx.lineTo(cx + 28, 0);
-      bgCtx.lineTo(cx + 92, ch * 0.88);
-      bgCtx.lineTo(cx - 92, ch * 0.88);
+      bgCtx.moveTo(cx - 32, 0);
+      bgCtx.lineTo(cx + 32, 0);
+      bgCtx.lineTo(cx + 98, ch * 0.85);
+      bgCtx.lineTo(cx - 98, ch * 0.85);
       bgCtx.closePath();
       bgCtx.fill();
 
@@ -12260,14 +12233,18 @@
         entry.skinId,
         false
       );
-      const nameHtml = renderNameplateHtml(entry.nickname, entry.nameFrame, entry.nameColor, 'md', 'podium-plain-name');
-      const eTier = isTrophyMode ? DATA.getCompTier(entry.trophies || 0) : null;
+      const podiumFrameId = (entry.nameFrame && entry.nameFrame !== 'none') ? entry.nameFrame : `rank_${posRank}`;
+      const nameHtml = renderNameplateHtml(entry.nickname, podiumFrameId, entry.nameColor, 'md', 'podium-plain-name');
+      const crownHtml = posRank === 1
+        ? `<img src="assets/ui/cd_ai_crown.png?v=20261121hd313" alt="" class="podium-top1-crown" aria-hidden="true" draggable="false" />`
+        : '';
       const chipHtml = isTrophyMode
-        ? `<span class="podium-score-chip trophy"><img src="${getTierImgUrl(eTier)}" alt="${eTier.name}" class="podium-tier-ico" />${uiIcon('trophy', 'xs', 'comp-trophy-ico')}${(entry.trophies || 0).toLocaleString('ko-KR')}</span>`
-        : `<span class="podium-score-chip">${(entry.score || 0).toLocaleString('ko-KR')}점</span>`;
+        ? `<span class="podium-score-chip trophy">${uiIcon('trophy', 'xs', 'comp-trophy-ico')}<span>${(entry.trophies || 0).toLocaleString('ko-KR')}</span></span>`
+        : `<span class="podium-score-chip"><span>${(entry.score || 0).toLocaleString('ko-KR')}점</span></span>`;
       return `
         <div class="podium-slot pos-${posRank}">
           <div class="podium-badge-plate">
+            ${crownHtml}
             ${nameHtml}
             ${chipHtml}
           </div>
@@ -16869,6 +16846,7 @@
     if (el.rankGuestBannerSub) el.rankGuestBannerSub.classList.toggle('hidden', isLinkedUser);
 
     if (isCompMode) {
+      if (el.rankHeaderIco) el.rankHeaderIco.src = 'assets/icons/ico_trophy.png?v=20261121hd168';
       if (el.rankScreenTitle) el.rankScreenTitle.textContent = '경쟁전 트로피 랭킹';
       if (el.rankLastWinner) el.rankLastWinner.classList.add('hidden');
       if (el.rankMyTitleLabel) el.rankMyTitleLabel.textContent = '내 트로피 순위';
@@ -16881,21 +16859,26 @@
       }
       if (el.rankMyTierPill) {
         el.rankMyTierPill.textContent = myTier.name;
-        el.rankMyTierPill.style.color = myTier.color;
-        el.rankMyTierPill.style.borderColor = myTier.color;
+        el.rankMyTierPill.style.color = '';
+        el.rankMyTierPill.style.borderColor = '';
       }
       if (el.rankMyScoreLine) {
         el.rankMyScoreLine.innerHTML = `${uiIcon('trophy', 'xs', 'comp-trophy-ico')} ${myTrophies.toLocaleString('ko-KR')} 트로피 · ${save.compWins || 0}승 / ${save.compMatches || 0}전 · 최고 ${(save.compBestScore || 0).toLocaleString('ko-KR')}점`;
       }
+      if (el.rankStatIco1) {
+        el.rankStatIco1.src = getTierImgUrl(myTier);
+        el.rankStatIco1.classList.add('tier');
+      }
+      if (el.rankStatIco2) el.rankStatIco2.src = 'assets/icons/ico_trophy.png?v=20261121hd168';
       if (el.rankStatLbl1) el.rankStatLbl1.textContent = '현재 티어';
       if (el.rankStatLbl2) el.rankStatLbl2.textContent = '보유 트로피';
       if (el.rankStatLbl3) el.rankStatLbl3.textContent = '1위 우승';
       if (el.rankStatLbl4) el.rankStatLbl4.textContent = '경쟁 최고점';
       if (el.rankStatTier) {
         el.rankStatTier.textContent = myTier.name;
-        el.rankStatTier.style.color = myTier.color;
+        el.rankStatTier.style.color = '';
       }
-      if (el.rankStatTrophies) el.rankStatTrophies.innerHTML = `${uiIcon('trophy', 'sm', 'comp-trophy-ico')} ${myTrophies.toLocaleString('ko-KR')}`;
+      if (el.rankStatTrophies) el.rankStatTrophies.textContent = myTrophies.toLocaleString('ko-KR');
       if (el.rankStatWins) el.rankStatWins.textContent = `${save.compWins || 0}승`;
       if (el.rankStatCompbest) el.rankStatCompbest.textContent = `${(save.compBestScore || 0).toLocaleString('ko-KR')}점`;
 
@@ -16981,7 +16964,10 @@
         );
         const eTier = DATA.getCompTier(entry.trophies || 0);
         const topClass = rank === 1 ? ' top1' : (rank === 2 ? ' top2' : (rank === 3 ? ' top3' : ''));
-        const rowNameHtml = renderNameplateHtml(entry.nickname, entry.nameFrame, entry.nameColor, 'sm');
+        const rowFrameId = (entry.nameFrame && entry.nameFrame !== 'none')
+          ? entry.nameFrame
+          : (rank <= 3 ? `rank_${rank}` : 'none');
+        const rowNameHtml = renderNameplateHtml(entry.nickname, rowFrameId, entry.nameColor, 'sm');
         const row = document.createElement('div');
         row.className = `rank-row comp-trophy-row${topClass}${entry.isMe ? ' me' : ''}`;
         const subLine = (entry.matches || 0) > 0
@@ -16995,13 +16981,13 @@
           <img src="${getTierImgUrl(eTier)}" alt="${eTier.name}" class="rank-row-tier-img" />
           <div class="rank-row-info">
             <div class="rank-row-name">
-              <span class="comp-row-tier" style="color:${eTier.color};border-color:${eTier.color}">${eTier.name}</span>
+              <span class="comp-row-tier">${eTier.name}</span>
               ${rowNameHtml}
               ${entry.isMe ? '<span class="item-badge equipped">ME</span>' : ''}
             </div>
             <div class="rank-row-sub">${subLine}</div>
           </div>
-          <div class="rank-row-score comp-trophy-score"><div class="comp-trophy-val">${uiIcon('trophy', 'sm', 'comp-trophy-ico')}${(entry.trophies || 0).toLocaleString('ko-KR')}</div><span>트로피</span></div>
+          <div class="rank-row-score comp-trophy-score"><div class="comp-trophy-val">${uiIcon('trophy', 'sm', 'comp-trophy-ico')}<span>${(entry.trophies || 0).toLocaleString('ko-KR')}</span></div></div>
         `;
         el.rankBoardList.appendChild(row);
       });
@@ -17009,6 +16995,11 @@
     }
 
     // 일반모드 (주간 랭킹) & 오늘의 날씨모드 (일간 랭킹)
+    if (el.rankHeaderIco) {
+      el.rankHeaderIco.src = isTodayMode
+        ? 'assets/weather/w_hero_partly.png?v=20261121hd312'
+        : 'assets/ui/mode_ico_normal.png?v=20261121hd292';
+    }
     if (el.rankScreenTitle) el.rankScreenTitle.textContent = isTodayMode ? '오늘의 날씨 랭킹' : '일반모드 주간 랭킹';
     if (el.rankPrizeCrown) el.rankPrizeCrown.classList.toggle('hidden', isTodayMode);
     if (el.rankPrizeInlineText) {
@@ -17037,6 +17028,11 @@
           : `최고 ${(save.bestScore || 0).toLocaleString('ko-KR')}점 · 최장 ${(save.bestDistanceM || 0).toLocaleString('ko-KR')}m`;
       }
     }
+    if (el.rankStatIco1) {
+      el.rankStatIco1.src = 'assets/weather/w_calendar.png?v=20261121hd290';
+      el.rankStatIco1.classList.remove('tier');
+    }
+    if (el.rankStatIco2) el.rankStatIco2.src = 'assets/design/item_coin.png?v=20261121hd41';
     if (el.rankStatLbl1) el.rankStatLbl1.textContent = '최고 연도';
     if (el.rankStatLbl2) el.rankStatLbl2.textContent = '누적 코인';
     if (el.rankStatLbl3) el.rankStatLbl3.textContent = '최대 회피';
