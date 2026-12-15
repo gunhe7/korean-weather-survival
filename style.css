@@ -10843,6 +10843,10 @@ input:focus-visible {
 }
 
 .gacha-hist-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
   font-size: 10px;
   font-weight: 900;
   padding: 2px 7px;
@@ -19841,17 +19845,15 @@ body.is-pc-client .ctrl-key-badge {
 }
 
 .bs-ex-m-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 5px;
-  border: 1.5px solid #071022;
-  background: linear-gradient(180deg, #ffeb54 0%, #f59a08 100%);
-  color: #241000;
-  font-size: 11px;
-  font-weight: 900;
+  display: block;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  filter: drop-shadow(0 1.5px 2px rgba(7, 16, 34, 0.56));
 }
 
 .bs-ex-rate-tag {
@@ -52242,6 +52244,10 @@ button.hidden {
 }
 
 #gacha-reveal-overlay .grv-status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   padding: 3px 9px;
   border-radius: 999px;
   border: 2px solid #040d28;
@@ -53275,35 +53281,51 @@ button.hidden {
   -webkit-text-fill-color: #ffffff;
 }
 
-/* Circular Glowing Purple M Mileage Coin Badge */
+/* Nano Banana 3 Golden M Mileage Coin Icon (Gacha Result + Global Inline Utility) */
 #gacha-result-overlay .gacha-m-coin {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  border: 1.8px solid #ffffff;
-  background: linear-gradient(180deg, #df92ff 0%, #8632ea 100%);
-  box-shadow: 0 0 8px rgba(206, 114, 255, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  font-family: var(--font-ui);
-  font-weight: 900;
-  color: #ffffff;
-  line-height: 1;
+  display: block;
+  object-fit: contain;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   flex-shrink: 0;
-  -webkit-text-stroke: 0;
-  text-shadow: 0 1px 1px rgba(18, 4, 42, 0.72);
+  filter: drop-shadow(0 1.5px 2.5px rgba(9, 4, 28, 0.65));
 }
 
 #gacha-result-overlay .gacha-m-coin.lg {
-  width: 20px;
-  height: 20px;
-  font-size: 11px;
+  width: 22px;
+  height: 22px;
 }
 
 #gacha-result-overlay .gacha-m-coin.sm {
-  width: 14px;
-  height: 14px;
-  font-size: 8px;
-  border-width: 1.4px;
+  width: 16px;
+  height: 16px;
+}
+
+.ui-ico.mil-inline-ico {
+  width: 15px !important;
+  height: 15px !important;
+  object-fit: contain;
+  flex-shrink: 0;
+  vertical-align: middle;
+  filter: drop-shadow(0 1px 1.5px rgba(4, 10, 28, 0.55));
+}
+
+.ui-ico.mil-btn-ico {
+  width: 17px !important;
+  height: 17px !important;
+  object-fit: contain;
+  flex-shrink: 0;
+  vertical-align: middle;
+  filter: drop-shadow(0 1.5px 2px rgba(4, 10, 28, 0.55));
+}
+
+.bs-buy-btn.mileage {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
 }
 
 /* Center Grid Stage — Clean Breathing Room Around Summon Podium & Zero Overlap! */
@@ -53655,14 +53677,12 @@ button.hidden {
     border-width: 1.8px !important;
   }
   #gacha-result-overlay .gacha-m-coin.lg {
-    width: 15px;
-    height: 15px;
-    font-size: 8.5px;
+    width: 17px;
+    height: 17px;
   }
   #gacha-result-overlay .gacha-m-coin.sm {
-    width: 11px;
-    height: 11px;
-    font-size: 6.8px;
+    width: 13px;
+    height: 13px;
   }
   #gacha-result-overlay.gacha-res-fullstage .gacha-res-grid-wrap {
     padding: 2px 0;

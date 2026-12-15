@@ -2756,7 +2756,7 @@
           el.gachaRevealStatus.textContent = entry.previewLabel;
           el.gachaRevealStatus.className = 'grv-status-pill';
         } else if (entry.isNew === false) {
-          el.gachaRevealStatus.textContent = `중복 +${dupMil}M`;
+          el.gachaRevealStatus.innerHTML = `${uiIcon('mileage', 'xs', 'mil-inline-ico')}<span>중복 +${dupMil}M</span>`;
           el.gachaRevealStatus.className = 'grv-status-pill dup';
         } else {
           el.gachaRevealStatus.textContent = 'NEW 획득';
@@ -4391,7 +4391,7 @@
       card.style.animationDelay = `${Math.min(idx * 34, 340)}ms`;
       const subHtml = item.isNew
         ? `<span class="gacha-sub-owner">${ownerChar.name}</span>`
-        : `<span class="gacha-m-coin sm" aria-hidden="true">M</span><span class="gacha-sub-dup-lbl">중복</span><span class="gacha-sub-dup-val">+${dupMil}M</span>`;
+        : `<img src="assets/gacha/ico_gacha_mileage.png?v=20261121hd307" alt="마일리지" class="gacha-m-coin sm" draggable="false" /><span class="gacha-sub-dup-lbl">중복</span><span class="gacha-sub-dup-val">+${dupMil}M</span>`;
 
       card.innerHTML = `
         <img src="${frameSrc}" alt="" class="gacha-rc-frame-img" aria-hidden="true" />
@@ -4468,8 +4468,8 @@
         const d = h.at ? new Date(h.at) : null;
         const ts = d ? `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : '';
         const dupLabel = h.dupMileage > 0
-          ? `중복+${h.dupMileage}M`
-          : (h.dupGold > 0 ? `중복 +${h.dupGold.toLocaleString('ko-KR')}G` : '중복+1M');
+          ? `${uiIcon('mileage', 'xs', 'mil-inline-ico')}<span>중복 +${h.dupMileage}M</span>`
+          : (h.dupGold > 0 ? `중복 +${h.dupGold.toLocaleString('ko-KR')}G` : `${uiIcon('mileage', 'xs', 'mil-inline-ico')}<span>중복 +1M</span>`);
         return `
           <div class="gacha-hist-row">
             <span class="gacha-rc-rar" style="background:${rar.bg};color:${rar.color}">${rar.name}</span>
@@ -4751,14 +4751,14 @@
             <tr><th>등급</th><th>뽑기 확률</th><th>마일리지 교환</th><th>중복 시 적립</th></tr>
           </thead>
           <tbody>
-            <tr><td style="color:#47c8ff">희귀 (RARE)</td><td>${gRates.rare}%</td><td>${rRare} 마일리지</td><td>+${dupMil} 마일리지</td></tr>
-            <tr><td style="color:#d084ff">영웅 (EPIC)</td><td>${gRates.epic}%</td><td>${rEpic} 마일리지</td><td>+${dupMil} 마일리지</td></tr>
-            <tr><td style="color:#ffca42">전설 (LEGENDARY)</td><td>${gRates.legendary}%</td><td>${rLeg} 마일리지</td><td>+${dupMil} 마일리지</td></tr>
-            <tr><td><span class="mythic-prism-txt">신화 (MYTHIC)</span></td><td>${gRates.mythic}%</td><td>${rMyth} 마일리지</td><td>+${dupMil} 마일리지</td></tr>
+            <tr><td style="color:#47c8ff">희귀 (RARE)</td><td>${gRates.rare}%</td><td>${uiIcon('mileage', 'xs')} ${rRare}</td><td>+${dupMil} ${uiIcon('mileage', 'xs')}</td></tr>
+            <tr><td style="color:#d084ff">영웅 (EPIC)</td><td>${gRates.epic}%</td><td>${uiIcon('mileage', 'xs')} ${rEpic}</td><td>+${dupMil} ${uiIcon('mileage', 'xs')}</td></tr>
+            <tr><td style="color:#ffca42">전설 (LEGENDARY)</td><td>${gRates.legendary}%</td><td>${uiIcon('mileage', 'xs')} ${rLeg}</td><td>+${dupMil} ${uiIcon('mileage', 'xs')}</td></tr>
+            <tr><td><span class="mythic-prism-txt">신화 (MYTHIC)</span></td><td>${gRates.mythic}%</td><td>${uiIcon('mileage', 'xs')} ${rMyth}</td><td>+${dupMil} ${uiIcon('mileage', 'xs')}</td></tr>
           </tbody>
         </table>
         <ul class="prob-rules" style="margin-top:6px;">
-          <li><strong>뽑기 비용:</strong> ${ticketIconHtml('xs')} 뽑기권 1장/회 (뽑기권 부족 시 ${uiIcon('gem', 'xs')} 200 보석/회) · <strong>중복 스킨 획득 시에만 +${dupMil} 마일리지 적립!</strong></li>
+          <li><strong>뽑기 비용:</strong> ${ticketIconHtml('xs')} 뽑기권 1장/회 (뽑기권 부족 시 ${uiIcon('gem', 'xs')} 200 보석/회) · <strong>중복 스킨 획득 시에만 ${uiIcon('mileage', 'xs')} +${dupMil} 마일리지 적립!</strong></li>
           <li><strong>${ticketIconHtml('xs')} 상자 → 뽑기권 교환 (상자 보관함):</strong> 나무 15개 · 은 10개 · 황금 5개 · 다이아 2개 = 뽑기권 1장</li>
           <li>미출시 중간 등급(영웅)은 희귀 스킨 풀로 자동 전환되며, 전설(${gRates.legendary}%) · 신화(${gRates.mythic}%) 스킨 확률은 그대로 유지됩니다.</li>
           <li><strong>시즌 패스 전용 스킨(얼음황제):</strong> 시즌 기간 동안 골드 패스로만 획득할 수 있으며, 시즌 종료 후 신화 등급 뽑기 풀에 추가됩니다.</li>
@@ -18367,7 +18367,7 @@
         };
       } else {
         btn.className = 'bs-buy-btn mileage';
-        btn.textContent = `${milPrice}M 교환`;
+        btn.innerHTML = `${uiIcon('mileage', 'xs', 'mil-btn-ico')}<span>${milPrice}M 교환</span>`;
         btn.onclick = () => {
           closeCharSkinsModal();
           closeCharDetail();
@@ -18833,7 +18833,7 @@
           };
         } else {
           btn.className = 'bs-buy-btn mileage big';
-          btn.textContent = `${milPrice}M 교환`;
+          btn.innerHTML = `${uiIcon('mileage', 'sm', 'mil-btn-ico')}<span>${milPrice}M 교환</span>`;
           btn.onclick = () => {
             if ((save.mileage || 0) < milPrice) {
               closeSkinExchangeModal();
@@ -18905,7 +18905,7 @@
         };
       } else {
         btn.className = 'bs-buy-btn mileage';
-        btn.textContent = `${milPrice}M`;
+        btn.innerHTML = `${uiIcon('mileage', 'xs', 'mil-btn-ico')}<span>${milPrice}M</span>`;
         btn.onclick = () => {
           if ((save.mileage || 0) < milPrice) {
             closeSkinExchangeModal();

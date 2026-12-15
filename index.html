@@ -25,7 +25,7 @@
   <link rel="preload" as="image" href="assets/nav/nav_ico_mission.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_char.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_rank.svg?v=20261121hd272" />
-  <link rel="stylesheet" href="style.css?v=20261121hd308" />
+  <link rel="stylesheet" href="style.css?v=20261121hd309" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -2790,7 +2790,7 @@
           </div>
           <div class="gacha-res-mileage-slot">
             <span id="gacha-res-mileage" class="gacha-res-mileage-pill">
-              <span class="gacha-m-coin lg" aria-hidden="true">M</span>
+              <img src="assets/gacha/ico_gacha_mileage.png?v=20261121hd307" alt="마일리지" class="gacha-m-coin lg" draggable="false" />
               <span id="gacha-res-mileage-txt">중복 시 +1 마일리지</span>
             </span>
           </div>
@@ -2831,7 +2831,7 @@
           <div class="bs-ex-bar-left">
             <span class="bs-ex-title">스킨 교환소</span>
             <span class="bs-ex-mil-pill">
-              <span class="bs-ex-m-badge">M</span>
+              <img src="assets/gacha/ico_gacha_mileage.png?v=20261121hd307" alt="마일리지" class="bs-ex-m-badge" draggable="false" />
               <strong id="exchange-mileage-val">0</strong>
             </span>
             <span class="bs-ex-rate-tag">희귀 5M · 영웅 20M · 전설 70M · 신화 300M</span>
@@ -3326,22 +3326,22 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="js/data.js?v=20261121hd282"></script>
-  <script src="js/ui-icons.js?v=20261121hd300"></script>
+  <script src="js/ui-icons.js?v=20261121hd309"></script>
   <script src="js/weather-live.js?v=20261121hd290"></script>
   <script src="js/audio.js?v=20261121hd305"></script>
   <script src="js/studio-intro.js?v=20261121hd305"></script>
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd293"></script>
-  <script src="js/game.js?v=20261121hd308"></script>
+  <script src="js/game.js?v=20261121hd309"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd308') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd308');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd309') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd309');
         } catch {}
         swReloading = true;
         location.reload();
