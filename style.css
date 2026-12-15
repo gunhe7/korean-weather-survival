@@ -57476,9 +57476,11 @@ img.ticket-ico.lg {
 #home-weather-panel .hwp-temp-big {
   position: relative;
   z-index: 2;
+  display: inline-block;
+  padding: 5px 2px 3px;
   font-size: 38px;
   font-weight: 900;
-  line-height: 0.96;
+  line-height: 1.18;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
@@ -57496,10 +57498,11 @@ img.ticket-ico.lg {
   content: attr(data-temp);
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #fffda8 0%, #ffe638 50%, #ffad08 100%);
+  padding: 5px 2px 3px;
+  background: linear-gradient(180deg, #fffda8 16%, #ffe638 56%, #ffad08 90%);
   -webkit-background-clip: text;
   background-clip: text;
-  -webkit-text-stroke: 0;
+  -webkit-text-stroke: 0 transparent;
   -webkit-text-fill-color: transparent;
   text-shadow: none;
   pointer-events: none;
@@ -57721,10 +57724,15 @@ img.ticket-ico.lg {
 }
 
 #home-weather-panel .hwp-best-laurel {
-  width: 20px;
-  height: 18px;
+  width: 21px;
+  height: 24px;
+  object-fit: contain;
   flex-shrink: 0;
-  filter: drop-shadow(0 0 4px rgba(104, 198, 255, 0.42));
+  filter: drop-shadow(0 0 4px rgba(104, 198, 255, 0.44));
+}
+
+#home-weather-panel .hwp-best-laurel.left {
+  transform: scaleX(-1);
 }
 
 #home-weather-panel .hwp-best-crown-ico {
@@ -57879,8 +57887,8 @@ img.ticket-ico.lg {
     gap: 4px;
   }
   #home-weather-panel .hwp-best-laurel {
-    width: 15px;
-    height: 14px;
+    width: 16px;
+    height: 19px;
   }
   #home-weather-panel .hwp-best-crown-ico {
     width: 16px;

@@ -9672,10 +9672,10 @@
         numEl.textContent = `${dayBest.toLocaleString('ko-KR')}점`;
       } else {
         el.homeWmBest.innerHTML =
-          `<svg class="hwp-best-laurel left" viewBox="0 0 26 24" aria-hidden="true"><path d="M22 22 C13 19 8 12 7 3" fill="none" stroke="#64c0ff" stroke-width="2.1" stroke-linecap="round"/><ellipse cx="5" cy="6" rx="3.2" ry="1.8" transform="rotate(-48 5 6)" fill="#78ceff"/><ellipse cx="10" cy="8" rx="3.1" ry="1.7" transform="rotate(24 10 8)" fill="#78ceff"/><ellipse cx="6.5" cy="12.5" rx="3.3" ry="1.8" transform="rotate(-38 6.5 12.5)" fill="#78ceff"/><ellipse cx="12.5" cy="14" rx="3.2" ry="1.7" transform="rotate(28 12.5 14)" fill="#78ceff"/><ellipse cx="10.5" cy="18.5" rx="3.4" ry="1.8" transform="rotate(-22 10.5 18.5)" fill="#78ceff"/><ellipse cx="17" cy="19.5" rx="3.2" ry="1.7" transform="rotate(18 17 19.5)" fill="#78ceff"/></svg>` +
-          `<img src="assets/weather/w_best_crown.png?v=20261121hd312" alt="" class="hwp-best-crown-ico" aria-hidden="true" />` +
+          `<img src="assets/weather/w_best_laurel.png?v=20261121hd315" alt="" class="hwp-best-laurel left" aria-hidden="true" draggable="false" />` +
+          `<img src="assets/weather/w_best_crown.png?v=20261121hd312" alt="" class="hwp-best-crown-ico" aria-hidden="true" draggable="false" />` +
           `<span class="hwp-best-txt">오늘 최고 기록 : <em class="hwp-best-num">${dayBest.toLocaleString('ko-KR')}점</em></span>` +
-          `<svg class="hwp-best-laurel right" viewBox="0 0 26 24" aria-hidden="true"><path d="M4 22 C13 19 18 12 19 3" fill="none" stroke="#64c0ff" stroke-width="2.1" stroke-linecap="round"/><ellipse cx="21" cy="6" rx="3.2" ry="1.8" transform="rotate(48 21 6)" fill="#78ceff"/><ellipse cx="16" cy="8" rx="3.1" ry="1.7" transform="rotate(-24 16 8)" fill="#78ceff"/><ellipse cx="19.5" cy="12.5" rx="3.3" ry="1.8" transform="rotate(38 19.5 12.5)" fill="#78ceff"/><ellipse cx="13.5" cy="14" rx="3.2" ry="1.7" transform="rotate(-28 13.5 14)" fill="#78ceff"/><ellipse cx="15.5" cy="18.5" rx="3.4" ry="1.8" transform="rotate(22 15.5 18.5)" fill="#78ceff"/><ellipse cx="9" cy="19.5" rx="3.2" ry="1.7" transform="rotate(-18 9 19.5)" fill="#78ceff"/></svg>`;
+          `<img src="assets/weather/w_best_laurel.png?v=20261121hd315" alt="" class="hwp-best-laurel right" aria-hidden="true" draggable="false" />`;
       }
     }
   }
