@@ -57920,6 +57920,222 @@ img.ticket-ico.lg {
   }
 }
 
+/* =========================================================================
+   33. LUMINOUS MIDNIGHT-SAPPHIRE DYNAMIC MENU BAR & GLOWING CYAN ORB (hd314)
+   Matches reference dark navy glass capsule with continuous ice-blue rim
+   bevel, subtle hairline slot dividers, oversized protruding glowing cyan
+   orb with multi-layer atmospheric light bleed, and 120fps real-time track
+   glow spill (--dnav-glow-x) + custom high-res 5 nav icons!
+   ========================================================================= */
+#bottom-nav.pixel-nav-bar.dyn-nav-bar {
+  --dnav-slot: 52px;
+  --dnav-gap: 10px;
+  --dnav-px: 14px;
+  --dnav-py: 2px;
+  --dnav-tray-h: 54px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Glossy Midnight-Sapphire Capsule Track with Real-Time Cyan Light Spill */
+#bottom-nav.dyn-nav-bar .dyn-nav-tray {
+  border: 3px solid #040712 !important;
+  background:
+    radial-gradient(ellipse 36% 140% at var(--dnav-glow-x, 50%) 50%, rgba(44, 158, 255, 0.42) 0%, rgba(20, 88, 224, 0.20) 48%, rgba(8, 20, 62, 0) 80%),
+    linear-gradient(180deg, #1b316e 0%, #101f4f 34%, #0b163c 72%, #07102e 100%) !important;
+  box-shadow:
+    0 4.5px 0 #030610,
+    0 11px 26px rgba(0, 4, 18, 0.66),
+    inset 0 2.4px 0 rgba(168, 214, 255, 0.72),
+    inset 0 5px 10px rgba(74, 134, 240, 0.34),
+    inset 2.6px 0 3px rgba(124, 178, 255, 0.48),
+    inset -2.6px 0 3px rgba(124, 178, 255, 0.48),
+    inset 0 -2.4px 0 rgba(108, 166, 255, 0.56),
+    inset 0 -7px 14px rgba(24, 68, 174, 0.52) !important;
+  overflow: hidden !important;
+}
+
+/* Dynamic Interior Electric-Cyan Light Bleed Following Active Orb at 120fps */
+#bottom-nav.dyn-nav-bar .dyn-nav-tray::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 30% 135% at var(--dnav-glow-x, 50%) 50%, rgba(86, 226, 255, 0.56) 0%, rgba(28, 142, 255, 0.26) 46%, rgba(14, 72, 210, 0) 78%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Dynamic Top & Bottom Glass Rim Reflection Intensified Near Active Orb */
+#bottom-nav.dyn-nav-bar .dyn-nav-tray::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 26% 18% at var(--dnav-glow-x, 50%) 0%, rgba(220, 253, 255, 0.94) 0%, rgba(64, 206, 255, 0.52) 48%, rgba(24, 124, 255, 0) 82%),
+    radial-gradient(ellipse 26% 18% at var(--dnav-glow-x, 50%) 100%, rgba(220, 253, 255, 0.88) 0%, rgba(64, 206, 255, 0.48) 48%, rgba(24, 124, 255, 0) 82%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Subtle Crisp Vertical Hairline Dividers Inside Capsule Track */
+#bottom-nav.dyn-nav-bar .dyn-nav-sep {
+  position: absolute;
+  top: 22%;
+  bottom: 22%;
+  width: 1.5px;
+  background: linear-gradient(180deg, rgba(2, 6, 18, 0) 0%, rgba(2, 6, 18, 0.84) 24%, rgba(2, 6, 18, 0.84) 76%, rgba(2, 6, 18, 0) 100%);
+  box-shadow: 1px 0 0 rgba(126, 184, 255, 0.14);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+#bottom-nav.dyn-nav-bar .dyn-nav-sep.s1 { left: 20.8%; }
+#bottom-nav.dyn-nav-bar .dyn-nav-sep.s2 { left: 40.3%; }
+#bottom-nav.dyn-nav-bar .dyn-nav-sep.s3 { left: 59.7%; }
+#bottom-nav.dyn-nav-bar .dyn-nav-sep.s4 { left: 79.2%; }
+
+/* Oversized Blazing Electric-Cyan Glowing Active Orb */
+#bottom-nav.dyn-nav-bar .dyn-nav-thumb {
+  width: calc(var(--dnav-slot) * 1.24);
+  height: calc(var(--dnav-slot) * 1.24);
+  z-index: 2;
+  overflow: visible !important;
+  border: 2.8px solid #dcfeff !important;
+  background:
+    radial-gradient(ellipse 70% 42% at 50% 15%, rgba(226, 254, 255, 0.92) 0%, rgba(120, 234, 255, 0.40) 48%, rgba(24, 152, 255, 0) 76%),
+    radial-gradient(circle at 50% 44%, #52d8ff 0%, #1c98ff 44%, #0d62eb 78%, #073cc2 100%) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.92),
+    0 0 8px 1.5px rgba(196, 252, 255, 0.96),
+    0 0 18px 5px rgba(56, 212, 255, 0.88),
+    0 0 34px 10px rgba(24, 148, 255, 0.62),
+    0 0 54px 16px rgba(14, 96, 255, 0.34),
+    inset 0 0 10px 2px rgba(196, 250, 255, 0.78),
+    inset 0 3px 8px rgba(255, 255, 255, 0.88),
+    inset 0 -5px 12px rgba(5, 48, 174, 0.68) !important;
+}
+
+/* Silky Luminous Glass Crescent Specular Reflection on Top Dome */
+#bottom-nav.dyn-nav-bar .dyn-nav-thumb::before {
+  inset: 3px 10% 48% 10%;
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse 84% 78% at 50% 24%, rgba(255, 255, 255, 0.80) 0%, rgba(176, 246, 255, 0.24) 56%, rgba(56, 204, 255, 0) 84%) !important;
+  opacity: 0.94;
+}
+
+/* Wide Soft Ethereal Outer Cyan Bloom Spilling Over Bar & Scene */
+#bottom-nav.dyn-nav-bar .dyn-nav-thumb::after {
+  inset: -18px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(92, 232, 255, 0.62) 0%, rgba(30, 154, 255, 0.30) 46%, rgba(14, 96, 255, 0) 74%) !important;
+  filter: blur(6px);
+  opacity: 0.94;
+  z-index: -1;
+}
+
+/* Extra-Luminous Scrub/Tap Lift Bloom */
+#bottom-nav.dyn-nav-bar .dyn-nav-thumb.is-liquid-glass {
+  border-color: #f0ffff !important;
+  box-shadow:
+    0 0 0 1.4px rgba(255, 255, 255, 0.98),
+    0 0 11px 2.5px rgba(214, 254, 255, 0.98),
+    0 0 24px 7px rgba(64, 222, 255, 0.94),
+    0 0 42px 13px rgba(28, 158, 255, 0.72),
+    0 0 64px 20px rgba(16, 102, 255, 0.42),
+    inset 0 0 12px 3px rgba(216, 254, 255, 0.86),
+    inset 0 3.5px 9px rgba(255, 255, 255, 0.94),
+    inset 0 -5px 12px rgba(6, 54, 186, 0.66) !important;
+}
+
+#bottom-nav.dyn-nav-bar .dyn-nav-thumb.is-liquid-glass::after {
+  opacity: 1;
+}
+
+/* Collapsed Solo Floating Glowing Cyan Orb */
+#bottom-nav.dyn-nav-bar.is-dyn-collapsed .dyn-nav-thumb {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.92),
+    0 0 8px 1.5px rgba(196, 252, 255, 0.96),
+    0 0 18px 5px rgba(56, 212, 255, 0.86),
+    0 0 34px 10px rgba(24, 148, 255, 0.58),
+    0 8px 22px rgba(1, 10, 36, 0.56),
+    inset 0 0 10px 2px rgba(196, 250, 255, 0.78),
+    inset 0 3px 8px rgba(255, 255, 255, 0.88),
+    inset 0 -5px 12px rgba(5, 48, 174, 0.68) !important;
+}
+
+/* Keep All 5 Buttons Cleanly Above the Glowing Orb */
+#bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-btn {
+  z-index: 3 !important;
+}
+
+#bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-btn.active {
+  z-index: 5 !important;
+}
+
+/* Crisp High-Res Custom Nav Icons */
+#bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-ico-img {
+  width: 72%;
+  height: 72%;
+  opacity: 0.96;
+  filter: drop-shadow(0 3px 3px rgba(2, 5, 18, 0.76));
+}
+
+#bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-btn.active .nav-ico-img {
+  opacity: 1;
+  transform: scale(1.16);
+  filter:
+    drop-shadow(0 3.5px 4px rgba(3, 18, 62, 0.78))
+    drop-shadow(0 0 7px rgba(214, 252, 255, 0.34));
+}
+
+#bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-btn.is-lens-focus .nav-ico-img {
+  opacity: 1;
+  transform: scale(1.24) translateY(-1px);
+  filter:
+    drop-shadow(0 4px 5px rgba(3, 18, 62, 0.82))
+    drop-shadow(0 0 9px rgba(226, 254, 255, 0.44));
+}
+
+#bottom-nav.pixel-nav-bar.dyn-nav-bar .nav-summary-dot {
+  left: calc(50% + var(--dnav-slot) * 0.62 - 14px) !important;
+  top: calc(50% - var(--dnav-slot) * 0.62 - 2px) !important;
+}
+
+/* Responsive Proportions Matching Mobile Landscape & Large Desktop */
+@media (max-height: 500px), (max-width: 680px) {
+  #bottom-nav.pixel-nav-bar.dyn-nav-bar {
+    --dnav-slot: 44px;
+    --dnav-gap: 7px;
+    --dnav-px: 11px;
+    --dnav-py: 2px;
+    --dnav-tray-h: 46px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #bottom-nav.dyn-nav-bar .dyn-nav-thumb::after {
+    inset: -14px;
+  }
+}
+
+@media (min-width: 740px) and (min-height: 620px) {
+  #bottom-nav.pixel-nav-bar.dyn-nav-bar {
+    --dnav-slot: 60px;
+    --dnav-gap: 12px;
+    --dnav-px: 16px;
+    --dnav-py: 2px;
+    --dnav-tray-h: 62px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #bottom-nav.dyn-nav-bar .dyn-nav-thumb::after {
+    inset: -22px;
+  }
+}
+
 
 
 

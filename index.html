@@ -20,12 +20,12 @@
   <link rel="preload" as="image" href="assets/world/bg_sky_spring.jpg?v=20261121hd100" />
   <link rel="preload" as="image" href="assets/ui/cl_jelly_gloss_pill.svg?v=20261121hd265" />
   <link rel="preload" as="image" href="assets/ui/cl_jelly_gloss_orb.svg?v=20261121hd265" />
-  <link rel="preload" as="image" href="assets/nav/nav_ico_home.svg?v=20261121hd272" />
-  <link rel="preload" as="image" href="assets/nav/nav_ico_shop.svg?v=20261121hd272" />
-  <link rel="preload" as="image" href="assets/nav/nav_ico_mission.svg?v=20261121hd272" />
-  <link rel="preload" as="image" href="assets/nav/nav_ico_char.svg?v=20261121hd272" />
-  <link rel="preload" as="image" href="assets/nav/nav_ico_rank.svg?v=20261121hd272" />
-  <link rel="stylesheet" href="style.css?v=20261121hd313" />
+  <link rel="preload" as="image" href="assets/nav/nav_ico_home.png?v=20261121hd314" />
+  <link rel="preload" as="image" href="assets/nav/nav_ico_shop.png?v=20261121hd314" />
+  <link rel="preload" as="image" href="assets/nav/nav_ico_mission.png?v=20261121hd314" />
+  <link rel="preload" as="image" href="assets/nav/nav_ico_char.png?v=20261121hd314" />
+  <link rel="preload" as="image" href="assets/nav/nav_ico_rank.png?v=20261121hd314" />
+  <link rel="stylesheet" href="style.css?v=20261121hd314" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -1197,31 +1197,36 @@
     </main>
     </div>
 
-    <!-- ================= APPLE DYNAMIC COLOR LIQUID BOTTOM NAVIGATION BAR (hd273) ================= -->
+    <!-- ================= LUMINOUS MIDNIGHT-SAPPHIRE DYNAMIC BOTTOM NAVIGATION BAR (hd314) ================= -->
     <nav id="bottom-nav" class="pixel-nav-bar dyn-nav-bar is-dyn-collapsed" aria-label="하단 메뉴바">
-      <div class="dyn-nav-tray" aria-hidden="true"></div>
+      <div class="dyn-nav-tray" aria-hidden="true">
+        <span class="dyn-nav-sep s1"></span>
+        <span class="dyn-nav-sep s2"></span>
+        <span class="dyn-nav-sep s3"></span>
+        <span class="dyn-nav-sep s4"></span>
+      </div>
       <div id="dyn-nav-thumb" class="dyn-nav-thumb" aria-hidden="true"></div>
       <span id="nav-collapsed-summary-dot" class="nav-notify-dot nav-summary-dot hidden" aria-hidden="true">!</span>
 
       <button class="nav-btn" data-tab="shop" data-nav-idx="0" type="button" aria-label="상점" tabindex="-1">
-        <img src="assets/nav/nav_ico_shop.svg?v=20261121hd272" alt="상점" class="nav-ico-img" draggable="false" />
+        <img src="assets/nav/nav_ico_shop.png?v=20261121hd314" alt="상점" class="nav-ico-img" draggable="false" />
       </button>
 
       <button class="nav-btn" data-tab="missions" data-nav-idx="1" type="button" aria-label="미션" tabindex="-1">
         <span id="nav-mission-dot" class="nav-notify-dot hidden">!</span>
-        <img src="assets/nav/nav_ico_mission.svg?v=20261121hd272" alt="미션" class="nav-ico-img" draggable="false" />
+        <img src="assets/nav/nav_ico_mission.png?v=20261121hd314" alt="미션" class="nav-ico-img" draggable="false" />
       </button>
 
       <button class="nav-btn nav-home-btn active" data-tab="home" data-nav-idx="2" type="button" aria-label="메뉴 열기" aria-expanded="false">
-        <img src="assets/nav/nav_ico_home.svg?v=20261121hd272" alt="홈" class="nav-ico-img" draggable="false" />
+        <img src="assets/nav/nav_ico_home.png?v=20261121hd314" alt="홈" class="nav-ico-img" draggable="false" />
       </button>
 
       <button class="nav-btn" data-tab="chars" data-nav-idx="3" type="button" aria-label="캐릭터" tabindex="-1">
-        <img src="assets/nav/nav_ico_char.svg?v=20261121hd272" alt="캐릭터" class="nav-ico-img" draggable="false" />
+        <img src="assets/nav/nav_ico_char.png?v=20261121hd314" alt="캐릭터" class="nav-ico-img" draggable="false" />
       </button>
 
       <button class="nav-btn" data-tab="rank" data-nav-idx="4" type="button" aria-label="랭킹" tabindex="-1">
-        <img src="assets/nav/nav_ico_rank.svg?v=20261121hd272" alt="랭킹" class="nav-ico-img" draggable="false" />
+        <img src="assets/nav/nav_ico_rank.png?v=20261121hd314" alt="랭킹" class="nav-ico-img" draggable="false" />
       </button>
     </nav>
 
@@ -3468,15 +3473,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd293"></script>
-  <script src="js/game.js?v=20261121hd313"></script>
+  <script src="js/game.js?v=20261121hd314"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd313') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd313');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd314') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd314');
         } catch {}
         swReloading = true;
         location.reload();

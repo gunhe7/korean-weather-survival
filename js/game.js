@@ -10393,32 +10393,41 @@
       }
     });
 
-    // 3. Exact 1v1/2v2 Sky-Blue Color Liquid Jelly Sliding Thumb (#dyn-nav-thumb)
-    // Hard-clamped strictly inside the visible royal-navy track so it can NEVER escape outside the menu bar!
+    // 3. Oversized Radiant Electric-Cyan Glowing Orb (#dyn-nav-thumb) + Real-Time Capsule Light Spill!
     if (thumb) {
       const geom = interpolateDynThumbGeom(p);
       const collapsedLeft = barCx - geom.w * 0.5;
       const rawLeft = collapsedLeft + (geom.x - collapsedLeft) * ePos;
-      const minSlotX = dynMenuBar.slotLefts[0] ?? 5;
-      const maxSlotX = dynMenuBar.slotLefts[4] ?? Math.max(minSlotX, fullW - geom.w - 5);
+      const minSlotX = dynMenuBar.slotLefts[0] ?? 10;
+      const maxSlotX = dynMenuBar.slotLefts[4] ?? Math.max(minSlotX, fullW - geom.w - 10);
       const halfTraySpan = Math.max(0, (curTrayW - geom.w) * 0.5 - 2);
       const minAllowedX = Math.max(minSlotX - 2, collapsedLeft - halfTraySpan);
       const maxAllowedX = Math.min(maxSlotX + 2, collapsedLeft + halfTraySpan);
       const curLeft = Math.max(minAllowedX, Math.min(maxAllowedX, rawLeft));
 
-      // Circular-orb-safe plump liquid swell + horizontal velocity stretch (zero vertical egg distortion!)
-      const stretch = Math.min(0.24, speed * 0.032);
-      const baseSwell = 1 + s * 0.09;
-      const midPulse = Math.sin(Math.min(1, ePos) * Math.PI) * 0.055;
+      // Circular glowing orb protrudes gracefully above & below the dark capsule bar (1.24x slot size!)
+      const orbSize = geom.w * 1.24;
+      const orbLeft = curLeft - (orbSize - geom.w) * 0.5;
+      const stretch = Math.min(0.22, speed * 0.030);
+      const baseSwell = 1 + s * 0.08;
+      const midPulse = Math.sin(Math.min(1, ePos) * Math.PI) * 0.05;
       const scaleX = baseSwell + stretch + midPulse;
-      const scaleY = baseSwell - stretch * 0.34 + midPulse;
+      const scaleY = baseSwell - stretch * 0.30 + midPulse;
 
-      thumb.style.width = `${geom.w.toFixed(2)}px`;
-      thumb.style.height = `${geom.w.toFixed(2)}px`;
-      thumb.style.transform = `translate3d(${curLeft.toFixed(2)}px, -50%, 0) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+      thumb.style.width = `${orbSize.toFixed(2)}px`;
+      thumb.style.height = `${orbSize.toFixed(2)}px`;
+      thumb.style.transform = `translate3d(${orbLeft.toFixed(2)}px, -50%, 0) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
       const sheenShift = Math.max(-16, Math.min(16, dynMenuBar.vel * 1.8));
       thumb.style.setProperty('--lg-sheen-x', `${sheenShift.toFixed(1)}%`);
       thumb.classList.toggle('is-liquid-glass', isGlassActive);
+
+      // Drive 120fps cyan atmospheric light bleed across the midnight-sapphire capsule bar & rims!
+      if (tray) {
+        const orbCenterX = curLeft + geom.w * 0.5;
+        const trayLeftX = barCx - curTrayW * 0.5;
+        const glowPct = curTrayW > 1 ? ((orbCenterX - trayLeftX) / curTrayW) * 100 : 50;
+        tray.style.setProperty('--dnav-glow-x', `${Math.max(5, Math.min(95, glowPct)).toFixed(2)}%`);
+      }
     }
 
     // 4. Collapsed Solo Orb Summary Notification Badge (Shows '!' on ANY non-mission active orb while folded!)
