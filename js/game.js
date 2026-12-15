@@ -1374,6 +1374,8 @@
     detailRibbonIco: document.getElementById('detail-ribbon-ico'),
     detailCharTier: document.getElementById('detail-char-tier'),
     detailCharName: document.getElementById('detail-char-name'),
+    detailRarityPill: document.getElementById('detail-rarity-pill'),
+    detailSkillPill: document.getElementById('detail-skill-pill'),
     detailEquippedPill: document.getElementById('detail-equipped-pill'),
     detailCharImg: document.getElementById('detail-char-img'),
     detailCharDesc: document.getElementById('detail-char-desc'),
@@ -18385,32 +18387,21 @@
     el.charSkinsBody.appendChild(grid);
   }
 
+  const CHAR_ABILITY_ICON_FILES = {
+    umbrella_master: 'assets/abilities/ability_umbrella_master.png?v=20261121hd310',
+    long_padding: 'assets/abilities/ability_long_padding.png?v=20261121hd310',
+    short_sleeve: 'assets/abilities/ability_short_sleeve.png?v=20261121hd310',
+    iced_americano: 'assets/abilities/ability_iced_americano.png?v=20261121hd310',
+    fashionista: 'assets/abilities/ability_fashionista.png?v=20261121hd310',
+    mask_master: 'assets/abilities/ability_mask_master.png?v=20261121hd310',
+    puppy: 'assets/abilities/ability_puppy.png?v=20261121hd310',
+    pengi: 'assets/abilities/ability_pengi.png?v=20261121hd310',
+    gonnyong: 'assets/abilities/ability_gonnyong.png?v=20261121hd310'
+  };
+
   function getCharPassiveSvg(charId) {
-    if (charId === 'umbrella_master') {
-      return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9h18a9 9 0 0 0-9-9zm0 9v6.5a2.2 2.2 0 0 0 4.4 0" fill="none" stroke="#2a1400" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    }
-    if (charId === 'long_padding') {
-      return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="3.4" fill="none" stroke="#2a1400" stroke-width="2.3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9" stroke="#2a1400" stroke-width="2.2" stroke-linecap="round"/></svg>';
-    }
-    if (charId === 'short_sleeve') {
-      return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="#fff5c0" stroke="#2a1400" stroke-width="2.2"/><path d="M12 2.2v2.4M12 19.4v2.4M2.2 12h2.4M19.4 12h2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M18.9 5.1l-1.7 1.7M6.8 17.2l-1.7 1.7" stroke="#2a1400" stroke-width="2.1" stroke-linecap="round"/></svg>';
-    }
-    if (charId === 'iced_americano') {
-      return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4L6 10h4v4H6l6 6 6-6h-4v-4h4z" fill="#fff5c0" stroke="#2a1400" stroke-width="2" stroke-linejoin="round"/></svg>';
-    }
-    if (charId === 'mask_master') {
-      return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6" y="7" width="12" height="10" rx="3" fill="#ffffff" stroke="#2a1400" stroke-width="2.2"/><path d="M6 10c-2 0-3 .8-3 2s1 2 3 2M18 10c2 0 3 .8 3 2s-1 2-3 2M9 11h6M9 14h6" fill="none" stroke="#2a1400" stroke-width="1.9" stroke-linecap="round"/></svg>';
-    }
-    if (charId === 'puppy') {
-      return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="7.2" cy="8.5" r="2.1" fill="#fff5c0" stroke="#2a1400" stroke-width="1.8"/><circle cx="12" cy="6.6" r="2.1" fill="#fff5c0" stroke="#2a1400" stroke-width="1.8"/><circle cx="16.8" cy="8.5" r="2.1" fill="#fff5c0" stroke="#2a1400" stroke-width="1.8"/><path d="M7.4 15.2c0-2.4 2-4.2 4.6-4.2s4.6 1.8 4.6 4.2c0 1.9-1.4 3.2-3.2 3.2-.6 0-1-.2-1.4-.2s-.8.2-1.4.2c-1.8 0-3.2-1.3-3.2-3.2z" fill="#fff5c0" stroke="#2a1400" stroke-width="2" stroke-linejoin="round"/></svg>';
-    }
-    if (charId === 'pengi') {
-      return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2L3.8 16.8" stroke="#c8f6ff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="3.4" fill="#ffffff" stroke="#0c3c78" stroke-width="1.8"/></svg>';
-    }
-    if (charId === 'gonnyong') {
-      return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 17.5C5 11.8 8.6 7.5 14 7.5c2.8 0 5 1.7 5 4.2 0 2.2-1.8 3.6-4.2 3.6h-2.1l-1.5 2.7H5z" fill="#9ef244" stroke="#16380a" stroke-width="2" stroke-linejoin="round"/><path d="M6.8 10.6L5.5 7.4l3.1 1.2L9.8 5l2.3 2.5L14.8 5l.8 2.8" fill="#ffe045" stroke="#16380a" stroke-width="1.7" stroke-linejoin="round"/><circle cx="15.2" cy="10.7" r="1.15" fill="#16380a"/></svg>';
-    }
-    return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.6-3 8.1-7 9.5-4-1.4-7-4.9-7-9.5V6l7-3z" fill="#fff5c0" stroke="#2a1400" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+    const src = CHAR_ABILITY_ICON_FILES[charId] || CHAR_ABILITY_ICON_FILES.fashionista;
+    return `<img src="${src}" alt="" class="bs-ability-art-img" draggable="false" />`;
   }
 
   function canUpgradeChar(charId) {
@@ -18512,6 +18503,16 @@
 
     el.detailCharTier.textContent = equippedSkin ? equippedSkin.name : ch.tier;
     el.detailCharName.textContent = ch.name;
+    if (el.detailRarityPill) {
+      const rarKey = (equippedSkin && equippedSkin.rarity) ? equippedSkin.rarity : 'default';
+      const rarMap = { mythic: '신화', legendary: '전설', epic: '영웅', rare: '희귀', default: '기본' };
+      el.detailRarityPill.className = `bs-meta-rarity rar-${rarKey}`;
+      el.detailRarityPill.textContent = rarMap[rarKey] || '기본';
+    }
+    if (el.detailSkillPill) {
+      const abSrc = CHAR_ABILITY_ICON_FILES[ch.id] || CHAR_ABILITY_ICON_FILES.fashionista;
+      el.detailSkillPill.innerHTML = `<img src="${abSrc}" alt="" class="bs-skill-chip-ico" draggable="false" /><span>${getCharShortSkill(ch)}</span>`;
+    }
     el.detailEquippedPill.classList.toggle('hidden', !selected);
     const initDetailFrame = `assets/chars/${anim.skin}_run_0.png?v=${charSprVer}`;
     const readyDetailInit = getPreloadedHomeHeroSrc(initDetailFrame, equippedSkin);
@@ -18539,9 +18540,11 @@
         el.btnDetailUpgrade.classList.add('hidden');
         el.btnDetailUpgrade.onclick = null;
       } else if (isMaxLv || !upgCost) {
+        const laurelL = '<svg class="bs-max-laurel left" viewBox="0 0 28 42" aria-hidden="true"><path d="M22 38C10 33 7 21 11 7" fill="none" stroke="#ffcf38" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="11" cy="9" rx="4.2" ry="6.8" transform="rotate(-18 11 9)" fill="#ffe966" stroke="#1a0b00" stroke-width="1.8"/><ellipse cx="8" cy="19" rx="4.2" ry="6.8" transform="rotate(-36 8 19)" fill="#ffd838" stroke="#1a0b00" stroke-width="1.8"/><ellipse cx="11" cy="29" rx="4.2" ry="6.8" transform="rotate(-54 11 29)" fill="#ffba18" stroke="#1a0b00" stroke-width="1.8"/></svg>';
+        const laurelR = '<svg class="bs-max-laurel right" viewBox="0 0 28 42" aria-hidden="true"><path d="M6 38C18 33 21 21 17 7" fill="none" stroke="#ffcf38" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="17" cy="9" rx="4.2" ry="6.8" transform="rotate(18 17 9)" fill="#ffe966" stroke="#1a0b00" stroke-width="1.8"/><ellipse cx="20" cy="19" rx="4.2" ry="6.8" transform="rotate(36 20 19)" fill="#ffd838" stroke="#1a0b00" stroke-width="1.8"/><ellipse cx="17" cy="29" rx="4.2" ry="6.8" transform="rotate(54 17 29)" fill="#ffba18" stroke="#1a0b00" stroke-width="1.8"/></svg>';
         el.btnDetailUpgrade.className = 'bs-upgrade-cta max';
         el.btnDetailUpgrade.disabled = true;
-        el.btnDetailUpgrade.innerHTML = `<span class="bs-upg-lbl">MAX LEVEL (Lv.${maxLv})</span>`;
+        el.btnDetailUpgrade.innerHTML = `${laurelL}<span class="bs-upg-lbl">MAX LEVEL (Lv.${maxLv})</span>${laurelR}`;
         el.btnDetailUpgrade.onclick = null;
       } else {
         const hasPp = (save.pp || 0) >= upgCost.pp;
@@ -18570,7 +18573,7 @@
       }
       if (selected) {
         el.btnDetailMain.className = 'item-action-btn done brawl-main-cta';
-        el.btnDetailMain.textContent = '장착 중';
+        el.btnDetailMain.innerHTML = `<span>장착 중</span><svg class="bs-cta-chk" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><path d="M4.2 11.4l4.6 4.8L17.8 6.4" fill="none" stroke="#08240c" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.2 11.4l4.6 4.8L17.8 6.4" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
         el.btnDetailMain.disabled = true;
         el.btnDetailMain.onclick = null;
       } else {

@@ -25,7 +25,7 @@
   <link rel="preload" as="image" href="assets/nav/nav_ico_mission.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_char.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_rank.svg?v=20261121hd272" />
-  <link rel="stylesheet" href="style.css?v=20261121hd309" />
+  <link rel="stylesheet" href="style.css?v=20261121hd310" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -1754,19 +1754,21 @@
       </div>
     </div>
 
-    <!-- ================= FULL-SCREEN BRAWL STARS CHARACTER SHOWCASE SCREEN ================= -->
+    <!-- ================= FULL-SCREEN LUMINOUS CHARACTER SHOWCASE SCREEN (hd310) ================= -->
     <div id="char-detail-overlay" class="modal-overlay bs-char-detail-screen hidden" role="dialog" aria-modal="true" aria-label="캐릭터 상세">
       <div id="detail-hero-stage" class="bs-char-arena tier-basic">
         <div class="bs-char-arena-rays" aria-hidden="true"></div>
+        <div class="bs-char-stage-beam" aria-hidden="true"></div>
+        <div class="bs-char-sparkles" aria-hidden="true"></div>
 
-        <!-- Top Brawl Navigation Bar (Back + Skin Picker Button | Gems + Gold + Home) -->
+        <!-- Top Glossy Navigation Bar (Back + Skin Picker | PP + Gem + Gold + Home) -->
         <div class="bs-char-topbar">
           <div class="bs-char-top-left">
             <button id="btn-close-char-detail" class="bs-char-nav-btn back" type="button" aria-label="뒤로">
               <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M13 4L7 10l6 6" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
             <button id="btn-detail-skins" class="bs-char-hanger-pill bs-char-skin-btn" type="button" aria-label="스킨 선택 열기">
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 6a2 2 0 1 1 2 2c0 1-2 1.2-2 2.4L4 16.5a1.2 1.2 0 0 0 .7 2.2h14.6a1.2 1.2 0 0 0 .7-2.2L12 10.4" fill="none" stroke="#ffe45e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 6a2 2 0 1 1 2 2c0 1-2 1.2-2 2.4L4 16.5a1.2 1.2 0 0 0 .7 2.2h14.6a1.2 1.2 0 0 0 .7-2.2L12 10.4" fill="none" stroke="#ffe45e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span id="detail-skin-count">스킨 0/0</span>
             </button>
           </div>
@@ -1777,7 +1779,7 @@
               <strong id="detail-top-pp">0</strong>
             </span>
             <span class="bs-char-cur-pill">
-              <img src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" />
+              <img src="assets/gacha/ico_gacha_gem.png?v=20261121hd307" alt="" class="ui-ico ui-ico-sm" />
               <strong id="detail-top-gems">0</strong>
             </span>
             <span class="bs-char-cur-pill">
@@ -1790,22 +1792,50 @@
           </div>
         </div>
 
-        <!-- 3-Column Brawl Stars Open Showcase Layout -->
+        <!-- 3-Column Luminous Character Showcase Layout -->
         <div class="bs-char-3col">
-          <!-- LEFT COLUMN: Slanted Name Ribbon + Bio + Skin Picker + Yellow Select CTA -->
+          <!-- LEFT COLUMN: Golden Crown & Laurel Nameplate + 3 Meta Chips + Frosted Bio Card + Glossy Green/Gold CTA -->
           <div class="bs-char-col-left">
             <div class="bs-char-head-group">
               <div class="bs-char-ribbon">
+                <svg class="bs-ribbon-crown" viewBox="0 0 56 30" aria-hidden="true">
+                  <path d="M9 26L4 8l13 8L28 3l11 13 13-8-5 18H9z" fill="url(#cdCrownGrad)" stroke="#1a0b00" stroke-width="3.2" stroke-linejoin="round"/>
+                  <defs><linearGradient id="cdCrownGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff89c"/><stop offset="55%" stop-color="#ffd024"/><stop offset="100%" stop-color="#e58600"/></linearGradient></defs>
+                </svg>
+                <svg class="bs-ribbon-laurel left" viewBox="0 0 38 64" aria-hidden="true">
+                  <path d="M29 58C14 50 9 34 14 14" fill="none" stroke="#ffcf38" stroke-width="3" stroke-linecap="round"/>
+                  <ellipse cx="14" cy="14" rx="5.5" ry="9" transform="rotate(-18 14 14)" fill="#ffe966" stroke="#1a0b00" stroke-width="2.2"/>
+                  <ellipse cx="10" cy="27" rx="5.5" ry="9" transform="rotate(-34 10 27)" fill="#ffd838" stroke="#1a0b00" stroke-width="2.2"/>
+                  <ellipse cx="12" cy="40" rx="5.5" ry="9" transform="rotate(-48 12 40)" fill="#ffbf1a" stroke="#1a0b00" stroke-width="2.2"/>
+                  <ellipse cx="21" cy="51" rx="5.5" ry="8.5" transform="rotate(-64 21 51)" fill="#f5a208" stroke="#1a0b00" stroke-width="2.2"/>
+                </svg>
+                <svg class="bs-ribbon-laurel right" viewBox="0 0 38 64" aria-hidden="true">
+                  <path d="M9 58C24 50 29 34 24 14" fill="none" stroke="#ffcf38" stroke-width="3" stroke-linecap="round"/>
+                  <ellipse cx="24" cy="14" rx="5.5" ry="9" transform="rotate(18 24 14)" fill="#ffe966" stroke="#1a0b00" stroke-width="2.2"/>
+                  <ellipse cx="28" cy="27" rx="5.5" ry="9" transform="rotate(34 28 27)" fill="#ffd838" stroke="#1a0b00" stroke-width="2.2"/>
+                  <ellipse cx="26" cy="40" rx="5.5" ry="9" transform="rotate(48 26 40)" fill="#ffbf1a" stroke="#1a0b00" stroke-width="2.2"/>
+                  <ellipse cx="17" cy="51" rx="5.5" ry="8.5" transform="rotate(64 17 51)" fill="#f5a208" stroke="#1a0b00" stroke-width="2.2"/>
+                </svg>
                 <div id="detail-ribbon-ico" class="bs-char-ribbon-ico" aria-hidden="true"></div>
                 <div class="bs-char-ribbon-txt">
                   <h3 id="detail-char-name" class="bs-char-ribbon-name">우비 소년</h3>
                   <span id="detail-char-tier" class="bs-char-ribbon-tier">장마 특화</span>
                 </div>
               </div>
-              <span id="detail-equipped-pill" class="brawl-equipped-pill hidden">장착 중</span>
+              <div class="bs-char-meta-row">
+                <span id="detail-rarity-pill" class="bs-meta-rarity rar-default">기본</span>
+                <span id="detail-skill-pill" class="bs-meta-skill">방수 우비</span>
+                <span id="detail-equipped-pill" class="brawl-equipped-pill hidden">장착 중</span>
+              </div>
             </div>
 
-            <p id="detail-char-desc" class="bs-char-bio">노란 우비를 쓴 한국 날씨 생존 기본 러너</p>
+            <div class="bs-char-bio-card">
+              <p id="detail-char-desc" class="bs-char-bio">노란 우비를 쓴 한국 날씨 생존 기본 러너</p>
+              <svg class="bs-bio-watermark" viewBox="0 0 88 64" aria-hidden="true">
+                <path d="M22 40h46a14 14 0 0 0 2-27.8A18 18 0 0 0 36 10a15 15 0 0 0-14 30z" fill="currentColor"/>
+                <path d="M28 48l-4 10M42 48l-4 10M56 48l-4 10M70 48l-4 10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+            </div>
 
             <div class="bs-char-left-bottom">
               <div class="brawl-detail-actions">
@@ -1815,31 +1845,79 @@
             </div>
           </div>
 
-          <!-- CENTER COLUMN: Large Hero Character + Spotlight Podium + Switch Arrows -->
+          <!-- CENTER COLUMN: Radiant Divine Laurel Halo + Running Hero + Luminous 3D Spotlight Podium + Circular Arrows -->
           <div class="bs-char-col-center">
             <button id="btn-detail-prev" class="brawl-nav-arrow left" type="button" aria-label="이전 캐릭터">
-              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10.5 2.5L5 8l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10.5 2.5L5 8l5.5 5.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
             <div class="bs-char-hero-wrap">
-              <div class="brawl-hero-burst"></div>
+              <div class="brawl-hero-burst" aria-hidden="true"></div>
+              <svg class="bs-hero-laurel-halo" viewBox="0 0 320 270" aria-hidden="true">
+                <defs>
+                  <linearGradient id="haloGoldGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fffbe0"/>
+                    <stop offset="50%" stop-color="#ffe082"/>
+                    <stop offset="100%" stop-color="#f7b2e0"/>
+                  </linearGradient>
+                </defs>
+                <!-- Floating Luminous Crown -->
+                <path d="M126 74L114 30l28 19 18-30 18 30 28-19-12 44H126z" fill="url(#haloGoldGrad)" fill-opacity="0.34" stroke="#fff7c8" stroke-width="3.2" stroke-linejoin="round"/>
+                <rect x="128" y="79" width="64" height="7" rx="3.5" fill="#fff7c8" fill-opacity="0.72"/>
+                <!-- Left Glowing Laurel Arc -->
+                <path d="M112 248C56 218 40 142 74 78" fill="none" stroke="url(#haloGoldGrad)" stroke-width="3.4" stroke-linecap="round" opacity="0.88"/>
+                <g fill="url(#haloGoldGrad)" fill-opacity="0.62" stroke="#fff9d6" stroke-width="1.6">
+                  <ellipse cx="76" cy="76" rx="7" ry="15" transform="rotate(-18 76 76)"/>
+                  <ellipse cx="56" cy="100" rx="7.5" ry="16" transform="rotate(-38 56 100)"/>
+                  <ellipse cx="79" cy="106" rx="6.5" ry="14" transform="rotate(14 79 106)"/>
+                  <ellipse cx="47" cy="133" rx="8" ry="17" transform="rotate(-52 47 133)"/>
+                  <ellipse cx="73" cy="136" rx="7" ry="15" transform="rotate(2 73 136)"/>
+                  <ellipse cx="49" cy="168" rx="8" ry="17" transform="rotate(-64 49 168)"/>
+                  <ellipse cx="74" cy="168" rx="7" ry="15" transform="rotate(-10 74 168)"/>
+                  <ellipse cx="62" cy="202" rx="8" ry="16" transform="rotate(-74 62 202)"/>
+                  <ellipse cx="86" cy="198" rx="7" ry="14" transform="rotate(-24 86 198)"/>
+                  <ellipse cx="86" cy="230" rx="7.5" ry="15" transform="rotate(-82 86 230)"/>
+                </g>
+                <!-- Right Glowing Laurel Arc -->
+                <path d="M208 248C264 218 280 142 246 78" fill="none" stroke="url(#haloGoldGrad)" stroke-width="3.4" stroke-linecap="round" opacity="0.88"/>
+                <g fill="url(#haloGoldGrad)" fill-opacity="0.62" stroke="#fff9d6" stroke-width="1.6">
+                  <ellipse cx="244" cy="76" rx="7" ry="15" transform="rotate(18 244 76)"/>
+                  <ellipse cx="264" cy="100" rx="7.5" ry="16" transform="rotate(38 264 100)"/>
+                  <ellipse cx="241" cy="106" rx="6.5" ry="14" transform="rotate(-14 241 106)"/>
+                  <ellipse cx="273" cy="133" rx="8" ry="17" transform="rotate(52 273 133)"/>
+                  <ellipse cx="247" cy="136" rx="7" ry="15" transform="rotate(-2 247 136)"/>
+                  <ellipse cx="271" cy="168" rx="8" ry="17" transform="rotate(64 271 168)"/>
+                  <ellipse cx="246" cy="168" rx="7" ry="15" transform="rotate(10 246 168)"/>
+                  <ellipse cx="258" cy="202" rx="8" ry="16" transform="rotate(74 258 202)"/>
+                  <ellipse cx="234" cy="198" rx="7" ry="14" transform="rotate(24 234 198)"/>
+                  <ellipse cx="234" cy="230" rx="7.5" ry="15" transform="rotate(82 234 230)"/>
+                </g>
+              </svg>
               <img id="detail-char-img" src="assets/chars/yellow_run_0.png?v=20261121hd192" alt="캐릭터" class="brawl-hero-img running-detail" />
-              <div class="brawl-detail-podium-ring"><div class="brawl-detail-podium-inner"></div></div>
+              <div class="brawl-detail-podium-ring">
+                <div class="bs-podium-light-curtain" aria-hidden="true"></div>
+                <div class="brawl-detail-podium-inner"></div>
+                <svg class="bs-podium-star-glint" viewBox="0 0 36 36" aria-hidden="true">
+                  <path d="M18 0L21.5 14.5L36 18L21.5 21.5L18 36L14.5 21.5L0 18L14.5 14.5Z" fill="#fffdf0"/>
+                </svg>
+              </div>
             </div>
             <button id="btn-detail-next" class="brawl-nav-arrow right" type="button" aria-label="다음 캐릭터">
-              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5.5 2.5L11 8l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5.5 2.5L11 8l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </div>
 
-          <!-- RIGHT COLUMN: Floating Star Power Medallion + Dark Translucent Brawl Stats Card -->
+          <!-- RIGHT COLUMN: Floating Golden-Header Ability Glass Card + Power Level & Recessed Stats Card -->
           <div class="bs-char-col-right">
             <div class="bs-char-passive-zone">
-              <div class="bs-char-medallion-wrap">
-                <div id="detail-passive-ico" class="bs-char-medallion"></div>
-              </div>
-              <div class="bs-char-passive-info">
-                <div class="bs-char-passive-kicker">고유 특수 능력</div>
-                <div id="detail-passive-name" class="bs-char-passive-title">방수 우비 &amp; 우산 활강</div>
-                <div id="detail-passive-desc" class="bs-char-passive-desc">빗물 내성 및 공중 우산 활강</div>
+              <div class="bs-char-passive-kicker">고유 특수 능력</div>
+              <div class="bs-char-passive-row">
+                <div class="bs-char-medallion-wrap">
+                  <div id="detail-passive-ico" class="bs-char-medallion"></div>
+                </div>
+                <div class="bs-char-passive-info">
+                  <div id="detail-passive-name" class="bs-char-passive-title">방수 우비 &amp; 우산 활강</div>
+                  <div id="detail-passive-desc" class="bs-char-passive-desc">빗물 내성 및 공중 우산 활강</div>
+                </div>
               </div>
             </div>
 
@@ -3333,15 +3411,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd293"></script>
-  <script src="js/game.js?v=20261121hd309"></script>
+  <script src="js/game.js?v=20261121hd310"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd309') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd309');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd310') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd310');
         } catch {}
         swReloading = true;
         location.reload();
