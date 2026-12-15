@@ -18935,13 +18935,22 @@
     el.shopItemsList.innerHTML = '';
 
     if (currentShopSubtab === 'gacha') {
-      // BATTLE CATS (냥코대전쟁) STYLE SKIN GACHA STAGE (BANNER CAROUSEL + TICKET/GEM PULLS + STORAGE/EXCHANGE!)
+      // DETAILED COSMIC CLOUD & COLOR-LIQUID SKIN GACHA STAGE (NANO BANANA 3 ICONS + BACKDROP · hd307)
       const cost1 = computeGachaCost(1);
       const cost10 = computeGachaCost(10);
+      const artVer = '20261121hd307';
       const ticketImgSrc = 'assets/ui/gacha_ticket.png?v=20261121hd300';
+      const gemImgSrc = `assets/gacha/ico_gacha_gem.png?v=${artVer}`;
+      const mileageImgSrc = `assets/gacha/ico_gacha_mileage.png?v=${artVer}`;
+      const vaultImgSrc = `assets/gacha/ico_gacha_vault.png?v=${artVer}`;
+      const exchangeImgSrc = `assets/gacha/ico_gacha_exchange.png?v=${artVer}`;
+      const historyImgSrc = `assets/gacha/ico_gacha_history.png?v=${artVer}`;
       const totalVaultChests = getTotalBagChests();
       const rates = (DATA.SKIN_GACHA && DATA.SKIN_GACHA.rates) || { mythic: 0.3, legendary: 5, epic: 20, rare: 74.7 };
-      const starSvg = '<svg class="bc-cap-star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0.8L10 6L15.2 8L10 10L8 15.2L6 10L0.8 8L6 6Z" fill="currentColor"/></svg>';
+      const miniStarGoldSvg = '<svg class="bc-logo-star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0.6L10.1 5.9L15.4 8L10.1 10.1L8 15.4L5.9 10.1L0.6 8L5.9 5.9Z" fill="#ffe65c" stroke="#18052c" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+      const probStarSvg = '<svg class="bc-prob-star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0.8L10.1 5.9L15.2 8L10.1 10.1L8 15.2L5.9 10.1L0.8 8L5.9 5.9Z" fill="currentColor"/></svg>';
+      const pullSparkleSvg = '<svg class="bc-pull-sparkle" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 1.2L17.4 10.6L26.8 14L17.4 17.4L14 26.8L10.6 17.4L1.2 14L10.6 10.6Z" fill="#fffdf0" stroke="#ffb31a" stroke-width="2" stroke-linejoin="round"/></svg>';
+      const hintTicketSvg = '<svg class="bc-hint-ticket-svg" viewBox="0 0 26 18" aria-hidden="true"><path d="M2.5 2.5H23.5V6.2A2.8 2.8 0 0 0 23.5 11.8V15.5H2.5V11.8A2.8 2.8 0 0 0 2.5 6.2Z" fill="#6fd3ff" stroke="#0b1538" stroke-width="1.8" stroke-linejoin="round"/><line x1="16.5" y1="3.5" x2="16.5" y2="14.5" stroke="#0b1538" stroke-width="1.4" stroke-dasharray="2 2"/><path d="M9.6 5.6L10.7 8L13.1 9L10.7 10L9.6 12.4L8.5 10L6.1 9L8.5 8Z" fill="#ffffff"/></svg>';
 
       const gachaBanners = [
         {
@@ -18951,9 +18960,8 @@
           pillLabel: '사계절 소환',
           statusNote: '상시 소환 · 중복 +1M 적립',
           sticker: '신규 곤뇽 추가!',
-          logoMain: '사계절 기상 소환',
+          logoMain: '사계절 기상 스킨 소환',
           logoSub: 'ALL SEASONS SKIN GACHA',
-          caption: `${starSvg}확률·상세 내용은 배너를 클릭!${starSvg} 신화 ${rates.mythic}% · 전설 ${rates.legendary}% · 영웅 ${rates.epic}% · 희귀 ${rates.rare}%`,
           aura: `assets/chars/hades_aura_0.png?v=${ASSET_VER}`,
           backCast: [
             { src: `assets/chars/port_thunder.png?v=${ASSET_VER}`, slot: 'b-left' },
@@ -18979,7 +18987,7 @@
               <img src="${ticketImgSrc}" alt="뽑기권" class="bc-pull-ticket-ico sm" draggable="false" />
               <strong class="bc-pull-val">${c.useTickets}</strong>
               <span class="bc-pull-plus">+</span>
-              <img src="assets/icons/ico_gem.svg?v=20261121hd88" alt="보석" class="bc-pull-gem-ico sm" draggable="false" />
+              <img src="${gemImgSrc}" alt="보석" class="bc-pull-gem-ico sm" draggable="false" />
               <strong class="bc-pull-val">${c.needGems.toLocaleString('ko-KR')}</strong>
             </span>
           `;
@@ -18994,7 +19002,7 @@
         }
         return `
           <span class="bc-pull-cost is-gem">
-            <img src="assets/icons/ico_gem.svg?v=20261121hd88" alt="보석" class="bc-pull-gem-ico" draggable="false" />
+            <img src="${gemImgSrc}" alt="보석" class="bc-pull-gem-ico" draggable="false" />
             <strong class="bc-pull-val">${c.needGems.toLocaleString('ko-KR')}</strong>
           </span>
         `;
@@ -19003,6 +19011,7 @@
       const renderBannerInnerHtml = (b) => `
         <div class="bc-banner-art theme-${b.theme}">
           <div class="bc-banner-rays" aria-hidden="true"></div>
+          <div class="bc-banner-clouds" aria-hidden="true"></div>
           <div class="bc-banner-sparkles" aria-hidden="true"></div>
           <img src="${b.aura}" alt="" class="bc-art-aura" aria-hidden="true" draggable="false" />
           <div class="bc-cast-back" aria-hidden="true">
@@ -19013,7 +19022,7 @@
           </div>
           <div class="bc-burst-sticker"><span>${b.sticker}</span></div>
           <div class="bc-banner-logo-wrap">
-            <span class="bc-banner-logo-sub">${b.logoSub}</span>
+            <span class="bc-banner-logo-sub-pill">${miniStarGoldSvg}<span class="bc-banner-logo-sub">${b.logoSub}</span>${miniStarGoldSvg}</span>
             <strong class="bc-banner-logo-main">${b.logoMain}</strong>
           </div>
         </div>
@@ -19023,7 +19032,7 @@
       stage.className = 'gacha-screen weather-gacha bs-gacha-screen bc-gacha-screen';
       stage.innerHTML = `
         <div class="bc-stage-inner">
-          <!-- Top Banner Pill Row (사계절 소환) + Green (i) Info Button -->
+          <!-- Top Bar: Golden Banner Pill + Status Note + Glossy Green (i) Info Orb -->
           <div class="bc-top-bar">
             <div class="bc-pill-strip" role="tablist" aria-label="스킨 뽑기 배너">
               <button type="button" class="bc-banner-pill theme-${activeBanner.theme} active" data-bidx="0" role="tab" aria-selected="true">
@@ -19031,92 +19040,97 @@
                 <span class="bc-pill-lbl">${activeBanner.pillLabel}</span>
               </button>
             </div>
-            <button type="button" class="bc-info-orb" data-gaction="prob" aria-label="상세 확률 안내" title="상세 확률 안내">
-              <span>i</span>
-            </button>
+            <div class="bc-top-right">
+              <span class="bc-status-txt" id="bc-banner-status">${activeBanner.statusNote}</span>
+              <button type="button" class="bc-info-orb" data-gaction="prob" aria-label="상세 확률 안내" title="상세 확률 안내">
+                <span>i</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Central Battle Cats Wide Framed Rectangular Banner -->
+          <!-- Central Luminous Double-Framed Rectangular Banner + Translucent Probability Strip -->
           <div class="bc-carousel-wrap">
-            <div class="bc-status-row">
-              <span class="bc-status-txt" id="bc-banner-status">${activeBanner.statusNote}</span>
-            </div>
             <div class="bc-carousel-row">
               <button type="button" class="bc-banner-frame" id="bc-banner-btn" data-gaction="prob" aria-label="상세 확률 및 스킨 정보 보기">
                 ${renderBannerInnerHtml(activeBanner)}
               </button>
             </div>
-            <div class="bc-banner-caption" id="bc-banner-caption">${activeBanner.caption}</div>
+            <button type="button" class="bc-prob-bar" id="bc-banner-caption" data-gaction="prob" aria-label="확률 안내 상세 보기">
+              <span class="bc-prob-chip">${probStarSvg}<span>확률 안내</span></span>
+              <span class="bc-rate-sep" aria-hidden="true">·</span>
+              <span class="bc-rate-item r-mythic"><em>신화</em> <strong>${rates.mythic}%</strong></span>
+              <span class="bc-rate-sep" aria-hidden="true">·</span>
+              <span class="bc-rate-item r-legendary"><em>전설</em> <strong>${rates.legendary}%</strong></span>
+              <span class="bc-rate-sep" aria-hidden="true">·</span>
+              <span class="bc-rate-item r-epic"><em>영웅</em> <strong>${rates.epic}%</strong></span>
+              <span class="bc-rate-sep" aria-hidden="true">·</span>
+              <span class="bc-rate-item r-rare"><em>희귀</em> <strong>${rates.rare}%</strong></span>
+            </button>
           </div>
 
-          <!-- Bottom Action Dock: Left Utility Buttons (보관함·교환소·내역) + Right Battle Cats Pull Buttons -->
+          <!-- Bottom Action Dock: 3 Glossy Jelly Purple Tiles + Divider + Cyan 1x / Gold 10x Stadium Pills -->
           <div class="bc-action-row">
             <div class="bc-util-group">
               <button type="button" class="bc-util-btn vault" data-gaction="vault" title="상자 보관함에서 뽑기권 교환">
                 <span class="bc-util-ico-wrap">
-                  <img src="assets/icons/ico_chest.png?v=20261121hd156" alt="" class="bc-util-ico" draggable="false" />
-                  ${totalVaultChests > 0 ? `<em class="bc-util-badge">${totalVaultChests > 99 ? '99+' : totalVaultChests}</em>` : ''}
+                  <img src="${vaultImgSrc}" alt="" class="bc-util-ico" draggable="false" />
                 </span>
+                ${totalVaultChests > 0 ? `<em class="bc-util-badge">${totalVaultChests > 99 ? '99+' : totalVaultChests}</em>` : ''}
                 <span class="bc-util-lbl">보관함</span>
               </button>
               <button type="button" class="bc-util-btn exchange" data-gaction="exchange" title="마일리지 스킨 교환소">
                 <span class="bc-util-ico-wrap">
-                  <span class="bc-util-m-coin">M</span>
+                  <img src="${exchangeImgSrc}" alt="" class="bc-util-ico" draggable="false" />
                 </span>
                 <span class="bc-util-lbl">교환소</span>
               </button>
               <button type="button" class="bc-util-btn history" data-gaction="history" title="최근 소환 내역">
                 <span class="bc-util-ico-wrap">
-                  <svg class="bc-util-hist-svg" viewBox="0 0 32 32" aria-hidden="true">
-                    <rect x="6" y="4" width="20" height="24" rx="4" fill="#eef6ff" stroke="#090c1c" stroke-width="2.6"/>
-                    <line x1="10.5" y1="11" x2="21.5" y2="11" stroke="#2a58c4" stroke-width="2.5" stroke-linecap="round"/>
-                    <line x1="10.5" y1="16.5" x2="21.5" y2="16.5" stroke="#2a58c4" stroke-width="2.5" stroke-linecap="round"/>
-                    <line x1="10.5" y1="22" x2="17.5" y2="22" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
-                  </svg>
+                  <img src="${historyImgSrc}" alt="" class="bc-util-ico" draggable="false" />
                 </span>
                 <span class="bc-util-lbl">내역</span>
               </button>
             </div>
 
+            <div class="bc-action-divider" aria-hidden="true"></div>
+
             <div class="bc-pull-cluster">
               <div class="bc-pull-slot pull-1">
                 <button type="button" class="bc-pull-btn pull-1${cost1.canAfford ? '' : ' is-dim'}" data-gaction="pull1">
-                  <span class="bc-pull-head"><em class="bc-pull-num">1회</em> 뽑기!!</span>
+                  <span class="bc-pull-head"><em class="bc-pull-num is-one">1회</em> 소환</span>
                   ${fmtPullCostHtml(cost1)}
                 </button>
               </div>
               <div class="bc-pull-slot pull-10">
-                <div class="bc-bonus-bubble" aria-hidden="true">
-                  <span>뽑기권 우선 · 중복 <strong>+1M</strong> 적립!</span>
-                </div>
                 <button type="button" class="bc-pull-btn pull-10${cost10.canAfford ? '' : ' is-dim'}" data-gaction="pull10">
-                  <span class="bc-pull-head"><em class="bc-pull-num">10회</em> 뽑기!!</span>
+                  <span class="bc-pull-head"><em class="bc-pull-num is-ten">10</em>회 소환</span>
+                  ${pullSparkleSvg}
                   ${fmtPullCostHtml(cost10)}
                 </button>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Bottom Battle Cats Currency Footer Strip (Tickets + Gems + Mileage) -->
-        <div class="bc-currency-bar">
-          <div class="bc-cur-left-hint">뽑기권 부족 시 보석 200개로 자동 소환</div>
-          <div class="bc-cur-pills">
-            <button type="button" class="bc-cur-pill ticket" data-gaction="vault" title="상자 보관함에서 뽑기권 교환">
-              <img src="${ticketImgSrc}" alt="뽑기권" class="bc-cur-ticket-ico" draggable="false" />
-              <strong class="bc-cur-val">${(save.gachaTickets || 0).toLocaleString('ko-KR')}</strong>
-              <em class="bc-cur-plus">+</em>
-            </button>
-            <button type="button" class="bc-cur-pill gem" data-gaction="gems" title="보석 상점">
-              <img src="assets/icons/ico_gem.svg?v=20261121hd88" alt="보석" class="bc-cur-gem-ico" draggable="false" />
-              <strong class="bc-cur-val">${(save.gems || 0).toLocaleString('ko-KR')}</strong>
-              <em class="bc-cur-plus">+</em>
-            </button>
-            <button type="button" class="bc-cur-pill mileage" data-gaction="exchange" title="스킨 교환소 열기">
-              <span class="bc-cur-m-coin">M</span>
-              <strong class="bc-cur-val">${(save.mileage || 0).toLocaleString('ko-KR')}</strong>
-              <em class="bc-cur-plus">+</em>
-            </button>
+          <!-- Inset Dark Indigo Rounded Currency Dock (Tickets + Gems + Mileage) -->
+          <div class="bc-currency-bar">
+            <div class="bc-cur-left-hint">${hintTicketSvg}<span>뽑기권 부족 시 보석 200개로 자동 소환</span></div>
+            <div class="bc-cur-pills">
+              <button type="button" class="bc-cur-pill ticket" data-gaction="vault" title="상자 보관함에서 뽑기권 교환">
+                <img src="${ticketImgSrc}" alt="뽑기권" class="bc-cur-ticket-ico" draggable="false" />
+                <strong class="bc-cur-val">${(save.gachaTickets || 0).toLocaleString('ko-KR')}</strong>
+                <em class="bc-cur-plus">+</em>
+              </button>
+              <button type="button" class="bc-cur-pill gem" data-gaction="gems" title="보석 상점">
+                <img src="${gemImgSrc}" alt="보석" class="bc-cur-gem-ico" draggable="false" />
+                <strong class="bc-cur-val">${(save.gems || 0).toLocaleString('ko-KR')}</strong>
+                <em class="bc-cur-plus">+</em>
+              </button>
+              <button type="button" class="bc-cur-pill mileage" data-gaction="exchange" title="스킨 교환소 열기">
+                <img src="${mileageImgSrc}" alt="마일리지" class="bc-cur-m-img" draggable="false" />
+                <strong class="bc-cur-val">${(save.mileage || 0).toLocaleString('ko-KR')}</strong>
+                <em class="bc-cur-plus">+</em>
+              </button>
+            </div>
           </div>
         </div>
         <div class="bc-tatami-trim" aria-hidden="true"></div>
