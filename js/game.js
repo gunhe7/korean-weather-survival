@@ -9487,17 +9487,23 @@
         el.homeModeBtnIco.src = icoSrc;
       }
     }
-    if (el.homeModeBtnTitle && el.homeModeBtnSub) {
+    if (el.homeModeBtnTitle) {
       if (mode === 'competitive') {
         el.homeModeBtnTitle.textContent = '경쟁전';
-        el.homeModeBtnSub.textContent = is2v2 ? '2대2 팀전' : '1대1 개인전';
       } else if (mode === 'today_weather') {
         el.homeModeBtnTitle.textContent = '오늘의 날씨';
+      } else {
+        el.homeModeBtnTitle.textContent = '일반 모드';
+      }
+    }
+    if (el.homeModeBtnSub) {
+      if (mode === 'competitive') {
+        el.homeModeBtnSub.textContent = is2v2 ? '2대2 팀전' : '1대1 개인전';
+      } else if (mode === 'today_weather') {
         el.homeModeBtnSub.textContent = (mods && mods.snapshot)
           ? `${Math.round(mods.snapshot.tempC)}°C · ${mods.desc.label}`
           : 'LIVE 날씨';
       } else {
-        el.homeModeBtnTitle.textContent = '일반 모드';
         el.homeModeBtnSub.textContent = '사계절';
       }
     }

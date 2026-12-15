@@ -52605,7 +52605,7 @@ button.hidden {
   z-index: 2;
   display: flex !important;
   align-items: center !important;
-  justify-content: space-between !important;
+  justify-content: center !important;
   gap: 7px !important;
   width: 100% !important;
 }
@@ -52613,9 +52613,10 @@ button.hidden {
 #home-lobby-pane #home-play-dock .bs-home-mode-left {
   display: inline-flex !important;
   align-items: center !important;
-  gap: 6px !important;
+  justify-content: center !important;
+  gap: 7px !important;
   min-width: 0;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
 }
 
 #home-lobby-pane #home-play-dock .bs-home-mode-ico {
