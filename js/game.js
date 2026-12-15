@@ -19222,53 +19222,93 @@
       el.shopItemsList.appendChild(stage);
     } else if (currentShopSubtab === 'chests') {
       const sec = document.createElement('div');
-      sec.className = 'bs-shop-section';
+      sec.className = 'bs-shop-section chest-shop-v2';
       sec.innerHTML = `
-        <div class="bs-shop-sec-head chests">
-          <span class="bs-shop-sec-title">상자 상점</span>
-          <span class="bs-shop-sec-sub">${uiText('나무·실버 상자는 골드, 골드(40보석)·다이아(100보석)는 보석 구매 · 보관함에서 뽑기권 교환 가능', 'xs')}</span>
+        <div class="bs-shop-sec-head chests chest-v2-head">
+          <div class="cs-head-left">
+            <svg class="cs-head-spark sm" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1 L12.4 7.6 L19 10 L12.4 12.4 L10 19 L7.6 12.4 L1 10 L7.6 7.6 Z" fill="#fff266" stroke="#08142e" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <img src="assets/nav/nav_ico_shop.png?v=20261121hd314" alt="" class="cs-head-ico" aria-hidden="true" draggable="false" />
+            <span class="bs-shop-sec-title">상자 상점</span>
+            <svg class="cs-head-spark lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 L14.8 9.2 L22.5 12 L14.8 14.8 L12 22.5 L9.2 14.8 L1.5 12 L9.2 9.2 Z" fill="#ffea4d" stroke="#08142e" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="cs-info-pill">
+            <span class="cs-info-orb" aria-hidden="true">i</span>
+            <span class="bs-shop-sec-sub">나무·실버 상자는 골드, 골드(40보석)·다이아(100보석)는 보석 구매 · 보관함에서 뽑기권 교환 가능</span>
+          </div>
         </div>
       `;
       const grid = document.createElement('div');
-      grid.className = 'bs-shop-grid four';
+      grid.className = 'bs-shop-grid four chest-shop-grid-v2';
+
+      const makeShieldSvg = (tierId) => {
+        const isEpic = tierId === 'gold' || tierId === 'diamond';
+        const gid = `csSh_${tierId}`;
+        if (isEpic) {
+          return `<svg class="cs-shield-svg" viewBox="0 0 20 22" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e28bff"/><stop offset="54%" stop-color="#9e36f2"/><stop offset="100%" stop-color="#5d14b8"/></linearGradient></defs><path d="M10 1.4 L17.6 4.4 V10.6 C17.6 15.2 14.3 18.8 10 20.6 C5.7 18.8 2.4 15.2 2.4 10.6 V4.4 Z" fill="url(#${gid})" stroke="#070e22" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 6.2 L11.3 8.9 L14.2 9.3 L12.1 11.3 L12.6 14.2 L10 12.8 L7.4 14.2 L7.9 11.3 L5.8 9.3 L8.7 8.9 Z" fill="#fff4a8"/></svg>`;
+        }
+        return `<svg class="cs-shield-svg" viewBox="0 0 20 22" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f5fbff"/><stop offset="52%" stop-color="#b8d0e8"/><stop offset="100%" stop-color="#7692b4"/></linearGradient></defs><path d="M10 1.4 L17.6 4.4 V10.6 C17.6 15.2 14.3 18.8 10 20.6 C5.7 18.8 2.4 15.2 2.4 10.6 V4.4 Z" fill="url(#${gid})" stroke="#070e22" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 3.6 L15.4 5.8 V10.5 C15.4 13.8 13.1 16.5 10 18.0 V3.6 Z" fill="rgba(255,255,255,0.28)"/></svg>`;
+      };
+      const RIBBON_IMG_MAP = {
+        wood: 'assets/shop/chest_ribbon_wood.png?v=20261121hd316',
+        silver: 'assets/shop/chest_ribbon_silver.png?v=20261121hd316',
+        gold: 'assets/shop/chest_ribbon_gold.png?v=20261121hd316',
+        diamond: 'assets/shop/chest_ribbon_diamond.png?v=20261121hd316'
+      };
 
       DATA.CHEST_ORDER.forEach((tierId) => {
         const chest = DATA.CHESTS[tierId];
-        const ribbonInfo = tierId === 'gold'
-          ? `${uiIcon('crown', 'xs')} ${chest.goldRange[0]}~${chest.goldRange[1]}G`
+        const headIconHtml = tierId === 'gold'
+          ? `<img src="assets/ui/cd_ai_crown.png?v=20261121hd313" alt="" class="cs-head-badge-ico crown" aria-hidden="true" draggable="false" />`
           : (tierId === 'diamond'
-            ? `${uiIcon('gem', 'xs')} 전설 스킨 ${chest.rates.legendary}%`
-            : `${uiIcon('coin', 'xs')} ${chest.goldRange[0]}~${chest.goldRange[1]}G`);
+            ? `<img src="assets/gacha/ico_gacha_gem.png?v=20261121hd307" alt="" class="cs-head-badge-ico gem" aria-hidden="true" draggable="false" />`
+            : `<img src="assets/design/item_coin.png?v=20261121hd41" alt="" class="cs-head-badge-ico coin" aria-hidden="true" draggable="false" />`);
+        const headLabel = tierId === 'diamond'
+          ? `전설 스킨 ${chest.rates.legendary}%`
+          : `${chest.goldRange[0]}~${chest.goldRange[1]}G`;
+
         const r = chest.rates || {};
-        const ppTxt = chest.ppRange ? ` · ${uiIcon('pp', 'xs')} ${chest.ppRange[0]}~${chest.ppRange[1]}` : '';
-        const rateSummary = tierId === 'wood'
-          ? `희귀 ${r.rare}% · 영웅 ${r.epic}%${ppTxt}`
-          : (tierId === 'silver'
-            ? `희귀 ${r.rare}% · 영웅 ${r.epic}%${ppTxt}`
-            : (tierId === 'gold'
-              ? `영웅 ${r.epic}% · 전설 ${r.legendary}%${ppTxt}`
-              : `영웅 ${r.epic}% · 전설 ${r.legendary}%${ppTxt}`));
+        const shieldSvg = makeShieldSvg(tierId);
+        const ratePair = (tierId === 'gold' || tierId === 'diamond')
+          ? `영웅 ${r.epic}% · 전설 ${r.legendary}%`
+          : `희귀 ${r.rare}% · 영웅 ${r.epic}%`;
+        const ppBlock = chest.ppRange
+          ? `<span class="cs-rate-dot">·</span>${uiIcon('pp', 'xs', 'cs-rate-pp')}<span class="cs-rate-pp-num">${chest.ppRange[0]}~${chest.ppRange[1]}</span>`
+          : '';
+        const ribbonSrc = RIBBON_IMG_MAP[tierId] || RIBBON_IMG_MAP.wood;
 
         const card = document.createElement('div');
-        card.className = `bs-offer-card tier-${tierId}`;
+        card.className = `bs-offer-card chest-v2 tier-${tierId}`;
         card.innerHTML = `
-          <div class="bs-offer-ribbon">${ribbonInfo}</div>
-          <div class="bs-offer-stage">
-            <div class="bs-offer-rays"></div>
-            <img src="${chest.icon}?v=${ASSET_VER}" alt="${chest.name}" class="bs-offer-img chest" />
+          <div class="bs-offer-ribbon cs-card-head">
+            ${headIconHtml}
+            <span class="cs-card-head-txt">${headLabel}</span>
           </div>
-          <div class="bs-offer-name">${chest.name}</div>
-          <div class="bs-offer-sub">${rateSummary}</div>
+          <div class="bs-offer-stage cs-card-stage">
+            <div class="bs-offer-rays cs-stage-rays" aria-hidden="true"></div>
+            <div class="cs-stage-glow" aria-hidden="true"></div>
+            <span class="cs-sp s1" aria-hidden="true"></span>
+            <span class="cs-sp s2" aria-hidden="true"></span>
+            <span class="cs-sp s3" aria-hidden="true"></span>
+            <img src="${chest.icon}?v=${ASSET_VER}" alt="${chest.name}" class="bs-offer-img chest cs-chest-img" draggable="false" />
+          </div>
+          <div class="cs-ribbon-wrap">
+            <img src="${ribbonSrc}" alt="${chest.name}" class="cs-ribbon-img" draggable="false" />
+          </div>
+          <div class="bs-offer-sub cs-rate-pill">
+            ${shieldSvg}
+            <span class="cs-rate-txt">${ratePair}</span>
+            ${ppBlock}
+          </div>
         `;
 
         const foot = document.createElement('div');
-        foot.className = 'bs-offer-foot';
+        foot.className = 'bs-offer-foot cs-card-foot';
 
         if (chest.shopGold) {
           const gBtn = document.createElement('button');
           gBtn.type = 'button';
-          gBtn.className = 'bs-buy-btn gold';
-          gBtn.innerHTML = `${uiIcon('coin', 'btn')} ${chest.shopGold.toLocaleString('ko-KR')}`;
+          gBtn.className = 'bs-buy-btn gold cs-buy-btn';
+          gBtn.innerHTML = `<img src="assets/design/item_coin.png?v=20261121hd41" alt="" class="cs-buy-ico" aria-hidden="true" draggable="false" /><span class="cs-buy-val">${chest.shopGold.toLocaleString('ko-KR')}</span>`;
           gBtn.disabled = save.gold < chest.shopGold;
           gBtn.onclick = () => {
             if (save.gold < chest.shopGold) return;
@@ -19283,8 +19323,8 @@
         if (chest.shopGems) {
           const dBtn = document.createElement('button');
           dBtn.type = 'button';
-          dBtn.className = 'bs-buy-btn gem';
-          dBtn.innerHTML = `${uiIcon('gem', 'btn')} ${chest.shopGems}`;
+          dBtn.className = 'bs-buy-btn gem cs-buy-btn';
+          dBtn.innerHTML = `<img src="assets/gacha/ico_gacha_gem.png?v=20261121hd307" alt="" class="cs-buy-ico" aria-hidden="true" draggable="false" /><span class="cs-buy-val">${chest.shopGems.toLocaleString('ko-KR')}</span>`;
           dBtn.disabled = (save.gems || 0) < chest.shopGems;
           dBtn.onclick = () => {
             if ((save.gems || 0) < chest.shopGems) return;

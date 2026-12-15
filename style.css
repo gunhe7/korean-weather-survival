@@ -58144,6 +58144,612 @@ img.ticket-ico.lg {
   }
 }
 
+/* =========================================================================
+   34. LUMINOUS TIERED CHEST SHOP V2 (hd316)
+   Matches reference glossy wood/silver/gold/diamond chest cards with dark
+   header bands, radiant rotating starburst stages, custom glossy ribbon
+   banners, dark drop-rate + PP pills, and golden/emerald Color-Liquid CTAs!
+   ========================================================================= */
+#view-shop .bs-shop-section.chest-shop-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Open Sky Header Row: Shop Storefront Icon + Title + Dark Translucent Info Pill */
+#view-shop .bs-shop-section.chest-shop-v2 .bs-shop-sec-head.chest-v2-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 10px;
+  padding: 2px 4px 8px !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-bottom: 2px solid rgba(4, 14, 44, 0.52) !important;
+  background: transparent !important;
+  box-shadow: 0 1.5px 0 rgba(132, 210, 255, 0.34) !important;
+}
+
+#view-shop .chest-shop-v2 .cs-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+#view-shop .chest-shop-v2 .cs-head-ico {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 3px rgba(4, 12, 34, 0.56));
+}
+
+#view-shop .chest-shop-v2 .bs-shop-sec-title {
+  font-size: clamp(19px, 2.35vw, 25px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4.6px #07122b;
+  -webkit-text-fill-color: #ffffff;
+  text-shadow: 0 3px 0 #07122b;
+  white-space: nowrap;
+}
+
+#view-shop .chest-shop-v2 .cs-head-spark {
+  flex-shrink: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 5px rgba(255, 232, 82, 0.72));
+  animation: csSparkPulse 2.4s ease-in-out infinite;
+}
+
+#view-shop .chest-shop-v2 .cs-head-spark.sm {
+  width: 12px;
+  height: 12px;
+  margin-top: 10px;
+  margin-right: -4px;
+}
+
+#view-shop .chest-shop-v2 .cs-head-spark.lg {
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  margin-left: -1px;
+  animation-delay: 0.9s;
+}
+
+@keyframes csSparkPulse {
+  0%, 100% { transform: scale(1); opacity: 0.96; }
+  50% { transform: scale(0.82); opacity: 0.62; }
+}
+
+#view-shop .chest-shop-v2 .cs-info-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 4px 13px 4px 5px;
+  border-radius: 999px;
+  border: 2px solid #061436;
+  background: linear-gradient(180deg, rgba(16, 48, 118, 0.88) 0%, rgba(9, 28, 76, 0.94) 100%);
+  box-shadow:
+    0 2.5px 0 #050f28,
+    inset 0 1.5px 0 rgba(128, 206, 255, 0.56),
+    inset 0 -2px 0 rgba(4, 12, 38, 0.56);
+}
+
+#view-shop .chest-shop-v2 .cs-info-orb {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.8px solid #061436;
+  background: radial-gradient(circle at 35% 28%, #b8f2ff 0%, #32b4ff 52%, #1266d8 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.84), 0 0 8px rgba(72, 202, 255, 0.5);
+  font-size: 13px;
+  font-weight: 900;
+  font-style: normal;
+  color: #ffffff;
+  text-shadow: 0 1.2px 0 #07225c;
+}
+
+#view-shop .chest-shop-v2 .bs-shop-sec-sub {
+  font-size: clamp(9.5px, 1.1vw, 11.5px);
+  font-weight: 900;
+  line-height: 1.2;
+  color: #eaf6ff;
+  text-shadow: 0 1.2px 0 #050f28;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 4-Column Glossy Tiered Chest Grid */
+#view-shop .bs-shop-grid.four.chest-shop-grid-v2 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+
+#view-shop .chest-shop-v2 .bs-offer-card.chest-v2 {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 0 9px !important;
+  border-radius: 18px !important;
+  border: 2.8px solid #060d1e !important;
+  box-shadow:
+    0 5px 0 #050a18,
+    0 11px 22px rgba(4, 10, 28, 0.50),
+    inset 0 2.4px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -3px 0 rgba(5, 10, 24, 0.42) !important;
+  overflow: hidden !important;
+  transition: transform 0.22s var(--apple-spring), box-shadow 0.22s var(--apple-fluid);
+}
+
+#view-shop .chest-shop-v2 .bs-offer-card.chest-v2.tier-wood {
+  background: linear-gradient(180deg, #bc703a 0%, #924b22 56%, #5f2a0f 100%) !important;
+}
+#view-shop .chest-shop-v2 .bs-offer-card.chest-v2.tier-silver {
+  background: linear-gradient(180deg, #289aff 0%, #156de2 56%, #0c43ab 100%) !important;
+}
+#view-shop .chest-shop-v2 .bs-offer-card.chest-v2.tier-gold {
+  background: linear-gradient(180deg, #ffc416 0%, #f29a08 56%, #d26b00 100%) !important;
+}
+#view-shop .chest-shop-v2 .bs-offer-card.chest-v2.tier-diamond {
+  background: linear-gradient(180deg, #914cff 0%, #6c28ec 56%, #4514bc 100%) !important;
+}
+
+/* Top Dark Header Band Inside Each Card */
+#view-shop .chest-shop-v2 .bs-offer-ribbon.cs-card-head {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 8px 5px !important;
+  border-bottom: 2.2px solid #070d1e !important;
+  box-shadow: inset 0 2.2px 0 rgba(255, 255, 255, 0.32), 0 2px 6px rgba(4, 8, 22, 0.34);
+}
+
+#view-shop .chest-shop-v2 .tier-wood .cs-card-head {
+  background: linear-gradient(180deg, #542a14 0%, #371808 100%) !important;
+}
+#view-shop .chest-shop-v2 .tier-silver .cs-card-head {
+  background: linear-gradient(180deg, #0d3278 0%, #071e50 100%) !important;
+}
+#view-shop .chest-shop-v2 .tier-gold .cs-card-head {
+  background: linear-gradient(180deg, #6e4e12 0%, #4a3208 100%) !important;
+}
+#view-shop .chest-shop-v2 .tier-diamond .cs-card-head {
+  background: linear-gradient(180deg, #38197c 0%, #200d4e 100%) !important;
+}
+
+#view-shop .chest-shop-v2 .cs-head-badge-ico {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1.5px 2px rgba(4, 8, 20, 0.56));
+}
+
+#view-shop .chest-shop-v2 .cs-head-badge-ico.crown {
+  width: 23px;
+  height: 19px;
+}
+
+#view-shop .chest-shop-v2 .cs-card-head-txt {
+  font-size: clamp(12px, 1.35vw, 15px);
+  font-weight: 900;
+  line-height: 1.05;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.8px #060d1e;
+  -webkit-text-fill-color: #ffffff;
+  text-shadow: 0 1.8px 0 #060d1e;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Radiant Starburst & Sparkle Chest Showcase Stage */
+#view-shop .chest-shop-v2 .bs-offer-stage.cs-card-stage {
+  position: relative;
+  width: 100%;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding-top: 4px;
+}
+
+#view-shop .chest-shop-v2 .cs-stage-rays {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.30) 0deg 14deg,
+    rgba(255, 255, 255, 0) 14deg 30deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.65) 42%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.65) 42%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+  animation: csRaysSpin 26s linear infinite;
+}
+
+@keyframes csRaysSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+#view-shop .chest-shop-v2 .cs-stage-glow {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  width: 150px;
+  height: 130px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+#view-shop .chest-shop-v2 .tier-wood .cs-stage-glow {
+  background: radial-gradient(circle, rgba(255, 224, 126, 0.72) 0%, rgba(255, 174, 62, 0.28) 46%, transparent 74%);
+}
+#view-shop .chest-shop-v2 .tier-silver .cs-stage-glow {
+  background: radial-gradient(circle, rgba(182, 244, 255, 0.78) 0%, rgba(72, 198, 255, 0.34) 46%, transparent 74%);
+}
+#view-shop .chest-shop-v2 .tier-gold .cs-stage-glow {
+  background: radial-gradient(circle, rgba(255, 252, 172, 0.84) 0%, rgba(255, 214, 52, 0.36) 46%, transparent 74%);
+}
+#view-shop .chest-shop-v2 .tier-diamond .cs-stage-glow {
+  background: radial-gradient(circle, rgba(238, 206, 255, 0.82) 0%, rgba(186, 114, 255, 0.36) 46%, transparent 74%);
+}
+
+/* Crisp Twinkling 4-Point Stage Sparkles */
+#view-shop .chest-shop-v2 .cs-sp {
+  position: absolute;
+  z-index: 2;
+  width: 13px;
+  height: 13px;
+  background: #fffde6;
+  clip-path: polygon(50% 0%, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0% 50%, 37% 37%);
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.92));
+  pointer-events: none;
+  animation: csSparkPulse 2.2s ease-in-out infinite;
+}
+
+#view-shop .chest-shop-v2 .cs-sp.s1 { top: 24%; right: 14%; width: 14px; height: 14px; }
+#view-shop .chest-shop-v2 .cs-sp.s2 { top: 56%; left: 13%; width: 10px; height: 10px; animation-delay: 0.7s; }
+#view-shop .chest-shop-v2 .cs-sp.s3 { top: 44%; right: 9%; width: 8px; height: 8px; animation-delay: 1.3s; }
+
+#view-shop .chest-shop-v2 .bs-offer-img.cs-chest-img {
+  position: relative;
+  z-index: 3;
+  max-height: 118px !important;
+  max-width: 88% !important;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  margin-top: -22px;
+  filter: drop-shadow(0 6px 8px rgba(6, 10, 26, 0.52));
+}
+
+/* Custom Extracted Glossy Chest Ribbon Banner Overlapping Bottom of Chest */
+#view-shop .chest-shop-v2 .cs-ribbon-wrap {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: -15px;
+  margin-bottom: 5px;
+  padding: 0 10px;
+  pointer-events: none;
+}
+
+#view-shop .chest-shop-v2 .cs-ribbon-img {
+  height: 36px;
+  max-width: 88%;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 3px 4px rgba(5, 10, 24, 0.45));
+}
+
+/* Dark Recessed Probability + PP Strip */
+#view-shop .chest-shop-v2 .bs-offer-sub.cs-rate-pill {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  max-width: calc(100% - 14px);
+  min-height: 23px !important;
+  padding: 3px 8px !important;
+  margin: 0 7px 7px !important;
+  border-radius: 999px;
+  border: 1.4px solid rgba(255, 255, 255, 0.16);
+  background: rgba(8, 12, 28, 0.56);
+  box-shadow: inset 0 1.5px 4px rgba(2, 6, 18, 0.58);
+  font-size: clamp(9px, 1vw, 10.8px) !important;
+  font-weight: 900 !important;
+  line-height: 1.1 !important;
+  color: #f4f8ff !important;
+  text-shadow: 0 1px 0 #050a18;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+#view-shop .chest-shop-v2 .cs-shield-svg {
+  width: 13px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+#view-shop .chest-shop-v2 .cs-rate-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#view-shop .chest-shop-v2 .cs-rate-dot {
+  opacity: 0.72;
+}
+
+#view-shop .chest-shop-v2 .cs-rate-pp {
+  width: 13px !important;
+  height: 13px !important;
+  flex-shrink: 0;
+}
+
+#view-shop .chest-shop-v2 .cs-rate-pp-num {
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bottom Juicy Color-Liquid Stadium Purchase Pill (Gold / Emerald) */
+#view-shop .chest-shop-v2 .bs-offer-foot.cs-card-foot {
+  width: 100%;
+  padding: 0 9px !important;
+  margin-top: auto;
+}
+
+#mobile-app #view-shop .chest-shop-v2 .bs-buy-btn.cs-buy-btn {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  height: 40px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  border: 2.5px solid #060d1e !important;
+  transform: none !important;
+  overflow: hidden !important;
+}
+
+#mobile-app #view-shop .chest-shop-v2 .bs-buy-btn.cs-buy-btn.gold {
+  background:
+    radial-gradient(ellipse 84% 48% at 50% 10%, rgba(255, 255, 224, 0.70) 0%, rgba(255, 212, 54, 0) 64%),
+    linear-gradient(180deg, #fff156 0%, #ffc414 52%, #e68600 100%) !important;
+  box-shadow:
+    0 3.5px 0 #060d1e,
+    0 6px 12px rgba(4, 10, 26, 0.42),
+    inset 0 2.6px 0 rgba(255, 254, 226, 0.96),
+    inset 0 -3.5px 0 rgba(168, 72, 0, 0.72) !important;
+}
+
+#mobile-app #view-shop .chest-shop-v2 .bs-buy-btn.cs-buy-btn.gem {
+  background:
+    radial-gradient(ellipse 84% 48% at 50% 10%, rgba(220, 255, 234, 0.68) 0%, rgba(64, 240, 146, 0) 64%),
+    linear-gradient(180deg, #52f792 0%, #1fd46c 52%, #0e9e4a 100%) !important;
+  box-shadow:
+    0 3.5px 0 #060d1e,
+    0 6px 12px rgba(4, 10, 26, 0.42),
+    inset 0 2.6px 0 rgba(224, 255, 236, 0.94),
+    inset 0 -3.5px 0 rgba(6, 94, 42, 0.74) !important;
+}
+
+#mobile-app #view-shop .chest-shop-v2 .bs-buy-btn.cs-buy-btn::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  top: 4px !important;
+  left: 11px !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 24px !important;
+  height: 11px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  transform: rotate(-16deg) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+#mobile-app #view-shop .chest-shop-v2 .bs-buy-btn.cs-buy-btn::after {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  top: 2px !important;
+  left: 12px !important;
+  right: 12px !important;
+  height: 40% !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 100%) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+#mobile-app #view-shop .chest-shop-v2 .bs-buy-btn.cs-buy-btn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.98) !important;
+}
+
+#mobile-app #view-shop .chest-shop-v2 .bs-buy-btn.cs-buy-btn:disabled {
+  opacity: 0.56 !important;
+  filter: saturate(0.72) !important;
+}
+
+#view-shop .chest-shop-v2 .cs-buy-ico {
+  position: relative;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1.5px 2px rgba(4, 10, 26, 0.44));
+}
+
+#view-shop .chest-shop-v2 .cs-buy-val {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(15px, 1.8vw, 19px);
+  font-weight: 900;
+  line-height: 1;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3.6px #060d1e;
+  -webkit-text-fill-color: #ffffff;
+  text-shadow: 0 2px 0 #060d1e;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Compact Mobile Landscape Scaling (All 4 Cards Fit Above the Fold!) */
+@media (max-height: 540px), (max-width: 760px) {
+  #view-shop .bs-shop-section.chest-shop-v2 {
+    gap: 6px;
+  }
+  #view-shop .bs-shop-section.chest-shop-v2 .bs-shop-sec-head.chest-v2-head {
+    padding: 0 2px 5px !important;
+    gap: 6px;
+  }
+  #view-shop .chest-shop-v2 .cs-head-ico {
+    width: 24px;
+    height: 24px;
+  }
+  #view-shop .chest-shop-v2 .bs-shop-sec-title {
+    font-size: 16px;
+    -webkit-text-stroke: 3.4px #07122b;
+  }
+  #view-shop .chest-shop-v2 .cs-head-spark.lg {
+    width: 14px;
+    height: 14px;
+  }
+  #view-shop .chest-shop-v2 .cs-head-spark.sm {
+    width: 9px;
+    height: 9px;
+  }
+  #view-shop .chest-shop-v2 .cs-info-pill {
+    padding: 2.5px 9px 2.5px 3.5px;
+    gap: 5px;
+    border-width: 1.6px;
+  }
+  #view-shop .chest-shop-v2 .cs-info-orb {
+    width: 16px;
+    height: 16px;
+    font-size: 10px;
+  }
+  #view-shop .chest-shop-v2 .bs-shop-sec-sub {
+    font-size: 9px;
+  }
+  #view-shop .bs-shop-grid.four.chest-shop-grid-v2 {
+    gap: 6px;
+  }
+  #view-shop .chest-shop-v2 .bs-offer-card.chest-v2 {
+    padding: 0 0 6px !important;
+    border-radius: 14px !important;
+    border-width: 2.2px !important;
+  }
+  #view-shop .chest-shop-v2 .bs-offer-ribbon.cs-card-head {
+    padding: 4px 4px 3.5px !important;
+    gap: 3.5px;
+  }
+  #view-shop .chest-shop-v2 .cs-head-badge-ico {
+    width: 15px;
+    height: 15px;
+  }
+  #view-shop .chest-shop-v2 .cs-head-badge-ico.crown {
+    width: 17px;
+    height: 14px;
+  }
+  #view-shop .chest-shop-v2 .cs-card-head-txt {
+    font-size: 10.5px;
+    -webkit-text-stroke: 2.2px #060d1e;
+  }
+  #view-shop .chest-shop-v2 .bs-offer-stage.cs-card-stage {
+    height: 76px;
+  }
+  #view-shop .chest-shop-v2 .bs-offer-img.cs-chest-img {
+    max-height: 86px !important;
+    margin-top: -16px;
+  }
+  #view-shop .chest-shop-v2 .cs-ribbon-wrap {
+    margin-top: -11px;
+    margin-bottom: 3px;
+    padding: 0 6px;
+  }
+  #view-shop .chest-shop-v2 .cs-ribbon-img {
+    height: 26px;
+  }
+  #view-shop .chest-shop-v2 .bs-offer-sub.cs-rate-pill {
+    min-height: 18px !important;
+    padding: 2px 5px !important;
+    margin: 0 4px 5px !important;
+    gap: 2px;
+    font-size: 8px !important;
+  }
+  #view-shop .chest-shop-v2 .cs-shield-svg,
+  #view-shop .chest-shop-v2 .cs-rate-pp {
+    width: 10px !important;
+    height: 10px !important;
+  }
+  #view-shop .chest-shop-v2 .bs-offer-foot.cs-card-foot {
+    padding: 0 6px !important;
+  }
+  #mobile-app #view-shop .chest-shop-v2 .bs-buy-btn.cs-buy-btn {
+    height: 31px !important;
+    padding: 0 8px !important;
+    gap: 4px !important;
+    border-width: 2px !important;
+  }
+  #mobile-app #view-shop .chest-shop-v2 .bs-buy-btn.cs-buy-btn::before {
+    top: 3px !important;
+    left: 8px !important;
+    width: 17px !important;
+    height: 8px !important;
+  }
+  #view-shop .chest-shop-v2 .cs-buy-ico {
+    width: 16px;
+    height: 16px;
+  }
+  #view-shop .chest-shop-v2 .cs-buy-val {
+    font-size: 13px;
+    -webkit-text-stroke: 2.8px #060d1e;
+  }
+}
+
 
 
 
