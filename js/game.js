@@ -1038,6 +1038,7 @@
     homeModeBackdrop: document.getElementById('home-mode-backdrop'),
     homeModeDrawer: document.getElementById('home-mode-drawer'),
     homeModeDrawerCrest: document.getElementById('home-mode-drawer-crest'),
+    homeModeDrawerFrame: document.getElementById('home-mode-drawer-frame'),
     homeModeDrawerInner: document.getElementById('home-mode-drawer-inner'),
     btnDrawerModeComp: document.getElementById('btn-drawer-mode-comp'),
     btnDrawerModeToday: document.getElementById('btn-drawer-mode-today'),
@@ -1050,6 +1051,7 @@
     drawerModeTodayBadge: document.getElementById('drawer-mode-today-badge'),
     drawerModeNormalBadge: document.getElementById('drawer-mode-normal-badge'),
     homePlayDock: document.getElementById('home-play-dock'),
+    homePlayDockBg: document.getElementById('home-play-dock-bg'),
     btnHomeModeSelect: document.getElementById('btn-home-mode-select'),
     homeModeBtnIco: document.getElementById('home-mode-btn-ico'),
     homeModeBtnTitle: document.getElementById('home-mode-btn-title'),
@@ -9671,22 +9673,48 @@
 
   let homeModeDrawerOpen = false;
 
-  // Apple Liquid-Glass Style 120fps Upward-Stretching Color-Liquid Mode Drawer Controller
+  // Unified Play+Mode Glossy Housing 120fps Upward-Stretching Mode Drawer Controller (hd306)
   const homeModeLiquidDrawer = {
     open: false,
     visible: false,
     active: false,
     stretch: 0,
     vel: 0,
-    btnH: 34,
-    fullH: 184,
-    targetRad: 22,
+    closedH: 108,
+    frameH: 184,
+    drawerGap: 5,
+    extraH: 189,
+    openH: 297,
     rafId: 0,
     lastTs: 0
   };
 
   function getHomeModeDrawerItemsBottomUp() {
     return [el.btnDrawerModeNormal, el.btnDrawerModeToday, el.btnDrawerModeComp].filter(Boolean);
+  }
+
+  function measureHomeModeLiquidDock() {
+    const dock = el.homePlayDock;
+    const drawer = el.homeModeDrawer;
+    const frame = el.homeModeDrawerFrame;
+    if (!dock || !drawer || !frame) return;
+    const closedH = dock.offsetHeight || 108;
+    const frameH = frame.offsetHeight || 184;
+    let drawerGap = 5;
+    const wrapEl = drawer.parentElement;
+    if (wrapEl) {
+      const wrapRect = wrapEl.getBoundingClientRect();
+      const drawerRect = drawer.getBoundingClientRect();
+      const measuredGap = wrapRect.top - drawerRect.bottom;
+      if (Number.isFinite(measuredGap) && measuredGap >= 0 && measuredGap <= 28) {
+        drawerGap = measuredGap;
+      }
+    }
+    homeModeLiquidDrawer.closedH = closedH;
+    homeModeLiquidDrawer.frameH = frameH;
+    homeModeLiquidDrawer.drawerGap = drawerGap;
+    homeModeLiquidDrawer.extraH = frameH + drawerGap;
+    homeModeLiquidDrawer.openH = closedH + frameH + drawerGap;
   }
 
   function clearHomeModeLiquidInlineStyles() {
@@ -9696,6 +9724,13 @@
       drawer.style.borderRadius = '';
       drawer.style.transform = '';
       drawer.style.opacity = '';
+    }
+    if (el.homePlayDockBg) {
+      el.homePlayDockBg.style.height = '';
+      el.homePlayDockBg.style.transform = '';
+    }
+    if (el.homeModeDrawerFrame) {
+      el.homeModeDrawerFrame.style.clipPath = '';
     }
     if (el.btnHomeModeSelect) {
       el.btnHomeModeSelect.style.opacity = '';
@@ -9713,6 +9748,8 @@
 
   function paintHomeModeLiquidDrawer() {
     const drawer = el.homeModeDrawer;
+    const bg = el.homePlayDockBg;
+    const frame = el.homeModeDrawerFrame;
     if (!drawer) return;
     const ss = (x) => {
       const c = Math.max(0, Math.min(1, x));
@@ -9721,19 +9758,43 @@
     const s = homeModeLiquidDrawer.stretch;
     const v = homeModeLiquidDrawer.vel;
     const cs = Math.max(0, s);
+    const { closedH, frameH, drawerGap, extraH, openH } = homeModeLiquidDrawer;
+    const curH = closedH + extraH * cs;
 
-    // Pure GPU-composited Apple Liquid-Glass upward stretch (ZERO height/border-radius reflow -> locked 120fps!)
-    const sy = 0.24 + 0.76 * cs + Math.max(-0.018, Math.min(0.032, v * 0.007));
-    const sx = 0.88 + 0.12 * ss(cs) - Math.max(-0.018, Math.min(0.026, v * 0.006));
-    const ty = (1 - ss(cs)) * 14;
-    const drawerOp = ss(cs / 0.20);
+    // 1. Stretch the exact glossy background behind Play + Mode smoothly upward (childless node -> locked 120fps!)
+    if (bg) {
+      bg.style.height = `${curH.toFixed(2)}px`;
+      const elasticX = 1 - Math.max(-0.022, Math.min(0.026, v * 0.0042));
+      bg.style.transform = Math.abs(elasticX - 1) > 0.0005 ? `scale3d(${elasticX.toFixed(4)}, 1, 1)` : '';
+    }
 
-    drawer.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`;
-    drawer.style.opacity = drawerOp.toFixed(3);
+    // 2. Keep drawer softly hidden at s=0 and mask cards strictly inside the stretching upper chamber
+    drawer.style.opacity = ss(cs / 0.14).toFixed(3);
+    if (frame) {
+      const revealedH = Math.max(0, (curH - closedH) - drawerGap * 0.45);
+      const clipTop = Math.max(0, frameH - revealedH);
+      frame.style.clipPath = clipTop > 0.4 ? `inset(${clipTop.toFixed(1)}px -10px -10px -10px)` : '';
+    }
 
-    if (el.btnHomeModeSelect) {
-      el.btnHomeModeSelect.style.opacity = (1 - ss(cs / 0.24)).toFixed(3);
-      el.btnHomeModeSelect.style.pointerEvents = cs > 0.14 ? 'none' : '';
+    // 3. Stagger the 3 illustrated mode cards bottom-up inside the stretched chamber
+    const items = getHomeModeDrawerItemsBottomUp();
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      const p = ss((cs - (0.06 + i * 0.15)) / 0.48);
+      const overshootLift = s > 1 ? -(s - 1) * (8 + i * 5) : 0;
+      const ty = (1 - p) * 15 + overshootLift;
+      const sc = 0.92 + 0.08 * p;
+      item.style.opacity = p.toFixed(3);
+      item.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+    }
+
+    // 4. Golden "모드 선택" crown crest rides smoothly on the stretching top rim
+    if (el.homeModeDrawerCrest) {
+      const crestDy = openH - curH;
+      const crestP = ss((cs - 0.14) / 0.56);
+      const crestScale = 0.68 + 0.32 * crestP;
+      el.homeModeDrawerCrest.style.transform = `translate3d(-50%, ${crestDy.toFixed(2)}px, 0) scale(${crestScale.toFixed(4)})`;
+      el.homeModeDrawerCrest.style.opacity = crestP.toFixed(3);
     }
   }
 
@@ -9751,8 +9812,8 @@
     const subSteps = dt > 0.012 ? 2 : 1;
     const h = dt / subSteps;
     const target = homeModeLiquidDrawer.open ? 1 : 0;
-    const k = homeModeLiquidDrawer.open ? 245 : 330;
-    const c = homeModeLiquidDrawer.open ? 23.2 : 31.0;
+    const k = homeModeLiquidDrawer.open ? 250 : 340;
+    const c = homeModeLiquidDrawer.open ? 23.6 : 32.0;
 
     for (let i = 0; i < subSteps; i++) {
       homeModeLiquidDrawer.vel += (k * (target - homeModeLiquidDrawer.stretch) - c * homeModeLiquidDrawer.vel) * h;
@@ -9769,16 +9830,26 @@
         homeModeLiquidDrawer.active = false;
         drawer.classList.add('is-settled');
         drawer.classList.remove('is-liquid-closing');
-        drawer.style.transform = '';
         drawer.style.opacity = '';
-        if (el.btnHomeModeSelect) {
-          el.btnHomeModeSelect.style.opacity = '0';
-          el.btnHomeModeSelect.style.pointerEvents = 'none';
+        if (el.homePlayDockBg) {
+          el.homePlayDockBg.style.height = `${homeModeLiquidDrawer.openH.toFixed(2)}px`;
+          el.homePlayDockBg.style.transform = '';
         }
+        if (el.homeModeDrawerFrame) {
+          el.homeModeDrawerFrame.style.clipPath = '';
+        }
+        if (el.homeModeDrawerCrest) {
+          el.homeModeDrawerCrest.style.opacity = '';
+          el.homeModeDrawerCrest.style.transform = '';
+        }
+        getHomeModeDrawerItemsBottomUp().forEach((item) => {
+          item.style.opacity = '';
+          item.style.transform = '';
+        });
         return;
       }
     } else {
-      const closed = homeModeLiquidDrawer.stretch < 0.012 && Math.abs(homeModeLiquidDrawer.vel) < 0.08;
+      const closed = homeModeLiquidDrawer.stretch < 0.008 && Math.abs(homeModeLiquidDrawer.vel) < 0.06;
       if (closed) {
         homeModeLiquidDrawer.stretch = 0;
         homeModeLiquidDrawer.vel = 0;
@@ -9818,15 +9889,16 @@
       drawer.classList.remove('hidden', 'is-liquid-closing');
       drawer.classList.add('is-settled');
       clearHomeModeLiquidInlineStyles();
-      if (el.btnHomeModeSelect) {
-        el.btnHomeModeSelect.style.opacity = '0';
-        el.btnHomeModeSelect.style.pointerEvents = 'none';
+      measureHomeModeLiquidDock();
+      if (el.homePlayDockBg) {
+        el.homePlayDockBg.style.height = `${homeModeLiquidDrawer.openH.toFixed(2)}px`;
       }
       return;
     }
 
     if (homeModeLiquidDrawer.visible && !homeModeLiquidDrawer.open) {
       // Smoothly reverse upward if re-opened mid-retraction
+      measureHomeModeLiquidDock();
       homeModeLiquidDrawer.open = true;
       homeModeLiquidDrawer.active = true;
       drawer.classList.remove('is-liquid-closing', 'is-settled');
@@ -9839,6 +9911,7 @@
 
     drawer.classList.remove('hidden', 'is-liquid-closing', 'is-settled');
     clearHomeModeLiquidInlineStyles();
+    measureHomeModeLiquidDock();
     homeModeLiquidDrawer.open = true;
     homeModeLiquidDrawer.visible = true;
     homeModeLiquidDrawer.active = true;
@@ -9878,6 +9951,7 @@
     }
 
     if (!homeModeLiquidDrawer.active && !drawer.classList.contains('hidden')) {
+      measureHomeModeLiquidDock();
       homeModeLiquidDrawer.stretch = 1;
       homeModeLiquidDrawer.vel = 0;
     }
@@ -9891,6 +9965,16 @@
     paintHomeModeLiquidDrawer();
     if (!homeModeLiquidDrawer.rafId) {
       homeModeLiquidDrawer.rafId = requestAnimationFrame(stepHomeModeLiquidDrawer);
+    }
+  }
+
+  function syncHomeModeDrawerOnResize() {
+    if (!homeModeLiquidDrawer.visible) return;
+    measureHomeModeLiquidDock();
+    if (homeModeLiquidDrawer.active) {
+      paintHomeModeLiquidDrawer();
+    } else if (homeModeDrawerOpen && el.homePlayDockBg) {
+      el.homePlayDockBg.style.height = `${homeModeLiquidDrawer.openH.toFixed(2)}px`;
     }
   }
 
@@ -24721,6 +24805,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && homeModeDrawerOpen) closeHomeModeDrawer();
     });
+    window.addEventListener('resize', syncHomeModeDrawerOnResize, { passive: true });
     initHomeCompLiquidToggle();
     if (el.btnHomeComp1v1) {
       el.btnHomeComp1v1.addEventListener('click', () => {

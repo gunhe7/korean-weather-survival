@@ -25,7 +25,7 @@
   <link rel="preload" as="image" href="assets/nav/nav_ico_mission.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_char.svg?v=20261121hd272" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_rank.svg?v=20261121hd272" />
-  <link rel="stylesheet" href="style.css?v=20261121hd304" />
+  <link rel="stylesheet" href="style.css?v=20261121hd306" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -612,14 +612,15 @@
             </button>
 
             <div id="home-play-dock" class="bs-home-play-col mode-normal">
+              <div id="home-play-dock-bg" class="home-play-dock-bg" aria-hidden="true"></div>
               <div class="bs-home-mode-wrap">
-                <!-- Apple Liquid-Glass Style Upward-Stretching Illustrated Mode Panel (hd292) -->
+                <!-- Unified Play+Mode Glossy Housing Upward-Stretching Mode Drawer (hd306) -->
                 <div id="home-mode-drawer" class="home-mode-drawer mode-normal hidden" role="menu" aria-label="게임 모드 선택" aria-hidden="true">
                   <div id="home-mode-drawer-crest" class="home-mode-crest" aria-hidden="true">
                     <img src="assets/ui/mode_header_crest.png?v=20261121hd292" alt="" class="home-mode-crest-img" />
                     <span class="home-mode-crest-title">모드 선택</span>
                   </div>
-                  <div class="home-mode-frame">
+                  <div id="home-mode-drawer-frame" class="home-mode-frame">
                     <div id="home-mode-drawer-inner" class="home-mode-drawer-inner">
                       <button id="btn-drawer-mode-comp" class="home-mode-pick-btn mode-comp" data-pick-mode="competitive" type="button" role="menuitem">
                         <img src="assets/ui/mode_card_comp_off.png?v=20261121hd292" alt="" class="hmp-card-bg is-off" aria-hidden="true" />
@@ -3340,15 +3341,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd293"></script>
-  <script src="js/game.js?v=20261121hd303"></script>
+  <script src="js/game.js?v=20261121hd306"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd305') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd305');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd306') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd306');
         } catch {}
         swReloading = true;
         location.reload();

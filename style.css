@@ -44240,11 +44240,11 @@ button.hidden {
     linear-gradient(180deg, #546685 0%, #37455e 54%, #263147 100%) !important;
 }
 
-/* Mode Switch Tactile Pop */
+/* Mode Switch Tactile Pop (Zero Skew — Matches Straight Unified Play+Mode Dock) */
 @keyframes homeModeBtnSpring {
-  0% { transform: skewX(-6deg) scale(0.92); }
-  55% { transform: skewX(-6deg) scale(1.045); }
-  100% { transform: skewX(-6deg) scale(1); }
+  0% { transform: scale(0.95); }
+  55% { transform: scale(1.035); }
+  100% { transform: scale(1); }
 }
 
 #home-lobby-pane.mode-switching #btn-home-mode-select {
@@ -51546,9 +51546,9 @@ button.hidden {
 }
 
 /* =========================================================================
-   24. HOME MODE SELECT ILLUSTRATED ROYAL PANEL (hd294)
-   GPU-only 120fps Apple Liquid stretch, zero top-edge crown clipping on mobile,
-   crisp smooth vector text-stroke outlines, and Play button 100% untouched!
+   24. HOME MODE SELECT ILLUSTRATED ROYAL PANEL INSIDE STRETCHING DOCK (hd306)
+   Single continuous glossy housing behind Play + Mode stretches smoothly upward
+   at 120fps to reveal the 3 illustrated mode cards directly above the Mode strip!
    ========================================================================= */
 #mobile-app.is-home-bg #tab-container,
 #mobile-app:has(#view-home.active) #tab-container {
@@ -51564,19 +51564,20 @@ button.hidden {
 #home-lobby-pane #home-mode-drawer.home-mode-drawer.mode-today,
 #home-lobby-pane #home-mode-drawer.home-mode-drawer.mode-comp {
   position: absolute !important;
-  left: auto !important;
+  left: 0 !important;
   right: 0 !important;
-  bottom: 0 !important;
-  width: clamp(262px, 37vw, 304px) !important;
+  bottom: calc(100% + var(--mode-drawer-gap, 5px)) !important;
+  width: 100% !important;
   height: auto !important;
+  z-index: 4 !important;
   overflow: visible !important;
   contain: none !important;
-  border-radius: 24px;
+  border-radius: 0 !important;
   border: none !important;
   background: transparent !important;
   box-shadow: none !important;
-  transform-origin: right bottom !important;
-  will-change: transform, opacity !important;
+  transform-origin: center bottom !important;
+  will-change: opacity !important;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transition: none !important;
@@ -51588,15 +51589,16 @@ button.hidden {
   content: none !important;
 }
 
-/* Floating Crown + Laurel Crest Header Overlapping Top Edge */
+/* Floating Crown + Laurel Crest Header Riding the Stretching Top Rim of Play+Mode Housing */
 #home-lobby-pane #home-mode-drawer .home-mode-crest {
   position: absolute;
-  top: -36px;
+  top: -34px;
   left: 50%;
   transform: translate3d(-50%, 0, 0);
-  width: 65%;
+  width: 64%;
   z-index: 6;
   pointer-events: none;
+  will-change: transform, opacity;
 }
 
 #home-lobby-pane #home-mode-drawer .home-mode-crest-img {
@@ -51615,38 +51617,30 @@ button.hidden {
   width: 74%;
   text-align: center;
   font-family: var(--font-ui);
-  font-size: 16px;
+  font-size: 14.5px;
   font-weight: 900;
   color: #ffffff;
   letter-spacing: 0.3px;
   line-height: 1.1;
   white-space: nowrap;
   paint-order: stroke fill;
-  -webkit-text-stroke: 4px #020c29;
+  -webkit-text-stroke: 3.6px #020c29;
   -webkit-text-fill-color: #ffffff;
   text-shadow: 0 2px 0 #020c29;
 }
 
-/* Deep Royal-Navy Rounded Gloss Frame (Always Natural Height — Zero Layout Reflow!) */
+/* Transparent Inner Chamber — #home-play-dock-bg Provides the Unified Glossy Housing */
 #home-lobby-pane #home-mode-drawer .home-mode-frame {
   position: relative;
   width: 100%;
   height: auto;
-  border-radius: inherit;
-  overflow: hidden;
+  border-radius: 0;
+  overflow: visible;
   box-sizing: border-box;
-  border: 3px solid #020a24;
-  background:
-    radial-gradient(ellipse 90% 34% at 50% 0%, rgba(92, 198, 255, 0.46) 0%, rgba(28, 92, 224, 0) 68%),
-    linear-gradient(180deg, #1749bd 0%, #0d2a78 24%, #081c58 72%, #05113a 100%);
-  box-shadow:
-    0 5px 0 #020a24,
-    0 12px 24px rgba(2, 10, 34, 0.58),
-    0 0 16px rgba(46, 166, 255, 0.34),
-    inset 0 2.6px 0 rgba(124, 218, 255, 0.94),
-    inset 2.2px 0 0 rgba(88, 186, 255, 0.56),
-    inset -2.2px 0 0 rgba(88, 186, 255, 0.56),
-    inset 0 -3px 0 rgba(70, 162, 255, 0.52);
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  will-change: clip-path;
 }
 
 #home-lobby-pane #home-mode-drawer .home-mode-drawer-inner {
@@ -51657,7 +51651,7 @@ button.hidden {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 36px 8px 9px;
+  padding: 32px 0 0;
   box-sizing: border-box;
 }
 
@@ -51674,7 +51668,7 @@ button.hidden {
   min-height: 0 !important;
   height: auto !important;
   aspect-ratio: 720 / 184 !important;
-  padding: 0 9% 0 34.5% !important;
+  padding: 0 7% 0 34% !important;
   margin: 0 !important;
   border: none !important;
   border-radius: 0 !important;
@@ -51684,7 +51678,8 @@ button.hidden {
   overflow: visible !important;
   cursor: pointer;
   text-align: left;
-  transition: filter 0.16s ease, transform 0.16s var(--apple-fluid);
+  will-change: transform, opacity;
+  transition: filter 0.16s ease;
 }
 
 #home-lobby-pane #home-mode-drawer .home-mode-pick-btn::before,
@@ -51745,7 +51740,7 @@ button.hidden {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 2px;
+  gap: 1.5px;
   min-width: 0;
   width: 100%;
   padding-top: 1px;
@@ -51753,7 +51748,7 @@ button.hidden {
 
 #home-lobby-pane #home-mode-drawer .hmp-title {
   font-family: var(--font-ui);
-  font-size: 15.5px;
+  font-size: 14.5px;
   font-weight: 900;
   line-height: 1.14;
   color: #ffffff;
@@ -51761,7 +51756,7 @@ button.hidden {
   white-space: nowrap;
   padding: 0 1px;
   paint-order: stroke fill;
-  -webkit-text-stroke: 3.8px #040d26;
+  -webkit-text-stroke: 3.6px #040d26;
   -webkit-text-fill-color: #ffffff;
   text-shadow: 0 2px 0 #040d26;
 }
@@ -51769,27 +51764,27 @@ button.hidden {
 #home-lobby-pane #home-mode-drawer .hmp-sub-row {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3.5px;
   min-width: 0;
   max-width: 100%;
 }
 
 #home-lobby-pane #home-mode-drawer .hmp-sub-ico {
-  width: 13.5px;
-  height: 13.5px;
+  width: 12.5px;
+  height: 12.5px;
   object-fit: contain;
   display: block;
   flex-shrink: 0;
 }
 
 #home-lobby-pane #home-mode-drawer .hmp-sub-ico.tier {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
 }
 
 #home-lobby-pane #home-mode-drawer .hmp-sub {
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 900;
   line-height: 1.24;
   color: #ffffff;
@@ -51798,7 +51793,7 @@ button.hidden {
   text-overflow: ellipsis;
   padding: 0 1px;
   paint-order: stroke fill;
-  -webkit-text-stroke: 2.5px #040d26;
+  -webkit-text-stroke: 2.3px #040d26;
   -webkit-text-fill-color: #ffffff;
   text-shadow: 0 1.4px 0 #040d26;
 }
@@ -51818,127 +51813,161 @@ button.hidden {
 
 /* Wide Desktop / Tablet Scaling */
 @media (min-width: 740px) and (min-height: 620px) {
-  #home-lobby-pane #home-mode-drawer.home-mode-drawer,
-  #home-lobby-pane #home-mode-drawer.home-mode-drawer.mode-normal,
-  #home-lobby-pane #home-mode-drawer.home-mode-drawer.mode-today,
-  #home-lobby-pane #home-mode-drawer.home-mode-drawer.mode-comp {
-    width: max(100%, 316px) !important;
-    border-radius: 26px;
-    transform-origin: center bottom !important;
-  }
   #home-lobby-pane #home-mode-drawer .home-mode-crest {
-    top: -44px;
+    top: -42px;
     width: 66%;
   }
   #home-lobby-pane #home-mode-drawer .home-mode-crest-title {
-    font-size: 18px;
-    -webkit-text-stroke: 4.4px #020c29;
+    font-size: 17.5px;
+    -webkit-text-stroke: 4.2px #020c29;
   }
   #home-lobby-pane #home-mode-drawer .home-mode-drawer-inner {
     gap: 6px;
-    padding: 44px 10px 12px;
+    padding: 40px 0 0;
+  }
+  #home-lobby-pane #home-mode-drawer .home-mode-pick-btn,
+  #home-lobby-pane #home-mode-drawer .home-mode-pick-btn.mode-comp,
+  #home-lobby-pane #home-mode-drawer .home-mode-pick-btn.mode-today,
+  #home-lobby-pane #home-mode-drawer .home-mode-pick-btn.mode-normal {
+    padding: 0 8% 0 34.5% !important;
   }
   #home-lobby-pane #home-mode-drawer .hmp-title {
-    font-size: 17.5px;
-    -webkit-text-stroke: 4.2px #040d26;
+    font-size: 17px;
+    -webkit-text-stroke: 4.1px #040d26;
   }
   #home-lobby-pane #home-mode-drawer .hmp-sub {
-    font-size: 11px;
-    -webkit-text-stroke: 2.7px #040d26;
+    font-size: 10.8px;
+    -webkit-text-stroke: 2.6px #040d26;
   }
   #home-lobby-pane #home-mode-drawer .hmp-sub-ico {
-    width: 15px;
-    height: 15px;
+    width: 14.5px;
+    height: 14.5px;
   }
   #home-lobby-pane #home-mode-drawer .hmp-sub-ico.tier {
-    width: 17px;
-    height: 17px;
+    width: 16.5px;
+    height: 16.5px;
   }
 }
 
 /* Compact Landscape Phone Scaling (Clean Sky Clearance Below Header + Zero Crown Clipping!) */
-@media (max-height: 500px) {
-  #home-lobby-pane #home-mode-drawer.home-mode-drawer,
-  #home-lobby-pane #home-mode-drawer.home-mode-drawer.mode-normal,
-  #home-lobby-pane #home-mode-drawer.home-mode-drawer.mode-today,
-  #home-lobby-pane #home-mode-drawer.home-mode-drawer.mode-comp {
-    width: clamp(214px, 31vw, 238px) !important;
-    border-radius: 19px;
-  }
+@media (max-height: 540px) {
   #home-lobby-pane #home-mode-drawer .home-mode-crest {
-    top: -25px;
-    width: 60%;
+    top: -24px;
+    width: 64%;
   }
   #home-lobby-pane #home-mode-drawer .home-mode-crest-title {
-    font-size: 12.5px;
-    -webkit-text-stroke: 3.2px #020c29;
-  }
-  #home-lobby-pane #home-mode-drawer .home-mode-frame {
-    border-width: 2.4px;
+    font-size: 11px;
+    -webkit-text-stroke: 2.8px #020c29;
+    text-shadow: 0 1.4px 0 #020c29;
   }
   #home-lobby-pane #home-mode-drawer .home-mode-drawer-inner {
     gap: 2px;
-    padding: 27px 6px 6px;
+    padding: 22px 0 0;
+  }
+  #home-lobby-pane #home-mode-drawer .home-mode-pick-btn,
+  #home-lobby-pane #home-mode-drawer .home-mode-pick-btn.mode-comp,
+  #home-lobby-pane #home-mode-drawer .home-mode-pick-btn.mode-today,
+  #home-lobby-pane #home-mode-drawer .home-mode-pick-btn.mode-normal {
+    padding: 0 6% 0 33.5% !important;
   }
   #home-lobby-pane #home-mode-drawer .hmp-copy {
-    gap: 1px;
+    gap: 0.5px;
   }
   #home-lobby-pane #home-mode-drawer .hmp-title {
-    font-size: 12.8px;
-    -webkit-text-stroke: 3.2px #040d26;
+    font-size: 11px;
+    -webkit-text-stroke: 2.7px #040d26;
+    text-shadow: 0 1.4px 0 #040d26;
+  }
+  #home-lobby-pane #home-mode-drawer .hmp-sub-row {
+    gap: 2.5px;
   }
   #home-lobby-pane #home-mode-drawer .hmp-sub {
-    font-size: 8.5px;
-    -webkit-text-stroke: 2.1px #040d26;
+    font-size: 7.4px;
+    -webkit-text-stroke: 1.8px #040d26;
+    text-shadow: 0 1px 0 #040d26;
   }
   #home-lobby-pane #home-mode-drawer .hmp-sub-ico {
-    width: 11px;
-    height: 11px;
+    width: 9.5px;
+    height: 9.5px;
   }
   #home-lobby-pane #home-mode-drawer .hmp-sub-ico.tier {
-    width: 12.5px;
-    height: 12.5px;
+    width: 11px;
+    height: 11px;
   }
 }
 
 @media (max-height: 410px) {
-  #home-lobby-pane #home-mode-drawer.home-mode-drawer,
-  #home-lobby-pane #home-mode-drawer.home-mode-drawer.mode-normal,
-  #home-lobby-pane #home-mode-drawer.home-mode-drawer.mode-today,
-  #home-lobby-pane #home-mode-drawer.home-mode-drawer.mode-comp {
-    width: clamp(198px, 29vw, 218px) !important;
-  }
   #home-lobby-pane #home-mode-drawer .home-mode-crest {
-    top: -22px;
-    width: 58%;
+    top: -21px;
+    width: 62%;
   }
   #home-lobby-pane #home-mode-drawer .home-mode-crest-title {
-    font-size: 11.5px;
-    -webkit-text-stroke: 2.8px #020c29;
+    font-size: 10px;
+    -webkit-text-stroke: 2.5px #020c29;
   }
   #home-lobby-pane #home-mode-drawer .home-mode-drawer-inner {
     gap: 1.5px;
-    padding: 24px 5px 5px;
+    padding: 20px 0 0;
+  }
+  #home-lobby-pane #home-mode-drawer .home-mode-pick-btn,
+  #home-lobby-pane #home-mode-drawer .home-mode-pick-btn.mode-comp,
+  #home-lobby-pane #home-mode-drawer .home-mode-pick-btn.mode-today,
+  #home-lobby-pane #home-mode-drawer .home-mode-pick-btn.mode-normal {
+    padding: 0 5.5% 0 33.5% !important;
   }
   #home-lobby-pane #home-mode-drawer .hmp-title {
-    font-size: 11.8px;
-    -webkit-text-stroke: 2.9px #040d26;
+    font-size: 10.2px;
+    -webkit-text-stroke: 2.5px #040d26;
   }
   #home-lobby-pane #home-mode-drawer .hmp-sub {
-    font-size: 7.8px;
-    -webkit-text-stroke: 1.9px #040d26;
+    font-size: 6.9px;
+    -webkit-text-stroke: 1.65px #040d26;
+  }
+  #home-lobby-pane #home-mode-drawer .hmp-sub-ico {
+    width: 8.8px;
+    height: 8.8px;
+  }
+  #home-lobby-pane #home-mode-drawer .hmp-sub-ico.tier {
+    width: 10px;
+    height: 10px;
   }
 }
 
 /* Portrait Mobile Scaling */
 @media (orientation: portrait) and (max-width: 739px) {
-  #home-lobby-pane #home-mode-drawer.home-mode-drawer,
-  #home-lobby-pane #home-mode-drawer.home-mode-drawer.mode-normal,
-  #home-lobby-pane #home-mode-drawer.home-mode-drawer.mode-today,
-  #home-lobby-pane #home-mode-drawer.home-mode-drawer.mode-comp {
-    width: min(296px, calc(100vw - 24px)) !important;
-    right: 0 !important;
-    left: auto !important;
+  #home-lobby-pane #home-mode-drawer .home-mode-crest {
+    top: -27px;
+    width: 66%;
+  }
+  #home-lobby-pane #home-mode-drawer .home-mode-crest-title {
+    font-size: 12px;
+    -webkit-text-stroke: 3px #020c29;
+  }
+  #home-lobby-pane #home-mode-drawer .home-mode-drawer-inner {
+    gap: 3px;
+    padding: 25px 0 0;
+  }
+  #home-lobby-pane #home-mode-drawer .home-mode-pick-btn,
+  #home-lobby-pane #home-mode-drawer .home-mode-pick-btn.mode-comp,
+  #home-lobby-pane #home-mode-drawer .home-mode-pick-btn.mode-today,
+  #home-lobby-pane #home-mode-drawer .home-mode-pick-btn.mode-normal {
+    padding: 0 6.5% 0 34% !important;
+  }
+  #home-lobby-pane #home-mode-drawer .hmp-title {
+    font-size: 12px;
+    -webkit-text-stroke: 3px #040d26;
+  }
+  #home-lobby-pane #home-mode-drawer .hmp-sub {
+    font-size: 8px;
+    -webkit-text-stroke: 1.9px #040d26;
+  }
+  #home-lobby-pane #home-mode-drawer .hmp-sub-ico {
+    width: 10.5px;
+    height: 10.5px;
+  }
+  #home-lobby-pane #home-mode-drawer .hmp-sub-ico.tier {
+    width: 12px;
+    height: 12px;
   }
 }
 
@@ -52432,17 +52461,36 @@ button.hidden {
 }
 
 /* =========================================================================
-   26. UNIFIED DUAL-DECK PLAY + MODE SELECT DOCK (hd295)
-   Matches reference glossy royal-navy super-capsule housing with top cartoon-icon
-   Mode Strip (divider + inset dropdown pill) and bottom juicy golden Play CTA!
+   26. UNIFIED DUAL-DECK PLAY + MODE SELECT DOCK (hd306)
+   Dedicated childless #home-play-dock-bg renders the glossy royal-navy (or
+   mode-themed aqua/crimson) super-capsule behind BOTH Mode Strip and Play CTA,
+   and stretches smoothly upward at 120fps to enclose the Mode Selection cards!
    ========================================================================= */
 #home-lobby-pane #home-play-dock.bs-home-play-col {
+  --mode-drawer-gap: 5px;
   position: relative !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
+  width: clamp(232px, 32vw, 276px);
   gap: 5px !important;
-  padding: 6px 6px 8px !important;
+  padding: 9.4px 9.4px 11.4px !important;
+  border-radius: 30px !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+
+#home-lobby-pane #home-play-dock > #home-play-dock-bg.home-play-dock-bg {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 100%;
+  z-index: 0 !important;
   border-radius: 30px !important;
   border: 3.4px solid #040d28 !important;
   background: linear-gradient(180deg, #1b8cff 0%, #0d45c6 46%, #071e6c 85%, #051142 100%) !important;
@@ -52453,12 +52501,15 @@ button.hidden {
     inset 2.5px 0 0 rgba(94, 198, 255, 0.44),
     inset -2.5px 0 0 rgba(94, 198, 255, 0.44),
     inset 0 -3px 0 rgba(70, 92, 224, 0.58) !important;
-  overflow: visible !important;
   box-sizing: border-box !important;
+  contain: layout style;
+  transform-origin: center bottom;
+  will-change: height, transform;
+  pointer-events: auto;
   transition: background 0.28s ease, box-shadow 0.28s ease;
 }
 
-#home-lobby-pane #home-play-dock.bs-home-play-col.mode-today {
+#home-lobby-pane #home-play-dock.bs-home-play-col.mode-today > #home-play-dock-bg.home-play-dock-bg {
   background: linear-gradient(180deg, #12bfd4 0%, #086b96 46%, #052c58 85%, #041538 100%) !important;
   box-shadow:
     0 6px 0 #040d28,
@@ -52469,7 +52520,7 @@ button.hidden {
     inset 0 -3px 0 rgba(28, 128, 178, 0.54) !important;
 }
 
-#home-lobby-pane #home-play-dock.bs-home-play-col.mode-comp {
+#home-lobby-pane #home-play-dock.bs-home-play-col.mode-comp > #home-play-dock-bg.home-play-dock-bg {
   background: linear-gradient(180deg, #e03848 0%, #8a1632 46%, #3f0824 85%, #210418 100%) !important;
   box-shadow:
     0 6px 0 #040d28,
@@ -52480,9 +52531,14 @@ button.hidden {
     inset 0 -3px 0 rgba(132, 26, 78, 0.56) !important;
 }
 
-/* Align rising Mode Drawer flush with outer right edge of Unified Dock */
-#home-lobby-pane #home-play-dock #home-mode-drawer.home-mode-drawer {
-  right: -6px !important;
+#home-lobby-pane #home-play-dock > .bs-home-mode-wrap {
+  position: relative !important;
+  z-index: 3 !important;
+  width: 100% !important;
+}
+
+#home-lobby-pane #home-play-dock > #btn-play-start.bs-play-btn {
+  z-index: 2 !important;
 }
 
 /* ---------- TOP DECK: Glossy Mode Selector Strip ---------- */
@@ -52780,15 +52836,15 @@ button.hidden {
 /* Wide Desktop / Tablet */
 @media (min-width: 740px) and (min-height: 620px) {
   #home-lobby-pane #home-play-dock.bs-home-play-col {
+    --mode-drawer-gap: 7px;
     width: clamp(296px, 28vw, 336px) !important;
-    padding: 8px 8px 10px !important;
+    padding: 11.8px 11.8px 13.8px !important;
     gap: 7px !important;
     border-radius: 36px !important;
-    border-width: 3.8px !important;
   }
-  #home-lobby-pane #home-play-dock #home-mode-drawer.home-mode-drawer {
-    right: -8px !important;
-    width: calc(100% + 16px) !important;
+  #home-lobby-pane #home-play-dock > #home-play-dock-bg.home-play-dock-bg {
+    border-radius: 36px !important;
+    border-width: 3.8px !important;
   }
   #home-lobby-pane #home-play-dock #btn-home-mode-select.bs-home-mode-btn {
     min-height: 46px !important;
@@ -52840,14 +52896,15 @@ button.hidden {
 /* Compact Landscape Mobile (Balanced with Chest Vault & Home Orb + Generous Drawer Clearance) */
 @media (max-height: 540px) {
   #home-lobby-pane #home-play-dock.bs-home-play-col {
+    --mode-drawer-gap: 3px;
     width: clamp(166px, 21.5vw, 188px) !important;
-    padding: 3.5px 3.5px 4.5px !important;
+    padding: 5.9px 5.9px 6.9px !important;
     gap: 3px !important;
     border-radius: 19px !important;
-    border-width: 2.4px !important;
   }
-  #home-lobby-pane #home-play-dock #home-mode-drawer.home-mode-drawer {
-    right: -3.5px !important;
+  #home-lobby-pane #home-play-dock > #home-play-dock-bg.home-play-dock-bg {
+    border-radius: 19px !important;
+    border-width: 2.4px !important;
   }
   #home-lobby-pane #home-play-dock #btn-home-mode-select.bs-home-mode-btn {
     min-height: 23px !important;
@@ -52929,14 +52986,15 @@ button.hidden {
 /* Extra-Compact Landscape Smartphones (<= 410px Viewport Height) */
 @media (max-height: 410px) {
   #home-lobby-pane #home-play-dock.bs-home-play-col {
+    --mode-drawer-gap: 2.5px;
     width: clamp(152px, 20vw, 172px) !important;
-    padding: 3px 3px 4px !important;
+    padding: 5.2px 5.2px 6.2px !important;
     gap: 2.5px !important;
     border-radius: 17px !important;
-    border-width: 2.2px !important;
   }
-  #home-lobby-pane #home-play-dock #home-mode-drawer.home-mode-drawer {
-    right: -3px !important;
+  #home-lobby-pane #home-play-dock > #home-play-dock-bg.home-play-dock-bg {
+    border-radius: 17px !important;
+    border-width: 2.2px !important;
   }
   #home-lobby-pane #home-play-dock #btn-home-mode-select.bs-home-mode-btn {
     min-height: 21px !important;
@@ -52992,11 +53050,15 @@ button.hidden {
 /* Portrait Mobile */
 @media (orientation: portrait) and (max-width: 739px) {
   #home-lobby-pane #home-play-dock.bs-home-play-col {
+    --mode-drawer-gap: 3.5px;
     flex: 1.15 !important;
     min-width: 0 !important;
     width: auto !important;
-    padding: 4px 4px 5px !important;
+    padding: 6.6px 6.6px 7.6px !important;
     gap: 3.5px !important;
+    border-radius: 21px !important;
+  }
+  #home-lobby-pane #home-play-dock > #home-play-dock-bg.home-play-dock-bg {
     border-radius: 21px !important;
     border-width: 2.6px !important;
   }
