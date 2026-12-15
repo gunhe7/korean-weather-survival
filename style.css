@@ -58755,10 +58755,16 @@ img.ticket-ico.lg {
    cream/white leaderboard rows!
    ========================================================================= */
 #view-rank.rank-v2-view .rank-fixed-top {
+  flex: 0 0 auto !important;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-bottom: 6px;
+  gap: 7px;
+  padding: 6px 2px 6px !important;
+}
+
+/* CRITICAL: Never allow flex-shrink to crush overflow:hidden cards inside #rank-scroll-body! */
+#view-rank.rank-v2-view #rank-scroll-body > * {
+  flex: 0 0 auto !important;
 }
 
 /* ---------- 35-1. Top Header Bar ---------- */
@@ -58791,9 +58797,10 @@ img.ticket-ico.lg {
 
 #view-rank.rank-v2-view #rank-screen-title {
   margin: 0;
+  padding: 2px 0;
   font-size: clamp(16px, 2.05vw, 21px);
   font-weight: 900;
-  line-height: 1.08;
+  line-height: 1.18;
   color: #ffffff;
   paint-order: stroke fill;
   -webkit-text-stroke: 3.8px #07122c;
@@ -58970,6 +58977,7 @@ img.ticket-ico.lg {
 
 /* ---------- 35-3. Sapphire My-Ranking Summary Super-Card & 4 Icon Stat Tiles ---------- */
 #view-rank.rank-v2-view .rank-my-card.comp-rank-my-card {
+  flex: 0 0 auto !important;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -59152,6 +59160,7 @@ img.ticket-ico.lg {
 #view-rank.rank-v2-view #rank-podium-stage.rank-podium-stage[data-podium-mode="comp"],
 #view-rank.rank-v2-view #rank-podium-stage.rank-podium-stage[data-podium-mode="normal"],
 #view-rank.rank-v2-view #rank-podium-stage.rank-podium-stage[data-podium-mode="today"] {
+  flex: 0 0 auto !important;
   position: relative !important;
   margin: 0 0 12px !important;
   padding: 132px 10px 0 !important;
@@ -59335,7 +59344,7 @@ img.ticket-ico.lg {
 @media (max-height: 540px), (max-width: 760px) {
   #view-rank.rank-v2-view .rank-fixed-top {
     gap: 5px;
-    padding-bottom: 4px;
+    padding: 4px 2px 4px !important;
   }
   #view-rank.rank-v2-view .rank-hdr-ico {
     width: 20px;
