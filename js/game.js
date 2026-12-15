@@ -18584,8 +18584,8 @@
         el.btnDetailUpgrade.classList.add('hidden');
         el.btnDetailUpgrade.onclick = null;
       } else if (isMaxLv || !upgCost) {
-        const laurelL = '<svg class="bs-max-laurel left" viewBox="0 0 28 42" aria-hidden="true"><path d="M22 38C10 33 7 21 11 7" fill="none" stroke="#ffcf38" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="11" cy="9" rx="4.2" ry="6.8" transform="rotate(-18 11 9)" fill="#ffe966" stroke="#1a0b00" stroke-width="1.8"/><ellipse cx="8" cy="19" rx="4.2" ry="6.8" transform="rotate(-36 8 19)" fill="#ffd838" stroke="#1a0b00" stroke-width="1.8"/><ellipse cx="11" cy="29" rx="4.2" ry="6.8" transform="rotate(-54 11 29)" fill="#ffba18" stroke="#1a0b00" stroke-width="1.8"/></svg>';
-        const laurelR = '<svg class="bs-max-laurel right" viewBox="0 0 28 42" aria-hidden="true"><path d="M6 38C18 33 21 21 17 7" fill="none" stroke="#ffcf38" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="17" cy="9" rx="4.2" ry="6.8" transform="rotate(18 17 9)" fill="#ffe966" stroke="#1a0b00" stroke-width="1.8"/><ellipse cx="20" cy="19" rx="4.2" ry="6.8" transform="rotate(36 20 19)" fill="#ffd838" stroke="#1a0b00" stroke-width="1.8"/><ellipse cx="17" cy="29" rx="4.2" ry="6.8" transform="rotate(54 17 29)" fill="#ffba18" stroke="#1a0b00" stroke-width="1.8"/></svg>';
+        const laurelL = '<img src="assets/ui/cd_ai_laurel.png?v=20261121hd313" alt="" class="bs-max-laurel left" aria-hidden="true" draggable="false" />';
+        const laurelR = '<img src="assets/ui/cd_ai_laurel.png?v=20261121hd313" alt="" class="bs-max-laurel right" aria-hidden="true" draggable="false" />';
         el.btnDetailUpgrade.className = 'bs-upgrade-cta max';
         el.btnDetailUpgrade.disabled = true;
         el.btnDetailUpgrade.innerHTML = `${laurelL}<span class="bs-upg-lbl">MAX LEVEL (Lv.${maxLv})</span>${laurelR}`;

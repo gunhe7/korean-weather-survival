@@ -55376,26 +55376,28 @@ img.ticket-ico.lg {
   100% { opacity: 0.42; transform: translate3d(1.5%, 0, 0); }
 }
 
-/* Radiant Golden-Pink Center Vertical Spotlight Beam */
+/* Radiant Golden-Pink Center Spotlight Glow (Feathered Horizontally — Zero Vertical Seam Lines!) */
 #char-detail-overlay.bs-char-detail-screen .bs-char-stage-beam {
   position: absolute;
   left: 50%;
   top: -8%;
-  bottom: 8%;
-  width: min(44vw, 440px);
+  bottom: 4%;
+  width: min(72vw, 720px);
   transform: translateX(-50%);
   z-index: 1;
   background:
-    radial-gradient(ellipse 56% 52% at 50% 62%, rgba(255, 232, 168, 0.48) 0%, rgba(240, 140, 255, 0.26) 44%, rgba(120, 48, 220, 0) 76%),
-    linear-gradient(180deg, rgba(255, 216, 255, 0.04) 0%, rgba(255, 212, 240, 0.22) 48%, rgba(255, 228, 152, 0.38) 86%, rgba(255, 210, 120, 0) 100%);
+    radial-gradient(ellipse 46% 52% at 50% 60%, rgba(255, 232, 168, 0.44) 0%, rgba(240, 140, 255, 0.22) 44%, rgba(120, 48, 220, 0) 74%),
+    radial-gradient(ellipse 38% 72% at 50% 56%, rgba(255, 214, 246, 0.20) 0%, rgba(255, 220, 176, 0.14) 48%, rgba(120, 48, 220, 0) 80%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.45) 20%, #000 42%, #000 58%, rgba(0, 0, 0, 0.45) 80%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.45) 20%, #000 42%, #000 58%, rgba(0, 0, 0, 0.45) 80%, transparent 100%);
   pointer-events: none;
   mix-blend-mode: screen;
 }
 
 #detail-hero-stage.bs-char-arena.skin-rar-mythic .bs-char-stage-beam {
   background:
-    radial-gradient(ellipse 58% 54% at 50% 62%, rgba(255, 198, 226, 0.54) 0%, rgba(255, 86, 178, 0.28) 46%, rgba(120, 20, 140, 0) 76%),
-    linear-gradient(180deg, rgba(255, 192, 228, 0.05) 0%, rgba(255, 154, 218, 0.26) 52%, rgba(255, 228, 160, 0.40) 86%, rgba(255, 190, 120, 0) 100%);
+    radial-gradient(ellipse 48% 54% at 50% 60%, rgba(255, 198, 226, 0.50) 0%, rgba(255, 86, 178, 0.24) 44%, rgba(120, 20, 140, 0) 74%),
+    radial-gradient(ellipse 40% 72% at 50% 56%, rgba(255, 164, 222, 0.22) 0%, rgba(255, 216, 158, 0.14) 50%, rgba(120, 20, 140, 0) 80%);
 }
 
 /* Floating Starlight Sparkles */
@@ -55555,32 +55557,35 @@ img.ticket-ico.lg {
 
 #char-detail-overlay.bs-char-detail-screen .bs-ribbon-crown {
   position: absolute;
-  top: -21px;
+  top: -24px;
   left: 50%;
   transform: translateX(-50%);
-  width: 52px;
-  height: 28px;
+  width: 44px;
+  height: 34px;
+  object-fit: contain;
   z-index: 4;
   pointer-events: none;
-  filter: drop-shadow(0 2px 4px rgba(10, 4, 24, 0.5));
+  filter: drop-shadow(0 2px 4px rgba(10, 4, 24, 0.48));
 }
 
 #char-detail-overlay.bs-char-detail-screen .bs-ribbon-laurel {
   position: absolute;
   bottom: -6px;
-  width: 30px;
-  height: 52px;
+  width: 36px;
+  height: 46px;
+  object-fit: contain;
   z-index: 4;
   pointer-events: none;
-  filter: drop-shadow(0 2px 3px rgba(10, 4, 24, 0.45));
+  filter: drop-shadow(0 2px 3px rgba(10, 4, 24, 0.42));
 }
 
 #char-detail-overlay.bs-char-detail-screen .bs-ribbon-laurel.left {
-  left: -12px;
+  left: -13px;
+  transform: scaleX(-1);
 }
 
 #char-detail-overlay.bs-char-detail-screen .bs-ribbon-laurel.right {
-  right: -12px;
+  right: -13px;
 }
 
 #char-detail-overlay.bs-char-detail-screen .bs-char-ribbon-ico {
@@ -55815,6 +55820,14 @@ img.ticket-ico.lg {
     0 12px 22px rgba(4, 16, 48, 0.52),
     inset 0 3px 0 rgba(228, 253, 255, 0.94),
     inset 0 -5px 0 rgba(0, 70, 162, 0.66) !important;
+}
+
+/* Strictly honor .hidden state on all character detail CTAs & pills (never show 300 gem unlock on unlocked chars!) */
+#mobile-app #char-detail-overlay.bs-char-detail-screen .brawl-main-cta.hidden,
+#mobile-app #char-detail-overlay.bs-char-detail-screen .brawl-main-cta.brawl-gem-cta.hidden,
+#mobile-app #char-detail-overlay.bs-char-detail-screen .bs-upgrade-cta.hidden,
+#mobile-app #char-detail-overlay.bs-char-detail-screen .brawl-equipped-pill.hidden {
+  display: none !important;
 }
 
 #mobile-app #char-detail-overlay.bs-char-detail-screen .brawl-main-cta::before {
@@ -56239,9 +56252,10 @@ img.ticket-ico.lg {
     inset 0 -3.5px 0 rgba(16, 20, 48, 0.7) !important;
 }
 
-#mobile-app #char-detail-overlay.bs-char-detail-screen .bs-upgrade-cta.max {
+#mobile-app #char-detail-overlay.bs-char-detail-screen .bs-upgrade-cta.max,
+#mobile-app #char-detail-overlay.bs-char-detail-screen .bs-upgrade-cta.max:disabled {
   height: 44px !important;
-  padding: 0 26px !important;
+  padding: 0 28px !important;
   background:
     radial-gradient(ellipse 84% 48% at 50% 10%, rgba(255, 255, 224, 0.72) 0%, rgba(255, 212, 54, 0) 64%),
     linear-gradient(180deg, #fff264 0%, #ffc214 54%, #e58200 100%) !important;
@@ -56250,6 +56264,8 @@ img.ticket-ico.lg {
     0 8px 18px rgba(10, 4, 34, 0.45),
     inset 0 2.8px 0 rgba(255, 254, 228, 0.94),
     inset 0 -4px 0 rgba(164, 68, 0, 0.6) !important;
+  opacity: 1 !important;
+  filter: none !important;
 }
 
 #mobile-app #char-detail-overlay.bs-char-detail-screen .bs-upgrade-cta.max::before,
@@ -56269,19 +56285,21 @@ img.ticket-ico.lg {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 24px;
+  width: 28px;
   height: 36px;
+  object-fit: contain;
   pointer-events: none;
   z-index: 4;
-  filter: drop-shadow(0 2px 3px rgba(12, 5, 28, 0.45));
+  filter: drop-shadow(0 2px 3px rgba(12, 5, 28, 0.42));
 }
 
 #char-detail-overlay.bs-char-detail-screen .bs-max-laurel.left {
-  left: -6px;
+  left: -8px;
+  transform: translateY(-50%) scaleX(-1);
 }
 
 #char-detail-overlay.bs-char-detail-screen .bs-max-laurel.right {
-  right: -6px;
+  right: -8px;
 }
 
 /* ---------- 30-6. Responsive Scaling: Compact Landscape Mobile (<= 540px) ---------- */
@@ -56336,17 +56354,17 @@ img.ticket-ico.lg {
     gap: 8px !important;
   }
   #char-detail-overlay.bs-char-detail-screen .bs-ribbon-crown {
-    top: -15px;
-    width: 36px;
-    height: 20px;
+    top: -17px;
+    width: 32px;
+    height: 25px;
   }
   #char-detail-overlay.bs-char-detail-screen .bs-ribbon-laurel {
-    width: 22px;
-    height: 38px;
+    width: 26px;
+    height: 34px;
     bottom: -4px;
   }
-  #char-detail-overlay.bs-char-detail-screen .bs-ribbon-laurel.left { left: -8px; }
-  #char-detail-overlay.bs-char-detail-screen .bs-ribbon-laurel.right { right: -8px; }
+  #char-detail-overlay.bs-char-detail-screen .bs-ribbon-laurel.left { left: -9px; }
+  #char-detail-overlay.bs-char-detail-screen .bs-ribbon-laurel.right { right: -9px; }
   #char-detail-overlay.bs-char-detail-screen .bs-char-ribbon-ico,
   #char-detail-overlay.bs-char-detail-screen .bs-char-ribbon-ico .bs-ability-art-img {
     width: 30px;
@@ -56518,9 +56536,11 @@ img.ticket-ico.lg {
     font-size: 11px;
   }
   #char-detail-overlay.bs-char-detail-screen .bs-max-laurel {
-    width: 18px;
-    height: 26px;
+    width: 21px;
+    height: 27px;
   }
+  #char-detail-overlay.bs-char-detail-screen .bs-max-laurel.left { left: -6px; }
+  #char-detail-overlay.bs-char-detail-screen .bs-max-laurel.right { right: -6px; }
 }
 
 @media (max-height: 410px) {
