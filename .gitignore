@@ -22,3 +22,5 @@ firebase-debug.*.log
 .DS_Store
 Thumbs.db
 .claude/settings.local.json
+.claude/bridge-session.json
+.claude/bridge-prompt.txt

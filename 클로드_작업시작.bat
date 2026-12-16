@@ -10,6 +10,9 @@ if exist "C:\Program Files\nodejs\node.exe" (
 if exist "%APPDATA%\npm" (
   set "PATH=%APPDATA%\npm;%PATH%"
 )
+if exist "%USERPROFILE%\.local\bin" (
+  set "PATH=%USERPROFILE%\.local\bin;%PATH%"
+)
 if exist "%WINGET_PKGS%\Git.MinGit_Microsoft.Winget.Source_8wekyb3d8bbwe\cmd\git.exe" (
   set "PATH=%WINGET_PKGS%\Git.MinGit_Microsoft.Winget.Source_8wekyb3d8bbwe\cmd;%PATH%"
 ) else if exist "C:\Program Files\Git\cmd\git.exe" (

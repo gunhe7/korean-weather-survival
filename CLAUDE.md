@@ -52,11 +52,16 @@ Static HTML5/CSS3/Vanilla JS landscape 2D survival runner mobile web app + Capac
 7. **Responsive Mobile Landscape First**:
    - Primary play viewport is mobile landscape (`~667-932px x 360-430px`) as well as desktop/tablet. Always include `@media (max-height: 540px)` scaling rules for new overlays, panels, and cards.
 
-## 4. Verification & Windows Notes
+## 4. Verification, Single-Chat Bridge & Windows Notes
 
 - Verify everything before committing:
   ```powershell
   npm run verify
   ```
+- Single-chat Antigravity -> Claude Code bridge (`scripts/ask-claude.mjs`):
+  - Check local CLI readiness: `npm run claude:check`
+  - Read-only review/analysis from Antigravity: `node scripts/ask-claude.mjs --mode review --prompt-file .claude/bridge-prompt.txt`
+  - Delegated edit mode from Antigravity: `node scripts/ask-claude.mjs --mode edit --prompt-file .claude/bridge-prompt.txt`
+  - Add `--resume` to continue the previous Claude Code session saved in `.claude/bridge-session.json` (gitignored).
 - On this Windows machine, Git is installed via WinGet MinGit (`%LOCALAPPDATA%\Microsoft\WinGet\Packages\Git.MinGit_Microsoft.Winget.Source_8wekyb3d8bbwe\cmd\git.exe`) if `git` is not on the default PATH. Launching via `클로드_작업시작.bat` automatically adds Git, Node.js, and npm globals to `PATH`.
 - Never commit secrets (`*.keystore`, `*.jks`, `.env`, `*service-account*.json`, `google-services.json`, `GoogleService-Info.plist`).

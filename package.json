@@ -5,6 +5,9 @@
   "private": true,
   "scripts": {
     "verify": "node scripts/verify-game.mjs",
+    "claude:check": "node scripts/ask-claude.mjs --check",
+    "claude:ask": "node scripts/ask-claude.mjs --mode review",
+    "claude:edit": "node scripts/ask-claude.mjs --mode edit",
     "prepare:web": "node scripts/prepare-web.mjs",
     "prepare:web:prod": "node scripts/prepare-web.mjs --prod",
     "cap:sync": "npm run prepare:web && npx cap sync",

@@ -26,6 +26,16 @@ Keep this file concise and up to date at the end of every work session so either
 
 ## Session Handoff Template (Prepend new entries below)
 
+### [2026-12-16 11:28 KST] Agent: Antigravity
+- **Commit / Cache**: single-chat Claude Code bridge setup / `v20261121hd319` (unchanged; tooling-only)
+- **Changes**:
+  - Installed global `@anthropic-ai/claude-code` (`2.1.348`) on local Windows machine.
+  - Added `scripts/ask-claude.mjs` single-chat UTF-8 bridge (`--check`, `--mode review`, `--mode edit`, `--prompt-file`, `--resume`).
+  - Added `.agents/skills/claude-code-collab/SKILL.md` workspace skill so Antigravity can invoke Claude Code directly from one chat.
+  - Added `npm run claude:check`, `npm run claude:ask`, `npm run claude:edit` scripts in `package.json`, ignored bridge temp files in `.gitignore`, and updated `AGENTS.md`, `CLAUDE.md`, and `클로드_작업시작.bat`.
+- **Verification**: `npm run verify` + `npm run claude:check` PASSED (`claude.exe 2.1.348` detected).
+- **Next / Notes**: User needs one-time Claude Code login (`클로드_작업시작.bat` -> `/login`), after which Antigravity can invoke Claude Code directly inside this chat.
+
 ### [YYYY-MM-DD HH:MM KST] Agent: <Antigravity | Claude Code>
 - **Commit / Cache**: `<hash>` / `v20261121hdXXX`
 - **Changes**:
