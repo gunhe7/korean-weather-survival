@@ -20,15 +20,15 @@
   <link rel="preload" as="image" href="assets/world/bg_sky_spring.jpg?v=20261121hd100" />
   <link rel="preload" as="image" href="assets/ui/cl_jelly_gloss_pill.svg?v=20261121hd265" />
   <link rel="preload" as="image" href="assets/ui/cl_jelly_gloss_orb.svg?v=20261121hd265" />
-  <link rel="preload" as="image" href="assets/ui/cl_candy_gloss_left.svg?v=20261121hd321" />
-  <link rel="preload" as="image" href="assets/ui/cl_candy_gloss_right.svg?v=20261121hd321" />
-  <link rel="preload" as="image" href="assets/ui/cl_candy_orb.svg?v=20261121hd321" />
+  <link rel="preload" as="image" href="assets/ui/cl_candy_gloss_left.svg?v=20261121hd322" />
+  <link rel="preload" as="image" href="assets/ui/cl_candy_gloss_right.svg?v=20261121hd322" />
+  <link rel="preload" as="image" href="assets/ui/cl_candy_orb.svg?v=20261121hd322" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_home.png?v=20261121hd314" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_shop.png?v=20261121hd314" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_mission.png?v=20261121hd314" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_char.png?v=20261121hd314" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_rank.png?v=20261121hd314" />
-  <link rel="stylesheet" href="style.css?v=20261121hd321" />
+  <link rel="stylesheet" href="style.css?v=20261121hd322" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -2866,17 +2866,19 @@
 
     <!-- ================= HOME CHEST VAULT MODAL (상자 보관함 + 뽑기권 교환) ================= -->
     <div id="vault-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="상자 보관함">
-      <div class="cr-modal settings-arcade-modal vault-modal">
-        <div class="cr-modal-bar settings-arcade-bar">
-          <div class="score-road-title-wrap">
-            <span class="settings-bar-title"><img src="assets/icons/ico_chest.png?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 상자 보관함</span>
-            <span id="vault-total-pill" class="score-road-best-pill">보유 0개</span>
-            <span id="vault-ticket-pill" class="vault-ticket-pill"><img src="assets/ui/gacha_ticket.png?v=20261121hd300" alt="뽑기권" class="ticket-ico sm" /> 뽑기권 0장</span>
+      <div class="cr-modal vault-modal vault-v3">
+        <div class="vault-hdr">
+          <div class="vault-hdr-left">
+            <img src="assets/vault/vault_hdr_emblem.png?v=20261121hd322" alt="" class="vault-hdr-emblem" />
+            <span class="vault-hdr-title">상자 보관함</span>
+            <span id="vault-total-pill" class="vault-stat-pill gold">보유 0개</span>
+            <span id="vault-ticket-pill" class="vault-stat-pill green vault-ticket-pill"><img src="assets/ui/gacha_ticket.png?v=20261121hd300" alt="뽑기권" class="ticket-ico sm" /> 뽑기권 0장</span>
           </div>
-          <div class="score-road-bar-actions">
-            <button id="btn-vault-open-all" class="cr-blue-btn vault-open-all-btn hidden" type="button">전체 열기</button>
-            <button id="btn-vault-go-gacha" class="cr-gold-btn vault-go-gacha-btn" type="button">스킨 뽑기</button>
-            <button id="btn-close-vault" class="modal-x-btn settings-x-btn" type="button" aria-label="닫기">
+          <span class="vault-hdr-divider" aria-hidden="true"></span>
+          <div class="vault-hdr-right">
+            <button id="btn-vault-open-all" class="cr-blue-btn vault-open-all-btn" type="button" disabled><img src="assets/vault/vault_multi_gold.png?v=20261121hd322" class="vault-btn-ico multi" alt="" /><span>전체 열기 (0)</span></button>
+            <button id="btn-vault-go-gacha" class="cr-gold-btn vault-go-gacha-btn" type="button"><img src="assets/vault/vault_ico_hanger.png?v=20261121hd322" class="vault-btn-ico hanger" alt="" /><span>스킨 뽑기</span></button>
+            <button id="btn-close-vault" class="modal-x-btn vault-x-btn" type="button" aria-label="닫기">
               <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
             </button>
           </div>
@@ -3515,15 +3517,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd293"></script>
-  <script src="js/game.js?v=20261121hd321"></script>
+  <script src="js/game.js?v=20261121hd322"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd321') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd321');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd322') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd322');
         } catch {}
         swReloading = true;
         location.reload();

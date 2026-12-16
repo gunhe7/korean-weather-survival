@@ -46842,8 +46842,8 @@ button.hidden {
   border-radius: inherit !important;
   background-color: transparent !important;
   background-image:
-    url('assets/ui/cl_candy_gloss_left.svg?v=20261121hd321'),
-    url('assets/ui/cl_candy_gloss_right.svg?v=20261121hd321') !important;
+    url('assets/ui/cl_candy_gloss_left.svg?v=20261121hd322'),
+    url('assets/ui/cl_candy_gloss_right.svg?v=20261121hd322') !important;
   background-repeat: no-repeat, no-repeat !important;
   background-position: left top, right bottom !important;
   background-size: auto 94%, auto 74% !important;
@@ -46868,7 +46868,7 @@ button.hidden {
 .home-partner-leave-btn::before,
 .bs-side-arrow::before,
 #comp-ow-queue-bar .ow-qb-cancel::before {
-  background-image: url('assets/ui/cl_candy_orb.svg?v=20261121hd321') !important;
+  background-image: url('assets/ui/cl_candy_orb.svg?v=20261121hd322') !important;
   background-position: center center !important;
   background-size: 100% 100% !important;
 }
@@ -59795,7 +59795,7 @@ img.ticket-ico.lg {
 /* ---------- 36-3. Disabled / Locked Candy (desaturated, silhouette preserved) ---------- */
 #mobile-app :is(.bs-buy-btn, .cs-buy-btn, .gacha-green-btn, .cr-gold-btn, .cr-blue-btn, .cr-gem-btn,
   .bs-quest-claim-btn, .bsq-gold-cta, .mission-claim-btn, .vault-open-btn, .vault-open-all-btn,
-  .vault-ticket-ex-btn, .sp-claim-btn, .sp-v3-claim-all, .sp-v3-buy-btn, .bs-ach-claim-all-btn,
+  .vault-open-multi-btn, .vault-ticket-ex-btn, .sp-claim-btn, .sp-v3-claim-all, .sp-v3-buy-btn, .bs-ach-claim-all-btn,
   .sr-claim-btn, .sr-bs-claim-all, .iap-buy-btn, .comp-match-cta, .comp-mega-start-btn,
   .bc-pull-btn, .brawl-main-cta):disabled:not(.done):not(.max) {
   filter: saturate(0.35) brightness(0.84) !important;
@@ -59825,8 +59825,8 @@ img.ticket-ico.lg {
   border-radius: inherit !important;
   transform: none !important;
   background:
-    url('assets/ui/cl_candy_gloss_left.svg?v=20261121hd321') left top / auto 94% no-repeat,
-    url('assets/ui/cl_candy_gloss_right.svg?v=20261121hd321') right bottom / auto 74% no-repeat !important;
+    url('assets/ui/cl_candy_gloss_left.svg?v=20261121hd322') left top / auto 94% no-repeat,
+    url('assets/ui/cl_candy_gloss_right.svg?v=20261121hd322') right bottom / auto 74% no-repeat !important;
   opacity: var(--cl-shine-op, 0.96) !important;
   pointer-events: none !important;
   z-index: -1 !important;
@@ -59863,7 +59863,7 @@ img.ticket-ico.lg {
   height: auto !important;
   border-radius: inherit !important;
   transform: none !important;
-  background: url('assets/ui/cl_candy_orb.svg?v=20261121hd321') center center / 100% 100% no-repeat !important;
+  background: url('assets/ui/cl_candy_orb.svg?v=20261121hd322') center center / 100% 100% no-repeat !important;
   opacity: 0.92 !important;
   pointer-events: none !important;
   z-index: -1 !important;
@@ -60082,8 +60082,8 @@ img.ticket-ico.lg {
 
 #mobile-app #home-comp-panel .hcp-mode-thumb::before {
   background:
-    url('assets/ui/cl_candy_gloss_left.svg?v=20261121hd321') left top / auto 94% no-repeat,
-    url('assets/ui/cl_candy_gloss_right.svg?v=20261121hd321') right bottom / auto 74% no-repeat;
+    url('assets/ui/cl_candy_gloss_left.svg?v=20261121hd322') left top / auto 94% no-repeat,
+    url('assets/ui/cl_candy_gloss_right.svg?v=20261121hd322') right bottom / auto 74% no-repeat;
   opacity: 0.86;
 }
 
@@ -60401,6 +60401,799 @@ img.ticket-ico.lg {
     #btn-rank-refresh, .comp-min-btn, .comp-chat-qbtn, #char-detail-overlay .skin-chip) {
     --cl-txt-stroke-w: 1.4px;
     --cl-shine-op: 0.74;
+  }
+
+  /* Chest Vault V3 compact candy stack (rows <= 34px): calmer rims & outline */
+  #mobile-app :is(#cl-v2-boost#cl-v2-boost#cl-v2-boost,
+    #vault-overlay .vault-open-btn, #vault-overlay .vault-open-multi-btn, #vault-overlay .vault-ticket-ex-btn,
+    #vault-overlay .vault-open-all-btn, #vault-overlay .vault-go-gacha-btn) {
+    --cl-txt-stroke-w: 1.6px;
+    --cl-shine-op: 0.82;
+  }
+}
+
+/* =========================================================================
+   37. LUMINOUS SAPPHIRE 4-COLUMN CHEST VAULT V3 (v20261121hd322)
+   Target: .claude/vault-ref.jpg. Sapphire glass frame + split header
+   (emblem / title / status pills | divider | candy actions + red orb),
+   4 tier cards (arched plaque + side decor + gold xN pill + sunburst stage
+   + reward strip + 3-row candy stack: gold / sky / green).
+   Buttons reuse the Section 11 hd321 candy tokens (no mesh pattern);
+   disabled rows fall back to Section 36-3 desaturation.
+   NOTE: .vault-modal itself never declares animation / transform /
+   will-change so the openOverlayChewy pop-in (Section 43347) stays intact.
+   ========================================================================= */
+
+#mobile-app #vault-overlay .vault-modal.vault-v3 {
+  --vh-hdr: clamp(40px, 11vh, 54px);
+  --vp-h: clamp(23px, 6.6vh, 32px);
+  --vq-h: clamp(17px, 4.8vh, 23px);
+  --vs-h: clamp(54px, 17.5vh, 104px);
+  --vr-h: clamp(17px, 4.8vh, 24px);
+  --vb-h: clamp(25px, 7.2vh, 34px);
+  --vb-fs: clamp(10.5px, 3vh, 13.5px);
+  --vgap: clamp(3px, 0.9vh, 6px);
+  position: relative;
+  width: min(980px, 100%) !important;
+  max-width: none !important;
+  max-height: min(100%, calc(100dvh - 16px)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  border-radius: 22px !important;
+  border: 3px solid #4fb2ff !important;
+  color: #ffffff;
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 0%, rgba(120, 206, 255, 0.22) 0%, rgba(120, 206, 255, 0) 70%),
+    linear-gradient(180deg, #1c5bd0 0%, #1546a8 18%, #10347f 100%) !important;
+  box-shadow:
+    0 0 0 2px #0c2f86,
+    0 0 24px rgba(66, 168, 255, 0.46),
+    0 14px 34px rgba(4, 14, 56, 0.66),
+    inset 0 2px 0 rgba(186, 232, 255, 0.80),
+    inset 0 0 0 2px rgba(110, 196, 255, 0.26) !important;
+}
+
+/* ---------- 37-1. Header Bar ---------- */
+#mobile-app #vault-overlay .vault-v3 .vault-hdr {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 1.1vw, 12px);
+  min-height: var(--vh-hdr);
+  padding: 5px clamp(8px, 1.4vw, 14px) 5px clamp(8px, 1.2vw, 12px);
+  background:
+    linear-gradient(180deg, rgba(150, 214, 255, 0.24) 0%, rgba(150, 214, 255, 0) 58%),
+    linear-gradient(180deg, #2b76e8 0%, #1d58c6 56%, #1648a8 100%);
+  border-bottom: 2px solid rgba(118, 200, 255, 0.58);
+  box-shadow: inset 0 -2px 0 rgba(10, 38, 110, 0.55);
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-hdr-left,
+#mobile-app #vault-overlay .vault-v3 .vault-hdr-right {
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 0.8vw, 9px);
+  min-width: 0;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-hdr-left {
+  flex: 1 1 auto;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-hdr-right {
+  flex: 0 0 auto;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-hdr-emblem {
+  flex: 0 0 auto;
+  width: calc(var(--vh-hdr) * 0.80);
+  height: calc(var(--vh-hdr) * 0.80);
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(6, 28, 92, 0.60));
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-hdr-title {
+  flex: 0 0 auto;
+  margin-right: clamp(2px, 0.6vw, 8px);
+  font-family: var(--font-ui);
+  font-size: clamp(14px, 4.4vh, 21px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px #0b2c7c;
+  text-shadow: 0 2px 0 #0b2c7c, 0 0 9px rgba(86, 176, 255, 0.55);
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-hdr-divider {
+  flex: 0 0 auto;
+  align-self: stretch;
+  width: 2px;
+  margin: 4px clamp(2px, 0.5vw, 6px);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(150, 214, 255, 0) 0%, rgba(150, 214, 255, 0.70) 50%, rgba(150, 214, 255, 0) 100%);
+}
+
+/* Status pills (spans, NOT buttons): dark text to read as badges */
+#mobile-app #vault-overlay .vault-v3 .vault-stat-pill {
+  flex: 0 0 auto;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  height: clamp(22px, 6.4vh, 30px);
+  padding: 0 clamp(8px, 1.2vw, 13px) !important;
+  border-radius: 999px !important;
+  font-family: var(--font-ui);
+  font-size: clamp(10.5px, 3vh, 13px) !important;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-text-stroke: 0 transparent !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-stat-pill.gold {
+  color: #1a1204 !important;
+  border: 1.5px solid #ffeaa2 !important;
+  background: linear-gradient(180deg, #ffe98a 0%, #ffcb2e 46%, #f2a20c 100%) !important;
+  box-shadow:
+    0 2px 0 #b46a00,
+    0 0 8px rgba(255, 196, 40, 0.34),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -2px 2px rgba(178, 92, 0, 0.42) !important;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-stat-pill.green {
+  color: #062014 !important;
+  border: 1.5px solid #b8f7c8 !important;
+  background: linear-gradient(180deg, #92f0ab 0%, #3dd471 46%, #19a84b 100%) !important;
+  box-shadow:
+    0 2px 0 #0b7031,
+    0 0 8px rgba(40, 210, 110, 0.32),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.68),
+    inset 0 -2px 2px rgba(6, 110, 46, 0.40) !important;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-stat-pill .ticket-ico {
+  width: clamp(17px, 5vh, 22px);
+  height: auto;
+  filter: drop-shadow(0 1px 1.5px rgba(6, 80, 36, 0.45));
+}
+
+/* Header candy action pills */
+#mobile-app #vault-overlay .vault-v3 .vault-hdr-right :is(.vault-open-all-btn, .vault-go-gacha-btn) {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: clamp(26px, 7.6vh, 36px) !important;
+  padding: 0 clamp(10px, 1.4vw, 16px) 0 clamp(6px, 0.9vw, 10px) !important;
+  border-radius: 999px !important;
+  font-family: var(--font-ui);
+  font-size: clamp(11px, 3.2vh, 14px) !important;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  transform: none !important;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-hdr-right .vault-open-all-btn {
+  --cl-ink: var(--cl-rim-sky);
+  --cl-txt-stroke: var(--cl-txt-stroke-sky);
+  --cl-fam-glow: var(--cl-glow-sky);
+  border: 2px solid var(--cl-rim-sky) !important;
+  background: var(--cl-candy-sky) !important;
+  box-shadow: var(--cl-sh-sky) !important;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-hdr-right .vault-go-gacha-btn {
+  --cl-ink: var(--cl-rim-gold);
+  --cl-txt-stroke: var(--cl-txt-stroke-gold);
+  --cl-fam-glow: var(--cl-glow-gold);
+  border: 2px solid var(--cl-rim-gold) !important;
+  background: var(--cl-candy-gold) !important;
+  box-shadow: var(--cl-sh-gold) !important;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-hdr-right :is(.vault-open-all-btn, .vault-go-gacha-btn):disabled {
+  filter: saturate(0.35) brightness(0.84) !important;
+  cursor: default;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-hdr-right .vault-x-btn {
+  flex: 0 0 auto;
+  width: clamp(28px, 8.4vh, 38px) !important;
+  height: clamp(28px, 8.4vh, 38px) !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin-left: 2px;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50% !important;
+  transform: none !important;
+  --cl-ink: var(--cl-rim-red);
+  --cl-txt-stroke: var(--cl-txt-stroke-red);
+  border: 2px solid var(--cl-rim-red) !important;
+  background: var(--cl-candy-red) !important;
+  box-shadow: var(--cl-sh-red) !important;
+  color: #ffffff !important;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-hdr-right .vault-x-btn svg {
+  width: 44%;
+  height: 44%;
+  filter: drop-shadow(0 1.2px 0 var(--cl-txt-stroke-red));
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-hdr .hidden,
+#mobile-app #vault-overlay .vault-v3 .vault-card-actions > .hidden {
+  display: none !important;
+}
+
+/* Shared in-button icon (class contains "ico" so Section 36-1 descendant stroke skips it) */
+#mobile-app #vault-overlay .vault-v3 .vault-btn-ico {
+  flex: 0 0 auto;
+  width: auto;
+  height: 78%;
+  max-height: 30px;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 1.5px 1.5px rgba(8, 30, 90, 0.42));
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-btn-ico.hanger {
+  height: 70%;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-btn-ico.ticket {
+  height: 62%;
+}
+
+/* ---------- 37-2. Recessed Well + 4-Column Grid ---------- */
+#mobile-app #vault-overlay .vault-v3 .vault-modal-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  align-items: stretch;
+  gap: clamp(6px, 1vw, 12px) !important;
+  margin: clamp(6px, 1.4vh, 10px) clamp(6px, 1vw, 12px) clamp(7px, 1.6vh, 12px);
+  padding: calc(var(--vp-h) * 1.28) clamp(6px, 1vw, 12px) clamp(6px, 1.4vh, 10px) !important;
+  overflow: visible !important;
+  border-radius: 16px;
+  border: 1.5px solid rgba(96, 182, 255, 0.55);
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(60, 130, 230, 0.20) 0%, rgba(60, 130, 230, 0) 70%),
+    linear-gradient(180deg, #0c2a6e 0%, #0a225c 100%) !important;
+  box-shadow:
+    inset 0 3px 8px rgba(4, 16, 60, 0.62),
+    inset 0 -1px 0 rgba(120, 200, 255, 0.22),
+    0 1px 0 rgba(140, 210, 255, 0.30);
+}
+
+/* ---------- 37-3. Tier Cards ---------- */
+#mobile-app #vault-overlay .vault-v3 .vault-card {
+  --vc-top: #c97a32;
+  --vc-mid: #a35a1f;
+  --vc-bot: #6a3514;
+  --vc-glow: rgba(255, 196, 110, 0.42);
+  --vc-rim: #f0a64a;
+  --vc-halo: rgba(240, 150, 60, 0.34);
+  --vc-lip: #4f2408;
+  --vp-a: #f6c27a;
+  --vp-b: #c97a32;
+  --vp-c: #8a4718;
+  --vp-ink: #5a2a0a;
+  --vp-tail: #7a3c12;
+  --vburst: rgba(255, 226, 160, 0.30);
+  position: relative;
+  min-width: 0;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--vgap) !important;
+  padding: 0 clamp(5px, 0.8vw, 9px) clamp(6px, 1.4vh, 10px) !important;
+  border-radius: 16px !important;
+  overflow: visible !important;
+  border: 2px solid var(--vc-rim) !important;
+  background:
+    radial-gradient(ellipse 90% 42% at 50% 40%, var(--vc-glow) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, var(--vc-top) 0%, var(--vc-mid) 48%, var(--vc-bot) 100%) !important;
+  box-shadow:
+    0 0 12px var(--vc-halo),
+    0 3px 0 var(--vc-lip),
+    inset 0 2px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -8px 14px -4px var(--vc-lip) !important;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-card.tier-silver {
+  --vc-top: #3f8ae6;
+  --vc-mid: #2763c4;
+  --vc-bot: #163a86;
+  --vc-glow: rgba(160, 216, 255, 0.40);
+  --vc-rim: #7cc6ff;
+  --vc-halo: rgba(110, 190, 255, 0.36);
+  --vc-lip: #0c2766;
+  --vp-a: #eef6ff;
+  --vp-b: #a9c8ec;
+  --vp-c: #6f93c4;
+  --vp-ink: #1f3f7a;
+  --vp-tail: #4a6fa8;
+  --vburst: rgba(210, 236, 255, 0.30);
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-card.tier-gold {
+  --vc-top: #f6b22a;
+  --vc-mid: #d98812;
+  --vc-bot: #8e4a06;
+  --vc-glow: rgba(255, 236, 140, 0.52);
+  --vc-rim: #ffd45a;
+  --vc-halo: rgba(255, 196, 50, 0.40);
+  --vc-lip: #6a3400;
+  --vp-a: #ffe58a;
+  --vp-b: #f4b52a;
+  --vp-c: #c77a0a;
+  --vp-ink: #7a3c00;
+  --vp-tail: #a65a04;
+  --vburst: rgba(255, 246, 190, 0.36);
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-card.tier-diamond {
+  --vc-top: #9a5af2;
+  --vc-mid: #7232d6;
+  --vc-bot: #3a1690;
+  --vc-glow: rgba(214, 170, 255, 0.46);
+  --vc-rim: #c08aff;
+  --vc-halo: rgba(170, 110, 255, 0.40);
+  --vc-lip: #2a0c6e;
+  --vp-a: #e2c4ff;
+  --vp-b: #a36cf2;
+  --vp-c: #6c34c4;
+  --vp-ink: #3e0b7d;
+  --vp-tail: #55209e;
+  --vburst: rgba(236, 214, 255, 0.32);
+}
+
+/* Arched tier plaque straddling the card's top edge */
+#mobile-app #vault-overlay .vault-v3 .vault-plaque {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 auto;
+  width: 80%;
+  height: var(--vp-h);
+  margin-top: calc(var(--vp-h) * -0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-plaque::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 42% 42% 12px 12px / 95% 95% 12px 12px;
+  border: 1.5px solid var(--vp-ink);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.10) 42%, rgba(255, 255, 255, 0) 56%),
+    linear-gradient(180deg, var(--vp-a) 0%, var(--vp-b) 52%, var(--vp-c) 100%);
+  box-shadow:
+    0 2px 0 var(--vp-ink),
+    0 0 8px var(--vc-halo),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.70),
+    inset 0 -2px 2px var(--vp-tail);
+}
+
+/* Ribbon tails behind the plaque */
+#mobile-app #vault-overlay .vault-v3 .vault-plaque::after {
+  content: '';
+  position: absolute;
+  left: -7%;
+  right: -7%;
+  top: 34%;
+  bottom: -4%;
+  z-index: -2;
+  background: linear-gradient(180deg, var(--vp-c) 0%, var(--vp-tail) 100%);
+  clip-path: polygon(0 0, 100% 0, 93% 50%, 100% 100%, 0 100%, 7% 50%);
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-plaque-name {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-ui);
+  font-size: clamp(11px, 3.5vh, 16px);
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.4px var(--vp-ink);
+  text-shadow: 0 1.5px 0 var(--vp-ink);
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-plaque-side {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  height: calc(var(--vp-h) * 1.30);
+  width: auto;
+  margin-top: calc(var(--vp-h) * -0.72);
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 1.5px 1.5px rgba(10, 30, 80, 0.40));
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-plaque-side.left {
+  left: -15%;
+  transform: scaleX(-1);
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-plaque-side.right {
+  right: -15%;
+  transform: none;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-plaque-side.gem {
+  height: calc(var(--vp-h) * 1.08);
+  margin-top: calc(var(--vp-h) * -0.56);
+  filter: drop-shadow(0 0 5px rgba(120, 200, 255, 0.70));
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-plaque-side.left.gem {
+  transform: rotate(-10deg);
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-plaque-side.right.gem {
+  transform: rotate(10deg);
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-plaque-crown {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: calc(var(--vp-h) * -0.74);
+  width: auto;
+  height: calc(var(--vp-h) * 0.94);
+  margin-left: 0;
+  transform: translateX(-50%);
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(122, 60, 0, 0.50));
+}
+
+/* xN count pill: deep navy with bright gold figures */
+#mobile-app #vault-overlay .vault-v3 .vault-card-qty {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--vq-h);
+  padding: 0 clamp(9px, 1.4vw, 14px);
+  border-radius: 999px;
+  border: 1px solid rgba(255, 225, 74, 0.28) !important;
+  background: rgba(10, 20, 56, 0.80) !important;
+  box-shadow: inset 0 1.5px 3px rgba(2, 8, 30, 0.55), 0 1px 0 rgba(255, 255, 255, 0.16);
+  font-family: var(--font-ui);
+  font-size: clamp(11px, 3.4vh, 16px) !important;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffe14a !important;
+  -webkit-text-stroke: 0 transparent !important;
+  text-shadow: 0 0 6px rgba(255, 210, 60, 0.45) !important;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-card-qty b {
+  font-weight: 900;
+  color: #ffe14a;
+  font-size: 0.86em;
+}
+
+/* Stage: tier glow + rotating sunburst + chest */
+#mobile-app #vault-overlay .vault-v3 .vault-card-stage {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 auto;
+  width: 100% !important;
+  height: var(--vs-h) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-card-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(circle at 50% 54%, var(--vc-glow) 0%, rgba(255, 255, 255, 0) 62%);
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-burst {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 52%;
+  width: calc(var(--vs-h) * 2.1);
+  height: calc(var(--vs-h) * 2.1);
+  margin-left: calc(var(--vs-h) * -1.05);
+  margin-top: calc(var(--vs-h) * -1.05);
+  border-radius: 50%;
+  pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, var(--vburst) 0deg 8deg, rgba(255, 255, 255, 0) 8deg 22.5deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.75) 26%, rgba(0, 0, 0, 0) 52%);
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.75) 26%, rgba(0, 0, 0, 0) 52%);
+  animation: vaultV3BurstSpin 20s linear infinite;
+}
+
+@keyframes vaultV3BurstSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-card-img {
+  position: relative;
+  z-index: 1;
+  width: auto !important;
+  height: 92% !important;
+  max-width: 92%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 5px rgba(20, 10, 50, 0.45));
+}
+
+/* Diamond 4-point sparkles */
+#mobile-app #vault-overlay .vault-v3 .vault-sparkles {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-sparkles i {
+  position: absolute;
+  width: calc(var(--vs-h) * 0.18);
+  height: calc(var(--vs-h) * 0.18);
+  background: radial-gradient(circle, #ffffff 0%, #f1e2ff 40%, #d9b8ff 100%);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  opacity: 0;
+  animation: vaultV3Twinkle 2.4s ease-in-out infinite;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-sparkles i:nth-child(1) { left: 14%; top: 18%; animation-delay: 0s; }
+#mobile-app #vault-overlay .vault-v3 .vault-sparkles i:nth-child(2) { right: 12%; top: 10%; animation-delay: 0.6s; width: calc(var(--vs-h) * 0.24); height: calc(var(--vs-h) * 0.24); }
+#mobile-app #vault-overlay .vault-v3 .vault-sparkles i:nth-child(3) { left: 8%; bottom: 16%; animation-delay: 1.2s; }
+#mobile-app #vault-overlay .vault-v3 .vault-sparkles i:nth-child(4) { right: 16%; bottom: 22%; animation-delay: 1.8s; }
+
+@keyframes vaultV3Twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  45% { opacity: 1; transform: scale(1) rotate(45deg); }
+  70% { opacity: 0.2; transform: scale(0.6) rotate(70deg); }
+}
+
+/* Empty tier: softly tone down chest + light only (buttons keep their own states) */
+#mobile-app #vault-overlay .vault-v3 .vault-card.empty .vault-card-stage > :not(.vault-sparkles),
+#mobile-app #vault-overlay .vault-v3 .vault-card.empty .vault-card-stage::before {
+  filter: saturate(0.55) opacity(0.74);
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-card.empty .vault-sparkles {
+  opacity: 0.5;
+}
+
+/* Reward strip */
+#mobile-app #vault-overlay .vault-v3 .vault-card-sub {
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 0 !important;
+  height: var(--vr-h);
+  display: flex;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  justify-content: center;
+  gap: 3px !important;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(8, 16, 48, 0.55);
+  box-shadow: inset 0 1px 3px rgba(2, 8, 30, 0.50), 0 1px 0 rgba(255, 255, 255, 0.12);
+  font-family: var(--font-ui);
+  font-size: clamp(9.5px, 2.8vh, 12.5px) !important;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  color: #ffffff !important;
+  -webkit-text-stroke: 0 transparent;
+  text-shadow: 0 1px 0 rgba(4, 12, 40, 0.70);
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-rw-ico {
+  flex: 0 0 auto;
+  width: auto;
+  height: 76%;
+  object-fit: contain;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-rw-dot {
+  font-style: normal;
+  opacity: 0.72;
+  margin: 0 1px;
+}
+
+/* ---------- 37-4. 3-Row Candy Button Stack ---------- */
+#mobile-app #vault-overlay .vault-v3 .vault-card-actions {
+  flex: 0 0 auto;
+  width: 100%;
+  margin-top: auto;
+  display: grid !important;
+  grid-template-rows: repeat(3, var(--vb-h));
+  gap: clamp(3px, 0.9vh, 6px) !important;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-card-actions > :is(.vault-open-btn, .vault-open-multi-btn, .vault-ticket-ex-btn) {
+  width: 100% !important;
+  height: var(--vb-h) !important;
+  min-width: 0 !important;
+  padding: 0 clamp(6px, 0.9vw, 10px) !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(3px, 0.5vw, 6px) !important;
+  border-radius: 999px !important;
+  font-family: var(--font-ui);
+  font-size: var(--vb-fs) !important;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 1 !important;
+  transform: none !important;
+  cursor: pointer;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-card-actions > :is(.vault-open-btn, .vault-open-multi-btn, .vault-ticket-ex-btn) > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-card-actions > :is(.vault-open-btn, .vault-open-multi-btn, .vault-ticket-ex-btn):active:not(:disabled) {
+  transform: translateY(1.5px) scale(0.98) !important;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-card-actions > :is(.vault-open-btn, .vault-open-multi-btn, .vault-ticket-ex-btn):disabled {
+  cursor: default;
+}
+
+/* Row 1: gold (open one / shop) - also overrides legacy .vault-open-btn.empty navy/gray */
+#mobile-app #vault-overlay .vault-v3 .vault-card-actions > .vault-open-btn,
+#mobile-app #vault-overlay .vault-v3 .vault-card-actions > .vault-open-btn.empty {
+  --cl-ink: var(--cl-rim-gold);
+  --cl-txt-stroke: var(--cl-txt-stroke-gold);
+  --cl-fam-lip: var(--cl-lip-gold);
+  --cl-fam-glow: var(--cl-glow-gold);
+  --cl-fam-crease: var(--cl-crease-gold);
+  border: 2px solid var(--cl-rim-gold) !important;
+  background: var(--cl-candy-gold) !important;
+  box-shadow: var(--cl-sh-gold) !important;
+  color: #ffffff !important;
+}
+
+/* Row 2: sky (batch open) */
+#mobile-app #vault-overlay .vault-v3 .vault-card-actions > .vault-open-multi-btn {
+  --cl-ink: var(--cl-rim-sky);
+  --cl-txt-stroke: var(--cl-txt-stroke-sky);
+  --cl-fam-lip: var(--cl-lip-sky);
+  --cl-fam-glow: var(--cl-glow-sky);
+  --cl-fam-crease: var(--cl-crease-sky);
+  border: 2px solid var(--cl-rim-sky) !important;
+  background: var(--cl-candy-sky) !important;
+  box-shadow: var(--cl-sh-sky) !important;
+  color: #ffffff !important;
+  text-shadow: none;
+}
+
+/* Row 3: green (ticket exchange) - overrides legacy :not(.ready) navy */
+#mobile-app #vault-overlay .vault-v3 .vault-card-actions > .vault-ticket-ex-btn,
+#mobile-app #vault-overlay .vault-v3 .vault-card-actions > .vault-ticket-ex-btn:not(.ready) {
+  --cl-ink: var(--cl-rim-green);
+  --cl-txt-stroke: var(--cl-txt-stroke-green);
+  --cl-fam-lip: var(--cl-lip-green);
+  --cl-fam-glow: var(--cl-glow-green);
+  --cl-fam-crease: var(--cl-crease-green);
+  border: 2px solid var(--cl-rim-green) !important;
+  background: var(--cl-candy-green) !important;
+  box-shadow: var(--cl-sh-green) !important;
+  color: #ffffff !important;
+}
+
+#mobile-app #vault-overlay .vault-v3 .vault-card-actions .vault-btn-ico.chest,
+#mobile-app #vault-overlay .vault-v3 .vault-card-actions .vault-btn-ico.multi {
+  height: 84%;
+}
+
+/* ---------- 37-5. Reduced Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  #mobile-app #vault-overlay .vault-v3 .vault-burst,
+  #mobile-app #vault-overlay .vault-v3 .vault-sparkles i {
+    animation: none !important;
+  }
+
+  #mobile-app #vault-overlay .vault-v3 .vault-sparkles i {
+    opacity: 0.8;
+  }
+}
+
+/* ---------- 37-6. Narrow Landscape Width (<= 760px) ---------- */
+@media (max-width: 760px) {
+  #mobile-app #vault-overlay .vault-v3 .vault-hdr {
+    gap: 5px;
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+
+  #mobile-app #vault-overlay .vault-v3 .vault-hdr-left,
+  #mobile-app #vault-overlay .vault-v3 .vault-hdr-right {
+    gap: 4px;
+  }
+
+  #mobile-app #vault-overlay .vault-v3 .vault-hdr-title {
+    font-size: clamp(13px, 4vh, 17px);
+    -webkit-text-stroke-width: 2.6px;
+  }
+
+  #mobile-app #vault-overlay .vault-v3 .vault-stat-pill {
+    padding: 0 7px !important;
+    font-size: 10.5px !important;
+  }
+
+  #mobile-app #vault-overlay .vault-v3 .vault-hdr-right :is(.vault-open-all-btn, .vault-go-gacha-btn) {
+    padding: 0 9px 0 5px !important;
+    font-size: 11px !important;
+  }
+
+  #mobile-app #vault-overlay .vault-v3 .vault-plaque-side.left { left: -11%; }
+  #mobile-app #vault-overlay .vault-v3 .vault-plaque-side.right { right: -11%; }
+}
+
+/* ---------- 37-7. Mobile Landscape Height Fit (max-height: 540px) ---------- */
+@media (max-height: 540px) {
+  #mobile-app #vault-overlay .vault-modal.vault-v3 {
+    --vh-hdr: clamp(38px, 10.6vh, 46px);
+    --vp-h: clamp(22px, 6.4vh, 28px);
+    --vq-h: clamp(16px, 4.6vh, 20px);
+    --vs-h: clamp(50px, 16.5vh, 76px);
+    --vr-h: clamp(16px, 4.6vh, 20px);
+    --vb-h: clamp(24px, 7vh, 30px);
+    --vb-fs: clamp(10.5px, 2.9vh, 12.5px);
+    --vgap: 3px;
+    max-height: min(100%, calc(100dvh - 12px)) !important;
+    border-radius: 18px !important;
+  }
+
+  #mobile-app #vault-overlay .vault-v3 .vault-modal-grid {
+    margin: 5px 6px 7px;
+    padding-bottom: 6px !important;
+    border-radius: 13px;
+  }
+
+  #mobile-app #vault-overlay .vault-v3 .vault-card {
+    border-radius: 13px !important;
+    padding-bottom: 6px !important;
+  }
+
+  #mobile-app #vault-overlay .vault-v3 .vault-card-actions {
+    gap: 3px !important;
+  }
+
+  #mobile-app #vault-overlay .vault-v3 .vault-plaque-name {
+    -webkit-text-stroke-width: 2px;
   }
 }
 

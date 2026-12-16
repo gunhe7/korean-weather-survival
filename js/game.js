@@ -102,6 +102,7 @@
   }
 
   const ASSET_VER = '20261121hd156';
+  const VAULT_ART_VER = '20261121hd322';
   const ICONS = window.UIIcons;
 
   function uiIcon(key, size = 'sm', extraClass = '') {
@@ -6899,40 +6900,64 @@
     if (el.vaultTotalPill) el.vaultTotalPill.textContent = `보유 ${total}개`;
     if (el.vaultTicketPill) el.vaultTicketPill.innerHTML = `${ticketIconHtml('sm')} 뽑기권 ${(save.gachaTickets || 0).toLocaleString('ko-KR')}장`;
     if (el.btnVaultOpenAll) {
-      el.btnVaultOpenAll.classList.toggle('hidden', total < 2);
-      el.btnVaultOpenAll.textContent = `전체 열기 (${total})`;
+      el.btnVaultOpenAll.classList.remove('hidden');
+      el.btnVaultOpenAll.disabled = total < 2;
+      el.btnVaultOpenAll.innerHTML = `<img src="assets/vault/vault_multi_gold.png?v=${VAULT_ART_VER}" class="vault-btn-ico multi" alt="" /><span>전체 열기 (${total})</span>`;
+    }
+    if (el.btnVaultGoGacha) {
+      el.btnVaultGoGacha.innerHTML = `<img src="assets/vault/vault_ico_hanger.png?v=${VAULT_ART_VER}" class="vault-btn-ico hanger" alt="" /><span>스킨 뽑기</span>`;
     }
     el.vaultModalGrid.innerHTML = '';
+
+    // Keep the rotating sunburst phase continuous across re-renders (20s loop)
+    const burstDelay = `-${((performance.now() / 1000) % 20).toFixed(2)}s`;
+    const VAULT_DECOR = {
+      wood: { side: 'assets/vault/vault_laurel_green.png', kind: 'laurel' },
+      silver: { side: 'assets/vault/vault_laurel_silver.png', kind: 'laurel' },
+      gold: { side: 'assets/ui/cd_ai_laurel.png', kind: 'laurel', crown: 'assets/ui/cd_ai_crown.png' },
+      diamond: { side: 'assets/gacha/ico_gacha_gem.png', kind: 'gem' }
+    };
+    const fmtRange = (r) => (r[0] === r[1] ? `${r[0]}` : `${r[0]}~${r[1]}`);
 
     DATA.CHEST_ORDER.forEach((tierId) => {
       const chest = DATA.CHESTS[tierId];
       const qty = (save.chestBag && save.chestBag[tierId]) || 0;
       const ticketCost = chest.ticketCost || 15;
-      const infoLine = `골드 ${chest.goldRange[0]}~${chest.goldRange[1]}G · 보석 ${chest.gemRange[0]}~${chest.gemRange[1]}`;
+      const decor = VAULT_DECOR[tierId] || VAULT_DECOR.wood;
+      const sideSrc = `${decor.side}?v=${VAULT_ART_VER}`;
+      const chestIco = `${chest.icon}?v=${ASSET_VER}`;
+      const multiIco = `assets/vault/vault_multi_${tierId}.png?v=${VAULT_ART_VER}`;
 
       const card = document.createElement('div');
       card.className = `vault-card tier-${tierId}${qty > 0 ? ' ready' : ' empty'}`;
       card.innerHTML = `
-        <div class="vault-card-top">
-          <span class="vault-card-name">${chest.name}</span>
-          <span class="vault-card-qty">×${qty}</span>
+        <div class="vault-plaque">
+          ${decor.crown ? `<img src="${decor.crown}?v=${VAULT_ART_VER}" alt="" class="vault-plaque-crown" />` : ''}
+          <img src="${sideSrc}" alt="" class="vault-plaque-side left ${decor.kind}" />
+          <span class="vault-plaque-name">${chest.name}</span>
+          <img src="${sideSrc}" alt="" class="vault-plaque-side right ${decor.kind}" />
         </div>
+        <span class="vault-card-qty"><b>×</b>${qty.toLocaleString('ko-KR')}</span>
         <div class="vault-card-stage">
-          <img src="${chest.icon}?v=${ASSET_VER}" alt="${chest.name}" class="vault-card-img" />
+          <span class="vault-burst" style="animation-delay:${burstDelay}" aria-hidden="true"></span>
+          ${tierId === 'diamond' ? '<span class="vault-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : ''}
+          <img src="${chestIco}" alt="${chest.name}" class="vault-card-img" />
         </div>
-        <div class="vault-card-sub">${uiText(infoLine, 'xs')}</div>
+        <div class="vault-card-sub">
+          <img src="assets/design/item_coin.png?v=${VAULT_ART_VER}" alt="" class="vault-rw-ico coin" /><span>${fmtRange(chest.goldRange)}G</span>
+          <i class="vault-rw-dot">·</i>
+          <img src="assets/vault/vault_ico_gem_purple.png?v=${VAULT_ART_VER}" alt="" class="vault-rw-ico gem" /><span>보석 ${fmtRange(chest.gemRange)}</span>
+        </div>
       `;
       const btnRow = document.createElement('div');
       btnRow.className = 'vault-card-actions';
 
-      const openRow = document.createElement('div');
-      openRow.className = 'vault-open-row';
-
+      // Row 1 (gold): open one / go to chest shop
       const btn = document.createElement('button');
       btn.type = 'button';
       if (qty > 0) {
         btn.className = 'vault-open-btn ready';
-        btn.textContent = qty >= 2 ? '1개 열기' : '열기!';
+        btn.innerHTML = `<img src="${chestIco}" class="vault-btn-ico chest" alt="" /><span>1개 열기</span>`;
         btn.onclick = () => {
           if ((save.chestBag[tierId] || 0) <= 0) return;
           save.chestBag[tierId] -= 1;
@@ -6942,7 +6967,7 @@
         };
       } else {
         btn.className = 'vault-open-btn empty';
-        btn.textContent = '상점에서 얻기';
+        btn.innerHTML = `<img src="${chestIco}" class="vault-btn-ico chest" alt="" /><span>상점에서 얻기</span>`;
         btn.onclick = () => {
           SFX.click();
           if (el.vaultOverlay) el.vaultOverlay.classList.add('hidden');
@@ -6950,24 +6975,28 @@
           switchTab('shop');
         };
       }
-      openRow.appendChild(btn);
+      btnRow.appendChild(btn);
 
+      // Row 2 (sky): batch open (always rendered so all 4 cards stay aligned)
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'vault-open-multi-btn';
+      const multiLabel = qty >= 2 ? `${qty.toLocaleString('ko-KR')}개 열기` : (qty === 1 ? '모두 열기' : '0개 열기');
+      allBtn.innerHTML = `<img src="${multiIco}" class="vault-btn-ico multi" alt="" /><span>${multiLabel}</span>`;
       if (qty >= 2) {
-        const allBtn = document.createElement('button');
-        allBtn.type = 'button';
-        allBtn.className = 'vault-open-multi-btn';
-        allBtn.textContent = `${qty}개 열기`;
         allBtn.onclick = () => openVaultChestsBatch(tierId);
-        openRow.appendChild(allBtn);
+      } else {
+        allBtn.disabled = true;
+        allBtn.onclick = null;
       }
-      btnRow.appendChild(openRow);
+      btnRow.appendChild(allBtn);
 
-      // Chest -> Skin Gacha Ticket Exchange Button (Wood 15, Silver 10, Gold 5, Diamond 2 = 1 Ticket!)
+      // Row 3 (green): Chest -> Skin Gacha Ticket Exchange (Wood 15, Silver 10, Gold 5, Diamond 2 = 1 Ticket)
       const exBtn = document.createElement('button');
       exBtn.type = 'button';
       const canEx = qty >= ticketCost;
       exBtn.className = `vault-ticket-ex-btn${canEx ? ' ready' : ''}`;
-      exBtn.innerHTML = `${ticketIconHtml('xs')} 뽑기권 1장 (${ticketCost}개)`;
+      exBtn.innerHTML = `<img src="assets/ui/gacha_ticket.png?v=${VAULT_ART_VER}" class="vault-btn-ico ticket" alt="" /><span>뽑기권 1장 (${ticketCost}개)</span>`;
       exBtn.disabled = !canEx;
       exBtn.onclick = () => {
         if ((save.chestBag[tierId] || 0) < ticketCost) return;

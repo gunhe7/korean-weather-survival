@@ -5,9 +5,9 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd321` (`index.html` + `sw.js`)
-- **Last Verified Commit**: Tune candy-gloss button saturation, remove mesh pattern, restore bottom nav orb (`v20261121hd321`)
-- **Last Active Agent**: Antigravity (2026-12-17 KST)
+- **Latest Cache Version**: `v20261121hd322` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Redesign Chest Vault V3 4-column sapphire UI (co-authored by Antigravity + Claude Code, `v20261121hd322`)
+- **Last Active Agent**: Antigravity + Claude Code (2026-12-17 KST)
 
 ## Recently Completed UI & Feature Upgrades
 - **Home Mode Dock** (`87b2b35`, `44688e2`): Unified `#home-play-dock-bg` upward-stretching 120fps shell behind `플레이` + `일반 모드`; centered mode pill cleanly.
@@ -25,6 +25,16 @@ Keep this file concise and up to date at the end of every work session so either
 ---
 
 ## Session Handoff Template (Prepend new entries below)
+
+### [2026-12-17 03:27 KST] Agent: Antigravity + Claude Code
+- **Commit / Cache**: `v20261121hd322` (Luminous Sapphire 4-Column Chest Vault V3)
+- **Changes**:
+  - Generated & cut out 9 bespoke transparent vault sprites (`assets/vault/vault_hdr_emblem.png`, `vault_ico_hanger.png`, `vault_ico_gem_purple.png`, `vault_laurel_green.png`, `vault_laurel_silver.png`, `vault_multi_{wood,silver,gold,diamond}.png`).
+  - `index.html`: `#vault-overlay` rebuilt as `cr-modal vault-modal vault-v3` + `.vault-hdr` (emblem, title, dark-text gold/green status pills | divider | sky `전체 열기 (N)`, gold `스킨 뽑기` w/ hanger, red X orb).
+  - `js/game.js` `renderVaultModal()`: arched tier plaques + symmetrical flanking laurels/diamonds (+ gold crown), bright gold `xN` count pill, phase-continuous rotating sunburst stage + diamond 4-point sparkles, icon reward strip, aligned 3-row Candy-Gloss button stack (gold 1개 열기 / 상점에서 얻기, sky N개 열기, green ticket exchange). `전체 열기` disabled (not hidden) when total < 2.
+  - `style.css`: added Section 37 (`LUMINOUS SAPPHIRE 4-COLUMN CHEST VAULT V3`, `max-height: 540px` & `max-width: 760px` no-scroll fit), flipped left laurel `scaleX(-1)` + symmetric diamond angles + exact `translateX(-50%)` gold crown centering + grid top overhang clearance; updated 36-3 and 36-15.
+  - `sw.js`: bumped `CACHE_NAME` to `v20261121hd322` and registered `assets/vault/*.png` in `CORE_ASSETS`.
+- **Verification**: `npm run verify` PASSED (`10 JS files valid`, `style.css 8702 brace pairs balanced`, `v20261121hd322 synced`, `zero Unicode emojis`). Removed temporary `.claude/vault-ref.jpg`.
 
 ### [2026-12-17 03:10 KST] Agent: Antigravity
 - **Commit / Cache**: `v20261121hd321`
