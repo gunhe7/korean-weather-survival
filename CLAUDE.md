@@ -34,14 +34,14 @@ Static HTML5/CSS3/Vanilla JS landscape 2D survival runner mobile web app + Capac
 ## 3. Non-Negotiable Product & Design Rules
 
 1. **Zero Unicode Emojis**: Never write Unicode emojis anywhere in code, HTML, CSS, SVG, comments, commit messages, or user-facing UI text. Always use raster PNG or clean SVG icon assets.
-2. **"Color Liquid V2 — Luminous Candy-Gloss (컬러리퀴드 캔디 글로스)" Button & Visual System**:
-   - **Mandatory Reference Spec**: Always read and follow `.claude/rules/button-design.md` (learned from David Raskin's multi-layer Photoshop game UI button method, `https://youtu.be/qCH-ImjzZzo`).
-   - Every button across the entire game uses plump rounded stadium pills (`border-radius: 999px`) or orbs (`50%`) built with the 9-layer luminous candy recipe:
-     - **NO muddy black borders or muddy black drop shadows**: use luminous multi-stop analogous colored bevel rims, warm saturated analogous inner creases (e.g., `#b24f3c` on gold/orange), colored 3D bottom lip, and soft colored outer ambient glow.
-     - Rich, deeply saturated vertical body gradient + gentle radial inner luminosity core + softly feathered upper gloss dome (keep saturation grounded, NOT washed-out/glaring; NO diamond/mesh grid pattern on buttons).
+2. **"Color Liquid — Pixel-Calibrated Cartoon Jelly Capsule (컬러리퀴드)" Button & Visual System**:
+   - **Mandatory Reference Spec**: Always read and follow `.claude/rules/button-design.md` (pixel-measured directly from the user's official reference button).
+   - Every button across the entire game uses plump rounded stadium pills (`border-radius: 999px`) or orbs (`50%`) built with the exact 8-layer cartoon jelly recipe:
+     - Crisp thick midnight-ink outer border (`#000116`, ~2.8px) + grounded contact shadow (`0 3px 0 #000116`).
+     - Bright luminous top & side inner bevel rim (`#8ef8fc` on Sky Blue) + deeply saturated silky convex body gradient (`#57ddfd -> #32b3fa -> #006df3 -> #003eeb -> #014af6`) + crisp bright inner bottom bounce rim (`#14a8fd`) directly above a thick deep-saturated 3D bottom lip (`#0018b0`). NO mesh/diamond patterns and NO 4-point star sparkles.
+     - Dual-anchored crisp pure-white specular SVGs: `cl_candy_gloss_left.svg` (3-piece upper-left trio: big tilted white oval + tiny upper-right satellite dot + medium lower-left droplet), `cl_candy_gloss_right.svg` (sleek bottom-right curved inner-bevel crescent glint), and `cl_candy_orb.svg` for circular orbs.
+     - Pure white bold text (`#ffffff`) with **thick, deep dark analogous-hue vector outline** (`paint-order: stroke fill; -webkit-text-stroke: 3.6px var(--cl-txt-stroke)`, e.g. `#011862` on Sky Blue, `#541c00` on Gold, `#023d18` on Green) + crisp downward 3D text shadow (except Pearl Ice light buttons using `#0a245e` fill + `#ffffff` stroke).
      - Exception: Keep `#bottom-nav .dyn-nav-thumb` in its original `hd317` Color-Liquid sky-blue jelly orb style (`Section 33`).
-     - Dual-anchored corner specular SVG overlays (`cl_candy_gloss_left.svg` upper-left tilted oval + companion droplet + 4-point star glint; `cl_candy_gloss_right.svg` bottom-right warm bounce + mini glint; `cl_candy_orb.svg` for circular orbs) + crisp horizontal top/bottom rim gleam streaks.
-     - Pure white bold text with saturated analogous-hue vector outline (`paint-order: stroke fill; -webkit-text-stroke`) instead of harsh black text outlines (except Pearl Ice light buttons using deep cobalt `#163c7a` text).
    - Do not use skewed buttons (`skewX`) or flat dull boxes anywhere.
    - Watch out for the global `#mobile-app button:not(...)` rule in `style.css` (~L48190) that forces `border-radius: 999px !important` — exclude non-pill custom containers or override explicitly with `#mobile-app ...`.
 3. **Every New Character MUST Ship With 3 Rare Color-Variant Skins**:

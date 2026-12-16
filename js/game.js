@@ -102,7 +102,7 @@
   }
 
   const ASSET_VER = '20261121hd156';
-  const VAULT_ART_VER = '20261121hd324';
+  const VAULT_ART_VER = '20261121hd325';
   const ICONS = window.UIIcons;
 
   function uiIcon(key, size = 'sm', extraClass = '') {

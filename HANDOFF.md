@@ -5,9 +5,9 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd324` (`index.html` + `sw.js`)
-- **Last Verified Commit**: Use custom tier ribbon banner PNGs (`assets/shop/chest_ribbon_*.png`) in Chest Vault V3 (`v20261121hd324`)
-- **Last Active Agent**: Antigravity (2026-12-17 KST)
+- **Latest Cache Version**: `v20261121hd325` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Apply pixel-calibrated Cartoon Jelly Capsule button design globally (`v20261121hd325`)
+- **Last Active Agent**: Antigravity + Claude Code (2026-12-17 KST)
 
 ## Recently Completed UI & Feature Upgrades
 - **Home Mode Dock** (`87b2b35`, `44688e2`): Unified `#home-play-dock-bg` upward-stretching 120fps shell behind `플레이` + `일반 모드`; centered mode pill cleanly.
@@ -25,6 +25,14 @@ Keep this file concise and up to date at the end of every work session so either
 ---
 
 ## Session Handoff Template (Prepend new entries below)
+
+### [2026-12-17 03:52 KST] Agent: Antigravity + Claude Code
+- **Commit / Cache**: `v20261121hd325` (Pixel-Calibrated Cartoon Jelly Capsule Button System)
+- **Changes**:
+  - Pixel-measured user's reference button (`#000116` ink border, `#6cf6fb->#a2f9fc` top rim, `#57ddfd->#32b3fa->#006df3->#003eeb->#014af6` convex body, `#14a8fd` bottom bounce rim, `#0018b0` 3D lip, `#011862` thick deep-navy text outline) and documented permanently in `.claude/rules/button-design.md` and `CLAUDE.md`.
+  - Replaced `cl_candy_gloss_left.svg`, `cl_candy_gloss_right.svg`, and `cl_candy_orb.svg` with crisp pure-white 3-piece upper-left specular trio + sleek bottom-right cyan-white crescent (zero blur fog, zero 4-point stars).
+  - Updated `style.css` Section 11 (`:root` tokens across all 9 families + hero/sm variants), Section 36 (all screens + thick deep-hue text outlines), and Section 37 (Vault V3 buttons). Preserved `#bottom-nav .dyn-nav-thumb` (Section 33) and `.home-mode-pick-btn` artwork.
+- **Verification**: `npm run verify` PASSED (`v20261121hd325`).
 
 ### [2026-12-17 03:27 KST] Agent: Antigravity + Claude Code
 - **Commit / Cache**: `v20261121hd322` (Luminous Sapphire 4-Column Chest Vault V3)
