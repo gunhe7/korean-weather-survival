@@ -5,8 +5,8 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd323` (`index.html` + `sw.js`)
-- **Last Verified Commit**: Use standard gem currency icon (`assets/icons/ico_gem.svg`) in Chest Vault V3 (`v20261121hd323`)
+- **Latest Cache Version**: `v20261121hd324` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Use custom tier ribbon banner PNGs (`assets/shop/chest_ribbon_*.png`) in Chest Vault V3 (`v20261121hd324`)
 - **Last Active Agent**: Antigravity (2026-12-17 KST)
 
 ## Recently Completed UI & Feature Upgrades

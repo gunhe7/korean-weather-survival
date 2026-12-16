@@ -102,7 +102,7 @@
   }
 
   const ASSET_VER = '20261121hd156';
-  const VAULT_ART_VER = '20261121hd323';
+  const VAULT_ART_VER = '20261121hd324';
   const ICONS = window.UIIcons;
 
   function uiIcon(key, size = 'sm', extraClass = '') {
@@ -6934,7 +6934,7 @@
         <div class="vault-plaque">
           ${decor.crown ? `<img src="${decor.crown}?v=${VAULT_ART_VER}" alt="" class="vault-plaque-crown" />` : ''}
           <img src="${sideSrc}" alt="" class="vault-plaque-side left ${decor.kind}" />
-          <span class="vault-plaque-name">${chest.name}</span>
+          <img src="assets/shop/chest_ribbon_${tierId}.png?v=${VAULT_ART_VER}" alt="${chest.name}" class="vault-plaque-ribbon" />
           <img src="${sideSrc}" alt="" class="vault-plaque-side right ${decor.kind}" />
         </div>
         <span class="vault-card-qty"><b>×</b>${qty.toLocaleString('ko-KR')}</span>
