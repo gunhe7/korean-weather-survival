@@ -102,7 +102,7 @@
   }
 
   const ASSET_VER = '20261121hd156';
-  const VAULT_ART_VER = '20261121hd322';
+  const VAULT_ART_VER = '20261121hd323';
   const ICONS = window.UIIcons;
 
   function uiIcon(key, size = 'sm', extraClass = '') {
@@ -6946,7 +6946,7 @@
         <div class="vault-card-sub">
           <img src="assets/design/item_coin.png?v=${VAULT_ART_VER}" alt="" class="vault-rw-ico coin" /><span>${fmtRange(chest.goldRange)}G</span>
           <i class="vault-rw-dot">·</i>
-          <img src="assets/vault/vault_ico_gem_purple.png?v=${VAULT_ART_VER}" alt="" class="vault-rw-ico gem" /><span>보석 ${fmtRange(chest.gemRange)}</span>
+          <img src="assets/icons/ico_gem.svg?v=${VAULT_ART_VER}" alt="" class="vault-rw-ico gem" /><span>보석 ${fmtRange(chest.gemRange)}</span>
         </div>
       `;
       const btnRow = document.createElement('div');
