@@ -46313,241 +46313,238 @@ button.hidden {
      --cl-rim-* / --cl-txt-stroke-* / --cl-lip-* / --cl-glow-* / --cl-crease-*
      --------------------------------------------------------------------- */
 
-  /* Shared candy layers (Layers 5, 6 and 8 of the spec) */
+  /* Shared candy layers (smooth feathered dome + subtle top/bottom rim gleams; NO mesh/diamond pattern) */
   --cl-candy-gleam:
-    radial-gradient(ellipse 38% 12% at 50% 3%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.36) 48%, rgba(255, 255, 255, 0) 100%) padding-box,
-    radial-gradient(ellipse 34% 11% at 50% 97%, rgba(255, 251, 236, 0.72) 0%, rgba(255, 251, 236, 0.22) 50%, rgba(255, 251, 236, 0) 100%) padding-box;
+    radial-gradient(ellipse 36% 11% at 50% 3%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.20) 48%, rgba(255, 255, 255, 0) 100%) padding-box,
+    radial-gradient(ellipse 32% 10% at 50% 97%, rgba(255, 251, 236, 0.44) 0%, rgba(255, 251, 236, 0.12) 50%, rgba(255, 251, 236, 0) 100%) padding-box;
   --cl-candy-dome:
-    linear-gradient(180deg, rgba(255, 255, 248, 0.38) 0%, rgba(255, 255, 242, 0.22) 24%, rgba(255, 255, 242, 0.16) 44%, rgba(255, 255, 255, 0) 56%) border-box;
-  --cl-candy-facet:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.075) 0px, rgba(255, 255, 255, 0.075) 4px, rgba(255, 255, 255, 0) 6px, rgba(255, 255, 255, 0) 10px) border-box,
-    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 0px, rgba(255, 255, 255, 0.06) 4px, rgba(255, 255, 255, 0) 6px, rgba(255, 255, 255, 0) 10px) border-box;
+    linear-gradient(180deg, rgba(255, 255, 248, 0.22) 0%, rgba(255, 255, 242, 0.11) 26%, rgba(255, 255, 242, 0.05) 44%, rgba(255, 255, 255, 0) 56%) border-box;
 
-  /* ===== GOLD / ORANGE (tutorial hero) ===== */
-  --cl-rim-gold: #fff46a;
-  --cl-top-rim-gold: #fff9b8;
-  --cl-bot-rim-gold: #ffd65a;
-  --cl-crease-gold: #b24f3c;
-  --cl-lip-gold: #c95400;
-  --cl-drop-gold: rgba(201, 84, 0, 0.36);
-  --cl-glow-gold: rgba(255, 180, 20, 0.48);
-  --cl-txt-stroke-gold: #b84a00;
-  --cl-bg-gold: linear-gradient(180deg, #ffe436 0%, #fbc213 40%, #ff9900 74%, #f06800 100%);
+  /* ===== GOLD / ORANGE (rich saturated amber-gold) ===== */
+  --cl-rim-gold: #f0be2e;
+  --cl-top-rim-gold: #ffe37a;
+  --cl-bot-rim-gold: #e59b1e;
+  --cl-crease-gold: #9e3f28;
+  --cl-lip-gold: #b04400;
+  --cl-drop-gold: rgba(176, 68, 0, 0.42);
+  --cl-glow-gold: rgba(240, 152, 12, 0.30);
+  --cl-txt-stroke-gold: #9e3c00;
+  --cl-bg-gold: linear-gradient(180deg, #f5c31e 0%, #ed9e05 40%, #e07600 74%, #c45200 100%);
   --cl-candy-gold:
-    var(--cl-candy-gleam), var(--cl-candy-dome), var(--cl-candy-facet),
-    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(255, 244, 128, 0.50) 0%, rgba(255, 244, 128, 0) 76%) border-box,
-    linear-gradient(180deg, #ffe436 0%, #fbc213 40%, #ff9900 74%, #f06800 100%) border-box;
+    var(--cl-candy-gleam), var(--cl-candy-dome),
+    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(255, 224, 96, 0.26) 0%, rgba(255, 224, 96, 0) 76%) border-box,
+    linear-gradient(180deg, #f5c31e 0%, #ed9e05 40%, #e07600 74%, #c45200 100%) border-box;
   --cl-sh-gold:
-    0 3px 0 #c95400,
-    0 5px 12px rgba(201, 84, 0, 0.36),
-    0 0 14px rgba(255, 180, 20, 0.48),
-    inset 0 2.5px 1px #fff9b8,
-    inset 2px 0 1px rgba(255, 249, 184, 0.42),
-    inset -2px 0 1px rgba(255, 249, 184, 0.42),
-    inset 0 -3px 1px #ffd65a,
-    inset 0 -6px 7px -2px #b24f3c,
-    inset 0 5px 8px -2px rgba(255, 250, 214, 0.55);
+    0 3px 0 #b04400,
+    0 5px 12px rgba(176, 68, 0, 0.42),
+    0 0 11px rgba(240, 152, 12, 0.30),
+    inset 0 2.2px 1px #ffe37a,
+    inset 1.8px 0 1px rgba(255, 227, 122, 0.30),
+    inset -1.8px 0 1px rgba(255, 227, 122, 0.30),
+    inset 0 -2.6px 1px #e59b1e,
+    inset 0 -6px 7px -2px #9e3f28,
+    inset 0 5px 8px -2px rgba(255, 240, 178, 0.32);
 
-  /* ===== SKY BLUE ===== */
-  --cl-rim-sky: #9ef4ff;
-  --cl-top-rim-sky: #d4fcff;
-  --cl-bot-rim-sky: #49d2ff;
-  --cl-crease-sky: #0b47a8;
-  --cl-lip-sky: #0649b8;
-  --cl-drop-sky: rgba(6, 73, 184, 0.36);
-  --cl-glow-sky: rgba(38, 188, 255, 0.46);
-  --cl-txt-stroke-sky: #0a429e;
-  --cl-bg-sky: linear-gradient(180deg, #5ee2ff 0%, #1db8ff 40%, #0d8eff 74%, #0564e8 100%);
+  /* ===== SKY BLUE (rich saturated cerulean-cobalt) ===== */
+  --cl-rim-sky: #54bfff;
+  --cl-top-rim-sky: #96deff;
+  --cl-bot-rim-sky: #2ca6f2;
+  --cl-crease-sky: #083c94;
+  --cl-lip-sky: #053ba3;
+  --cl-drop-sky: rgba(5, 59, 163, 0.42);
+  --cl-glow-sky: rgba(24, 156, 240, 0.30);
+  --cl-txt-stroke-sky: #07358a;
+  --cl-bg-sky: linear-gradient(180deg, #2ca9f5 0%, #1084e8 40%, #0763d1 74%, #0448ad 100%);
   --cl-candy-sky:
-    var(--cl-candy-gleam), var(--cl-candy-dome), var(--cl-candy-facet),
-    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(166, 243, 255, 0.46) 0%, rgba(166, 243, 255, 0) 76%) border-box,
-    linear-gradient(180deg, #5ee2ff 0%, #1db8ff 40%, #0d8eff 74%, #0564e8 100%) border-box;
+    var(--cl-candy-gleam), var(--cl-candy-dome),
+    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(118, 220, 255, 0.24) 0%, rgba(118, 220, 255, 0) 76%) border-box,
+    linear-gradient(180deg, #2ca9f5 0%, #1084e8 40%, #0763d1 74%, #0448ad 100%) border-box;
   --cl-sh-sky:
-    0 3px 0 #0649b8,
-    0 5px 12px rgba(6, 73, 184, 0.36),
-    0 0 14px rgba(38, 188, 255, 0.46),
-    inset 0 2.5px 1px #d4fcff,
-    inset 2px 0 1px rgba(212, 252, 255, 0.40),
-    inset -2px 0 1px rgba(212, 252, 255, 0.40),
-    inset 0 -3px 1px #49d2ff,
-    inset 0 -6px 7px -2px #0b47a8,
-    inset 0 5px 8px -2px rgba(222, 252, 255, 0.50);
+    0 3px 0 #053ba3,
+    0 5px 12px rgba(5, 59, 163, 0.42),
+    0 0 11px rgba(24, 156, 240, 0.30),
+    inset 0 2.2px 1px #96deff,
+    inset 1.8px 0 1px rgba(150, 222, 255, 0.28),
+    inset -1.8px 0 1px rgba(150, 222, 255, 0.28),
+    inset 0 -2.6px 1px #2ca6f2,
+    inset 0 -6px 7px -2px #083c94,
+    inset 0 5px 8px -2px rgba(176, 238, 255, 0.28);
 
-  /* ===== EMERALD GREEN ===== */
-  --cl-rim-green: #b0ffc4;
-  --cl-top-rim-green: #dcffe6;
-  --cl-bot-rim-green: #5cf08a;
-  --cl-crease-green: #086e33;
-  --cl-lip-green: #06702d;
-  --cl-drop-green: rgba(6, 112, 45, 0.36);
-  --cl-glow-green: rgba(36, 224, 104, 0.46);
-  --cl-txt-stroke-green: #07632a;
-  --cl-bg-green: linear-gradient(180deg, #7dff9e 0%, #2ee86c 40%, #12c44d 74%, #079938 100%);
+  /* ===== EMERALD GREEN (deep juicy emerald) ===== */
+  --cl-rim-green: #52d97e;
+  --cl-top-rim-green: #94f5b4;
+  --cl-bot-rim-green: #2bc45e;
+  --cl-crease-green: #065c29;
+  --cl-lip-green: #045c24;
+  --cl-drop-green: rgba(4, 92, 36, 0.42);
+  --cl-glow-green: rgba(24, 196, 86, 0.30);
+  --cl-txt-stroke-green: #055222;
+  --cl-bg-green: linear-gradient(180deg, #32d168 0%, #16b04b 40%, #0b9139 74%, #06702b 100%);
   --cl-candy-green:
-    var(--cl-candy-gleam), var(--cl-candy-dome), var(--cl-candy-facet),
-    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(184, 255, 201, 0.46) 0%, rgba(184, 255, 201, 0) 76%) border-box,
-    linear-gradient(180deg, #7dff9e 0%, #2ee86c 40%, #12c44d 74%, #079938 100%) border-box;
+    var(--cl-candy-gleam), var(--cl-candy-dome),
+    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(128, 245, 166, 0.24) 0%, rgba(128, 245, 166, 0) 76%) border-box,
+    linear-gradient(180deg, #32d168 0%, #16b04b 40%, #0b9139 74%, #06702b 100%) border-box;
   --cl-sh-green:
-    0 3px 0 #06702d,
-    0 5px 12px rgba(6, 112, 45, 0.36),
-    0 0 14px rgba(36, 224, 104, 0.46),
-    inset 0 2.5px 1px #dcffe6,
-    inset 2px 0 1px rgba(220, 255, 230, 0.40),
-    inset -2px 0 1px rgba(220, 255, 230, 0.40),
-    inset 0 -3px 1px #5cf08a,
-    inset 0 -6px 7px -2px #086e33,
-    inset 0 5px 8px -2px rgba(226, 255, 234, 0.50);
+    0 3px 0 #045c24,
+    0 5px 12px rgba(4, 92, 36, 0.42),
+    0 0 11px rgba(24, 196, 86, 0.30),
+    inset 0 2.2px 1px #94f5b4,
+    inset 1.8px 0 1px rgba(148, 245, 180, 0.28),
+    inset -1.8px 0 1px rgba(148, 245, 180, 0.28),
+    inset 0 -2.6px 1px #2bc45e,
+    inset 0 -6px 7px -2px #065c29,
+    inset 0 5px 8px -2px rgba(182, 255, 206, 0.28);
 
-  /* ===== ORCHID PURPLE ===== */
-  --cl-rim-purple: #f2b8ff;
-  --cl-top-rim-purple: #fae0ff;
-  --cl-bot-rim-purple: #d58aff;
-  --cl-crease-purple: #53149e;
-  --cl-lip-purple: #5110a6;
-  --cl-drop-purple: rgba(81, 16, 166, 0.38);
-  --cl-glow-purple: rgba(182, 86, 255, 0.46);
-  --cl-txt-stroke-purple: #4c1094;
-  --cl-bg-purple: linear-gradient(180deg, #e89cff 0%, #be5cff 40%, #9832f5 74%, #7217d6 100%);
+  /* ===== ORCHID PURPLE (deep royal orchid) ===== */
+  --cl-rim-purple: #c778f5;
+  --cl-top-rim-purple: #e2b0ff;
+  --cl-bot-rim-purple: #a855e8;
+  --cl-crease-purple: #461087;
+  --cl-lip-purple: #430c8c;
+  --cl-drop-purple: rgba(67, 12, 140, 0.44);
+  --cl-glow-purple: rgba(154, 68, 232, 0.30);
+  --cl-txt-stroke-purple: #3e0b7d;
+  --cl-bg-purple: linear-gradient(180deg, #b858f2 0%, #9232e3 40%, #741bc4 74%, #570fa3 100%);
   --cl-candy-purple:
-    var(--cl-candy-gleam), var(--cl-candy-dome), var(--cl-candy-facet),
-    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(245, 199, 255, 0.46) 0%, rgba(245, 199, 255, 0) 76%) border-box,
-    linear-gradient(180deg, #e89cff 0%, #be5cff 40%, #9832f5 74%, #7217d6 100%) border-box;
+    var(--cl-candy-gleam), var(--cl-candy-dome),
+    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(218, 152, 255, 0.24) 0%, rgba(218, 152, 255, 0) 76%) border-box,
+    linear-gradient(180deg, #b858f2 0%, #9232e3 40%, #741bc4 74%, #570fa3 100%) border-box;
   --cl-sh-purple:
-    0 3px 0 #5110a6,
-    0 5px 12px rgba(81, 16, 166, 0.38),
-    0 0 14px rgba(182, 86, 255, 0.46),
-    inset 0 2.5px 1px #fae0ff,
-    inset 2px 0 1px rgba(250, 224, 255, 0.40),
-    inset -2px 0 1px rgba(250, 224, 255, 0.40),
-    inset 0 -3px 1px #d58aff,
-    inset 0 -6px 7px -2px #53149e,
-    inset 0 5px 8px -2px rgba(252, 232, 255, 0.50);
+    0 3px 0 #430c8c,
+    0 5px 12px rgba(67, 12, 140, 0.44),
+    0 0 11px rgba(154, 68, 232, 0.30),
+    inset 0 2.2px 1px #e2b0ff,
+    inset 1.8px 0 1px rgba(226, 176, 255, 0.28),
+    inset -1.8px 0 1px rgba(226, 176, 255, 0.28),
+    inset 0 -2.6px 1px #a855e8,
+    inset 0 -6px 7px -2px #461087,
+    inset 0 5px 8px -2px rgba(236, 196, 255, 0.28);
 
-  /* ===== CRIMSON RED ===== */
-  --cl-rim-red: #ffb3be;
-  --cl-top-rim-red: #ffe0e5;
-  --cl-bot-rim-red: #ff7d90;
-  --cl-crease-red: #8f1328;
-  --cl-lip-red: #8c0a1e;
-  --cl-drop-red: rgba(140, 10, 30, 0.36);
-  --cl-glow-red: rgba(255, 66, 94, 0.46);
-  --cl-txt-stroke-red: #870d20;
-  --cl-bg-red: linear-gradient(180deg, #ff8a9b 0%, #ff4560 40%, #e81e3c 74%, #c20c29 100%);
+  /* ===== CRIMSON RED (rich ruby crimson) ===== */
+  --cl-rim-red: #f27285;
+  --cl-top-rim-red: #ffa8b5;
+  --cl-bot-rim-red: #e04c63;
+  --cl-crease-red: #7a0e20;
+  --cl-lip-red: #780819;
+  --cl-drop-red: rgba(120, 8, 25, 0.42);
+  --cl-glow-red: rgba(228, 48, 76, 0.30);
+  --cl-txt-stroke-red: #730a1a;
+  --cl-bg-red: linear-gradient(180deg, #ee455f 0%, #d91f3b 40%, #bd102b 74%, #990820 100%);
   --cl-candy-red:
-    var(--cl-candy-gleam), var(--cl-candy-dome), var(--cl-candy-facet),
-    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(255, 184, 194, 0.46) 0%, rgba(255, 184, 194, 0) 76%) border-box,
-    linear-gradient(180deg, #ff8a9b 0%, #ff4560 40%, #e81e3c 74%, #c20c29 100%) border-box;
+    var(--cl-candy-gleam), var(--cl-candy-dome),
+    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(255, 148, 164, 0.24) 0%, rgba(255, 148, 164, 0) 76%) border-box,
+    linear-gradient(180deg, #ee455f 0%, #d91f3b 40%, #bd102b 74%, #990820 100%) border-box;
   --cl-sh-red:
-    0 3px 0 #8c0a1e,
-    0 5px 12px rgba(140, 10, 30, 0.36),
-    0 0 14px rgba(255, 66, 94, 0.46),
-    inset 0 2.5px 1px #ffe0e5,
-    inset 2px 0 1px rgba(255, 224, 229, 0.40),
-    inset -2px 0 1px rgba(255, 224, 229, 0.40),
-    inset 0 -3px 1px #ff7d90,
-    inset 0 -6px 7px -2px #8f1328,
-    inset 0 5px 8px -2px rgba(255, 232, 236, 0.50);
+    0 3px 0 #780819,
+    0 5px 12px rgba(120, 8, 25, 0.42),
+    0 0 11px rgba(228, 48, 76, 0.30),
+    inset 0 2.2px 1px #ffa8b5,
+    inset 1.8px 0 1px rgba(255, 168, 181, 0.28),
+    inset -1.8px 0 1px rgba(255, 168, 181, 0.28),
+    inset 0 -2.6px 1px #e04c63,
+    inset 0 -6px 7px -2px #7a0e20,
+    inset 0 5px 8px -2px rgba(255, 196, 206, 0.28);
 
   /* ===== BLAZE ORANGE-RED (Competitive) ===== */
-  --cl-rim-blaze: #ffd080;
-  --cl-top-rim-blaze: #ffebc2;
-  --cl-bot-rim-blaze: #ff9a52;
-  --cl-crease-blaze: #991f14;
-  --cl-lip-blaze: #99150c;
-  --cl-drop-blaze: rgba(153, 21, 12, 0.38);
-  --cl-glow-blaze: rgba(255, 96, 38, 0.48);
-  --cl-txt-stroke-blaze: #941b0e;
-  --cl-bg-blaze: linear-gradient(180deg, #ffb357 0%, #ff6e2b 40%, #ed3518 74%, #c91810 100%);
+  --cl-rim-blaze: #f5974c;
+  --cl-top-rim-blaze: #ffc482;
+  --cl-bot-rim-blaze: #e56c2c;
+  --cl-crease-blaze: #85180e;
+  --cl-lip-blaze: #851008;
+  --cl-drop-blaze: rgba(133, 16, 8, 0.44);
+  --cl-glow-blaze: rgba(235, 78, 28, 0.32);
+  --cl-txt-stroke-blaze: #80150b;
+  --cl-bg-blaze: linear-gradient(180deg, #f27a2e 0%, #e34a17 40%, #c9250d 74%, #a61308 100%);
   --cl-candy-blaze:
-    var(--cl-candy-gleam), var(--cl-candy-dome), var(--cl-candy-facet),
-    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(255, 212, 138, 0.46) 0%, rgba(255, 212, 138, 0) 76%) border-box,
-    linear-gradient(180deg, #ffb357 0%, #ff6e2b 40%, #ed3518 74%, #c91810 100%) border-box;
+    var(--cl-candy-gleam), var(--cl-candy-dome),
+    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(255, 182, 108, 0.24) 0%, rgba(255, 182, 108, 0) 76%) border-box,
+    linear-gradient(180deg, #f27a2e 0%, #e34a17 40%, #c9250d 74%, #a61308 100%) border-box;
   --cl-sh-blaze:
-    0 3px 0 #99150c,
-    0 5px 12px rgba(153, 21, 12, 0.38),
-    0 0 14px rgba(255, 96, 38, 0.48),
-    inset 0 2.5px 1px #ffebc2,
-    inset 2px 0 1px rgba(255, 235, 194, 0.42),
-    inset -2px 0 1px rgba(255, 235, 194, 0.42),
-    inset 0 -3px 1px #ff9a52,
-    inset 0 -6px 7px -2px #991f14,
-    inset 0 5px 8px -2px rgba(255, 240, 210, 0.52);
+    0 3px 0 #851008,
+    0 5px 12px rgba(133, 16, 8, 0.44),
+    0 0 11px rgba(235, 78, 28, 0.32),
+    inset 0 2.2px 1px #ffc482,
+    inset 1.8px 0 1px rgba(255, 196, 130, 0.30),
+    inset -1.8px 0 1px rgba(255, 196, 130, 0.30),
+    inset 0 -2.6px 1px #e56c2c,
+    inset 0 -6px 7px -2px #85180e,
+    inset 0 5px 8px -2px rgba(255, 214, 168, 0.30);
 
   /* ===== MINT TEAL (Today's Weather) ===== */
-  --cl-rim-teal: #b3fff3;
-  --cl-top-rim-teal: #e0fffa;
-  --cl-bot-rim-teal: #5cf2dc;
-  --cl-crease-teal: #066664;
-  --cl-lip-teal: #046361;
-  --cl-drop-teal: rgba(4, 99, 97, 0.36);
-  --cl-glow-teal: rgba(36, 224, 202, 0.45);
-  --cl-txt-stroke-teal: #055c5a;
-  --cl-bg-teal: linear-gradient(180deg, #7affeb 0%, #28e0ca 40%, #0cb8a8 74%, #058f87 100%);
+  --cl-rim-teal: #54d9c8;
+  --cl-top-rim-teal: #98f5e8;
+  --cl-bot-rim-teal: #28bfb0;
+  --cl-crease-teal: #045452;
+  --cl-lip-teal: #035250;
+  --cl-drop-teal: rgba(3, 82, 80, 0.42);
+  --cl-glow-teal: rgba(24, 196, 178, 0.30);
+  --cl-txt-stroke-teal: #044a48;
+  --cl-bg-teal: linear-gradient(180deg, #26cfb9 0%, #0ead9b 40%, #078c81 74%, #046b65 100%);
   --cl-candy-teal:
-    var(--cl-candy-gleam), var(--cl-candy-dome), var(--cl-candy-facet),
-    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(189, 255, 245, 0.46) 0%, rgba(189, 255, 245, 0) 76%) border-box,
-    linear-gradient(180deg, #7affeb 0%, #28e0ca 40%, #0cb8a8 74%, #058f87 100%) border-box;
+    var(--cl-candy-gleam), var(--cl-candy-dome),
+    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(128, 245, 230, 0.24) 0%, rgba(128, 245, 230, 0) 76%) border-box,
+    linear-gradient(180deg, #26cfb9 0%, #0ead9b 40%, #078c81 74%, #046b65 100%) border-box;
   --cl-sh-teal:
-    0 3px 0 #046361,
-    0 5px 12px rgba(4, 99, 97, 0.36),
-    0 0 14px rgba(36, 224, 202, 0.45),
-    inset 0 2.5px 1px #e0fffa,
-    inset 2px 0 1px rgba(224, 255, 250, 0.40),
-    inset -2px 0 1px rgba(224, 255, 250, 0.40),
-    inset 0 -3px 1px #5cf2dc,
-    inset 0 -6px 7px -2px #066664,
-    inset 0 5px 8px -2px rgba(230, 255, 251, 0.50);
+    0 3px 0 #035250,
+    0 5px 12px rgba(3, 82, 80, 0.42),
+    0 0 11px rgba(24, 196, 178, 0.30),
+    inset 0 2.2px 1px #98f5e8,
+    inset 1.8px 0 1px rgba(152, 245, 232, 0.28),
+    inset -1.8px 0 1px rgba(152, 245, 232, 0.28),
+    inset 0 -2.6px 1px #28bfb0,
+    inset 0 -6px 7px -2px #045452,
+    inset 0 5px 8px -2px rgba(182, 255, 246, 0.28);
 
   /* ===== ROYAL NAVY (Inactive Tabs & Secondary) ===== */
-  --cl-rim-navy: #85b5ff;
-  --cl-top-rim-navy: #c2dcff;
-  --cl-bot-rim-navy: #5f8ee8;
-  --cl-crease-navy: #0e2259;
-  --cl-lip-navy: #0d1e4f;
-  --cl-drop-navy: rgba(13, 30, 79, 0.40);
-  --cl-glow-navy: rgba(68, 124, 235, 0.36);
-  --cl-txt-stroke-navy: #0c1f52;
-  --cl-bg-navy: linear-gradient(180deg, #5788e8 0%, #3662c4 40%, #23479c 74%, #163175 100%);
+  --cl-rim-navy: #5d8be0;
+  --cl-top-rim-navy: #8fb8ff;
+  --cl-bot-rim-navy: #436ec4;
+  --cl-crease-navy: #0a1a47;
+  --cl-lip-navy: #091740;
+  --cl-drop-navy: rgba(9, 23, 64, 0.46);
+  --cl-glow-navy: rgba(52, 102, 208, 0.24);
+  --cl-txt-stroke-navy: #091842;
+  --cl-bg-navy: linear-gradient(180deg, #3c68c2 0%, #274ba1 40%, #1a357a 74%, #102359 100%);
   --cl-candy-navy:
-    var(--cl-candy-gleam), var(--cl-candy-dome), var(--cl-candy-facet),
-    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(132, 178, 255, 0.40) 0%, rgba(132, 178, 255, 0) 76%) border-box,
-    linear-gradient(180deg, #5788e8 0%, #3662c4 40%, #23479c 74%, #163175 100%) border-box;
+    var(--cl-candy-gleam), var(--cl-candy-dome),
+    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(104, 152, 240, 0.22) 0%, rgba(104, 152, 240, 0) 76%) border-box,
+    linear-gradient(180deg, #3c68c2 0%, #274ba1 40%, #1a357a 74%, #102359 100%) border-box;
   --cl-sh-navy:
-    0 3px 0 #0d1e4f,
-    0 5px 12px rgba(13, 30, 79, 0.40),
-    0 0 12px rgba(68, 124, 235, 0.36),
-    inset 0 2.5px 1px #c2dcff,
-    inset 2px 0 1px rgba(194, 220, 255, 0.34),
-    inset -2px 0 1px rgba(194, 220, 255, 0.34),
-    inset 0 -3px 1px #5f8ee8,
-    inset 0 -6px 7px -2px #0e2259,
-    inset 0 5px 8px -2px rgba(200, 224, 255, 0.40);
+    0 3px 0 #091740,
+    0 5px 12px rgba(9, 23, 64, 0.46),
+    0 0 10px rgba(52, 102, 208, 0.24),
+    inset 0 2.2px 1px #8fb8ff,
+    inset 1.8px 0 1px rgba(143, 184, 255, 0.24),
+    inset -1.8px 0 1px rgba(143, 184, 255, 0.24),
+    inset 0 -2.6px 1px #436ec4,
+    inset 0 -6px 7px -2px #0a1a47,
+    inset 0 5px 8px -2px rgba(164, 198, 255, 0.24);
 
   /* ===== PEARL ICE (light buttons, deep cobalt text) ===== */
-  --cl-rim-ice: #ffffff;
-  --cl-top-rim-ice: #ffffff;
-  --cl-bot-rim-ice: #ffffff;
-  --cl-crease-ice: #7aa4d6;
-  --cl-lip-ice: #6c96c9;
-  --cl-drop-ice: rgba(108, 150, 201, 0.36);
-  --cl-glow-ice: rgba(180, 218, 255, 0.42);
-  --cl-txt-stroke-ice: #ffffff;
-  --cl-txt-fill-ice: #163c7a;
-  --cl-bg-ice: linear-gradient(180deg, #ffffff 0%, #eef6ff 40%, #d6e9ff 74%, #b8d7fc 100%);
+  --cl-rim-ice: #d9ebff;
+  --cl-top-rim-ice: #f2f8ff;
+  --cl-bot-rim-ice: #c2dcf8;
+  --cl-crease-ice: #6b94c7;
+  --cl-lip-ice: #5c86ba;
+  --cl-drop-ice: rgba(92, 134, 186, 0.38);
+  --cl-glow-ice: rgba(150, 194, 242, 0.28);
+  --cl-txt-stroke-ice: #eef6ff;
+  --cl-txt-fill-ice: #143670;
+  --cl-bg-ice: linear-gradient(180deg, #eef6ff 0%, #d8e9fc 40%, #bdd7f5 74%, #9dc0eb 100%);
   --cl-candy-ice:
-    var(--cl-candy-gleam), var(--cl-candy-dome), var(--cl-candy-facet),
-    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(255, 255, 255, 0.70) 0%, rgba(255, 255, 255, 0) 76%) border-box,
-    linear-gradient(180deg, #ffffff 0%, #eef6ff 40%, #d6e9ff 74%, #b8d7fc 100%) border-box;
+    var(--cl-candy-gleam), var(--cl-candy-dome),
+    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 76%) border-box,
+    linear-gradient(180deg, #eef6ff 0%, #d8e9fc 40%, #bdd7f5 74%, #9dc0eb 100%) border-box;
   --cl-sh-ice:
-    0 3px 0 #6c96c9,
-    0 5px 12px rgba(108, 150, 201, 0.36),
-    0 0 14px rgba(180, 218, 255, 0.42),
-    inset 0 2.5px 1px #ffffff,
-    inset 2px 0 1px rgba(255, 255, 255, 0.60),
-    inset -2px 0 1px rgba(255, 255, 255, 0.60),
-    inset 0 -3px 1px #ffffff,
-    inset 0 -6px 7px -2px #7aa4d6,
-    inset 0 5px 8px -2px rgba(255, 255, 255, 0.60);
+    0 3px 0 #5c86ba,
+    0 5px 12px rgba(92, 134, 186, 0.38),
+    0 0 10px rgba(150, 194, 242, 0.28),
+    inset 0 2.2px 1px #f2f8ff,
+    inset 1.8px 0 1px rgba(242, 248, 255, 0.46),
+    inset -1.8px 0 1px rgba(242, 248, 255, 0.46),
+    inset 0 -2.6px 1px #c2dcf8,
+    inset 0 -6px 7px -2px #6b94c7,
+    inset 0 5px 8px -2px rgba(255, 255, 255, 0.42);
 
   /* Generic pressed fallback (family-aware press is composed per element in 11-1) */
   --cl-sh-press:
@@ -46845,8 +46842,8 @@ button.hidden {
   border-radius: inherit !important;
   background-color: transparent !important;
   background-image:
-    url('assets/ui/cl_candy_gloss_left.svg?v=20261121hd320'),
-    url('assets/ui/cl_candy_gloss_right.svg?v=20261121hd320') !important;
+    url('assets/ui/cl_candy_gloss_left.svg?v=20261121hd321'),
+    url('assets/ui/cl_candy_gloss_right.svg?v=20261121hd321') !important;
   background-repeat: no-repeat, no-repeat !important;
   background-position: left top, right bottom !important;
   background-size: auto 94%, auto 74% !important;
@@ -46871,7 +46868,7 @@ button.hidden {
 .home-partner-leave-btn::before,
 .bs-side-arrow::before,
 #comp-ow-queue-bar .ow-qb-cancel::before {
-  background-image: url('assets/ui/cl_candy_orb.svg?v=20261121hd320') !important;
+  background-image: url('assets/ui/cl_candy_orb.svg?v=20261121hd321') !important;
   background-position: center center !important;
   background-size: 100% 100% !important;
 }
@@ -47541,7 +47538,7 @@ button.hidden {
     inset -2.5px 0 1px rgba(255, 249, 184, 0.44),
     inset 0 -3.5px 1px var(--cl-bot-rim-gold),
     inset 0 -8px 9px -2px var(--cl-crease-gold),
-    inset 0 6px 10px -2px rgba(255, 250, 214, 0.55) !important;
+    inset 0 6px 10px -2px rgba(255, 240, 178, 0.30) !important;
 }
 
 .bs-vault-home-btn:not(.has-chests) {
@@ -47555,7 +47552,7 @@ button.hidden {
     inset -2.5px 0 1px rgba(212, 252, 255, 0.42),
     inset 0 -3.5px 1px var(--cl-bot-rim-sky),
     inset 0 -8px 9px -2px var(--cl-crease-sky),
-    inset 0 6px 10px -2px rgba(222, 252, 255, 0.50) !important;
+    inset 0 6px 10px -2px rgba(176, 238, 255, 0.28) !important;
 }
 
 #btn-play-start.mode-comp:not(.is-locked):not(.is-queueing):not(.is-result-ready) {
@@ -47569,7 +47566,7 @@ button.hidden {
     inset -2.5px 0 1px rgba(255, 235, 194, 0.44),
     inset 0 -3.5px 1px var(--cl-bot-rim-blaze),
     inset 0 -8px 9px -2px var(--cl-crease-blaze),
-    inset 0 6px 10px -2px rgba(255, 240, 210, 0.52) !important;
+    inset 0 6px 10px -2px rgba(255, 214, 168, 0.28) !important;
 }
 
 .bs-vault-home-btn {
@@ -58221,14 +58218,14 @@ img.ticket-ico.lg {
 #bottom-nav.dyn-nav-bar .dyn-nav-sep.s3 { left: 59.7%; }
 #bottom-nav.dyn-nav-bar .dyn-nav-sep.s4 { left: 79.2%; }
 
-/* Oversized Active Orb: Original Rich Sky-Blue Color-Liquid Jelly Texture + Clean Blue Halo */
+/* Oversized Active Orb: Original Rich Sky-Blue Color-Liquid Jelly Texture + Clean Blue Halo (hd317 locked) */
 #bottom-nav.dyn-nav-bar .dyn-nav-thumb {
   width: calc(var(--dnav-slot) * 1.24);
   height: calc(var(--dnav-slot) * 1.24);
   z-index: 2;
   overflow: visible !important;
   border: 2.8px solid var(--cl-ink) !important;
-  background: var(--cl-bg-sky) !important;
+  background: linear-gradient(180deg, #28c4fd 0%, #169afd 38%, #0b74fd 66%, #045bfb 100%) !important;
   box-shadow:
     0 3.5px 0 #010e32,
     0 8px 18px rgba(1, 14, 50, 0.50),
@@ -59828,8 +59825,8 @@ img.ticket-ico.lg {
   border-radius: inherit !important;
   transform: none !important;
   background:
-    url('assets/ui/cl_candy_gloss_left.svg?v=20261121hd320') left top / auto 94% no-repeat,
-    url('assets/ui/cl_candy_gloss_right.svg?v=20261121hd320') right bottom / auto 74% no-repeat !important;
+    url('assets/ui/cl_candy_gloss_left.svg?v=20261121hd321') left top / auto 94% no-repeat,
+    url('assets/ui/cl_candy_gloss_right.svg?v=20261121hd321') right bottom / auto 74% no-repeat !important;
   opacity: var(--cl-shine-op, 0.96) !important;
   pointer-events: none !important;
   z-index: -1 !important;
@@ -59866,7 +59863,7 @@ img.ticket-ico.lg {
   height: auto !important;
   border-radius: inherit !important;
   transform: none !important;
-  background: url('assets/ui/cl_candy_orb.svg?v=20261121hd320') center center / 100% 100% no-repeat !important;
+  background: url('assets/ui/cl_candy_orb.svg?v=20261121hd321') center center / 100% 100% no-repeat !important;
   opacity: 0.92 !important;
   pointer-events: none !important;
   z-index: -1 !important;
@@ -59891,7 +59888,7 @@ img.ticket-ico.lg {
     inset -2.5px 0 1px rgba(255, 249, 184, 0.44),
     inset 0 -3.5px 1px var(--cl-bot-rim-gold),
     inset 0 -8px 9px -2px var(--cl-crease-gold),
-    inset 0 6px 10px -2px rgba(255, 250, 214, 0.55) !important;
+    inset 0 6px 10px -2px rgba(255, 240, 178, 0.30) !important;
 }
 
 #mobile-app #home-lobby-pane #home-play-dock #btn-play-start.bs-play-btn.mode-comp:not(.is-locked):not(.is-queueing):not(.is-result-ready) {
@@ -59911,7 +59908,7 @@ img.ticket-ico.lg {
     inset -2.5px 0 1px rgba(255, 235, 194, 0.44),
     inset 0 -3.5px 1px var(--cl-bot-rim-blaze),
     inset 0 -8px 9px -2px var(--cl-crease-blaze),
-    inset 0 6px 10px -2px rgba(255, 240, 210, 0.52) !important;
+    inset 0 6px 10px -2px rgba(255, 214, 168, 0.28) !important;
 }
 
 #mobile-app #home-lobby-pane #home-play-dock #btn-play-start.bs-play-btn.is-queueing {
@@ -59931,7 +59928,7 @@ img.ticket-ico.lg {
     inset -2.5px 0 1px rgba(212, 252, 255, 0.42),
     inset 0 -3.5px 1px var(--cl-bot-rim-sky),
     inset 0 -8px 9px -2px var(--cl-crease-sky),
-    inset 0 6px 10px -2px rgba(222, 252, 255, 0.50) !important;
+    inset 0 6px 10px -2px rgba(176, 238, 255, 0.28) !important;
 }
 
 #mobile-app #home-lobby-pane #home-play-dock #btn-play-start.bs-play-btn.is-result-ready {
@@ -59951,7 +59948,7 @@ img.ticket-ico.lg {
     inset -2.5px 0 1px rgba(220, 255, 230, 0.42),
     inset 0 -3.5px 1px var(--cl-bot-rim-green),
     inset 0 -8px 9px -2px var(--cl-crease-green),
-    inset 0 6px 10px -2px rgba(226, 255, 234, 0.50) !important;
+    inset 0 6px 10px -2px rgba(182, 255, 206, 0.28) !important;
 }
 
 /* PLAY sub-label: pure white fill with analogous outline (no dark-brown text on candy) */
@@ -59981,7 +59978,7 @@ img.ticket-ico.lg {
     inset 0 2.5px 1px var(--cl-top-rim-sky),
     inset 0 -2.5px 1px var(--cl-bot-rim-sky),
     inset 0 -5px 6px -2px var(--cl-crease-sky),
-    inset 0 4px 7px -2px rgba(222, 252, 255, 0.50) !important;
+    inset 0 4px 7px -2px rgba(176, 238, 255, 0.28) !important;
 }
 
 #mobile-app #home-lobby-pane #home-play-dock #btn-home-mode-select.bs-home-mode-btn.mode-today {
@@ -59999,7 +59996,7 @@ img.ticket-ico.lg {
     inset 0 2.5px 1px var(--cl-top-rim-teal),
     inset 0 -2.5px 1px var(--cl-bot-rim-teal),
     inset 0 -5px 6px -2px var(--cl-crease-teal),
-    inset 0 4px 7px -2px rgba(230, 255, 251, 0.50) !important;
+    inset 0 4px 7px -2px rgba(182, 255, 246, 0.28) !important;
 }
 
 #mobile-app #home-lobby-pane #home-play-dock #btn-home-mode-select.bs-home-mode-btn.mode-comp {
@@ -60017,7 +60014,7 @@ img.ticket-ico.lg {
     inset 0 2.5px 1px var(--cl-top-rim-blaze),
     inset 0 -2.5px 1px var(--cl-bot-rim-blaze),
     inset 0 -5px 6px -2px var(--cl-crease-blaze),
-    inset 0 4px 7px -2px rgba(255, 240, 210, 0.52) !important;
+    inset 0 4px 7px -2px rgba(255, 214, 168, 0.28) !important;
 }
 
 /* ---------- 36-7. Home Today's Weather Detail (gold) + Competitive Tier Reward (purple) ---------- */
@@ -60036,7 +60033,7 @@ img.ticket-ico.lg {
     inset 0 2px 1px var(--cl-top-rim-gold),
     inset 0 -2.5px 1px var(--cl-bot-rim-gold),
     inset 0 -5px 5px -2px var(--cl-crease-gold),
-    inset 0 4px 6px -2px rgba(255, 250, 214, 0.55) !important;
+    inset 0 4px 6px -2px rgba(255, 240, 178, 0.30) !important;
   -webkit-text-stroke: 2.2px var(--cl-txt-stroke-gold);
 }
 
@@ -60055,7 +60052,7 @@ img.ticket-ico.lg {
     inset 0 2px 1px var(--cl-top-rim-purple),
     inset 0 -2.5px 1px var(--cl-bot-rim-purple),
     inset 0 -5px 5px -2px var(--cl-crease-purple),
-    inset 0 4px 6px -2px rgba(252, 232, 255, 0.50) !important;
+    inset 0 4px 6px -2px rgba(236, 196, 255, 0.28) !important;
   -webkit-text-stroke: 2.2px var(--cl-txt-stroke-purple);
 }
 
@@ -60085,8 +60082,8 @@ img.ticket-ico.lg {
 
 #mobile-app #home-comp-panel .hcp-mode-thumb::before {
   background:
-    url('assets/ui/cl_candy_gloss_left.svg?v=20261121hd320') left top / auto 94% no-repeat,
-    url('assets/ui/cl_candy_gloss_right.svg?v=20261121hd320') right bottom / auto 74% no-repeat;
+    url('assets/ui/cl_candy_gloss_left.svg?v=20261121hd321') left top / auto 94% no-repeat,
+    url('assets/ui/cl_candy_gloss_right.svg?v=20261121hd321') right bottom / auto 74% no-repeat;
   opacity: 0.86;
 }
 
@@ -60100,53 +60097,7 @@ img.ticket-ico.lg {
   text-shadow: 0 1.5px 0 var(--cl-txt-stroke-gold), 0 0 6px var(--cl-glow-gold);
 }
 
-/* ---------- 36-9. Dynamic Bottom Menu Bar: Sky-Blue Candy Active Orb (drag / spring physics untouched) ---------- */
-#mobile-app #bottom-nav.dyn-nav-bar .dyn-nav-thumb {
-  --cl-ink: var(--cl-rim-sky);
-  border: 2.4px solid var(--cl-rim-sky) !important;
-  background: var(--cl-candy-sky) !important;
-  box-shadow:
-    0 3.5px 0 var(--cl-lip-sky),
-    0 7px 16px var(--cl-drop-sky),
-    0 0 18px 3px var(--cl-glow-sky),
-    inset 0 3px 1px var(--cl-top-rim-sky),
-    inset 2.4px 0 1px rgba(212, 252, 255, 0.42),
-    inset -2.4px 0 1px rgba(212, 252, 255, 0.42),
-    inset 0 -3px 1px var(--cl-bot-rim-sky),
-    inset 0 -7px 8px -2px var(--cl-crease-sky),
-    inset 0 5px 9px -2px rgba(222, 252, 255, 0.50) !important;
-}
-
-#mobile-app #bottom-nav.dyn-nav-bar .dyn-nav-thumb.is-liquid-glass {
-  border-color: var(--cl-rim-sky) !important;
-  box-shadow:
-    0 3.5px 0 var(--cl-lip-sky),
-    0 8px 18px var(--cl-drop-sky),
-    0 0 24px 5px rgba(42, 192, 255, 0.62),
-    inset 0 3.2px 1px var(--cl-top-rim-sky),
-    inset 2.6px 0 1px rgba(212, 252, 255, 0.52),
-    inset -2.6px 0 1px rgba(212, 252, 255, 0.52),
-    inset 0 -3px 1px var(--cl-bot-rim-sky),
-    inset 0 -7px 8px -2px var(--cl-crease-sky),
-    inset 0 5px 9px -2px rgba(222, 252, 255, 0.56) !important;
-}
-
-#mobile-app #bottom-nav.dyn-nav-bar.is-dyn-collapsed .dyn-nav-thumb {
-  box-shadow:
-    0 4.5px 0 var(--cl-lip-sky),
-    0 10px 20px var(--cl-drop-sky),
-    0 0 18px 2px var(--cl-glow-sky),
-    inset 0 3.2px 1px var(--cl-top-rim-sky),
-    inset 2.6px 0 1px rgba(212, 252, 255, 0.46),
-    inset -2.6px 0 1px rgba(212, 252, 255, 0.46),
-    inset 0 -3px 1px var(--cl-bot-rim-sky),
-    inset 0 -7px 8px -2px var(--cl-crease-sky),
-    inset 0 5px 9px -2px rgba(222, 252, 255, 0.50) !important;
-}
-
-#mobile-app #bottom-nav.dyn-nav-bar .dyn-nav-thumb::before {
-  background: url('assets/ui/cl_candy_orb.svg?v=20261121hd320') center center / 100% 100% no-repeat !important;
-}
+/* ---------- 36-9. Dynamic Bottom Menu Bar: Preserved in Original hd317 Color-Liquid Orb Style (Section 33) ---------- */
 
 /* ---------- 36-10. Chest Shop V2 Buy Pills (gold / emerald) ---------- */
 #mobile-app #view-shop .chest-shop-v2 .bs-buy-btn.cs-buy-btn {
@@ -60206,7 +60157,7 @@ img.ticket-ico.lg {
     inset -2.5px 0 1px rgba(212, 252, 255, 0.42),
     inset 0 -3.5px 1px var(--cl-bot-rim-sky),
     inset 0 -8px 9px -2px var(--cl-crease-sky),
-    inset 0 6px 10px -2px rgba(222, 252, 255, 0.50) !important;
+    inset 0 6px 10px -2px rgba(176, 238, 255, 0.28) !important;
 }
 
 #mobile-app #view-shop .bc-gacha-screen .bc-pull-btn.pull-10 {
@@ -60226,7 +60177,7 @@ img.ticket-ico.lg {
     inset -2.5px 0 1px rgba(255, 249, 184, 0.44),
     inset 0 -3.5px 1px var(--cl-bot-rim-gold),
     inset 0 -8px 9px -2px var(--cl-crease-gold),
-    inset 0 6px 10px -2px rgba(255, 250, 214, 0.55) !important;
+    inset 0 6px 10px -2px rgba(255, 240, 178, 0.30) !important;
 }
 
 /* ---------- 36-12. Character Detail CTAs, Skin Hanger, Carousel Orbs & Upgrade ---------- */
@@ -60248,7 +60199,7 @@ img.ticket-ico.lg {
     inset -2.5px 0 1px rgba(255, 249, 184, 0.44),
     inset 0 -3.5px 1px var(--cl-bot-rim-gold),
     inset 0 -8px 9px -2px var(--cl-crease-gold),
-    inset 0 6px 10px -2px rgba(255, 250, 214, 0.55) !important;
+    inset 0 6px 10px -2px rgba(255, 240, 178, 0.30) !important;
 }
 
 #mobile-app #char-detail-overlay.bs-char-detail-screen .brawl-main-cta.done {
@@ -60268,7 +60219,7 @@ img.ticket-ico.lg {
     inset -2.5px 0 1px rgba(220, 255, 230, 0.42),
     inset 0 -3.5px 1px var(--cl-bot-rim-green),
     inset 0 -8px 9px -2px var(--cl-crease-green),
-    inset 0 6px 10px -2px rgba(226, 255, 234, 0.50) !important;
+    inset 0 6px 10px -2px rgba(182, 255, 206, 0.28) !important;
 }
 
 #mobile-app #char-detail-overlay.bs-char-detail-screen .brawl-main-cta.brawl-gem-cta {
@@ -60288,7 +60239,7 @@ img.ticket-ico.lg {
     inset -2.5px 0 1px rgba(212, 252, 255, 0.42),
     inset 0 -3.5px 1px var(--cl-bot-rim-sky),
     inset 0 -8px 9px -2px var(--cl-crease-sky),
-    inset 0 6px 10px -2px rgba(222, 252, 255, 0.50) !important;
+    inset 0 6px 10px -2px rgba(176, 238, 255, 0.28) !important;
 }
 
 #mobile-app #char-detail-overlay.bs-char-detail-screen .bs-char-nav-btn,
@@ -60431,7 +60382,7 @@ img.ticket-ico.lg {
     inset -2.5px 0 1px rgba(212, 252, 255, 0.42),
     inset 0 -3.5px 1px var(--cl-bot-rim-sky),
     inset 0 -8px 9px -2px var(--cl-crease-sky),
-    inset 0 6px 10px -2px rgba(222, 252, 255, 0.50) !important;
+    inset 0 6px 10px -2px rgba(176, 238, 255, 0.28) !important;
 }
 
 /* ---------- 36-15. Mobile Landscape (max-height: 540px): lighter rims, lips & sparkle ---------- */

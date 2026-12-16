@@ -20,15 +20,15 @@
   <link rel="preload" as="image" href="assets/world/bg_sky_spring.jpg?v=20261121hd100" />
   <link rel="preload" as="image" href="assets/ui/cl_jelly_gloss_pill.svg?v=20261121hd265" />
   <link rel="preload" as="image" href="assets/ui/cl_jelly_gloss_orb.svg?v=20261121hd265" />
-  <link rel="preload" as="image" href="assets/ui/cl_candy_gloss_left.svg?v=20261121hd320" />
-  <link rel="preload" as="image" href="assets/ui/cl_candy_gloss_right.svg?v=20261121hd320" />
-  <link rel="preload" as="image" href="assets/ui/cl_candy_orb.svg?v=20261121hd320" />
+  <link rel="preload" as="image" href="assets/ui/cl_candy_gloss_left.svg?v=20261121hd321" />
+  <link rel="preload" as="image" href="assets/ui/cl_candy_gloss_right.svg?v=20261121hd321" />
+  <link rel="preload" as="image" href="assets/ui/cl_candy_orb.svg?v=20261121hd321" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_home.png?v=20261121hd314" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_shop.png?v=20261121hd314" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_mission.png?v=20261121hd314" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_char.png?v=20261121hd314" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_rank.png?v=20261121hd314" />
-  <link rel="stylesheet" href="style.css?v=20261121hd320" />
+  <link rel="stylesheet" href="style.css?v=20261121hd321" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -3515,15 +3515,15 @@
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd213"></script>
   <script src="js/renderer.js?v=20261121hd293"></script>
-  <script src="js/game.js?v=20261121hd320"></script>
+  <script src="js/game.js?v=20261121hd321"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd320') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd320');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd321') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd321');
         } catch {}
         swReloading = true;
         location.reload();

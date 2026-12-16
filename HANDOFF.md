@@ -5,9 +5,9 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd320` (`index.html` + `sw.js`)
-- **Last Verified Commit**: Luminous Candy-Gloss Button System V2 (`v20261121hd320`, co-authored by Claude Code + Antigravity)
-- **Last Active Agent**: Antigravity + Claude Code (2026-12-17 KST)
+- **Latest Cache Version**: `v20261121hd321` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Tune candy-gloss button saturation, remove mesh pattern, restore bottom nav orb (`v20261121hd321`)
+- **Last Active Agent**: Antigravity (2026-12-17 KST)
 
 ## Recently Completed UI & Feature Upgrades
 - **Home Mode Dock** (`87b2b35`, `44688e2`): Unified `#home-play-dock-bg` upward-stretching 120fps shell behind `플레이` + `일반 모드`; centered mode pill cleanly.
@@ -25,6 +25,15 @@ Keep this file concise and up to date at the end of every work session so either
 ---
 
 ## Session Handoff Template (Prepend new entries below)
+
+### [2026-12-17 03:10 KST] Agent: Antigravity
+- **Commit / Cache**: `v20261121hd321`
+- **Changes**:
+  - Removed `--cl-candy-facet` diamond/mesh pattern from all 9 `--cl-candy-*` stacks in `style.css`.
+  - Deepened body gradients, rims, radial cores, top gloss domes, and SVG white specular pools (`cl_candy_gloss_left.svg`, `cl_candy_gloss_right.svg`, `cl_candy_orb.svg`) for richer, less glaring saturation across all 9 families.
+  - Restored `#bottom-nav .dyn-nav-thumb` to its exact original `hd317` sky-blue Color-Liquid jelly orb (removed Section 36-9 override and locked Section 33 gradient).
+  - Updated `.claude/rules/button-design.md` and `CLAUDE.md` so Claude Code permanently follows these preferences.
+- **Verification**: `npm run verify` PASSED (`v20261121hd321`).
 
 ### [2026-12-17 KST] Agent: Claude Code + Antigravity
 - **Commit / Cache**: `v20261121hd320` (David Raskin 9-Layer Luminous Candy-Gloss Button System)

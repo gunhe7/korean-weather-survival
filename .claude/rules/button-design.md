@@ -31,8 +31,8 @@ Build every button from bottom to top using these exact 9 layers:
 | 2 | **3 Stacked Inside Gradient Strokes + Bevel & Emboss** (`24px` + `23px` + thin `#ffa200` top rim; `Inner Bevel`, `Linear Dodge 47%`) | Bright luminous `border: 2px solid var(--cl-rim-*)` + multi-stop inset shadows: bright pale top rim (`inset 0 2.5px 1px var(--cl-top-rim-*)`), subtle luminous side rim (`inset 2px 0 1px` / `inset -2px 0 1px`), and warm bottom inner bounce rim (`inset 0 -3px 1px var(--cl-bot-rim-*)`) |
 | 3 | **Body Tone Linear Gradient + Centered Radial Inner Luminosity** (`#fbc213` base + Linear `90deg` + Radial `150%` inner glow) | Multi-layer `background-image`: centered `radial-gradient(ellipse 74% 68% at 50% 42%, var(--cl-core-*), transparent 76%)` over vibrant multi-stop vertical `linear-gradient(180deg, ...)` |
 | 4 | **Dual Analogous Inner Shadows** (Top cream bounce `21%` + Bottom warm reddish-brown `#b24f3c` `100%`, `-90deg`) | Deep saturated colored inner crease just above the bottom luminous rim (`inset 0 -6px 7px -2px var(--cl-crease-*)`) + soft pale upper inner bounce (`inset 0 5px 8px -2px var(--cl-top-bounce-*)`) — NEVER black |
-| 5 | **Subtle Diamond / Harlequin Micro-Pattern** (`Soft Light`, `32%` opacity, masked away from upper gloss) | Delicate CSS diagonal repeating diamond facet texture (`repeating-linear-gradient(45deg, ...)` + `repeating-linear-gradient(-45deg, ...)` at subtle low opacity `~0.06–0.09`, faded cleanly under the upper gloss band) |
-| 6 | **Softened Upper Gloss Pillow (`Rectangle 2`)** (Upper ~55% rounded sheen, `~32%` opacity, feathered/blurred edges) | Smooth top-half translucent dome `linear-gradient(180deg, rgba(255,255,248,0.38) 0%, rgba(255,255,242,0.16) 44%, rgba(255,255,255,0) 56%)` — softly feathered, never a hard horizontal cut line |
+| 5 | **Clean Smooth Glossy Body (NO Mesh / Diamond Pattern)** | **OMITTED per user preference**: Keep the button surface silky smooth with ZERO diamond/harlequin/mesh grid patterns. |
+| 6 | **Softened Upper Gloss Pillow (`Rectangle 2`)** (Upper ~55% rounded sheen, subtle opacity, feathered/blurred edges) | Subtle top-half translucent dome `linear-gradient(180deg, rgba(255,255,248,0.22) 0%, rgba(255,255,242,0.11) 26%, rgba(255,255,242,0.05) 44%, rgba(255,255,255,0) 56%)` — never overly bright or washed-out, never a hard horizontal cut line |
 | 7 | **Upper-Left Tilted Specular Oval + Companion Dot + Bottom-Right Bounce (`Ellipse 1`, `copy`, `copy 2`)** | `::before` dual-anchored vector SVGs: `url('assets/ui/cl_candy_gloss_left.svg') left top / auto 94% no-repeat`, `url('assets/ui/cl_candy_gloss_right.svg') right bottom / auto 74% no-repeat` (and `cl_candy_orb.svg` for circular buttons) |
 | 8 | **Crisp Horizontal Top & Bottom Rim Light Streaks (`Highlights` & `Highlights copy`)** | Two razor-soft horizontal elliptical radial-gradient gleams centered along the top border (`50% 0%`) and bottom border (`50% 100%`) in the CSS `background` stack |
 | 9 | **4-Point Star Sparkles (`Layer 2` & `copy`) + Colored-Outline White Text** | Subtle glowing 4-point star glint integrated into `cl_candy_gloss_left.svg` (top-left shoulder) and smaller secondary glint in `cl_candy_gloss_right.svg` (bottom-right rim); text is pure `#ffffff` with thick saturated analogous outline (`paint-order: stroke fill; -webkit-text-stroke: ... var(--cl-txt-stroke-*)`) and warm colored text-shadow |
@@ -47,15 +47,15 @@ Every color family uses **harmonious analogous hues** (never muddy black):
 
 | Family | Body Gradient (Top -> Mid -> Bot) | Radial Inner Core | Luminous Rim / Top Edge | Analogous Crease (`Inner Shadow #2`) | 3D Lip & Outer Glow | Text Stroke |
 |---|---|---|---|---|---|---|
-| **Gold / Orange** (`--cl-*-gold`, tutorial hero) | `#ffe436` -> `#fbc213` -> `#ff9900` -> `#f06800` | `#fff480` | `#fff46a` / `#fff9b8` | `#b24f3c` | lip `#c95400`, glow `rgba(255,180,20,0.48)` | `#b84a00` |
-| **Sky Blue** (`--cl-*-sky`) | `#5ee2ff` -> `#1db8ff` -> `#0d8eff` -> `#0564e8` | `#a6f3ff` | `#9ef4ff` / `#d4fcff` | `#0b47a8` | lip `#0649b8`, glow `rgba(38,188,255,0.46)` | `#0a429e` |
-| **Emerald Green** (`--cl-*-green`) | `#7dff9e` -> `#2ee86c` -> `#12c44d` -> `#079938` | `#b8ffc9` | `#b0ffc4` / `#dcffe6` | `#086e33` | lip `#06702d`, glow `rgba(36,224,104,0.46)` | `#07632a` |
-| **Orchid Purple** (`--cl-*-purple`) | `#e89cff` -> `#be5cff` -> `#9832f5` -> `#7217d6` | `#f5c7ff` | `#f2b8ff` / `#fae0ff` | `#53149e` | lip `#5110a6`, glow `rgba(182,86,255,0.46)` | `#4c1094` |
-| **Crimson Red** (`--cl-*-red`) | `#ff8a9b` -> `#ff4560` -> `#e81e3c` -> `#c20c29` | `#ffb8c2` | `#ffb3be` / `#ffe0e5` | `#8f1328` | lip `#8c0a1e`, glow `rgba(255,66,94,0.46)` | `#870d20` |
-| **Blaze Orange-Red** (`--cl-*-blaze`) | `#ffb357` -> `#ff6e2b` -> `#ed3518` -> `#c91810` | `#ffd48a` | `#ffd080` / `#ffebc2` | `#991f14` | lip `#99150c`, glow `rgba(255,96,38,0.48)` | `#941b0e` |
-| **Mint Teal** (`--cl-*-teal`) | `#7affeb` -> `#28e0ca` -> `#0cb8a8` -> `#058f87` | `#bdfff5` | `#b3fff3` / `#e0fffa` | `#066664` | lip `#046361`, glow `rgba(36,224,202,0.45)` | `#055c5a` |
-| **Royal Navy** (`--cl-*-navy`, secondary/inactive) | `#5788e8` -> `#3662c4` -> `#23479c` -> `#163175` | `#84b2ff` | `#85b5ff` / `#c2dcff` | `#0e2259` | lip `#0d1e4f`, glow `rgba(68,124,235,0.36)` | `#0c1f52` |
-| **Pearl Ice** (`--cl-*-ice`, light buttons) | `#ffffff` -> `#eef6ff` -> `#d6e9ff` -> `#b8d7fc` | `#ffffff` | `#ffffff` / `#ffffff` | `#7aa4d6` | lip `#6c96c9`, glow `rgba(180,218,255,0.42)` | `#ffffff` (dark text `#163c7a`) |
+| **Gold / Orange** (`--cl-*-gold`, tutorial hero) | `#f5c31e` -> `#ed9e05` -> `#e07600` -> `#c45200` | `rgba(255,224,96,0.26)` | `#f0be2e` / `#ffe37a` | `#9e3f28` | lip `#b04400`, glow `rgba(240,152,12,0.30)` | `#9e3c00` |
+| **Sky Blue** (`--cl-*-sky`) | `#2ca9f5` -> `#1084e8` -> `#0763d1` -> `#0448ad` | `rgba(118,220,255,0.24)` | `#54bfff` / `#96deff` | `#083c94` | lip `#053ba3`, glow `rgba(24,156,240,0.30)` | `#07358a` |
+| **Emerald Green** (`--cl-*-green`) | `#32d168` -> `#16b04b` -> `#0b9139` -> `#06702b` | `rgba(128,245,166,0.24)` | `#52d97e` / `#94f5b4` | `#065c29` | lip `#045c24`, glow `rgba(24,196,86,0.30)` | `#055222` |
+| **Orchid Purple** (`--cl-*-purple`) | `#b858f2` -> `#9232e3` -> `#741bc4` -> `#570fa3` | `rgba(218,152,255,0.24)` | `#c778f5` / `#e2b0ff` | `#461087` | lip `#430c8c`, glow `rgba(154,68,232,0.30)` | `#3e0b7d` |
+| **Crimson Red** (`--cl-*-red`) | `#ee455f` -> `#d91f3b` -> `#bd102b` -> `#990820` | `rgba(255,148,164,0.24)` | `#f27285` / `#ffa8b5` | `#7a0e20` | lip `#780819`, glow `rgba(228,48,76,0.30)` | `#730a1a` |
+| **Blaze Orange-Red** (`--cl-*-blaze`) | `#f27a2e` -> `#e34a17` -> `#c9250d` -> `#a61308` | `rgba(255,182,108,0.24)` | `#f5974c` / `#ffc482` | `#85180e` | lip `#851008`, glow `rgba(235,78,28,0.32)` | `#80150b` |
+| **Mint Teal** (`--cl-*-teal`) | `#26cfb9` -> `#0ead9b` -> `#078c81` -> `#046b65` | `rgba(128,245,230,0.24)` | `#54d9c8` / `#98f5e8` | `#045452` | lip `#035250`, glow `rgba(24,196,178,0.30)` | `#044a48` |
+| **Royal Navy** (`--cl-*-navy`, secondary/inactive) | `#3c68c2` -> `#274ba1` -> `#1a357a` -> `#102359` | `rgba(104,152,240,0.22)` | `#5d8be0` / `#8fb8ff` | `#0a1a47` | lip `#091740`, glow `rgba(52,102,208,0.24)` | `#091842` |
+| **Pearl Ice** (`--cl-*-ice`, light buttons) | `#eef6ff` -> `#d8e9fc` -> `#bdd7f5` -> `#9dc0eb` | `rgba(255,255,255,0.42)` | `#d9ebff` / `#f2f8ff` | `#6b94c7` | lip `#5c86ba`, glow `rgba(150,194,242,0.28)` | `#eef6ff` (dark text `#143670`) |
 
 ---
 
@@ -65,7 +65,9 @@ Every color family uses **harmonious analogous hues** (never muddy black):
   - Automatically soften rim thickness (`border-width: 1.5px`) and dial down sparkle/gloss intensity slightly so icons and small labels stay crisp and legible.
 - **Disabled / locked buttons**:
   - Desaturate slightly (`filter: saturate(0.35) brightness(0.84)`) while keeping the smooth candy silhouette (never fall back to ugly flat gray boxes).
-- **Preserve Functional Systems**:
-  - Keep `#bottom-nav` (`.dyn-nav-bar`, `.dyn-nav-thumb`) and `#home-comp-mode-toggle` (`1대1 / 2대2`) 120fps physics intact while upgrading their button orb/capsule surfaces to the candy-gloss tokens.
+- **Preserve Functional Systems & Explicit Exclusions**:
+  - **Bottom Dynamic Menu Bar (`#bottom-nav .dyn-nav-thumb`)**: Keep its original `hd317` sky-blue Color-Liquid jelly orb (`linear-gradient(180deg, #28c4fd 0%, #169afd 38%, #0b74fd 66%, #045bfb 100%)` + `cl_jelly_gloss_orb.svg` + `#010e32` outline) — do NOT override it with Candy-Gloss tokens!
+  - Keep `#home-comp-mode-toggle` (`1대1 / 2대2`) 120fps physics intact while keeping its candy-gloss thumb surface.
   - Keep all `.hidden { display: none !important }` rules and `#rank-scroll-body > * { flex: 0 0 auto !important }` rules intact.
   - Never add Unicode emojis anywhere.
+  - Keep button saturation rich and grounded (avoid overly bright/pastel whitewashed highlights or glare).

@@ -38,7 +38,8 @@ Static HTML5/CSS3/Vanilla JS landscape 2D survival runner mobile web app + Capac
    - **Mandatory Reference Spec**: Always read and follow `.claude/rules/button-design.md` (learned from David Raskin's multi-layer Photoshop game UI button method, `https://youtu.be/qCH-ImjzZzo`).
    - Every button across the entire game uses plump rounded stadium pills (`border-radius: 999px`) or orbs (`50%`) built with the 9-layer luminous candy recipe:
      - **NO muddy black borders or muddy black drop shadows**: use luminous multi-stop analogous colored bevel rims, warm saturated analogous inner creases (e.g., `#b24f3c` on gold/orange), colored 3D bottom lip, and soft colored outer ambient glow.
-     - Centered radial inner luminosity core + vibrant vertical body gradient + subtle masked diagonal diamond/harlequin micro-pattern + softly feathered upper gloss dome.
+     - Rich, deeply saturated vertical body gradient + gentle radial inner luminosity core + softly feathered upper gloss dome (keep saturation grounded, NOT washed-out/glaring; NO diamond/mesh grid pattern on buttons).
+     - Exception: Keep `#bottom-nav .dyn-nav-thumb` in its original `hd317` Color-Liquid sky-blue jelly orb style (`Section 33`).
      - Dual-anchored corner specular SVG overlays (`cl_candy_gloss_left.svg` upper-left tilted oval + companion droplet + 4-point star glint; `cl_candy_gloss_right.svg` bottom-right warm bounce + mini glint; `cl_candy_orb.svg` for circular orbs) + crisp horizontal top/bottom rim gleam streaks.
      - Pure white bold text with saturated analogous-hue vector outline (`paint-order: stroke fill; -webkit-text-stroke`) instead of harsh black text outlines (except Pearl Ice light buttons using deep cobalt `#163c7a` text).
    - Do not use skewed buttons (`skewX`) or flat dull boxes anywhere.
