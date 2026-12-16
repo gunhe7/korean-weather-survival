@@ -4,6 +4,7 @@
   "description": "한국 날씨에서 살아남기 - 가로형 2D 생존 러너 모바일 앱",
   "private": true,
   "scripts": {
+    "verify": "node scripts/verify-game.mjs",
     "prepare:web": "node scripts/prepare-web.mjs",
     "prepare:web:prod": "node scripts/prepare-web.mjs --prod",
     "cap:sync": "npm run prepare:web && npx cap sync",
