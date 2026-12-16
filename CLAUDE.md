@@ -34,10 +34,15 @@ Static HTML5/CSS3/Vanilla JS landscape 2D survival runner mobile web app + Capac
 ## 3. Non-Negotiable Product & Design Rules
 
 1. **Zero Unicode Emojis**: Never write Unicode emojis anywhere in code, HTML, CSS, SVG, comments, commit messages, or user-facing UI text. Always use raster PNG or clean SVG icon assets.
-2. **"Color Liquid (컬러리퀴드)" Visual System**:
-   - Glossy rounded stadium pills (`border-radius: 999px`), thick crisp dark-navy outlines (`#040c24` / `#060f26` / `var(--cl-ink)`), top white/cream specular highlights, bottom bevel shadows, and smooth vector text outlines (`paint-order: stroke fill; -webkit-text-stroke`).
-   - Do not use skewed buttons (`skewX`) or flat dull boxes where glossy Color Liquid styling is used.
-   - Watch out for the global `#mobile-app button:not(...)` rule in `style.css` (~L48190) that forces `border-radius: 999px !important` — exclude non-pill custom buttons or override explicitly with `#mobile-app ...`.
+2. **"Color Liquid V2 — Luminous Candy-Gloss (컬러리퀴드 캔디 글로스)" Button & Visual System**:
+   - **Mandatory Reference Spec**: Always read and follow `.claude/rules/button-design.md` (learned from David Raskin's multi-layer Photoshop game UI button method, `https://youtu.be/qCH-ImjzZzo`).
+   - Every button across the entire game uses plump rounded stadium pills (`border-radius: 999px`) or orbs (`50%`) built with the 9-layer luminous candy recipe:
+     - **NO muddy black borders or muddy black drop shadows**: use luminous multi-stop analogous colored bevel rims, warm saturated analogous inner creases (e.g., `#b24f3c` on gold/orange), colored 3D bottom lip, and soft colored outer ambient glow.
+     - Centered radial inner luminosity core + vibrant vertical body gradient + subtle masked diagonal diamond/harlequin micro-pattern + softly feathered upper gloss dome.
+     - Dual-anchored corner specular SVG overlays (`cl_candy_gloss_left.svg` upper-left tilted oval + companion droplet + 4-point star glint; `cl_candy_gloss_right.svg` bottom-right warm bounce + mini glint; `cl_candy_orb.svg` for circular orbs) + crisp horizontal top/bottom rim gleam streaks.
+     - Pure white bold text with saturated analogous-hue vector outline (`paint-order: stroke fill; -webkit-text-stroke`) instead of harsh black text outlines (except Pearl Ice light buttons using deep cobalt `#163c7a` text).
+   - Do not use skewed buttons (`skewX`) or flat dull boxes anywhere.
+   - Watch out for the global `#mobile-app button:not(...)` rule in `style.css` (~L48190) that forces `border-radius: 999px !important` — exclude non-pill custom containers or override explicitly with `#mobile-app ...`.
 3. **Every New Character MUST Ship With 3 Rare Color-Variant Skins**:
    - Whenever adding a new playable character, also add 3 rare color-variant skins + recolor mode + portraits so the roster/skin system stays complete.
 4. **Company Intro Must Remain Unskippable**:

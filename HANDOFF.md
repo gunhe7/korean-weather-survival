@@ -5,9 +5,9 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd319` (`index.html` + `sw.js`)
-- **Last Verified Commit**: `71a0b34` (`Fix ranking summary card and podium flex-shrink clipping (v20261121hd319)`)
-- **Last Active Agent**: Antigravity (2026-12-16 KST)
+- **Latest Cache Version**: `v20261121hd320` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Luminous Candy-Gloss Button System V2 (`v20261121hd320`, co-authored by Claude Code + Antigravity)
+- **Last Active Agent**: Antigravity + Claude Code (2026-12-17 KST)
 
 ## Recently Completed UI & Feature Upgrades
 - **Home Mode Dock** (`87b2b35`, `44688e2`): Unified `#home-play-dock-bg` upward-stretching 120fps shell behind `플레이` + `일반 모드`; centered mode pill cleanly.
@@ -25,6 +25,16 @@ Keep this file concise and up to date at the end of every work session so either
 ---
 
 ## Session Handoff Template (Prepend new entries below)
+
+### [2026-12-17 KST] Agent: Claude Code + Antigravity
+- **Commit / Cache**: `v20261121hd320` (David Raskin 9-Layer Luminous Candy-Gloss Button System)
+- **Changes**:
+  - Permanent rule learned: `.claude/rules/button-design.md` (and referenced from `CLAUDE.md` + `AGENTS.md`).
+  - New vector speculars: `assets/ui/cl_candy_gloss_left.svg` (pool + tilted oval w/ halo + droplet + 4-point star), `cl_candy_gloss_right.svg` (warm cream bottom-right bevel crescent + mini glint), `cl_candy_orb.svg` (balanced orb version). Added to `index.html` preloads and `sw.js` CORE_ASSETS.
+  - `style.css` Section 11 rewritten to Color Liquid V2 Luminous Candy-Gloss tokens: per-family `--cl-rim/top-rim/bot-rim/crease/lip/drop/glow/txt-stroke-*`, 9-layer `--cl-candy-*` stacks (padding-box top/bottom rim gleams + feathered gloss dome + diamond facets + radial core + body), colored `--cl-sh-*` (no muddy black). Dual-anchored `::before` left/right SVGs (orbs use `cl_candy_orb.svg`), `::after` 120fps touch bloom untouched.
+  - New Section 36 master layer at end of `style.css`: global white text + analogous outline layer (with `.rmt-sub` dark sub-chips exempted from inherited stroke), compact-button softening, disabled desaturation, and explicit candy re-skins for home PLAY / mode strip / weather detail / tier reward / 1v1-2v2 thumb, bottom-nav active orb, chest V2 buy pills, gacha pull capsules, character detail CTAs/arrows/skin/upgrade, ranking V2 tabs + refresh, HUD pause orb, pause actions, result home CTA, plus `@media (max-height: 540px)` tuning.
+- **Verification**: `npm run verify` PASSED (`10 JS files valid`, `style.css 8617 brace pairs balanced`, `v20261121hd320 synced`, `zero Unicode emojis`). Leftover temp script removed.
+- **Next / Notes**: Illustrated `.home-mode-pick-btn` cards intentionally preserve their PNG artwork. Non-button jelly elements (avatar orb, nameplate, HUD portrait, weather orbs) remain untouched.
 
 ### [2026-12-16 11:28 KST] Agent: Antigravity
 - **Commit / Cache**: single-chat Claude Code bridge setup / `v20261121hd319` (unchanged; tooling-only)

@@ -46286,14 +46286,16 @@ button.hidden {
 }
 
 /* =========================================================================
-   11. COLOR LIQUID (컬러리퀴드) HAND-DRAWN CARTOON JELLY BUTTON SYSTEM (v20261121hd265)
-   Pixel-matched to the user's custom cartoon jelly-capsule reference:
-   - Crisp #010E32 thick cartoon ink outline wrapping full 999px stadium capsule / 50% orb
-   - Luminous bright top & side inner bevel rim
-   - Deep vibrant 3-stop convex vertical pigment body
-   - Glowing bright inner bottom bounce rim directly above deep saturated bottom shadow lip
-   - Hand-drawn SVG upper-left jelly light pool + dual pure-white curved specular droplets
-   - Live 120fps touch-point liquid sheen + volume-preserving jelly squish & rebound
+   11. COLOR LIQUID V2 — LUMINOUS CANDY-GLOSS BUTTON SYSTEM (v20261121hd320)
+   Spec: .claude/rules/button-design.md (David Raskin 9-layer Photoshop method)
+   - Luminous analogous bevel rim border (no muddy black ink outline on buttons)
+   - Colored 3D bottom lip + colored drop shadow + soft colored outer glow
+   - Multi-stop inset rims + warm saturated analogous inner crease
+   - Radial inner luminosity core over a vibrant 4-stop vertical body gradient
+   - Masked diamond micro-facets + feathered upper gloss dome + top/bottom rim gleams
+   - Dual-anchored corner specular SVGs (left oval + droplet + star, right bounce + glint)
+   - Live 120fps touch-point liquid sheen (::after) + jelly squish & rebound preserved
+   - --cl-ink stays #010e32 for panels; buttons re-map --cl-ink to their luminous rim
    ========================================================================= */
 :root {
   --cl-ink: #010e32;
@@ -46301,110 +46303,258 @@ button.hidden {
   --cl-rad-card: 22px;
   --cl-rad-pill: 999px;
 
-  /* SKY BLUE (EXACT pixel-matched to user reference button!) */
-  --cl-bg-sky: linear-gradient(180deg, #28c4fd 0%, #169afd 38%, #0b74fd 66%, #045bfb 100%);
-  --cl-sh-sky:
-    0 3.5px 0 #010e32,
-    0 7px 14px rgba(1, 14, 50, 0.40),
-    inset 0 3px 0 #67edfc,
-    inset 2.4px 0 0 rgba(103, 237, 252, 0.54),
-    inset -2.4px 0 0 rgba(103, 237, 252, 0.54),
-    inset 0 -2.8px 0 #0132b4,
-    inset 0 -5.6px 0.8px #1296fe;
+  /* ---------------------------------------------------------------------
+     V2 LUMINOUS CANDY-GLOSS TOKENS (hd320 · David Raskin 9-layer method)
+     --cl-bg-*     : vibrant 4-stop analogous body gradient (safe for badges)
+     --cl-candy-*  : full 9-layer button surface stack (rim gleams + gloss dome
+                     + diamond facets + radial inner core + body gradient)
+     --cl-sh-*     : colored 3D lip + colored drop + outer glow + luminous
+                     multi-stop inset rims + warm analogous crease (no black)
+     --cl-rim-* / --cl-txt-stroke-* / --cl-lip-* / --cl-glow-* / --cl-crease-*
+     --------------------------------------------------------------------- */
 
-  /* SUNNY GOLD */
-  --cl-bg-gold: linear-gradient(180deg, #ffe644 0%, #ffc416 40%, #ffaa04 68%, #eb7f00 100%);
+  /* Shared candy layers (Layers 5, 6 and 8 of the spec) */
+  --cl-candy-gleam:
+    radial-gradient(ellipse 38% 12% at 50% 3%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.36) 48%, rgba(255, 255, 255, 0) 100%) padding-box,
+    radial-gradient(ellipse 34% 11% at 50% 97%, rgba(255, 251, 236, 0.72) 0%, rgba(255, 251, 236, 0.22) 50%, rgba(255, 251, 236, 0) 100%) padding-box;
+  --cl-candy-dome:
+    linear-gradient(180deg, rgba(255, 255, 248, 0.38) 0%, rgba(255, 255, 242, 0.22) 24%, rgba(255, 255, 242, 0.16) 44%, rgba(255, 255, 255, 0) 56%) border-box;
+  --cl-candy-facet:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.075) 0px, rgba(255, 255, 255, 0.075) 4px, rgba(255, 255, 255, 0) 6px, rgba(255, 255, 255, 0) 10px) border-box,
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 0px, rgba(255, 255, 255, 0.06) 4px, rgba(255, 255, 255, 0) 6px, rgba(255, 255, 255, 0) 10px) border-box;
+
+  /* ===== GOLD / ORANGE (tutorial hero) ===== */
+  --cl-rim-gold: #fff46a;
+  --cl-top-rim-gold: #fff9b8;
+  --cl-bot-rim-gold: #ffd65a;
+  --cl-crease-gold: #b24f3c;
+  --cl-lip-gold: #c95400;
+  --cl-drop-gold: rgba(201, 84, 0, 0.36);
+  --cl-glow-gold: rgba(255, 180, 20, 0.48);
+  --cl-txt-stroke-gold: #b84a00;
+  --cl-bg-gold: linear-gradient(180deg, #ffe436 0%, #fbc213 40%, #ff9900 74%, #f06800 100%);
+  --cl-candy-gold:
+    var(--cl-candy-gleam), var(--cl-candy-dome), var(--cl-candy-facet),
+    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(255, 244, 128, 0.50) 0%, rgba(255, 244, 128, 0) 76%) border-box,
+    linear-gradient(180deg, #ffe436 0%, #fbc213 40%, #ff9900 74%, #f06800 100%) border-box;
   --cl-sh-gold:
-    0 3.5px 0 #010e32,
-    0 7px 14px rgba(1, 14, 50, 0.40),
-    inset 0 3px 0 #fff99e,
-    inset 2.4px 0 0 rgba(255, 249, 158, 0.58),
-    inset -2.4px 0 0 rgba(255, 249, 158, 0.58),
-    inset 0 -2.8px 0 #a14800,
-    inset 0 -5.6px 0.8px #ffd43b;
+    0 3px 0 #c95400,
+    0 5px 12px rgba(201, 84, 0, 0.36),
+    0 0 14px rgba(255, 180, 20, 0.48),
+    inset 0 2.5px 1px #fff9b8,
+    inset 2px 0 1px rgba(255, 249, 184, 0.42),
+    inset -2px 0 1px rgba(255, 249, 184, 0.42),
+    inset 0 -3px 1px #ffd65a,
+    inset 0 -6px 7px -2px #b24f3c,
+    inset 0 5px 8px -2px rgba(255, 250, 214, 0.55);
 
-  /* EMERALD GREEN */
-  --cl-bg-green: linear-gradient(180deg, #4ef58a 0%, #24d665 40%, #13ba4e 68%, #088e38 100%);
+  /* ===== SKY BLUE ===== */
+  --cl-rim-sky: #9ef4ff;
+  --cl-top-rim-sky: #d4fcff;
+  --cl-bot-rim-sky: #49d2ff;
+  --cl-crease-sky: #0b47a8;
+  --cl-lip-sky: #0649b8;
+  --cl-drop-sky: rgba(6, 73, 184, 0.36);
+  --cl-glow-sky: rgba(38, 188, 255, 0.46);
+  --cl-txt-stroke-sky: #0a429e;
+  --cl-bg-sky: linear-gradient(180deg, #5ee2ff 0%, #1db8ff 40%, #0d8eff 74%, #0564e8 100%);
+  --cl-candy-sky:
+    var(--cl-candy-gleam), var(--cl-candy-dome), var(--cl-candy-facet),
+    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(166, 243, 255, 0.46) 0%, rgba(166, 243, 255, 0) 76%) border-box,
+    linear-gradient(180deg, #5ee2ff 0%, #1db8ff 40%, #0d8eff 74%, #0564e8 100%) border-box;
+  --cl-sh-sky:
+    0 3px 0 #0649b8,
+    0 5px 12px rgba(6, 73, 184, 0.36),
+    0 0 14px rgba(38, 188, 255, 0.46),
+    inset 0 2.5px 1px #d4fcff,
+    inset 2px 0 1px rgba(212, 252, 255, 0.40),
+    inset -2px 0 1px rgba(212, 252, 255, 0.40),
+    inset 0 -3px 1px #49d2ff,
+    inset 0 -6px 7px -2px #0b47a8,
+    inset 0 5px 8px -2px rgba(222, 252, 255, 0.50);
+
+  /* ===== EMERALD GREEN ===== */
+  --cl-rim-green: #b0ffc4;
+  --cl-top-rim-green: #dcffe6;
+  --cl-bot-rim-green: #5cf08a;
+  --cl-crease-green: #086e33;
+  --cl-lip-green: #06702d;
+  --cl-drop-green: rgba(6, 112, 45, 0.36);
+  --cl-glow-green: rgba(36, 224, 104, 0.46);
+  --cl-txt-stroke-green: #07632a;
+  --cl-bg-green: linear-gradient(180deg, #7dff9e 0%, #2ee86c 40%, #12c44d 74%, #079938 100%);
+  --cl-candy-green:
+    var(--cl-candy-gleam), var(--cl-candy-dome), var(--cl-candy-facet),
+    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(184, 255, 201, 0.46) 0%, rgba(184, 255, 201, 0) 76%) border-box,
+    linear-gradient(180deg, #7dff9e 0%, #2ee86c 40%, #12c44d 74%, #079938 100%) border-box;
   --cl-sh-green:
-    0 3.5px 0 #010e32,
-    0 7px 14px rgba(1, 14, 50, 0.40),
-    inset 0 3px 0 #a6ffca,
-    inset 2.4px 0 0 rgba(166, 255, 202, 0.54),
-    inset -2.4px 0 0 rgba(166, 255, 202, 0.54),
-    inset 0 -2.8px 0 #045722,
-    inset 0 -5.6px 0.8px #38e878;
+    0 3px 0 #06702d,
+    0 5px 12px rgba(6, 112, 45, 0.36),
+    0 0 14px rgba(36, 224, 104, 0.46),
+    inset 0 2.5px 1px #dcffe6,
+    inset 2px 0 1px rgba(220, 255, 230, 0.40),
+    inset -2px 0 1px rgba(220, 255, 230, 0.40),
+    inset 0 -3px 1px #5cf08a,
+    inset 0 -6px 7px -2px #086e33,
+    inset 0 5px 8px -2px rgba(226, 255, 234, 0.50);
 
-  /* ORCHID PURPLE */
-  --cl-bg-purple: linear-gradient(180deg, #d476ff 0%, #aa48fa 40%, #8b2bec 68%, #6914ce 100%);
+  /* ===== ORCHID PURPLE ===== */
+  --cl-rim-purple: #f2b8ff;
+  --cl-top-rim-purple: #fae0ff;
+  --cl-bot-rim-purple: #d58aff;
+  --cl-crease-purple: #53149e;
+  --cl-lip-purple: #5110a6;
+  --cl-drop-purple: rgba(81, 16, 166, 0.38);
+  --cl-glow-purple: rgba(182, 86, 255, 0.46);
+  --cl-txt-stroke-purple: #4c1094;
+  --cl-bg-purple: linear-gradient(180deg, #e89cff 0%, #be5cff 40%, #9832f5 74%, #7217d6 100%);
+  --cl-candy-purple:
+    var(--cl-candy-gleam), var(--cl-candy-dome), var(--cl-candy-facet),
+    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(245, 199, 255, 0.46) 0%, rgba(245, 199, 255, 0) 76%) border-box,
+    linear-gradient(180deg, #e89cff 0%, #be5cff 40%, #9832f5 74%, #7217d6 100%) border-box;
   --cl-sh-purple:
-    0 3.5px 0 #010e32,
-    0 7px 14px rgba(1, 14, 50, 0.42),
-    inset 0 3px 0 #f2c2ff,
-    inset 2.4px 0 0 rgba(242, 194, 255, 0.52),
-    inset -2.4px 0 0 rgba(242, 194, 255, 0.52),
-    inset 0 -2.8px 0 #3d0885,
-    inset 0 -5.6px 0.8px #bb68ff;
+    0 3px 0 #5110a6,
+    0 5px 12px rgba(81, 16, 166, 0.38),
+    0 0 14px rgba(182, 86, 255, 0.46),
+    inset 0 2.5px 1px #fae0ff,
+    inset 2px 0 1px rgba(250, 224, 255, 0.40),
+    inset -2px 0 1px rgba(250, 224, 255, 0.40),
+    inset 0 -3px 1px #d58aff,
+    inset 0 -6px 7px -2px #53149e,
+    inset 0 5px 8px -2px rgba(252, 232, 255, 0.50);
 
-  /* CRIMSON RED */
-  --cl-bg-red: linear-gradient(180deg, #ff687e 0%, #f43450 40%, #de1936 68%, #b80b26 100%);
+  /* ===== CRIMSON RED ===== */
+  --cl-rim-red: #ffb3be;
+  --cl-top-rim-red: #ffe0e5;
+  --cl-bot-rim-red: #ff7d90;
+  --cl-crease-red: #8f1328;
+  --cl-lip-red: #8c0a1e;
+  --cl-drop-red: rgba(140, 10, 30, 0.36);
+  --cl-glow-red: rgba(255, 66, 94, 0.46);
+  --cl-txt-stroke-red: #870d20;
+  --cl-bg-red: linear-gradient(180deg, #ff8a9b 0%, #ff4560 40%, #e81e3c 74%, #c20c29 100%);
+  --cl-candy-red:
+    var(--cl-candy-gleam), var(--cl-candy-dome), var(--cl-candy-facet),
+    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(255, 184, 194, 0.46) 0%, rgba(255, 184, 194, 0) 76%) border-box,
+    linear-gradient(180deg, #ff8a9b 0%, #ff4560 40%, #e81e3c 74%, #c20c29 100%) border-box;
   --cl-sh-red:
-    0 3.5px 0 #010e32,
-    0 7px 14px rgba(1, 14, 50, 0.42),
-    inset 0 3px 0 #ffc2cc,
-    inset 2.4px 0 0 rgba(255, 194, 204, 0.50),
-    inset -2.4px 0 0 rgba(255, 194, 204, 0.50),
-    inset 0 -2.8px 0 #6e0415,
-    inset 0 -5.6px 0.8px #ff566e;
+    0 3px 0 #8c0a1e,
+    0 5px 12px rgba(140, 10, 30, 0.36),
+    0 0 14px rgba(255, 66, 94, 0.46),
+    inset 0 2.5px 1px #ffe0e5,
+    inset 2px 0 1px rgba(255, 224, 229, 0.40),
+    inset -2px 0 1px rgba(255, 224, 229, 0.40),
+    inset 0 -3px 1px #ff7d90,
+    inset 0 -6px 7px -2px #8f1328,
+    inset 0 5px 8px -2px rgba(255, 232, 236, 0.50);
 
-  /* BLAZE ORANGE-RED (Competitive) */
-  --cl-bg-blaze: linear-gradient(180deg, #ff923b 0%, #f85926 40%, #e42c19 68%, #bf1513 100%);
+  /* ===== BLAZE ORANGE-RED (Competitive) ===== */
+  --cl-rim-blaze: #ffd080;
+  --cl-top-rim-blaze: #ffebc2;
+  --cl-bot-rim-blaze: #ff9a52;
+  --cl-crease-blaze: #991f14;
+  --cl-lip-blaze: #99150c;
+  --cl-drop-blaze: rgba(153, 21, 12, 0.38);
+  --cl-glow-blaze: rgba(255, 96, 38, 0.48);
+  --cl-txt-stroke-blaze: #941b0e;
+  --cl-bg-blaze: linear-gradient(180deg, #ffb357 0%, #ff6e2b 40%, #ed3518 74%, #c91810 100%);
+  --cl-candy-blaze:
+    var(--cl-candy-gleam), var(--cl-candy-dome), var(--cl-candy-facet),
+    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(255, 212, 138, 0.46) 0%, rgba(255, 212, 138, 0) 76%) border-box,
+    linear-gradient(180deg, #ffb357 0%, #ff6e2b 40%, #ed3518 74%, #c91810 100%) border-box;
   --cl-sh-blaze:
-    0 3.5px 0 #010e32,
-    0 7px 16px rgba(1, 14, 50, 0.44),
-    inset 0 3px 0 #ffe09c,
-    inset 2.4px 0 0 rgba(255, 224, 156, 0.54),
-    inset -2.4px 0 0 rgba(255, 224, 156, 0.54),
-    inset 0 -2.8px 0 #750909,
-    inset 0 -5.6px 0.8px #ff7a38;
+    0 3px 0 #99150c,
+    0 5px 12px rgba(153, 21, 12, 0.38),
+    0 0 14px rgba(255, 96, 38, 0.48),
+    inset 0 2.5px 1px #ffebc2,
+    inset 2px 0 1px rgba(255, 235, 194, 0.42),
+    inset -2px 0 1px rgba(255, 235, 194, 0.42),
+    inset 0 -3px 1px #ff9a52,
+    inset 0 -6px 7px -2px #991f14,
+    inset 0 5px 8px -2px rgba(255, 240, 210, 0.52);
 
-  /* MINT TEAL (Today's Weather) */
-  --cl-bg-teal: linear-gradient(180deg, #42f3da 0%, #19ccb7 40%, #0aa597 68%, #057f78 100%);
+  /* ===== MINT TEAL (Today's Weather) ===== */
+  --cl-rim-teal: #b3fff3;
+  --cl-top-rim-teal: #e0fffa;
+  --cl-bot-rim-teal: #5cf2dc;
+  --cl-crease-teal: #066664;
+  --cl-lip-teal: #046361;
+  --cl-drop-teal: rgba(4, 99, 97, 0.36);
+  --cl-glow-teal: rgba(36, 224, 202, 0.45);
+  --cl-txt-stroke-teal: #055c5a;
+  --cl-bg-teal: linear-gradient(180deg, #7affeb 0%, #28e0ca 40%, #0cb8a8 74%, #058f87 100%);
+  --cl-candy-teal:
+    var(--cl-candy-gleam), var(--cl-candy-dome), var(--cl-candy-facet),
+    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(189, 255, 245, 0.46) 0%, rgba(189, 255, 245, 0) 76%) border-box,
+    linear-gradient(180deg, #7affeb 0%, #28e0ca 40%, #0cb8a8 74%, #058f87 100%) border-box;
   --cl-sh-teal:
-    0 3.5px 0 #010e32,
-    0 7px 14px rgba(1, 14, 50, 0.40),
-    inset 0 3px 0 #b4fff4,
-    inset 2.4px 0 0 rgba(180, 255, 244, 0.52),
-    inset -2.4px 0 0 rgba(180, 255, 244, 0.52),
-    inset 0 -2.8px 0 #034a48,
-    inset 0 -5.6px 0.8px #30e2cc;
+    0 3px 0 #046361,
+    0 5px 12px rgba(4, 99, 97, 0.36),
+    0 0 14px rgba(36, 224, 202, 0.45),
+    inset 0 2.5px 1px #e0fffa,
+    inset 2px 0 1px rgba(224, 255, 250, 0.40),
+    inset -2px 0 1px rgba(224, 255, 250, 0.40),
+    inset 0 -3px 1px #5cf2dc,
+    inset 0 -6px 7px -2px #066664,
+    inset 0 5px 8px -2px rgba(230, 255, 251, 0.50);
 
-  /* ROYAL NAVY (Inactive Tabs & Secondary) */
-  --cl-bg-navy: linear-gradient(180deg, #3e6ac8 0%, #2a4fa4 42%, #1d397e 70%, #132864 100%);
+  /* ===== ROYAL NAVY (Inactive Tabs & Secondary) ===== */
+  --cl-rim-navy: #85b5ff;
+  --cl-top-rim-navy: #c2dcff;
+  --cl-bot-rim-navy: #5f8ee8;
+  --cl-crease-navy: #0e2259;
+  --cl-lip-navy: #0d1e4f;
+  --cl-drop-navy: rgba(13, 30, 79, 0.40);
+  --cl-glow-navy: rgba(68, 124, 235, 0.36);
+  --cl-txt-stroke-navy: #0c1f52;
+  --cl-bg-navy: linear-gradient(180deg, #5788e8 0%, #3662c4 40%, #23479c 74%, #163175 100%);
+  --cl-candy-navy:
+    var(--cl-candy-gleam), var(--cl-candy-dome), var(--cl-candy-facet),
+    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(132, 178, 255, 0.40) 0%, rgba(132, 178, 255, 0) 76%) border-box,
+    linear-gradient(180deg, #5788e8 0%, #3662c4 40%, #23479c 74%, #163175 100%) border-box;
   --cl-sh-navy:
-    0 3.5px 0 #010e32,
-    0 6px 12px rgba(1, 14, 50, 0.42),
-    inset 0 2.8px 0 #7ab4ff,
-    inset 2.2px 0 0 rgba(122, 180, 255, 0.42),
-    inset -2.2px 0 0 rgba(122, 180, 255, 0.42),
-    inset 0 -2.6px 0 #08143b,
-    inset 0 -5.2px 0.8px #3c68c8;
+    0 3px 0 #0d1e4f,
+    0 5px 12px rgba(13, 30, 79, 0.40),
+    0 0 12px rgba(68, 124, 235, 0.36),
+    inset 0 2.5px 1px #c2dcff,
+    inset 2px 0 1px rgba(194, 220, 255, 0.34),
+    inset -2px 0 1px rgba(194, 220, 255, 0.34),
+    inset 0 -3px 1px #5f8ee8,
+    inset 0 -6px 7px -2px #0e2259,
+    inset 0 5px 8px -2px rgba(200, 224, 255, 0.40);
 
-  /* PEARL ICE */
-  --cl-bg-ice: linear-gradient(180deg, #f7fbff 0%, #e4f1ff 45%, #cde2fc 75%, #b2d1f7 100%);
+  /* ===== PEARL ICE (light buttons, deep cobalt text) ===== */
+  --cl-rim-ice: #ffffff;
+  --cl-top-rim-ice: #ffffff;
+  --cl-bot-rim-ice: #ffffff;
+  --cl-crease-ice: #7aa4d6;
+  --cl-lip-ice: #6c96c9;
+  --cl-drop-ice: rgba(108, 150, 201, 0.36);
+  --cl-glow-ice: rgba(180, 218, 255, 0.42);
+  --cl-txt-stroke-ice: #ffffff;
+  --cl-txt-fill-ice: #163c7a;
+  --cl-bg-ice: linear-gradient(180deg, #ffffff 0%, #eef6ff 40%, #d6e9ff 74%, #b8d7fc 100%);
+  --cl-candy-ice:
+    var(--cl-candy-gleam), var(--cl-candy-dome), var(--cl-candy-facet),
+    radial-gradient(ellipse 74% 68% at 50% 42%, rgba(255, 255, 255, 0.70) 0%, rgba(255, 255, 255, 0) 76%) border-box,
+    linear-gradient(180deg, #ffffff 0%, #eef6ff 40%, #d6e9ff 74%, #b8d7fc 100%) border-box;
   --cl-sh-ice:
-    0 3.5px 0 #010e32,
-    0 6px 12px rgba(1, 14, 50, 0.34),
-    inset 0 3px 0 #ffffff,
-    inset 2.4px 0 0 rgba(255, 255, 255, 0.72),
-    inset -2.4px 0 0 rgba(255, 255, 255, 0.72),
-    inset 0 -2.8px 0 #6d93c4,
-    inset 0 -5.6px 0.8px #eaf4ff;
+    0 3px 0 #6c96c9,
+    0 5px 12px rgba(108, 150, 201, 0.36),
+    0 0 14px rgba(180, 218, 255, 0.42),
+    inset 0 2.5px 1px #ffffff,
+    inset 2px 0 1px rgba(255, 255, 255, 0.60),
+    inset -2px 0 1px rgba(255, 255, 255, 0.60),
+    inset 0 -3px 1px #ffffff,
+    inset 0 -6px 7px -2px #7aa4d6,
+    inset 0 5px 8px -2px rgba(255, 255, 255, 0.60);
 
+  /* Generic pressed fallback (family-aware press is composed per element in 11-1) */
   --cl-sh-press:
-    0 1.5px 0 #010e32,
-    0 3px 8px rgba(1, 14, 50, 0.42),
-    inset 0 2.5px 0 rgba(255, 255, 255, 0.62),
-    inset 0 -2.5px 0 rgba(1, 14, 50, 0.38);
+    0 1.5px 0 #0d1e4f,
+    0 2px 8px rgba(68, 124, 235, 0.36),
+    inset 0 2.5px 1px rgba(255, 255, 255, 0.66),
+    inset 0 -4px 6px -2px rgba(14, 34, 89, 0.55);
 }
 
 /* 11-1. Shared Color Liquid Jelly Base Architecture (Applied to EVERY Button App-Wide!) */
@@ -46694,10 +46844,12 @@ button.hidden {
   height: auto !important;
   border-radius: inherit !important;
   background-color: transparent !important;
-  background-image: url('assets/ui/cl_jelly_gloss_pill.svg?v=20261121hd265') !important;
-  background-repeat: no-repeat !important;
-  background-position: left top !important;
-  background-size: auto 94% !important;
+  background-image:
+    url('assets/ui/cl_candy_gloss_left.svg?v=20261121hd320'),
+    url('assets/ui/cl_candy_gloss_right.svg?v=20261121hd320') !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-position: left top, right bottom !important;
+  background-size: auto 94%, auto 74% !important;
   opacity: var(--cl-shine-op, 0.96) !important;
   transform: none !important;
   pointer-events: none !important;
@@ -46719,9 +46871,9 @@ button.hidden {
 .home-partner-leave-btn::before,
 .bs-side-arrow::before,
 #comp-ow-queue-bar .ow-qb-cancel::before {
-  background-image: url('assets/ui/cl_jelly_gloss_orb.svg?v=20261121hd265') !important;
+  background-image: url('assets/ui/cl_candy_orb.svg?v=20261121hd320') !important;
   background-position: center center !important;
-  background-size: 96% 96% !important;
+  background-size: 100% 100% !important;
 }
 
 /* Live Touch-Point Liquid Paint Bloom Layer (Behind Text via isolation + z-index: -1!) */
@@ -46874,7 +47026,12 @@ button.hidden {
 
 .is-cl-pressed:not(.nav-btn):not(.bs-pass-dock-btn):not(.res-pill):not(.sp-v3-navtab):not(#btn-intro-switch-acc):not(.bs-rcard):not(.brawl-card):not(.prof-item-card):not(.comp-pick-card) {
   filter: brightness(1.07) saturate(1.10);
-  box-shadow: var(--cl-sh-press) !important;
+  box-shadow:
+    0 1.5px 0 var(--cl-fam-lip, #0d1e4f),
+    0 2px 8px var(--cl-fam-glow, rgba(68, 124, 235, 0.36)),
+    inset 0 2.5px 1px rgba(255, 255, 255, 0.66),
+    inset 0 -4px 6px -2px var(--cl-fam-crease, #0e2259),
+    inset 0 5px 9px -2px rgba(255, 255, 255, 0.30) !important;
 }
 
 /* 11-2. Unified Plump Shape Language (Zero Awkward Skew + Consistent Pill / Super-Capsule / Orb Geometry) */
@@ -47092,8 +47249,13 @@ button.hidden {
 .weather-play-cta,
 .settings-ok-btn,
 .hcp-reward-btn {
-  border: 2.8px solid var(--cl-ink) !important;
-  background: var(--cl-bg-gold) !important;
+  --cl-ink: var(--cl-rim-gold);
+  --cl-txt-stroke: var(--cl-txt-stroke-gold);
+  --cl-fam-lip: var(--cl-lip-gold);
+  --cl-fam-glow: var(--cl-glow-gold);
+  --cl-fam-crease: var(--cl-crease-gold);
+  border: 2px solid var(--cl-rim-gold) !important;
+  background: var(--cl-candy-gold) !important;
   box-shadow: var(--cl-sh-gold) !important;
 }
 
@@ -47159,8 +47321,13 @@ button.hidden {
 .sq-hdr-btn,
 .comp-chat-send-btn,
 #btn-play-start.mode-comp.is-queueing {
-  border: 2.8px solid var(--cl-ink) !important;
-  background: var(--cl-bg-sky) !important;
+  --cl-ink: var(--cl-rim-sky);
+  --cl-txt-stroke: var(--cl-txt-stroke-sky);
+  --cl-fam-lip: var(--cl-lip-sky);
+  --cl-fam-glow: var(--cl-glow-sky);
+  --cl-fam-crease: var(--cl-crease-sky);
+  border: 2px solid var(--cl-rim-sky) !important;
+  background: var(--cl-candy-sky) !important;
   box-shadow: var(--cl-sh-sky) !important;
 }
 
@@ -47188,8 +47355,13 @@ button.hidden {
 .item-action-btn.done,
 .comp-ob-play-btn.is-duo-ready,
 #btn-play-start.mode-comp.is-result-ready {
-  border: 2.8px solid var(--cl-ink) !important;
-  background: var(--cl-bg-green) !important;
+  --cl-ink: var(--cl-rim-green);
+  --cl-txt-stroke: var(--cl-txt-stroke-green);
+  --cl-fam-lip: var(--cl-lip-green);
+  --cl-fam-glow: var(--cl-glow-green);
+  --cl-fam-crease: var(--cl-crease-green);
+  border: 2px solid var(--cl-rim-green) !important;
+  background: var(--cl-candy-green) !important;
   box-shadow: var(--cl-sh-green) !important;
 }
 
@@ -47207,8 +47379,13 @@ button.hidden {
 #skin-exchange-overlay .bs-buy-btn.mileage,
 #char-skins-overlay .bs-buy-btn.equip,
 #char-skins-overlay .bs-buy-btn.mileage {
-  border: 2.8px solid var(--cl-ink) !important;
-  background: var(--cl-bg-purple) !important;
+  --cl-ink: var(--cl-rim-purple);
+  --cl-txt-stroke: var(--cl-txt-stroke-purple);
+  --cl-fam-lip: var(--cl-lip-purple);
+  --cl-fam-glow: var(--cl-glow-purple);
+  --cl-fam-crease: var(--cl-crease-purple);
+  border: 2px solid var(--cl-rim-purple) !important;
+  background: var(--cl-candy-purple) !important;
   box-shadow: var(--cl-sh-purple) !important;
   color: #ffffff !important;
 }
@@ -47224,8 +47401,13 @@ button.hidden {
 .home-partner-leave-btn,
 .comp-spectate-leave-btn,
 .bs-pause-action.danger {
-  border: 2.6px solid var(--cl-ink) !important;
-  background: var(--cl-bg-red) !important;
+  --cl-ink: var(--cl-rim-red);
+  --cl-txt-stroke: var(--cl-txt-stroke-red);
+  --cl-fam-lip: var(--cl-lip-red);
+  --cl-fam-glow: var(--cl-glow-red);
+  --cl-fam-crease: var(--cl-crease-red);
+  border: 2px solid var(--cl-rim-red) !important;
+  background: var(--cl-candy-red) !important;
   box-shadow: var(--cl-sh-red) !important;
   color: #ffffff !important;
 }
@@ -47239,16 +47421,26 @@ button.hidden {
 #view-comp #btn-comp-lobby-start.comp-ob-play-btn:not(.is-locked):not(.is-queueing):not(.is-result-ready):not(.is-duo-ready),
 #mode-card-comp.comp-main-feature .bs-ev-simple-play.comp,
 #view-comp .comp-mode-pill[data-cmode="1v1"].active {
-  border: 2.8px solid var(--cl-ink) !important;
-  background: var(--cl-bg-blaze) !important;
+  --cl-ink: var(--cl-rim-blaze);
+  --cl-txt-stroke: var(--cl-txt-stroke-blaze);
+  --cl-fam-lip: var(--cl-lip-blaze);
+  --cl-fam-glow: var(--cl-glow-blaze);
+  --cl-fam-crease: var(--cl-crease-blaze);
+  border: 2px solid var(--cl-rim-blaze) !important;
+  background: var(--cl-candy-blaze) !important;
   box-shadow: var(--cl-sh-blaze) !important;
 }
 
 /* MINT-TEAL LIQUID PAINT (Today's Weather) */
 .bs-home-mode-btn.mode-today,
 .home-mode-pick-btn.mode-today {
-  border: 2.8px solid var(--cl-ink) !important;
-  background: var(--cl-bg-teal) !important;
+  --cl-ink: var(--cl-rim-teal);
+  --cl-txt-stroke: var(--cl-txt-stroke-teal);
+  --cl-fam-lip: var(--cl-lip-teal);
+  --cl-fam-glow: var(--cl-glow-teal);
+  --cl-fam-crease: var(--cl-crease-teal);
+  border: 2px solid var(--cl-rim-teal) !important;
+  background: var(--cl-candy-teal) !important;
   box-shadow: var(--cl-sh-teal) !important;
 }
 
@@ -47311,56 +47503,73 @@ button.hidden {
 .sr-bs-back-btn,
 .home-comp-chat-bubble {
   --cl-shine-op: 0.78;
-  border: 2.6px solid var(--cl-ink) !important;
-  background: var(--cl-bg-navy) !important;
+  --cl-ink: var(--cl-rim-navy);
+  --cl-txt-stroke: var(--cl-txt-stroke-navy);
+  --cl-fam-lip: var(--cl-lip-navy);
+  --cl-fam-glow: var(--cl-glow-navy);
+  --cl-fam-crease: var(--cl-crease-navy);
+  border: 2px solid var(--cl-rim-navy) !important;
+  background: var(--cl-candy-navy) !important;
   box-shadow: var(--cl-sh-navy) !important;
 }
 
-/* PEARL-ICE LIQUID PAINT */
+/* PEARL-ICE LIQUID PAINT (deep cobalt text + white vector outline) */
 .comp-ob-stack-btn.silver,
 .login-provider-btn.google {
-  border: 2.6px solid var(--cl-ink) !important;
-  background: var(--cl-bg-ice) !important;
+  --cl-ink: var(--cl-rim-ice);
+  --cl-txt-stroke: var(--cl-txt-stroke-ice);
+  --cl-txt-fill: var(--cl-txt-fill-ice);
+  --cl-fam-lip: var(--cl-lip-ice);
+  --cl-fam-glow: var(--cl-glow-ice);
+  --cl-fam-crease: var(--cl-crease-ice);
+  border: 2px solid var(--cl-rim-ice) !important;
+  background: var(--cl-candy-ice) !important;
   box-shadow: var(--cl-sh-ice) !important;
-  color: #010e32 !important;
+  color: #163c7a !important;
 }
 
-/* Chunkier Bold Jelly Frame on Main Home Hero Stadium Capsules (Play + Chest Vault) */
+/* Plump Hero Candy Capsules (Play + Chest Vault): thicker luminous rim, deeper colored lip */
 .bs-play-btn,
 .bs-vault-home-btn.has-chests {
-  border-width: 3.4px !important;
+  border-width: 2.6px !important;
   box-shadow:
-    0 5px 0 #010e32,
-    0 10px 20px rgba(1, 14, 50, 0.44),
-    inset 0 3.5px 0 #fff99e,
-    inset 3px 0 0 rgba(255, 249, 158, 0.60),
-    inset -3px 0 0 rgba(255, 249, 158, 0.60),
-    inset 0 -3.2px 0 #a14800,
-    inset 0 -6.4px 0.8px #ffd43b !important;
+    0 5px 0 var(--cl-lip-gold),
+    0 9px 18px var(--cl-drop-gold),
+    0 0 18px var(--cl-glow-gold),
+    inset 0 3px 1px var(--cl-top-rim-gold),
+    inset 2.5px 0 1px rgba(255, 249, 184, 0.44),
+    inset -2.5px 0 1px rgba(255, 249, 184, 0.44),
+    inset 0 -3.5px 1px var(--cl-bot-rim-gold),
+    inset 0 -8px 9px -2px var(--cl-crease-gold),
+    inset 0 6px 10px -2px rgba(255, 250, 214, 0.55) !important;
 }
 
 .bs-vault-home-btn:not(.has-chests) {
-  border-width: 3.4px !important;
+  border-width: 2.6px !important;
   box-shadow:
-    0 5px 0 #010e32,
-    0 10px 20px rgba(1, 14, 50, 0.44),
-    inset 0 3.5px 0 #67edfc,
-    inset 3px 0 0 rgba(103, 237, 252, 0.56),
-    inset -3px 0 0 rgba(103, 237, 252, 0.56),
-    inset 0 -3.2px 0 #0132b4,
-    inset 0 -6.4px 0.8px #1296fe !important;
+    0 5px 0 var(--cl-lip-sky),
+    0 9px 18px var(--cl-drop-sky),
+    0 0 18px var(--cl-glow-sky),
+    inset 0 3px 1px var(--cl-top-rim-sky),
+    inset 2.5px 0 1px rgba(212, 252, 255, 0.42),
+    inset -2.5px 0 1px rgba(212, 252, 255, 0.42),
+    inset 0 -3.5px 1px var(--cl-bot-rim-sky),
+    inset 0 -8px 9px -2px var(--cl-crease-sky),
+    inset 0 6px 10px -2px rgba(222, 252, 255, 0.50) !important;
 }
 
 #btn-play-start.mode-comp:not(.is-locked):not(.is-queueing):not(.is-result-ready) {
-  border-width: 3.4px !important;
+  border-width: 2.6px !important;
   box-shadow:
-    0 5px 0 #010e32,
-    0 10px 22px rgba(1, 14, 50, 0.46),
-    inset 0 3.5px 0 #ffe09c,
-    inset 3px 0 0 rgba(255, 224, 156, 0.56),
-    inset -3px 0 0 rgba(255, 224, 156, 0.56),
-    inset 0 -3.2px 0 #750909,
-    inset 0 -6.4px 0.8px #ff7a38 !important;
+    0 5px 0 var(--cl-lip-blaze),
+    0 9px 18px var(--cl-drop-blaze),
+    0 0 18px var(--cl-glow-blaze),
+    inset 0 3px 1px var(--cl-top-rim-blaze),
+    inset 2.5px 0 1px rgba(255, 235, 194, 0.44),
+    inset -2.5px 0 1px rgba(255, 235, 194, 0.44),
+    inset 0 -3.5px 1px var(--cl-bot-rim-blaze),
+    inset 0 -8px 9px -2px var(--cl-crease-blaze),
+    inset 0 6px 10px -2px rgba(255, 240, 210, 0.52) !important;
 }
 
 .bs-vault-home-btn {
@@ -47368,20 +47577,27 @@ button.hidden {
   padding-right: 15px !important;
 }
 
-/* Compact Circular Jelly Orbs (Currency '+' / Close 'X' / Partner Leave) — Scaled Inner Rims */
+/* Compact Circular Candy Orbs (Currency '+' / Close 'X' / Partner Leave) — Softened Rims for <=34px */
 #app-header .res-pill .res-plus,
 #comp-ow-queue-bar .ow-qb-cancel,
 .home-partner-leave-btn {
   isolation: isolate;
-  border-width: 2.2px !important;
+  border-width: 1.5px !important;
   box-shadow:
-    0 2px 0 #010e32,
-    inset 0 2px 0 rgba(255, 255, 255, 0.72),
-    inset 0 -2px 0 rgba(1, 14, 50, 0.34) !important;
+    0 2px 0 var(--cl-fam-lip, #8c0a1e),
+    0 0 8px var(--cl-fam-glow, rgba(255, 66, 94, 0.40)),
+    inset 0 2px 1px rgba(255, 255, 255, 0.72),
+    inset 0 -3px 4px -1px var(--cl-fam-crease, #8f1328) !important;
 }
 
 #comp-ow-queue-bar .ow-qb-cancel {
-  background: var(--cl-bg-red) !important;
+  --cl-ink: var(--cl-rim-red);
+  --cl-txt-stroke: var(--cl-txt-stroke-red);
+  --cl-fam-lip: var(--cl-lip-red);
+  --cl-fam-glow: var(--cl-glow-red);
+  --cl-fam-crease: var(--cl-crease-red);
+  border-color: var(--cl-rim-red) !important;
+  background: var(--cl-candy-red) !important;
 }
 
 #comp-ow-queue-bar .ow-qb-cancel::before {
@@ -59473,6 +59689,767 @@ img.ticket-ico.lg {
   #view-rank.rank-v2-view #rank-board-list .rank-row-score,
   #view-rank.rank-v2-view #rank-board-list .rank-row .comp-trophy-val {
     font-size: 13.5px !important;
+  }
+}
+
+/* =========================================================================
+   36. LUMINOUS CANDY-GLOSS MASTER INTEGRATION LAYER (v20261121hd320)
+   Spec: .claude/rules/button-design.md (David Raskin 9-layer button method)
+   Re-skins every Section 14-35 button that had hard-coded dark-ink surfaces
+   onto the Section 11 V2 candy tokens:
+     luminous analogous rim + colored lip/drop/glow + warm analogous crease
+     + radial inner core + diamond facets + feathered gloss dome + rim gleams
+     + dual-anchored corner specular SVGs + white text w/ analogous outline.
+   Only buttons and active toggle thumbs are touched. Layout sizes, display /
+   .hidden rules, transforms and all 120fps physics hooks are left intact.
+   NOTE: '#cl-v2-boost#cl-v2-boost#cl-v2-boost' never matches any element; it
+   only lifts the specificity of :is() lists so the text layer beats legacy
+   triple-ID text-stroke rules without touching their layout declarations.
+   ========================================================================= */
+
+/* ---------- 36-1. Global Candy Text Layer (white fill + analogous vector outline) ---------- */
+#mobile-app :is(#cl-v2-boost#cl-v2-boost#cl-v2-boost,
+  .bs-play-btn, .bs-vault-home-btn, .bs-home-mode-btn, .cl-dock-pill, .hdr-gear-btn,
+  #app-header .res-pill .res-plus, .cr-gold-btn, .cr-blue-btn, .cr-gem-btn, .brawl-main-cta,
+  .brawl-gem-cta, .brawl-nav-arrow, .bs-char-nav-btn, .bs-char-skin-btn, .bs-char-hanger-pill,
+  .bs-shop-tab, .bs-prob-btn, .bs-buy-btn, .gacha-green-btn, .gacha-pill-btn, .gacha-wish-skip-btn,
+  .chest-store-btn, .vault-open-all-btn, .vault-go-gacha-btn, .iap-buy-btn, .bs-qtab,
+  .bs-quest-claim-btn, .bsq-gold-cta, .item-action-btn, .rank-mode-tab, .rank-link-btn,
+  .bs-refresh-btn, #btn-rank-refresh, .bs-ftab-btn, .bs-fr-act-btn, .bs-friend-add-btn,
+  .bs-tag-act-btn, .bs-fgb-btn, .weather-play-cta, .weather-refresh-btn, .bs-set-action-btn,
+  .bs-set-toggle, .settings-ok-btn, .modal-x-btn, .bs-pause-btn, .bs-pause-action, .ow-res-btn,
+  .tut-done-btn, .tut-skip-btn, .score-road-claim-all, .sr-claim-btn, .sr-bs-back-btn,
+  .sr-bs-claim-all, .krr-att-cta-btn, .prof-acc-btn, .prof-tab-btn, .prof-bg-act-btn,
+  .intro-auth-btn, .intro-switch-btn, .login-provider-btn, .login-nick-save, .rotate-fs-btn,
+  .sp-btn-claim-all, .sp-btn-gold, .sp-btn-skip, .sp-skip-confirm-btn, .sp-skip-cancel-btn,
+  .sp-claim-btn, .sp-subtab:not(.sp-v3-navtab), .sp-msub-btn, .sp-v3-nav-btn, .sp-v3-offer-buy,
+  .sp-v3-cine-pill, .sp-v3-skip-pill, .sp-v3-claim-all, .sp-rail-preview-pill, .sp-sc-act-btn,
+  .sp-v3-vfx-orb, .sp-sc-go-btn, .hcp-reward-btn, .home-comp-chat-bubble, .home-partner-leave-btn,
+  .comp-ob-play-btn, .comp-ob-stack-btn, .comp-ow-detail-btn, .comp-mode-pill, .comp-duo-btn,
+  .comp-partner-plus-btn, .comp-partner-leave-btn, .comp-spectate-leave-btn, .comp-min-btn,
+  .comp-pending-pill, .comp-chat-qbtn, .comp-chat-send-btn, .comp-match-cta, .comp-char-swap-btn,
+  .comp-mega-start-btn, .bs-upgrade-cta, .bs-ev-simple-foot, .bs-ev-simple-play, .sp-v3-buy-btn,
+  .sp-v3-bonus-btn, .sp-v3-active-pill, .sp-v3-node.next-skip-btn, .mil-go-gacha-btn,
+  .mission-claim-btn, .vault-open-btn, .vault-open-multi-btn, .vault-ticket-ex-btn,
+  .krr-att-close-btn, .home-partner-leave-x, .keybind-key-btn, .bs-ach-claim-all-btn,
+  .bsq-mini-store-btn, .grv-skip-btn, .prof-nt-buy-btn, .sp-gold-upsell-btn, .prof-battletag-pill,
+  .hdr-preload-btn, .sq-hdr-btn, .bs-hdr-pill, .bs-side-arrow, #char-detail-overlay .skin-chip,
+  .hwp-detail-btn, .cs-buy-btn, .bc-pull-btn, .res-cl-home-btn):not(.home-mode-pick-btn):not(#btn-intro-switch-acc) {
+  color: var(--cl-txt-fill, #ffffff) !important;
+  -webkit-text-fill-color: var(--cl-txt-fill, #ffffff);
+  paint-order: stroke fill;
+  -webkit-text-stroke: var(--cl-txt-stroke-w, 2.2px) var(--cl-txt-stroke, #0c1f52);
+  text-shadow:
+    0 1.6px 0 var(--cl-txt-stroke, #0c1f52),
+    0 2px 6px var(--cl-fam-glow, rgba(68, 124, 235, 0.36)) !important;
+}
+
+/* Descendant labels: recolor dark outlines to the analogous family stroke (widths stay authored) */
+#mobile-app :is(#cl-v2-boost#cl-v2-boost#cl-v2-boost,
+  .bs-play-btn, .bs-vault-home-btn, .bs-home-mode-btn, .cl-dock-pill, .cr-gold-btn, .cr-blue-btn,
+  .cr-gem-btn, .brawl-main-cta, .bs-char-skin-btn, .bs-char-hanger-pill, .bs-shop-tab, .bs-prob-btn,
+  .bs-buy-btn, .gacha-green-btn, .gacha-pill-btn, .chest-store-btn, .vault-open-all-btn,
+  .vault-go-gacha-btn, .iap-buy-btn, .bs-qtab, .bs-quest-claim-btn, .bsq-gold-cta, .item-action-btn,
+  .rank-mode-tab, .rank-link-btn, .bs-refresh-btn, #btn-rank-refresh, .bs-ftab-btn, .weather-play-cta,
+  .bs-set-action-btn, .settings-ok-btn, .bs-pause-action, .ow-res-btn, .sr-bs-claim-all,
+  .krr-att-cta-btn, .prof-tab-btn, .login-provider-btn, .sp-v3-buy-btn, .sp-v3-claim-all,
+  .sp-v3-skip-pill, .sp-v3-offer-buy, .hcp-reward-btn, .comp-ob-play-btn, .comp-ob-stack-btn,
+  .comp-mode-pill, .comp-match-cta, .comp-mega-start-btn, .bs-upgrade-cta, .bs-ev-simple-play,
+  .mission-claim-btn, .vault-open-btn, .mil-go-gacha-btn, .hwp-detail-btn, .cs-buy-btn,
+  .bc-pull-btn, .res-cl-home-btn)
+  :is(span, b, strong, em, small, p, label, div):not([class*="dot"]):not([class*="badge"]):not([class*="notif"]):not([class*="ico"]):not(.rmt-sub):not([class*="sub-chip"]) {
+  -webkit-text-stroke-color: var(--cl-txt-stroke, #0c1f52) !important;
+  text-shadow:
+    0 1.4px 0 var(--cl-txt-stroke, #0c1f52),
+    0 0 1px var(--cl-txt-stroke, #0c1f52) !important;
+}
+
+/* Keep small dark translucent sub-chips inside candy buttons razor-sharp (no thick inherited stroke) */
+#mobile-app #view-rank.rank-v2-view .rank-mode-tab .rmt-sub,
+#mobile-app #view-rank.rank-v2-view .rank-mode-tab.active .rmt-sub {
+  -webkit-text-stroke: 0 transparent !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+}
+
+/* ---------- 36-2. Compact Buttons (<= 34px): softer rim, calmer sparkle, thinner outline ---------- */
+#mobile-app :is(#cl-v2-boost#cl-v2-boost#cl-v2-boost,
+  #app-header .res-pill .res-plus, .modal-x-btn, .krr-att-close-btn, .home-partner-leave-x,
+  .home-partner-leave-btn, #comp-ow-queue-bar .ow-qb-cancel, .hdr-gear-btn, .sq-hdr-btn, .bs-hdr-pill,
+  .comp-min-btn, .comp-chat-qbtn, .keybind-key-btn, #char-detail-overlay .skin-chip,
+  .prof-battletag-pill, .comp-partner-plus-btn, .comp-partner-leave-btn, .comp-pending-pill,
+  .bs-prob-btn, .sp-rail-preview-pill, .hcp-reward-btn, .hwp-detail-btn, #btn-rank-refresh,
+  .bs-fr-act-btn, .bs-tag-act-btn, .sp-v3-nav-btn) {
+  --cl-txt-stroke-w: 1.6px;
+  --cl-shine-op: 0.80;
+  border-width: 1.5px !important;
+}
+
+#mobile-app :is(#cl-v2-boost#cl-v2-boost#cl-v2-boost,
+  #app-header .res-pill .res-plus, .modal-x-btn, .krr-att-close-btn, .home-partner-leave-x,
+  .home-partner-leave-btn, #comp-ow-queue-bar .ow-qb-cancel, .hdr-gear-btn, .sq-hdr-btn, .bs-hdr-pill,
+  .comp-min-btn, .comp-chat-qbtn, .keybind-key-btn, #char-detail-overlay .skin-chip,
+  .prof-battletag-pill, .comp-partner-plus-btn, .comp-partner-leave-btn, .comp-pending-pill,
+  .bs-prob-btn, .sp-rail-preview-pill, .hcp-reward-btn, .hwp-detail-btn, #btn-rank-refresh,
+  .bs-fr-act-btn, .bs-tag-act-btn, .sp-v3-nav-btn)::before {
+  opacity: var(--cl-shine-op, 0.80) !important;
+}
+
+/* ---------- 36-3. Disabled / Locked Candy (desaturated, silhouette preserved) ---------- */
+#mobile-app :is(.bs-buy-btn, .cs-buy-btn, .gacha-green-btn, .cr-gold-btn, .cr-blue-btn, .cr-gem-btn,
+  .bs-quest-claim-btn, .bsq-gold-cta, .mission-claim-btn, .vault-open-btn, .vault-open-all-btn,
+  .vault-ticket-ex-btn, .sp-claim-btn, .sp-v3-claim-all, .sp-v3-buy-btn, .bs-ach-claim-all-btn,
+  .sr-claim-btn, .sr-bs-claim-all, .iap-buy-btn, .comp-match-cta, .comp-mega-start-btn,
+  .bc-pull-btn, .brawl-main-cta):disabled:not(.done):not(.max) {
+  filter: saturate(0.35) brightness(0.84) !important;
+}
+
+/* ---------- 36-4. Shared Dual-Anchored Candy Specular Overlay for Custom-Gloss Buttons ---------- */
+#mobile-app #home-lobby-pane #home-play-dock #btn-play-start.bs-play-btn::before,
+#mobile-app #home-lobby-pane #home-play-dock #btn-home-mode-select.bs-home-mode-btn::before,
+#mobile-app #home-weather-panel #btn-home-wm-detail.hwp-detail-btn::before,
+#mobile-app #home-comp-panel #btn-home-comp-rewards.hcp-reward-btn::before,
+#mobile-app #view-shop .chest-shop-v2 .bs-buy-btn.cs-buy-btn::before,
+#mobile-app #view-shop .bc-gacha-screen .bc-pull-btn::before,
+#mobile-app #char-detail-overlay.bs-char-detail-screen .brawl-main-cta::before,
+#mobile-app #char-detail-overlay.bs-char-detail-screen .bs-char-hanger-pill.bs-char-skin-btn::before,
+#mobile-app #char-detail-overlay.bs-char-detail-screen .bs-upgrade-cta::before,
+#mobile-app #char-detail-overlay.bs-char-detail-screen .bs-upgrade-cta.max::before,
+#mobile-app #view-rank.rank-v2-view .rank-mode-tab::before,
+#mobile-app #view-rank.rank-v2-view #btn-rank-refresh::before,
+#mobile-app #pause-overlay .bs-pause-action::before,
+#mobile-app #gameover-overlay #btn-result-home.res-cl-home-btn::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  border-radius: inherit !important;
+  transform: none !important;
+  background:
+    url('assets/ui/cl_candy_gloss_left.svg?v=20261121hd320') left top / auto 94% no-repeat,
+    url('assets/ui/cl_candy_gloss_right.svg?v=20261121hd320') right bottom / auto 74% no-repeat !important;
+  opacity: var(--cl-shine-op, 0.96) !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+}
+
+/* Isolated stacking contexts keep every z-index:-1 specular layer above the candy body
+   and below icons/labels, regardless of how each legacy section layered its children. */
+#mobile-app #home-lobby-pane #home-play-dock #btn-play-start.bs-play-btn,
+#mobile-app #home-lobby-pane #home-play-dock #btn-home-mode-select.bs-home-mode-btn,
+#mobile-app #home-weather-panel #btn-home-wm-detail.hwp-detail-btn,
+#mobile-app #home-comp-panel #btn-home-comp-rewards.hcp-reward-btn,
+#mobile-app #view-shop .chest-shop-v2 .bs-buy-btn.cs-buy-btn,
+#mobile-app #view-shop .bc-gacha-screen .bc-pull-btn,
+#mobile-app #char-detail-overlay.bs-char-detail-screen .brawl-main-cta,
+#mobile-app #char-detail-overlay.bs-char-detail-screen .bs-char-hanger-pill.bs-char-skin-btn,
+#mobile-app #char-detail-overlay.bs-char-detail-screen .bs-char-nav-btn,
+#mobile-app #char-detail-overlay.bs-char-detail-screen .brawl-nav-arrow,
+#mobile-app #char-detail-overlay.bs-char-detail-screen .bs-upgrade-cta,
+#mobile-app #view-rank.rank-v2-view .rank-mode-tab,
+#mobile-app #view-rank.rank-v2-view #btn-rank-refresh,
+#mobile-app #pause-overlay .bs-pause-action,
+#mobile-app #gameover-overlay #btn-result-home.res-cl-home-btn {
+  isolation: isolate !important;
+}
+
+/* Circular candy orbs use the dedicated balanced orb specular */
+#mobile-app #char-detail-overlay.bs-char-detail-screen .bs-char-nav-btn::before,
+#mobile-app #char-detail-overlay.bs-char-detail-screen .brawl-nav-arrow::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  border-radius: inherit !important;
+  transform: none !important;
+  background: url('assets/ui/cl_candy_orb.svg?v=20261121hd320') center center / 100% 100% no-repeat !important;
+  opacity: 0.92 !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+}
+
+/* ---------- 36-5. Home Unified Play Dock: PLAY Hero Capsule (gold / blaze / sky / green) ---------- */
+#mobile-app #home-lobby-pane #home-play-dock #btn-play-start.bs-play-btn {
+  --cl-ink: var(--cl-rim-gold);
+  --cl-txt-stroke: var(--cl-txt-stroke-gold);
+  --cl-txt-stroke-w: 3.2px;
+  --cl-fam-lip: var(--cl-lip-gold);
+  --cl-fam-glow: var(--cl-glow-gold);
+  --cl-fam-crease: var(--cl-crease-gold);
+  border: 2.6px solid var(--cl-rim-gold) !important;
+  background: var(--cl-candy-gold) !important;
+  box-shadow:
+    0 5px 0 var(--cl-lip-gold),
+    0 9px 18px var(--cl-drop-gold),
+    0 0 18px var(--cl-glow-gold),
+    inset 0 3px 1px var(--cl-top-rim-gold),
+    inset 2.5px 0 1px rgba(255, 249, 184, 0.44),
+    inset -2.5px 0 1px rgba(255, 249, 184, 0.44),
+    inset 0 -3.5px 1px var(--cl-bot-rim-gold),
+    inset 0 -8px 9px -2px var(--cl-crease-gold),
+    inset 0 6px 10px -2px rgba(255, 250, 214, 0.55) !important;
+}
+
+#mobile-app #home-lobby-pane #home-play-dock #btn-play-start.bs-play-btn.mode-comp:not(.is-locked):not(.is-queueing):not(.is-result-ready) {
+  --cl-ink: var(--cl-rim-blaze);
+  --cl-txt-stroke: var(--cl-txt-stroke-blaze);
+  --cl-fam-lip: var(--cl-lip-blaze);
+  --cl-fam-glow: var(--cl-glow-blaze);
+  --cl-fam-crease: var(--cl-crease-blaze);
+  border-color: var(--cl-rim-blaze) !important;
+  background: var(--cl-candy-blaze) !important;
+  box-shadow:
+    0 5px 0 var(--cl-lip-blaze),
+    0 9px 18px var(--cl-drop-blaze),
+    0 0 18px var(--cl-glow-blaze),
+    inset 0 3px 1px var(--cl-top-rim-blaze),
+    inset 2.5px 0 1px rgba(255, 235, 194, 0.44),
+    inset -2.5px 0 1px rgba(255, 235, 194, 0.44),
+    inset 0 -3.5px 1px var(--cl-bot-rim-blaze),
+    inset 0 -8px 9px -2px var(--cl-crease-blaze),
+    inset 0 6px 10px -2px rgba(255, 240, 210, 0.52) !important;
+}
+
+#mobile-app #home-lobby-pane #home-play-dock #btn-play-start.bs-play-btn.is-queueing {
+  --cl-ink: var(--cl-rim-sky);
+  --cl-txt-stroke: var(--cl-txt-stroke-sky);
+  --cl-fam-lip: var(--cl-lip-sky);
+  --cl-fam-glow: var(--cl-glow-sky);
+  --cl-fam-crease: var(--cl-crease-sky);
+  border-color: var(--cl-rim-sky) !important;
+  background: var(--cl-candy-sky) !important;
+  box-shadow:
+    0 5px 0 var(--cl-lip-sky),
+    0 9px 18px var(--cl-drop-sky),
+    0 0 18px var(--cl-glow-sky),
+    inset 0 3px 1px var(--cl-top-rim-sky),
+    inset 2.5px 0 1px rgba(212, 252, 255, 0.42),
+    inset -2.5px 0 1px rgba(212, 252, 255, 0.42),
+    inset 0 -3.5px 1px var(--cl-bot-rim-sky),
+    inset 0 -8px 9px -2px var(--cl-crease-sky),
+    inset 0 6px 10px -2px rgba(222, 252, 255, 0.50) !important;
+}
+
+#mobile-app #home-lobby-pane #home-play-dock #btn-play-start.bs-play-btn.is-result-ready {
+  --cl-ink: var(--cl-rim-green);
+  --cl-txt-stroke: var(--cl-txt-stroke-green);
+  --cl-fam-lip: var(--cl-lip-green);
+  --cl-fam-glow: var(--cl-glow-green);
+  --cl-fam-crease: var(--cl-crease-green);
+  border-color: var(--cl-rim-green) !important;
+  background: var(--cl-candy-green) !important;
+  box-shadow:
+    0 5px 0 var(--cl-lip-green),
+    0 9px 18px var(--cl-drop-green),
+    0 0 18px var(--cl-glow-green),
+    inset 0 3px 1px var(--cl-top-rim-green),
+    inset 2.5px 0 1px rgba(220, 255, 230, 0.42),
+    inset -2.5px 0 1px rgba(220, 255, 230, 0.42),
+    inset 0 -3.5px 1px var(--cl-bot-rim-green),
+    inset 0 -8px 9px -2px var(--cl-crease-green),
+    inset 0 6px 10px -2px rgba(226, 255, 234, 0.50) !important;
+}
+
+/* PLAY sub-label: pure white fill with analogous outline (no dark-brown text on candy) */
+#mobile-app #home-lobby-pane #home-play-dock #btn-play-sub.bs-play-sub,
+#mobile-app #home-lobby-pane #home-play-dock #btn-play-start.mode-comp #btn-play-sub.bs-play-sub,
+#mobile-app #home-lobby-pane #home-play-dock #btn-play-start.is-queueing #btn-play-sub.bs-play-sub,
+#mobile-app #home-lobby-pane #home-play-dock #btn-play-start.is-result-ready #btn-play-sub.bs-play-sub {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  -webkit-text-stroke-width: 2.4px !important;
+}
+
+/* ---------- 36-6. Home Mode Selector Strip (sky / teal / blaze) — dual-deck top radius kept ---------- */
+#mobile-app #home-lobby-pane #home-play-dock #btn-home-mode-select.bs-home-mode-btn {
+  --cl-ink: var(--cl-rim-sky);
+  --cl-txt-stroke: var(--cl-txt-stroke-sky);
+  --cl-fam-lip: var(--cl-lip-sky);
+  --cl-fam-glow: var(--cl-glow-sky);
+  --cl-fam-crease: var(--cl-crease-sky);
+  --cl-shine-op: 0.88;
+  border: 2px solid var(--cl-rim-sky) !important;
+  background: var(--cl-candy-sky) !important;
+  box-shadow:
+    0 2px 0 var(--cl-lip-sky),
+    0 3px 10px var(--cl-drop-sky),
+    0 0 12px var(--cl-glow-sky),
+    inset 0 2.5px 1px var(--cl-top-rim-sky),
+    inset 0 -2.5px 1px var(--cl-bot-rim-sky),
+    inset 0 -5px 6px -2px var(--cl-crease-sky),
+    inset 0 4px 7px -2px rgba(222, 252, 255, 0.50) !important;
+}
+
+#mobile-app #home-lobby-pane #home-play-dock #btn-home-mode-select.bs-home-mode-btn.mode-today {
+  --cl-ink: var(--cl-rim-teal);
+  --cl-txt-stroke: var(--cl-txt-stroke-teal);
+  --cl-fam-lip: var(--cl-lip-teal);
+  --cl-fam-glow: var(--cl-glow-teal);
+  --cl-fam-crease: var(--cl-crease-teal);
+  border-color: var(--cl-rim-teal) !important;
+  background: var(--cl-candy-teal) !important;
+  box-shadow:
+    0 2px 0 var(--cl-lip-teal),
+    0 3px 10px var(--cl-drop-teal),
+    0 0 12px var(--cl-glow-teal),
+    inset 0 2.5px 1px var(--cl-top-rim-teal),
+    inset 0 -2.5px 1px var(--cl-bot-rim-teal),
+    inset 0 -5px 6px -2px var(--cl-crease-teal),
+    inset 0 4px 7px -2px rgba(230, 255, 251, 0.50) !important;
+}
+
+#mobile-app #home-lobby-pane #home-play-dock #btn-home-mode-select.bs-home-mode-btn.mode-comp {
+  --cl-ink: var(--cl-rim-blaze);
+  --cl-txt-stroke: var(--cl-txt-stroke-blaze);
+  --cl-fam-lip: var(--cl-lip-blaze);
+  --cl-fam-glow: var(--cl-glow-blaze);
+  --cl-fam-crease: var(--cl-crease-blaze);
+  border-color: var(--cl-rim-blaze) !important;
+  background: var(--cl-candy-blaze) !important;
+  box-shadow:
+    0 2px 0 var(--cl-lip-blaze),
+    0 3px 10px var(--cl-drop-blaze),
+    0 0 12px var(--cl-glow-blaze),
+    inset 0 2.5px 1px var(--cl-top-rim-blaze),
+    inset 0 -2.5px 1px var(--cl-bot-rim-blaze),
+    inset 0 -5px 6px -2px var(--cl-crease-blaze),
+    inset 0 4px 7px -2px rgba(255, 240, 210, 0.52) !important;
+}
+
+/* ---------- 36-7. Home Today's Weather Detail (gold) + Competitive Tier Reward (purple) ---------- */
+#mobile-app #home-weather-panel #btn-home-wm-detail.hwp-detail-btn {
+  --cl-ink: var(--cl-rim-gold);
+  --cl-txt-stroke: var(--cl-txt-stroke-gold);
+  --cl-fam-lip: var(--cl-lip-gold);
+  --cl-fam-glow: var(--cl-glow-gold);
+  --cl-fam-crease: var(--cl-crease-gold);
+  border: 1.5px solid var(--cl-rim-gold) !important;
+  background: var(--cl-candy-gold) !important;
+  box-shadow:
+    0 2.5px 0 var(--cl-lip-gold),
+    0 4px 9px var(--cl-drop-gold),
+    0 0 10px var(--cl-glow-gold),
+    inset 0 2px 1px var(--cl-top-rim-gold),
+    inset 0 -2.5px 1px var(--cl-bot-rim-gold),
+    inset 0 -5px 5px -2px var(--cl-crease-gold),
+    inset 0 4px 6px -2px rgba(255, 250, 214, 0.55) !important;
+  -webkit-text-stroke: 2.2px var(--cl-txt-stroke-gold);
+}
+
+#mobile-app #home-comp-panel #btn-home-comp-rewards.hcp-reward-btn {
+  --cl-ink: var(--cl-rim-purple);
+  --cl-txt-stroke: var(--cl-txt-stroke-purple);
+  --cl-fam-lip: var(--cl-lip-purple);
+  --cl-fam-glow: var(--cl-glow-purple);
+  --cl-fam-crease: var(--cl-crease-purple);
+  border: 1.5px solid var(--cl-rim-purple) !important;
+  background: var(--cl-candy-purple) !important;
+  box-shadow:
+    0 2.5px 0 var(--cl-lip-purple),
+    0 4px 9px var(--cl-drop-purple),
+    0 0 12px var(--cl-glow-purple),
+    inset 0 2px 1px var(--cl-top-rim-purple),
+    inset 0 -2.5px 1px var(--cl-bot-rim-purple),
+    inset 0 -5px 5px -2px var(--cl-crease-purple),
+    inset 0 4px 6px -2px rgba(252, 232, 255, 0.50) !important;
+  -webkit-text-stroke: 2.2px var(--cl-txt-stroke-purple);
+}
+
+/* ---------- 36-8. 1v1 / 2v2 Toggle Thumb (gold candy surface, 120fps glide physics untouched) ---------- */
+#mobile-app #home-comp-panel .hcp-mode-thumb {
+  background: var(--cl-candy-gold) !important;
+  box-shadow:
+    0 2px 0 var(--cl-lip-gold),
+    0 3px 8px var(--cl-drop-gold),
+    0 0 10px var(--cl-glow-gold),
+    inset 0 0 0 1.5px var(--cl-rim-gold),
+    inset 0 2.5px 1px var(--cl-top-rim-gold),
+    inset 0 -2.5px 1px var(--cl-bot-rim-gold),
+    inset 0 -5px 5px -2px var(--cl-crease-gold);
+}
+
+#mobile-app #home-comp-panel .hcp-mode-thumb.is-liquid-glass {
+  box-shadow:
+    0 3px 0 var(--cl-lip-gold),
+    0 5px 12px var(--cl-drop-gold),
+    0 0 16px var(--cl-glow-gold),
+    inset 0 0 0 1.5px var(--cl-rim-gold),
+    inset 0 2.5px 1px var(--cl-top-rim-gold),
+    inset 0 -2.5px 1px var(--cl-bot-rim-gold),
+    inset 0 -5px 5px -2px var(--cl-crease-gold);
+}
+
+#mobile-app #home-comp-panel .hcp-mode-thumb::before {
+  background:
+    url('assets/ui/cl_candy_gloss_left.svg?v=20261121hd320') left top / auto 94% no-repeat,
+    url('assets/ui/cl_candy_gloss_right.svg?v=20261121hd320') right bottom / auto 74% no-repeat;
+  opacity: 0.86;
+}
+
+#mobile-app #home-comp-panel #home-comp-mode-toggle .hcp-mtab {
+  -webkit-text-stroke-color: var(--cl-txt-stroke-navy);
+  text-shadow: 0 1.5px 0 var(--cl-txt-stroke-navy);
+}
+
+#mobile-app #home-comp-panel #home-comp-mode-toggle .hcp-mtab.active {
+  -webkit-text-stroke-color: var(--cl-txt-stroke-gold);
+  text-shadow: 0 1.5px 0 var(--cl-txt-stroke-gold), 0 0 6px var(--cl-glow-gold);
+}
+
+/* ---------- 36-9. Dynamic Bottom Menu Bar: Sky-Blue Candy Active Orb (drag / spring physics untouched) ---------- */
+#mobile-app #bottom-nav.dyn-nav-bar .dyn-nav-thumb {
+  --cl-ink: var(--cl-rim-sky);
+  border: 2.4px solid var(--cl-rim-sky) !important;
+  background: var(--cl-candy-sky) !important;
+  box-shadow:
+    0 3.5px 0 var(--cl-lip-sky),
+    0 7px 16px var(--cl-drop-sky),
+    0 0 18px 3px var(--cl-glow-sky),
+    inset 0 3px 1px var(--cl-top-rim-sky),
+    inset 2.4px 0 1px rgba(212, 252, 255, 0.42),
+    inset -2.4px 0 1px rgba(212, 252, 255, 0.42),
+    inset 0 -3px 1px var(--cl-bot-rim-sky),
+    inset 0 -7px 8px -2px var(--cl-crease-sky),
+    inset 0 5px 9px -2px rgba(222, 252, 255, 0.50) !important;
+}
+
+#mobile-app #bottom-nav.dyn-nav-bar .dyn-nav-thumb.is-liquid-glass {
+  border-color: var(--cl-rim-sky) !important;
+  box-shadow:
+    0 3.5px 0 var(--cl-lip-sky),
+    0 8px 18px var(--cl-drop-sky),
+    0 0 24px 5px rgba(42, 192, 255, 0.62),
+    inset 0 3.2px 1px var(--cl-top-rim-sky),
+    inset 2.6px 0 1px rgba(212, 252, 255, 0.52),
+    inset -2.6px 0 1px rgba(212, 252, 255, 0.52),
+    inset 0 -3px 1px var(--cl-bot-rim-sky),
+    inset 0 -7px 8px -2px var(--cl-crease-sky),
+    inset 0 5px 9px -2px rgba(222, 252, 255, 0.56) !important;
+}
+
+#mobile-app #bottom-nav.dyn-nav-bar.is-dyn-collapsed .dyn-nav-thumb {
+  box-shadow:
+    0 4.5px 0 var(--cl-lip-sky),
+    0 10px 20px var(--cl-drop-sky),
+    0 0 18px 2px var(--cl-glow-sky),
+    inset 0 3.2px 1px var(--cl-top-rim-sky),
+    inset 2.6px 0 1px rgba(212, 252, 255, 0.46),
+    inset -2.6px 0 1px rgba(212, 252, 255, 0.46),
+    inset 0 -3px 1px var(--cl-bot-rim-sky),
+    inset 0 -7px 8px -2px var(--cl-crease-sky),
+    inset 0 5px 9px -2px rgba(222, 252, 255, 0.50) !important;
+}
+
+#mobile-app #bottom-nav.dyn-nav-bar .dyn-nav-thumb::before {
+  background: url('assets/ui/cl_candy_orb.svg?v=20261121hd320') center center / 100% 100% no-repeat !important;
+}
+
+/* ---------- 36-10. Chest Shop V2 Buy Pills (gold / emerald) ---------- */
+#mobile-app #view-shop .chest-shop-v2 .bs-buy-btn.cs-buy-btn {
+  border-width: 2px !important;
+}
+
+#mobile-app #view-shop .chest-shop-v2 .bs-buy-btn.cs-buy-btn.gold {
+  --cl-ink: var(--cl-rim-gold);
+  --cl-txt-stroke: var(--cl-txt-stroke-gold);
+  --cl-fam-lip: var(--cl-lip-gold);
+  --cl-fam-glow: var(--cl-glow-gold);
+  --cl-fam-crease: var(--cl-crease-gold);
+  border-color: var(--cl-rim-gold) !important;
+  background: var(--cl-candy-gold) !important;
+  box-shadow: var(--cl-sh-gold) !important;
+}
+
+#mobile-app #view-shop .chest-shop-v2 .bs-buy-btn.cs-buy-btn.gem {
+  --cl-ink: var(--cl-rim-green);
+  --cl-txt-stroke: var(--cl-txt-stroke-green);
+  --cl-fam-lip: var(--cl-lip-green);
+  --cl-fam-glow: var(--cl-glow-green);
+  --cl-fam-crease: var(--cl-crease-green);
+  border-color: var(--cl-rim-green) !important;
+  background: var(--cl-candy-green) !important;
+  box-shadow: var(--cl-sh-green) !important;
+}
+
+/* ::after returns to the shared touch-point liquid bloom */
+#mobile-app #view-shop .chest-shop-v2 .bs-buy-btn.cs-buy-btn::after {
+  inset: 0 !important;
+  height: auto !important;
+  border-radius: inherit !important;
+  background: radial-gradient(circle 115% at var(--cl-px, 50%) var(--cl-py, 50%), rgba(255, 255, 250, var(--cl-glow, 0)) 0%, rgba(255, 255, 250, 0) 64%) !important;
+}
+
+#mobile-app #view-shop .chest-shop-v2 .bs-buy-btn.cs-buy-btn:disabled {
+  opacity: 1 !important;
+  filter: saturate(0.35) brightness(0.84) !important;
+}
+
+/* ---------- 36-11. Skin Gacha Pull Hero Capsules (sky 1x / gold 10x) ---------- */
+#mobile-app #view-shop .bc-gacha-screen .bc-pull-btn {
+  --cl-ink: var(--cl-rim-sky);
+  --cl-txt-stroke: var(--cl-txt-stroke-sky);
+  --cl-fam-lip: var(--cl-lip-sky);
+  --cl-fam-glow: var(--cl-glow-sky);
+  --cl-fam-crease: var(--cl-crease-sky);
+  border: 2.4px solid var(--cl-rim-sky) !important;
+  background: var(--cl-candy-sky) !important;
+  box-shadow:
+    0 5px 0 var(--cl-lip-sky),
+    0 10px 20px var(--cl-drop-sky),
+    0 0 18px var(--cl-glow-sky),
+    inset 0 3px 1px var(--cl-top-rim-sky),
+    inset 2.5px 0 1px rgba(212, 252, 255, 0.42),
+    inset -2.5px 0 1px rgba(212, 252, 255, 0.42),
+    inset 0 -3.5px 1px var(--cl-bot-rim-sky),
+    inset 0 -8px 9px -2px var(--cl-crease-sky),
+    inset 0 6px 10px -2px rgba(222, 252, 255, 0.50) !important;
+}
+
+#mobile-app #view-shop .bc-gacha-screen .bc-pull-btn.pull-10 {
+  --cl-ink: var(--cl-rim-gold);
+  --cl-txt-stroke: var(--cl-txt-stroke-gold);
+  --cl-fam-lip: var(--cl-lip-gold);
+  --cl-fam-glow: var(--cl-glow-gold);
+  --cl-fam-crease: var(--cl-crease-gold);
+  border-color: var(--cl-rim-gold) !important;
+  background: var(--cl-candy-gold) !important;
+  box-shadow:
+    0 5px 0 var(--cl-lip-gold),
+    0 10px 20px var(--cl-drop-gold),
+    0 0 22px var(--cl-glow-gold),
+    inset 0 3px 1px var(--cl-top-rim-gold),
+    inset 2.5px 0 1px rgba(255, 249, 184, 0.44),
+    inset -2.5px 0 1px rgba(255, 249, 184, 0.44),
+    inset 0 -3.5px 1px var(--cl-bot-rim-gold),
+    inset 0 -8px 9px -2px var(--cl-crease-gold),
+    inset 0 6px 10px -2px rgba(255, 250, 214, 0.55) !important;
+}
+
+/* ---------- 36-12. Character Detail CTAs, Skin Hanger, Carousel Orbs & Upgrade ---------- */
+#mobile-app #char-detail-overlay.bs-char-detail-screen .brawl-main-cta {
+  --cl-ink: var(--cl-rim-gold);
+  --cl-txt-stroke: var(--cl-txt-stroke-gold);
+  --cl-txt-stroke-w: 3.4px;
+  --cl-fam-lip: var(--cl-lip-gold);
+  --cl-fam-glow: var(--cl-glow-gold);
+  --cl-fam-crease: var(--cl-crease-gold);
+  border: 2.4px solid var(--cl-rim-gold) !important;
+  background: var(--cl-candy-gold) !important;
+  box-shadow:
+    0 5px 0 var(--cl-lip-gold),
+    0 10px 20px var(--cl-drop-gold),
+    0 0 18px var(--cl-glow-gold),
+    inset 0 3px 1px var(--cl-top-rim-gold),
+    inset 2.5px 0 1px rgba(255, 249, 184, 0.44),
+    inset -2.5px 0 1px rgba(255, 249, 184, 0.44),
+    inset 0 -3.5px 1px var(--cl-bot-rim-gold),
+    inset 0 -8px 9px -2px var(--cl-crease-gold),
+    inset 0 6px 10px -2px rgba(255, 250, 214, 0.55) !important;
+}
+
+#mobile-app #char-detail-overlay.bs-char-detail-screen .brawl-main-cta.done {
+  --cl-ink: var(--cl-rim-green);
+  --cl-txt-stroke: var(--cl-txt-stroke-green);
+  --cl-fam-lip: var(--cl-lip-green);
+  --cl-fam-glow: var(--cl-glow-green);
+  --cl-fam-crease: var(--cl-crease-green);
+  border-color: var(--cl-rim-green) !important;
+  background: var(--cl-candy-green) !important;
+  box-shadow:
+    0 5px 0 var(--cl-lip-green),
+    0 10px 20px var(--cl-drop-green),
+    0 0 18px var(--cl-glow-green),
+    inset 0 3px 1px var(--cl-top-rim-green),
+    inset 2.5px 0 1px rgba(220, 255, 230, 0.42),
+    inset -2.5px 0 1px rgba(220, 255, 230, 0.42),
+    inset 0 -3.5px 1px var(--cl-bot-rim-green),
+    inset 0 -8px 9px -2px var(--cl-crease-green),
+    inset 0 6px 10px -2px rgba(226, 255, 234, 0.50) !important;
+}
+
+#mobile-app #char-detail-overlay.bs-char-detail-screen .brawl-main-cta.brawl-gem-cta {
+  --cl-ink: var(--cl-rim-sky);
+  --cl-txt-stroke: var(--cl-txt-stroke-sky);
+  --cl-fam-lip: var(--cl-lip-sky);
+  --cl-fam-glow: var(--cl-glow-sky);
+  --cl-fam-crease: var(--cl-crease-sky);
+  border-color: var(--cl-rim-sky) !important;
+  background: var(--cl-candy-sky) !important;
+  box-shadow:
+    0 5px 0 var(--cl-lip-sky),
+    0 10px 20px var(--cl-drop-sky),
+    0 0 18px var(--cl-glow-sky),
+    inset 0 3px 1px var(--cl-top-rim-sky),
+    inset 2.5px 0 1px rgba(212, 252, 255, 0.42),
+    inset -2.5px 0 1px rgba(212, 252, 255, 0.42),
+    inset 0 -3.5px 1px var(--cl-bot-rim-sky),
+    inset 0 -8px 9px -2px var(--cl-crease-sky),
+    inset 0 6px 10px -2px rgba(222, 252, 255, 0.50) !important;
+}
+
+#mobile-app #char-detail-overlay.bs-char-detail-screen .bs-char-nav-btn,
+#mobile-app #char-detail-overlay.bs-char-detail-screen .bs-char-hanger-pill.bs-char-skin-btn,
+#mobile-app #char-detail-overlay.bs-char-detail-screen .brawl-nav-arrow,
+#mobile-app #char-detail-overlay.bs-char-detail-screen .bs-upgrade-cta.lacking {
+  --cl-ink: var(--cl-rim-navy);
+  --cl-txt-stroke: var(--cl-txt-stroke-navy);
+  --cl-fam-lip: var(--cl-lip-navy);
+  --cl-fam-glow: var(--cl-glow-navy);
+  --cl-fam-crease: var(--cl-crease-navy);
+  border: 2px solid var(--cl-rim-navy) !important;
+  background: var(--cl-candy-navy) !important;
+  box-shadow: var(--cl-sh-navy) !important;
+}
+
+#mobile-app #char-detail-overlay.bs-char-detail-screen .bs-upgrade-cta:not(.max):not(.lacking) {
+  --cl-ink: var(--cl-rim-green);
+  --cl-txt-stroke: var(--cl-txt-stroke-green);
+  --cl-fam-lip: var(--cl-lip-green);
+  --cl-fam-glow: var(--cl-glow-green);
+  --cl-fam-crease: var(--cl-crease-green);
+  border: 2px solid var(--cl-rim-green) !important;
+  background: var(--cl-candy-green) !important;
+  box-shadow: var(--cl-sh-green) !important;
+}
+
+#mobile-app #char-detail-overlay.bs-char-detail-screen .bs-upgrade-cta.max,
+#mobile-app #char-detail-overlay.bs-char-detail-screen .bs-upgrade-cta.max:disabled {
+  --cl-ink: var(--cl-rim-gold);
+  --cl-txt-stroke: var(--cl-txt-stroke-gold);
+  --cl-fam-lip: var(--cl-lip-gold);
+  --cl-fam-glow: var(--cl-glow-gold);
+  --cl-fam-crease: var(--cl-crease-gold);
+  border: 2px solid var(--cl-rim-gold) !important;
+  background: var(--cl-candy-gold) !important;
+  box-shadow: var(--cl-sh-gold) !important;
+}
+
+#mobile-app #char-detail-overlay.bs-char-detail-screen .bs-upgrade-cta.max .bs-upg-lbl {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff;
+}
+
+/* ---------- 36-13. Ranking V2 Mode Tabs (navy / gold active) + Refresh Pill ---------- */
+#mobile-app #view-rank.rank-v2-view .rank-mode-tab:not(.active),
+#mobile-app #view-rank.rank-v2-view #btn-rank-refresh {
+  --cl-ink: var(--cl-rim-navy);
+  --cl-txt-stroke: var(--cl-txt-stroke-navy);
+  --cl-fam-lip: var(--cl-lip-navy);
+  --cl-fam-glow: var(--cl-glow-navy);
+  --cl-fam-crease: var(--cl-crease-navy);
+  --cl-shine-op: 0.84;
+  border: 2px solid var(--cl-rim-navy) !important;
+  background: var(--cl-candy-navy) !important;
+  box-shadow: var(--cl-sh-navy) !important;
+}
+
+#mobile-app #view-rank.rank-v2-view #btn-rank-refresh {
+  border-width: 1.5px !important;
+}
+
+#mobile-app #view-rank.rank-v2-view .rank-mode-tab.active,
+#mobile-app #view-rank.rank-v2-view .rank-mode-tab.comp.active,
+#mobile-app #view-rank.rank-v2-view .rank-mode-tab.today.active {
+  --cl-ink: var(--cl-rim-gold);
+  --cl-txt-stroke: var(--cl-txt-stroke-gold);
+  --cl-fam-lip: var(--cl-lip-gold);
+  --cl-fam-glow: var(--cl-glow-gold);
+  --cl-fam-crease: var(--cl-crease-gold);
+  border: 2px solid var(--cl-rim-gold) !important;
+  background: var(--cl-candy-gold) !important;
+  box-shadow: var(--cl-sh-gold) !important;
+}
+
+/* ---------- 36-14. In-Game HUD Pause Orb, Pause Modal Actions & Result Home CTA ---------- */
+#mobile-app #run-hud .pause-square-btn.bs-pause-btn {
+  --cl-ink: var(--cl-rim-sky);
+  --cl-txt-stroke: var(--cl-txt-stroke-sky);
+  --cl-fam-lip: var(--cl-lip-sky);
+  --cl-fam-glow: var(--cl-glow-sky);
+  --cl-fam-crease: var(--cl-crease-sky);
+  border: 2px solid var(--cl-rim-sky) !important;
+  background: var(--cl-candy-sky) !important;
+  box-shadow: var(--cl-sh-sky) !important;
+}
+
+#mobile-app #pause-overlay .bs-pause-action {
+  border-width: 2px !important;
+}
+
+#mobile-app #pause-overlay .bs-pause-action.resume {
+  --cl-ink: var(--cl-rim-green);
+  --cl-txt-stroke: var(--cl-txt-stroke-green);
+  --cl-fam-lip: var(--cl-lip-green);
+  --cl-fam-glow: var(--cl-glow-green);
+  --cl-fam-crease: var(--cl-crease-green);
+  border-color: var(--cl-rim-green) !important;
+  background: var(--cl-candy-green) !important;
+  box-shadow: var(--cl-sh-green) !important;
+}
+
+#mobile-app #pause-overlay .bs-pause-action.settings {
+  --cl-ink: var(--cl-rim-sky);
+  --cl-txt-stroke: var(--cl-txt-stroke-sky);
+  --cl-fam-lip: var(--cl-lip-sky);
+  --cl-fam-glow: var(--cl-glow-sky);
+  --cl-fam-crease: var(--cl-crease-sky);
+  border-color: var(--cl-rim-sky) !important;
+  background: var(--cl-candy-sky) !important;
+  box-shadow: var(--cl-sh-sky) !important;
+}
+
+#mobile-app #pause-overlay .bs-pause-action.quit {
+  --cl-ink: var(--cl-rim-red);
+  --cl-txt-stroke: var(--cl-txt-stroke-red);
+  --cl-fam-lip: var(--cl-lip-red);
+  --cl-fam-glow: var(--cl-glow-red);
+  --cl-fam-crease: var(--cl-crease-red);
+  border-color: var(--cl-rim-red) !important;
+  background: var(--cl-candy-red) !important;
+  box-shadow: var(--cl-sh-red) !important;
+}
+
+#mobile-app #gameover-overlay #btn-result-home.res-cl-home-btn {
+  --cl-ink: var(--cl-rim-sky);
+  --cl-txt-stroke: var(--cl-txt-stroke-sky);
+  --cl-txt-stroke-w: 3px;
+  --cl-fam-lip: var(--cl-lip-sky);
+  --cl-fam-glow: var(--cl-glow-sky);
+  --cl-fam-crease: var(--cl-crease-sky);
+  border: 2.4px solid var(--cl-rim-sky) !important;
+  background: var(--cl-candy-sky) !important;
+  box-shadow:
+    0 5px 0 var(--cl-lip-sky),
+    0 9px 18px var(--cl-drop-sky),
+    0 0 18px var(--cl-glow-sky),
+    inset 0 3px 1px var(--cl-top-rim-sky),
+    inset 2.5px 0 1px rgba(212, 252, 255, 0.42),
+    inset -2.5px 0 1px rgba(212, 252, 255, 0.42),
+    inset 0 -3.5px 1px var(--cl-bot-rim-sky),
+    inset 0 -8px 9px -2px var(--cl-crease-sky),
+    inset 0 6px 10px -2px rgba(222, 252, 255, 0.50) !important;
+}
+
+/* ---------- 36-15. Mobile Landscape (max-height: 540px): lighter rims, lips & sparkle ---------- */
+@media (max-height: 540px) {
+  #mobile-app #home-lobby-pane #home-play-dock #btn-play-start.bs-play-btn,
+  #mobile-app #view-shop .bc-gacha-screen .bc-pull-btn,
+  #mobile-app #char-detail-overlay.bs-char-detail-screen .brawl-main-cta,
+  #mobile-app #gameover-overlay #btn-result-home.res-cl-home-btn {
+    --cl-txt-stroke-w: 2.6px;
+    border-width: 2px !important;
+  }
+
+  #mobile-app :is(#cl-v2-boost#cl-v2-boost#cl-v2-boost,
+    #app-header .res-pill .res-plus, .modal-x-btn, .krr-att-close-btn, .home-partner-leave-x,
+    .hdr-gear-btn, .sq-hdr-btn, .bs-hdr-pill, .bs-prob-btn, .hcp-reward-btn, .hwp-detail-btn,
+    #btn-rank-refresh, .comp-min-btn, .comp-chat-qbtn, #char-detail-overlay .skin-chip) {
+    --cl-txt-stroke-w: 1.4px;
+    --cl-shine-op: 0.74;
   }
 }
 

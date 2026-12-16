@@ -1,4 +1,4 @@
-const CACHE_NAME = 'k-weather-survival-v20261121hd319';
+const CACHE_NAME = 'k-weather-survival-v20261121hd320';
 const ASSET_CACHE_NAME = 'k-weather-survival-assets-v1';
 const CORE_ASSETS = [
   './',
@@ -17,6 +17,9 @@ const CORE_ASSETS = [
   './assets/studio/yagun_mark.webp',
   './assets/ui/cl_jelly_gloss_pill.svg',
   './assets/ui/cl_jelly_gloss_orb.svg',
+  './assets/ui/cl_candy_gloss_left.svg',
+  './assets/ui/cl_candy_gloss_right.svg',
+  './assets/ui/cl_candy_orb.svg',
   './assets/nav/nav_ico_home.png',
   './assets/nav/nav_ico_shop.png',
   './assets/nav/nav_ico_mission.png',
