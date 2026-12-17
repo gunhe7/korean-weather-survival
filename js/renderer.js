@@ -163,7 +163,11 @@ window.RunRenderer = (function () {
   SEASON_NATURE_SPRITES.forEach((key) => {
     SPRITE_URL_MAP[key] = `assets/world/${key}.png?v=${SEASON_BG_VER}`;
   });
-  SPRITE_URL_MAP['sp_typhoon_vortex'] = 'assets/weather/typhoon_vortex.png?v=20261121hd327';
+  const TYPHOON_VORTEX_VER = '20261121hd328';
+  for (let tf = 0; tf < 8; tf++) {
+    SPRITE_URL_MAP[`sp_typhoon_vortex_${tf}`] = `assets/weather/typhoon_vortex_${tf}.png?v=${TYPHOON_VORTEX_VER}`;
+  }
+  SPRITE_URL_MAP['sp_typhoon_vortex'] = `assets/weather/typhoon_vortex_0.png?v=${TYPHOON_VORTEX_VER}`;
 
   function requestSprite(key) {
     if (!key) return null;
@@ -212,7 +216,9 @@ window.RunRenderer = (function () {
     'sp_hail_0', 'sp_hail_1', 'sp_hail_2', 'sp_hail_3', 'sp_hail_4', 'sp_hail_5', 'sp_hail_6', 'sp_hail_7',
     'bg_sky_spring', 'bg_sky_summer', 'bg_sky_autumn', 'bg_sky_winter',
     'ground_spring', 'ground_summer', 'ground_autumn', 'ground_winter',
-    'sp_red_car', 'sp_crate', 'sp_metal_box', 'sp_typhoon_vortex'
+    'sp_red_car', 'sp_crate', 'sp_metal_box',
+    'sp_typhoon_vortex_0', 'sp_typhoon_vortex_1', 'sp_typhoon_vortex_2', 'sp_typhoon_vortex_3',
+    'sp_typhoon_vortex_4', 'sp_typhoon_vortex_5', 'sp_typhoon_vortex_6', 'sp_typhoon_vortex_7'
   ];
   const preloadedSeasons = new Set();
 
@@ -1239,11 +1245,16 @@ window.RunRenderer = (function () {
     let mid = isMoonlight ? '#0a1746' : lerpHex(prevSeason.sky[1], season.sky[1], f);
     let bot = isMoonlight ? '#0b1c54' : lerpHex(prevSeason.sky[2], season.sky[2], f);
 
-    // Stormy cloud darkening during rain / flood / gust, or crimson biohazard sky during covid!
-    const isStormy = weatherEvent === 'rain' || weatherEvent === 'flood' || weatherEvent === 'gust';
+    // Stormy cloud darkening during rain / flood / gust / typhoon, or crimson biohazard sky during covid!
+    const isTyphoonSky = weatherEvent === 'typhoon';
+    const isStormy = weatherEvent === 'rain' || weatherEvent === 'flood' || weatherEvent === 'gust' || isTyphoonSky;
     const isCovid = weatherEvent === 'covid';
     if (!isMoonlight) {
-      if (isStormy) {
+      if (isTyphoonSky) {
+        top = lerpHex(season.sky[0], '#16284c', 0.68);
+        mid = lerpHex(season.sky[1], '#2d4b78', 0.56);
+        bot = lerpHex(season.sky[2], '#6d8cb3', 0.48);
+      } else if (isStormy) {
         top = lerpHex(season.sky[0], '#2c4166', 0.55);
         mid = lerpHex(season.sky[1], '#4d658a', 0.45);
         bot = lerpHex(season.sky[2], '#8aa0bf', 0.4);
@@ -1529,15 +1540,18 @@ window.RunRenderer = (function () {
         ctx.closePath();
         ctx.fill();
       }
-    } else if (weatherEvent === 'gust') {
+    } else if (weatherEvent === 'gust' || weatherEvent === 'typhoon') {
+      const isTyphoonW = weatherEvent === 'typhoon';
       ctx.save();
-      ctx.strokeStyle = 'rgba(220, 245, 255, 0.55)';
-      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = isTyphoonW ? 'rgba(205, 240, 255, 0.65)' : 'rgba(220, 245, 255, 0.55)';
+      ctx.lineWidth = isTyphoonW ? 2.5 : 2.2;
       ctx.lineCap = 'round';
-      for (let i = 0; i < 8; i++) {
-        const gx = minX + (((i * 92 - t * 380) % (spanW + 110) + (spanW + 110)) % (spanW + 110)) - 80;
-        const gy = 30 + (i * 31) % (GROUND_Y - 42);
-        const len = 46 + (i % 3) * 18;
+      const streakCnt = isTyphoonW ? 10 : 8;
+      const windSpd = isTyphoonW ? 440 : 380;
+      for (let i = 0; i < streakCnt; i++) {
+        const gx = minX + (((i * 92 - t * windSpd) % (spanW + 110) + (spanW + 110)) % (spanW + 110)) - 80;
+        const gy = 28 + (i * 31) % (GROUND_Y - 40);
+        const len = 48 + (i % 3) * 18;
         ctx.beginPath();
         ctx.moveTo(gx, gy);
         ctx.quadraticCurveTo(gx + len * 0.5, gy - 5 + Math.sin(t * 9 + i) * 4, gx + len, gy + 1);
@@ -1683,7 +1697,7 @@ window.RunRenderer = (function () {
       ctx.fill();
     } else if (seasonId === 'summer') {
       const leafSpr = getSprite('nat_su_leaf');
-      const isSummerGust = weatherEvent === 'gust';
+      const isSummerGust = weatherEvent === 'gust' || weatherEvent === 'typhoon';
       const suVx = isSummerGust ? 215 : 48;
       ctx.fillStyle = 'rgba(255, 245, 175, 0.72)';
       ctx.beginPath();
@@ -1714,7 +1728,7 @@ window.RunRenderer = (function () {
     } else {
       // Uploaded seasonal petal (spring) / maple leaf (autumn ONLY!) sprites + lightweight sparkle accent
       const isAutumnMode = seasonId === 'autumn';
-      const isGust = weatherEvent === 'gust';
+      const isGust = weatherEvent === 'gust' || weatherEvent === 'typhoon';
       const sprKey = isAutumnMode ? 'nat_au_leaf' : 'nat_sp_petal';
       const natSpr = getSprite(sprKey);
       const col1 = isAutumnMode ? '#ff7930' : '#ffa8cd';
@@ -2144,11 +2158,11 @@ window.RunRenderer = (function () {
       const isEject = g.phase === 'eject';
       const ejT = g.ejectElapsed || 0;
 
-      // Multi-frequency organic living sway, squash-stretch breathing & eject anticipation/launch!
-      const swayX = (Math.sin(t * 5.6) * 5.0 + Math.sin(t * 11.4) * 2.0) * sc;
-      let breathX = 1 + Math.sin(t * 13.5) * 0.055;
+      // Play exact 8-frame GIF tornado animation (10 FPS native GIF cadence, speeding up to 14 FPS on eject!)
+      const swayX = (Math.sin(t * 4.8) * 3.8 + Math.sin(t * 9.6) * 1.4) * sc;
+      let breathX = 1 + Math.sin(t * 10.5) * 0.025;
       let breathY = 1 / breathX;
-      let tilt = Math.sin(t * 7.2) * 0.055;
+      let tilt = Math.sin(t * 5.2) * 0.032;
       let dissolveLift = 0;
       let ejectBurst = 0;
 
@@ -2156,28 +2170,30 @@ window.RunRenderer = (function () {
         if (ejT < 0.18) {
           // Snappy anticipation compress before launching obstacles upward
           const cp = Math.sin((ejT / 0.18) * Math.PI);
-          breathX = 1 + cp * 0.22;
-          breathY = 1 - cp * 0.17;
-          tilt = Math.sin(t * 26) * 0.065;
+          breathX = 1 + cp * 0.18;
+          breathY = 1 - cp * 0.14;
+          tilt = Math.sin(t * 22) * 0.045;
         } else if (ejT < 0.58) {
           // Explosive upward launch stretch + luminous updraft halo
           const lp = 1 - (ejT - 0.18) / 0.40;
           const easeLp = lp * lp;
           ejectBurst = easeLp;
-          breathX = 1 - easeLp * 0.14;
-          breathY = 1 + easeLp * 0.22;
-          tilt = Math.sin(t * 20) * 0.04;
+          breathX = 1 - easeLp * 0.12;
+          breathY = 1 + easeLp * 0.18;
+          tilt = Math.sin(t * 16) * 0.03;
         }
         if (g.timer < 0.48) {
           dissolveLift = (1 - fAlpha) * 42;
         }
       }
 
-      const vortexSpr = getSprite('sp_typhoon_vortex');
-      const drawH = 178 * sc;
+      const animFps = isEject ? 14 : 10;
+      const frameIdx = Math.floor(t * animFps) % 8;
+      const vortexSpr = getSprite(`sp_typhoon_vortex_${frameIdx}`) || getSprite('sp_typhoon_vortex_0') || getSprite('sp_typhoon_vortex');
+      const drawH = 182 * sc;
       const sprRatio = (vortexSpr && vortexSpr.naturalWidth > 0 && vortexSpr.naturalHeight > 0)
         ? (vortexSpr.naturalWidth / vortexSpr.naturalHeight)
-        : 0.906;
+        : (373 / 412);
       const drawW = drawH * sprRatio;
       const centerX = fx + swayX;
       const anchorY = baseY - dissolveLift;

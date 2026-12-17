@@ -712,8 +712,12 @@ window.RUN_DATA = (function () {
       actionTip: '마스크 착용 필수!', color: '#e6c24c'
     },
     gust: {
-      id: 'gust', icon: '', label: '태풍 · 강풍 돌풍',
-      actionTip: '우산 접기 · 슬라이드!', color: '#a6e4ff'
+      id: 'gust', icon: '', label: '강풍 돌풍',
+      actionTip: '우산 접기 · 맞바람 주의!', color: '#a6e4ff'
+    },
+    typhoon: {
+      id: 'typhoon', icon: '', label: '초강력 태풍',
+      actionTip: '슬라이드 버티기 · 낙하 좌우 회피!', color: '#42b8ff'
     },
     rain: {
       id: 'rain', icon: '', label: '국지성 폭우',
@@ -739,8 +743,8 @@ window.RUN_DATA = (function () {
 
   const SEASON_WEATHER_POOL = {
     spring: ['dust', 'gust', 'rain'],
-    summer: ['heat', 'rain', 'flood'],
-    autumn: ['gust', 'rain', 'clear'],
+    summer: ['heat', 'rain', 'flood', 'typhoon'],
+    autumn: ['gust', 'rain', 'typhoon', 'clear'],
     winter: ['ice_road', 'gust', 'dust']
   };
 

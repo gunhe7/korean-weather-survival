@@ -5,8 +5,8 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd327` (`index.html` + `sw.js`)
-- **Last Verified Commit**: Polish Typhoon gimmick animations, custom tornado sprite, impact SFX, and smooth character return (`v20261121hd327`)
+- **Latest Cache Version**: `v20261121hd328` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Separate Typhoon (Summer/Autumn only) from Gust, add 8-frame GIF tornado animation, jump fast-suction physics, and control key fixes (`v20261121hd328`)
 - **Last Active Agent**: Antigravity (2026-12-17 KST)
 
 ## Recently Completed UI & Feature Upgrades
@@ -25,6 +25,16 @@ Keep this file concise and up to date at the end of every work session so either
 ---
 
 ## Session Handoff Template (Prepend new entries below)
+
+### [2026-12-17 23:24 KST] Agent: Antigravity
+- **Commit / Cache**: `v20261121hd328` (Separate Gust vs Summer/Autumn Typhoon + 8-Frame GIF Tornado + Jump Fast Suction + Control Key Fixes)
+- **Changes**:
+  - Separated `gust` (강풍: umbrella fold & headwind, Spring/Autumn/Winter) from dedicated `typhoon` (태풍: 3-phase suction/eject/vertical dodge, Summer & Autumn ONLY in `js/data.js` `SEASON_WEATHER_POOL`).
+  - Added dedicated `typhoon` weather alert metadata/logo orb (`WEATHER_ALERT_META.typhoon`), deep storm sky & wind streaks (`js/renderer.js`), distinct vortex ambient/cue audio (`js/audio.js`), and sapphire-cyan `.ev-typhoon` styles (`style.css`).
+  - Extracted all 8 frames (`373x412` shared union crop, 0.1s cadence) from user's `회전하는 토네이도 애니메이션 스프라이트-1.gif` into `assets/weather/typhoon_vortex_0.png`..`typhoon_vortex_7.png`, preloaded in `js/renderer.js` (`CORE_BOOT_KEYS`) & `sw.js`, and animated live at 10 FPS (14 FPS on eject).
+  - Enabled jumping during Typhoon suction with 4x stronger airborne suction pull (`275 px/s` + updraft lift + vortex touch knockback penalty) while Slide anchors back to `basePlayerX`.
+  - Fixed control button/key issues: removed `#btn-jump.typhoon-jump-locked` lock/dimming, moved slide pulse animation onto `.ctrl-img-wrap` so `custom-layout` button transforms never shift, fixed `updateControlKeyBadges()` restore typo in `syncTyphoonControlUI()`, and called `releaseAllControlButtons()` on Phase 3 enter/exit + Sunny Boy clear-sky cancel.
+- **Verification**: `npm run verify` PASSED (`v20261121hd328`).
 
 ### [2026-12-17 23:12 KST] Agent: Antigravity
 - **Commit / Cache**: `v20261121hd327` (Fluid Typhoon Gimmick Polish + Custom Tornado Sprite + Ground Impact Audio)

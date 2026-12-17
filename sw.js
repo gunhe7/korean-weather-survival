@@ -1,4 +1,4 @@
-const CACHE_NAME = 'k-weather-survival-v20261121hd327';
+const CACHE_NAME = 'k-weather-survival-v20261121hd328';
 const ASSET_CACHE_NAME = 'k-weather-survival-assets-v1';
 const CORE_ASSETS = [
   './',
@@ -45,7 +45,15 @@ const CORE_ASSETS = [
   './assets/ctrl/btn_umbrella_down.png',
   './assets/ctrl/btn_mask_up.png',
   './assets/ctrl/btn_mask_down.png',
-  './assets/weather/typhoon_vortex.png'
+  './assets/weather/typhoon_vortex.png',
+  './assets/weather/typhoon_vortex_0.png',
+  './assets/weather/typhoon_vortex_1.png',
+  './assets/weather/typhoon_vortex_2.png',
+  './assets/weather/typhoon_vortex_3.png',
+  './assets/weather/typhoon_vortex_4.png',
+  './assets/weather/typhoon_vortex_5.png',
+  './assets/weather/typhoon_vortex_6.png',
+  './assets/weather/typhoon_vortex_7.png'
 ];
 
 self.addEventListener('install', (event) => {

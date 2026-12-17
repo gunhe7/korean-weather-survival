@@ -404,13 +404,21 @@ window.SFX = (function () {
         playNoiseBurst({ bufType: 'pink', dur: 0.85, filterType: 'bandpass', startFreq: 380, midFreq: 960, endFreq: 420, Q: 3.0, gainVal: 0.11, attack: 0.22, useAmbientBus: true });
       }, 2500));
     } else if (weatherId === 'gust') {
-      // Fierce howling typhoon gale (whistling resonant wind + deep roaring pressure surges)
+      // Sharp strong gust wind (whistling headwind + pressure surges)
       addLoopNoise(c, bufs, 'pink', { type: 'bandpass', freq: 520, Q: 4.8 }, 0.18, layerGain, nodes, { rate: 0.52, depth: 290 });
       addLoopNoise(c, bufs, 'brown', { type: 'lowpass', freq: 260, Q: 0.9 }, 0.24, layerGain, nodes, { rate: 0.38, depth: 0.08, target: 'gain' });
       timers.push(setInterval(() => {
         if (activeWeather !== 'gust' || ambientPaused || document.hidden || !sfxEnabled) return;
         playNoiseBurst({ bufType: 'pink', dur: 0.72, filterType: 'bandpass', startFreq: 260, midFreq: 1180, endFreq: 340, Q: 4.2, gainVal: 0.13, attack: 0.16, useAmbientBus: true });
       }, 2150));
+    } else if (weatherId === 'typhoon') {
+      // Colossal churning typhoon vortex roar (deep sub-rumble + fast swirling funnel whistle)
+      addLoopNoise(c, bufs, 'brown', { type: 'lowpass', freq: 210, Q: 1.2 }, 0.30, layerGain, nodes, { rate: 0.65, depth: 0.10, target: 'gain' });
+      addLoopNoise(c, bufs, 'pink', { type: 'bandpass', freq: 620, Q: 3.8 }, 0.21, layerGain, nodes, { rate: 0.92, depth: 360 });
+      timers.push(setInterval(() => {
+        if (activeWeather !== 'typhoon' || ambientPaused || document.hidden || !sfxEnabled) return;
+        playNoiseBurst({ bufType: 'pink', dur: 0.78, filterType: 'bandpass', startFreq: 240, midFreq: 1460, endFreq: 320, Q: 3.6, gainVal: 0.155, attack: 0.14, useAmbientBus: true });
+      }, 1750));
     } else if (weatherId === 'heat') {
       // Scorching Korean summer afternoon: cicada waves ("매미") + soft dry breeze + subtle heat shimmer
       addLoopNoise(c, bufs, 'pink', { type: 'bandpass', freq: 960, Q: 1.1 }, 0.032, layerGain, nodes);
@@ -510,11 +518,17 @@ window.SFX = (function () {
       tone(523.25, 0.10, 'triangle', 0.052, 0.02);
       tone(466.16, 0.16, 'triangle', 0.052, 0.12);
     } else if (weatherId === 'gust') {
-      // Fierce roaring typhoon gust sweep + wind whistle
+      // Sharp strong gust sweep + wind whistle
       playNoiseBurst({ bufType: 'pink', dur: 0.82, filterType: 'bandpass', startFreq: 190, midFreq: 1380, endFreq: 340, Q: 4.5, gainVal: 0.24, attack: 0.10 });
       playNoiseBurst({ bufType: 'brown', dur: 0.70, filterType: 'lowpass', startFreq: 320, endFreq: 160, gainVal: 0.20, attack: 0.08 });
       slideTone(320, 740, 0.24, 'sine', 0.045, 0.04);
       slideTone(740, 380, 0.28, 'sine', 0.040, 0.28);
+    } else if (weatherId === 'typhoon') {
+      // Dramatic spiraling typhoon onset: deep vortex suction swell + rising storm howl
+      playNoiseBurst({ bufType: 'brown', dur: 0.95, filterType: 'lowpass', startFreq: 260, endFreq: 140, gainVal: 0.26, attack: 0.09 });
+      playNoiseBurst({ bufType: 'pink', dur: 0.92, filterType: 'bandpass', startFreq: 210, midFreq: 1650, endFreq: 420, Q: 3.4, gainVal: 0.26, attack: 0.11 });
+      slideTone(220, 860, 0.34, 'triangle', 0.056, 0.03);
+      slideTone(860, 440, 0.34, 'sine', 0.046, 0.34);
     } else if (weatherId === 'heat') {
       // Scorching sun shimmer + unmistakable Korean summer cicada burst!
       tone(659.25, 0.14, 'sine', 0.048, 0.00);

@@ -4535,24 +4535,22 @@ input:focus-visible {
 }
 
 #mobile-controls.typhoon-lr-mode .main-img-btn {
-  filter: drop-shadow(0 0 12px rgba(108, 246, 251, 0.72)) drop-shadow(0 4px 8px rgba(6, 18, 44, 0.45));
+  filter: drop-shadow(0 0 10px rgba(108, 246, 251, 0.68)) drop-shadow(0 4px 8px rgba(6, 18, 44, 0.45));
 }
 
-/* Typhoon Phase 1 Suction: Highlight Slide-Only Brace & Softly Dim Locked Jump */
+/* Typhoon Phase 1 Suction: Highlight Slide-Brace on inner wrapper only (never overrides custom-layout button transform!) */
 #btn-slide.typhoon-slide-prompt {
   opacity: 1;
   filter: drop-shadow(0 0 14px rgba(255, 224, 72, 0.88)) drop-shadow(0 4px 8px rgba(6, 18, 44, 0.48));
-  animation: typhoonSlidePulse 0.65s ease-in-out infinite alternate;
 }
 
-#btn-jump.typhoon-jump-locked {
-  opacity: 0.36;
-  filter: grayscale(0.7) drop-shadow(0 3px 6px rgba(6, 18, 44, 0.32));
+#btn-slide.typhoon-slide-prompt .ctrl-img-wrap {
+  animation: typhoonSlidePulse 0.65s ease-in-out infinite alternate;
 }
 
 @keyframes typhoonSlidePulse {
   from { transform: scale(1); }
-  to { transform: scale(1.07); }
+  to { transform: scale(1.06); }
 }
 
 .img-ctrl-btn.pressed {
@@ -6777,6 +6775,8 @@ input:focus-visible {
 .weather-edge-vignette.ev-heat { --vig-color: rgba(255, 92, 34, 0.56); }
 .weather-edge-vignette.ev-gust { --vig-color: rgba(114, 224, 255, 0.48); }
 .weather-edge-vignette.ev-gust.urgent { --vig-color: rgba(255, 58, 78, 0.62); }
+.weather-edge-vignette.ev-typhoon { --vig-color: rgba(34, 152, 255, 0.56); }
+.weather-edge-vignette.ev-typhoon.urgent { --vig-color: rgba(255, 76, 98, 0.64); }
 .weather-edge-vignette.ev-ice_road { --vig-color: rgba(110, 232, 255, 0.46); }
 .weather-edge-vignette.ev-hail { --vig-color: rgba(74, 214, 255, 0.62); }
 .weather-edge-vignette.ev-covid,
@@ -6873,6 +6873,11 @@ input:focus-visible {
 .weather-center-alert.ev-gust {
   --ev-bg: linear-gradient(180deg, #3ad8eb 0%, #0e82a8 100%);
   --ev-glow: rgba(58, 216, 235, 0.52);
+}
+
+.weather-center-alert.ev-typhoon {
+  --ev-bg: linear-gradient(180deg, #2bb4ff 0%, #0d45b8 100%);
+  --ev-glow: rgba(52, 174, 255, 0.62);
 }
 
 .weather-center-alert.ev-ice_road {
@@ -48330,6 +48335,11 @@ button.hidden {
 #run-hud .run-weather-logo-orb.ev-gust {
   background: var(--cl-bg-teal);
   box-shadow: 0 3px 0 #071022, 0 5px 12px rgba(20, 189, 168, 0.44), inset 0 2px 1.5px rgba(224, 255, 250, 0.86), inset 0 -3px 2.5px rgba(4, 72, 68, 0.58);
+}
+
+#run-hud .run-weather-logo-orb.ev-typhoon {
+  background: linear-gradient(180deg, #4fd2ff 0%, #1668e6 64%, #0b399e 100%);
+  box-shadow: 0 3px 0 #071022, 0 5px 14px rgba(32, 134, 255, 0.55), inset 0 2px 1.5px rgba(214, 246, 255, 0.90), inset 0 -3px 2.5px rgba(6, 32, 98, 0.65);
 }
 
 #run-hud .run-weather-logo-orb.ev-ice_road {
