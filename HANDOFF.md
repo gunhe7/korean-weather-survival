@@ -5,9 +5,9 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd325` (`index.html` + `sw.js`)
-- **Last Verified Commit**: Apply pixel-calibrated Cartoon Jelly Capsule button design globally (`v20261121hd325`)
-- **Last Active Agent**: Antigravity + Claude Code (2026-12-17 KST)
+- **Latest Cache Version**: `v20261121hd326` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Add 3-phase Typhoon weather gimmick and 6 glass-bubble HUD control buttons (`v20261121hd326`)
+- **Last Active Agent**: Antigravity (2026-12-17 KST)
 
 ## Recently Completed UI & Feature Upgrades
 - **Home Mode Dock** (`87b2b35`, `44688e2`): Unified `#home-play-dock-bg` upward-stretching 120fps shell behind `플레이` + `일반 모드`; centered mode pill cleanly.
@@ -25,6 +25,17 @@ Keep this file concise and up to date at the end of every work session so either
 ---
 
 ## Session Handoff Template (Prepend new entries below)
+
+### [2026-12-17 22:48 KST] Agent: Antigravity
+- **Commit / Cache**: `v20261121hd326` (3-Phase Typhoon Gimmick + 6 Glass-Bubble HUD Buttons)
+- **Changes**:
+  - Extracted 6 transparent glass-bubble HUD buttons (`up`/`down` pairs -> 12 PNGs in `assets/ctrl/`: `btn_jump`, `btn_slide`, `btn_left`, `btn_right`, `btn_umbrella`, `btn_mask`) from user uploads and wired into `#mobile-controls`, `#ctrl-editor-overlay`, and `sw.js`.
+  - Implemented 3-phase Typhoon weather gimmick (`run.typhoonGimmick` in `js/game.js`) triggered on `gust` weather:
+    1. **Suction (`suction`)**: Tornado funnel pulls all obstacles in with ZERO damage collision; Jump locked and Slide highlighted so player holds Slide to brace.
+    2. **Eject (`eject`)**: Funnel launches captured obstacles straight upward off screen.
+    3. **Vertical Fall & Left/Right Dodge (`fall`)**: Jump/Slide buttons swap instantaneously to Left (`←`) / Right (`→`) glass-bubble buttons (plus `ArrowLeft`/`ArrowRight`/`A`/`D` support); pre-drop crimson danger columns + ground target rings telegraph each vertical drop; falling obstacles vanish immediately upon ground impact.
+  - Added `drawTyphoonGimmick` in `js/renderer.js` for swirling tornado funnel, wind trails, pre-drop beams/reticles, and spinning vertical drops.
+- **Verification**: `npm run verify` PASSED (`v20261121hd326`).
 
 ### [2026-12-17 03:52 KST] Agent: Antigravity + Claude Code
 - **Commit / Cache**: `v20261121hd325` (Pixel-Calibrated Cartoon Jelly Capsule Button System)

@@ -20523,6 +20523,9 @@
       springLaunchTimer: 0,
       sliding: false,
       slideInputHeld: false,
+      moveLeftHeld: false,
+      moveRightHeld: false,
+      typhoonGimmick: null,
       iceSlideInertia: 0,
       iceSlipTimer: 0,
       gliding: false,
@@ -20614,6 +20617,7 @@
       lastHitCause: '극한 한국 날씨에 체력이 다했습니다!',
       serverSessionId: ''
     };
+    syncTyphoonControlUI();
 
     // Request server-issued anti-cheat run session token asynchronously for ranked runs
     if (!isTutorial && (gameMode === 'normal' || gameMode === 'today_weather') && ONLINE && typeof ONLINE.startRunSession === 'function' && save.auth && ONLINE.isRankedProvider(save.auth.provider)) {
@@ -20994,8 +20998,113 @@
     }
   }
 
+  function isTyphoonLRMode() {
+    return Boolean(run && run.typhoonGimmick && run.typhoonGimmick.phase === 'fall');
+  }
+
+  function isTyphoonSuctionMode() {
+    return Boolean(run && run.typhoonGimmick && run.typhoonGimmick.phase === 'suction');
+  }
+
+  function syncTyphoonControlUI() {
+    const mc = document.getElementById('mobile-controls');
+    const isLR = isTyphoonLRMode();
+    const isSuc = isTyphoonSuctionMode();
+    if (mc) mc.classList.toggle('typhoon-lr-mode', isLR);
+    if (el.btnSlide) el.btnSlide.classList.toggle('typhoon-slide-prompt', isSuc);
+    if (el.btnJump) el.btnJump.classList.toggle('typhoon-jump-locked', isSuc);
+    const kbJump = document.getElementById('key-badge-jump');
+    const kbSlide = document.getElementById('key-badge-slide');
+    if (isLR) {
+      if (kbJump) kbJump.textContent = '←';
+      if (kbSlide) kbSlide.textContent = '→';
+      if (el.btnJump) el.btnJump.setAttribute('aria-label', '왼쪽 이동');
+      if (el.btnSlide) el.btnSlide.setAttribute('aria-label', '오른쪽 이동');
+    } else {
+      if (typeof refreshKeyBindBadges === 'function') {
+        refreshKeyBindBadges();
+      } else {
+        if (kbJump) kbJump.textContent = 'SPACE';
+        if (kbSlide) kbSlide.textContent = '↓';
+      }
+      if (el.btnJump) el.btnJump.setAttribute('aria-label', '점프');
+      if (el.btnSlide) el.btnSlide.setAttribute('aria-label', '슬라이드');
+    }
+  }
+
+  function startTyphoonGimmick() {
+    if (!run || run.isTutorial) return;
+    const viewW = Math.max(460, getSpawnRight() - 20);
+    const funnelX = Math.max(250, Math.min(viewW - 95, viewW * 0.72));
+    const suckedPool = [];
+    // Mark all existing non-lightning obstacles on screen as sucked (collision disabled!)
+    for (let i = run.obstacles.length - 1; i >= 0; i--) {
+      const ob = run.obstacles[i];
+      if (ob.lane === 'lightning') {
+        run.obstacles.splice(i, 1);
+        continue;
+      }
+      ob.typhoonSucked = true;
+      ob.suckRot = 0;
+      ob.suckScale = 1;
+      ob.suckAngle = Math.atan2((ob.y + ob.h * 0.5) - (Renderer.GROUND_Y - 74), (ob.x + ob.w * 0.5) - funnelX);
+    }
+    // Guarantee at least 5 obstacles visibly spiral into the typhoon funnel
+    const seasonPool = (DATA.OBSTACLE_PRESETS && DATA.OBSTACLE_PRESETS[run.seasonId])
+      || (DATA.OBSTACLE_PRESETS && DATA.OBSTACLE_PRESETS.autumn)
+      || [];
+    const usable = seasonPool.filter((p) => p && p.lane !== 'lightning' && p.lane !== 'icicle');
+    const needExtra = Math.max(0, 5 - run.obstacles.length);
+    for (let k = 0; k < needExtra && usable.length > 0; k++) {
+      const preset = usable[Math.floor(Math.random() * usable.length)];
+      const sx = Math.max(funnelX + 70, viewW + 10) + k * 44;
+      const sy = preset.lane === 'air' ? (Renderer.GROUND_Y - preset.h - 46) : (Renderer.GROUND_Y - preset.h);
+      run.obstacles.push({
+        ...preset,
+        x: sx,
+        y: sy,
+        passed: true,
+        nearMissed: true,
+        extraSpeed: 0,
+        typhoonSucked: true,
+        suckRot: 0,
+        suckScale: 1,
+        suckAngle: 0
+      });
+    }
+    run.typhoonGimmick = {
+      phase: 'suction',
+      timer: 2.8,
+      maxTimer: 2.8,
+      graceTimer: 0.72,
+      noSlideExpose: 0,
+      funnelX,
+      funnelY: Renderer.GROUND_Y,
+      funnelScale: 0.15,
+      suckedPool,
+      ejectedList: [],
+      fallingDrops: [],
+      dropsToSpawn: 0,
+      dropSpawnCd: 0,
+      lastDropX: -999
+    };
+    run.moveLeftHeld = false;
+    run.moveRightHeld = false;
+    run.jumpHeld = false;
+    syncTyphoonControlUI();
+    showRunBanner('태풍 흡입! 슬라이드로 버티세요!', 2400, 'sky', '태풍');
+  }
+
   function doJumpPress() {
     if (!run || !run.active || paused) return;
+    if (isTyphoonLRMode()) {
+      run.moveLeftHeld = true;
+      return;
+    }
+    if (isTyphoonSuctionMode()) {
+      Renderer.spawnFloater('태풍 흡입 중! 슬라이드만 누르세요!', '#7ceeff', run.playerX + 10, run.playerY - 46);
+      return;
+    }
     if (run.isTutorial && run.tut && run.tut.waitAction) {
       const wa = run.tut.waitAction;
       if (wa === 'jump' || wa === 'double_jump') {
@@ -21024,6 +21133,7 @@
 
   function doJumpRelease() {
     if (!run) return;
+    run.moveLeftHeld = false;
     run.jumpHeld = false;
     run.gliding = false;
     if (paused) return;
@@ -21035,6 +21145,10 @@
 
   function doSlideStart() {
     if (!run || !run.active || paused) return;
+    if (isTyphoonLRMode()) {
+      run.moveRightHeld = true;
+      return;
+    }
     if (run.isTutorial && run.tut && run.tut.waitAction) {
       if (run.tut.waitAction === 'slide') {
         run.tut.waitAction = null;
@@ -21076,6 +21190,7 @@
 
   function doSlideEnd() {
     if (!run) return;
+    run.moveRightHeld = false;
     run.slideInputHeld = false;
     if (run.isTutorial && run.tut && run.tut.autoSlideTimer > 0) {
       return; // Smoothly finish gliding underneath the tutorial cloud even after a quick mobile tap!
@@ -21115,7 +21230,9 @@
     run.pendingWeather = null;
     run.weatherEventTimer = nextW === 'covid'
       ? Math.max(9.5, 11.0 / Math.min(1.18, diff.weatherPaceMult))
-      : Math.max(5.2, (8.5 + Math.random() * 2.5) / diff.weatherPaceMult);
+      : (nextW === 'gust'
+        ? Math.max(11.5, 13.0 / Math.min(1.2, diff.weatherPaceMult))
+        : Math.max(5.2, (8.5 + Math.random() * 2.5) / diff.weatherPaceMult));
     run.rainExposeTimer = 0;
     run.dustExposeTimer = 0;
     run.gustExposeTimer = 0;
@@ -21148,6 +21265,9 @@
       showWeatherCenterAlert('covid');
     } else if (nextW === 'gust') {
       showWeatherCenterAlert('gust');
+      if (!run.isTutorial) {
+        startTyphoonGimmick();
+      }
     } else if (nextW !== 'clear') {
       showWeatherCenterAlert(nextW);
     } else {
@@ -21672,7 +21792,7 @@
           if (run.weatherPrepTimer <= 0) {
             activatePendingWeather();
           }
-        } else {
+        } else if (!run.typhoonGimmick) {
           run.weatherEventTimer -= dt;
           if (run.weatherEventTimer <= 0) {
             scheduleNextWeatherEvent();
@@ -21839,8 +21959,24 @@
     run.distanceM = Math.floor(run.scroll / 14);
     run.score += run.speed * dt * 0.16 * run.scoreMult * diff.scoreMult * boostScoreMult;
 
-    // Gust Headwind Horizontal Push-Back vs Slide Push-Forward!
-    if (run.weatherEvent === 'gust' && run.feverTimer <= 0 && run.speedBoostTimer <= 0 && !isPengiIceSlide && !isGonnyongRampage) {
+    // Horizontal Runner X Control: Typhoon Phase 3 Left/Right Dodge vs Normal Gust / Return!
+    if (run.typhoonGimmick && run.typhoonGimmick.phase === 'fall') {
+      const viewW = Math.max(460, getSpawnRight() - 20);
+      const moveDir = (run.moveRightHeld ? 1 : 0) - (run.moveLeftHeld ? 1 : 0);
+      run.playerX = Math.max(38, Math.min(viewW - 38, run.playerX + moveDir * 275 * dt));
+      run.sliding = false;
+    } else if (run.typhoonGimmick && run.typhoonGimmick.phase === 'eject') {
+      const viewW = Math.max(460, getSpawnRight() - 20);
+      const targetX = Math.max(120, viewW * 0.34);
+      run.playerX += (targetX - run.playerX) * Math.min(1, dt * 4.2);
+    } else if (run.typhoonGimmick && run.typhoonGimmick.phase === 'suction') {
+      if (run.sliding) {
+        run.playerX += (run.basePlayerX - run.playerX) * Math.min(1, dt * 5.0);
+      } else if (run.feverTimer <= 0 && run.speedBoostTimer <= 0 && !isPengiIceSlide && !isGonnyongRampage) {
+        const pullTarget = Math.min(run.typhoonGimmick.funnelX - 68, run.playerX + 54 * dt);
+        run.playerX = pullTarget;
+      }
+    } else if (run.weatherEvent === 'gust' && run.feverTimer <= 0 && run.speedBoostTimer <= 0 && !isPengiIceSlide && !isGonnyongRampage) {
       if (run.sliding) {
         run.playerX = Math.min(run.basePlayerX + 10, run.playerX + 72 * dt);
       } else if (run.playerY < run.currentFloorY - 2) {
@@ -22623,14 +22759,16 @@
 
     // ---- SPAWN TIMERS ----
     if (!run.isTutorial) {
-      run.obstacleCd -= dt;
-      if (run.obstacleCd <= 0) {
-        const waveRes = spawnObstacleWave();
-        if (!waveRes || !waveRes.spawned) {
-          run.obstacleCd = (waveRes && waveRes.retryCd) || 0.22;
-        } else {
-          const baseInterval = (run.weatherEvent === 'covid' ? 1.75 : 1.34) / diff.spawnRateMult;
-          run.obstacleCd = Math.max(0.48, baseInterval + (Math.random() - 0.35) * 0.22) + (waveRes.extraCd || 0) * 0.68;
+      if (!run.typhoonGimmick) {
+        run.obstacleCd -= dt;
+        if (run.obstacleCd <= 0) {
+          const waveRes = spawnObstacleWave();
+          if (!waveRes || !waveRes.spawned) {
+            run.obstacleCd = (waveRes && waveRes.retryCd) || 0.22;
+          } else {
+            const baseInterval = (run.weatherEvent === 'covid' ? 1.75 : 1.34) / diff.spawnRateMult;
+            run.obstacleCd = Math.max(0.48, baseInterval + (Math.random() - 0.35) * 0.22) + (waveRes.extraCd || 0) * 0.68;
+          }
         }
       }
 
@@ -22798,8 +22936,278 @@
       if (it.x < -30) run.items.splice(i, 1);
     }
 
+    // ---- 3-PHASE TYPHOON GIMMICK (1: SUCTION + SLIDE BRACE -> 2: EJECT UP -> 3: VERTICAL FALL + LEFT/RIGHT DODGE) ----
+    if (run.typhoonGimmick && !run.dead && !run.dying) {
+      const g = run.typhoonGimmick;
+      const viewW = Math.max(460, getSpawnRight() - 20);
+      const vortexY = Renderer.GROUND_Y - 78;
+
+      if (g.phase === 'suction') {
+        g.timer -= dt;
+        g.funnelScale = Math.min(1, g.funnelScale + dt * 2.4);
+        if (g.graceTimer > 0) g.graceTimer = Math.max(0, g.graceTimer - dt);
+
+        // Spiral all sucked obstacles into the typhoon funnel (ZERO damage hitbox while sucked!)
+        for (let si = run.obstacles.length - 1; si >= 0; si--) {
+          const ob = run.obstacles[si];
+          if (!ob.typhoonSucked) {
+            ob.typhoonSucked = true;
+            ob.suckRot = 0;
+            ob.suckScale = 1;
+          }
+          const cx = ob.x + ob.w * 0.5;
+          const cy = ob.y + ob.h * 0.5;
+          const dx = g.funnelX - cx;
+          const dy = vortexY - cy;
+          const dist = Math.hypot(dx, dy) || 1;
+          const pullSpeed = Math.min(540, 260 + (1 - Math.min(1, dist / 420)) * 280);
+          const swirlX = (-dy / dist) * 95;
+          const swirlY = (dx / dist) * 55;
+          ob.x += ((dx / dist) * pullSpeed + swirlX) * dt;
+          ob.y += ((dy / dist) * pullSpeed + swirlY) * dt;
+          ob.suckRot = (ob.suckRot || 0) + dt * 9.5;
+          ob.suckScale = Math.max(0.26, Math.min(1, dist / 140));
+          if (dist < 26) {
+            g.suckedPool.push({
+              type: ob.type,
+              sprite: ob.sprite,
+              w: ob.w,
+              h: ob.h,
+              lane: ob.lane || 'ground'
+            });
+            run.obstacles.splice(si, 1);
+          }
+        }
+
+        // Slide-brace requirement during suction (after brief grace period)
+        const invincibleNow = run.feverTimer > 0 || run.speedBoostTimer > 0 || isPengiIceSlide || isGonnyongRampage;
+        if (g.graceTimer <= 0 && !invincibleNow) {
+          if (!run.sliding) {
+            g.noSlideExpose += dt;
+            if (g.noSlideExpose >= 1.25) {
+              g.noSlideExpose = 0;
+              if (run.shield) {
+                consumeShieldHit('보호막 태풍 강풍 방어! 슬라이드로 버티세요!');
+              } else {
+                run.hp = Math.max(0, run.hp - 1);
+                run.hitPoseTimer = 0.4;
+                run.hitFlashTimer = 0.28;
+                run.dodgeCombo = 0;
+                triggerCameraShake(6, 0.24);
+                haptic(28);
+                SFX.hit();
+                run.lastHitCause = `${run.year}년 차 태풍 흡입 구간에서 슬라이드로 버티지 못해 강풍에 휩쓸렸습니다!`;
+                Renderer.spawnFloater('강풍 휩쓸림! -1 HP (슬라이드!)', '#ff667e', run.playerX + 10, run.playerY - 48);
+              }
+            }
+          } else {
+            g.noSlideExpose = Math.max(0, g.noSlideExpose - dt * 2.5);
+            run.score += dt * 35 * run.scoreMult;
+          }
+        }
+
+        if (g.timer <= 0) {
+          for (let si = run.obstacles.length - 1; si >= 0; si--) {
+            const ob = run.obstacles[si];
+            if (ob.typhoonSucked) {
+              g.suckedPool.push({
+                type: ob.type,
+                sprite: ob.sprite,
+                w: ob.w,
+                h: ob.h,
+                lane: ob.lane || 'ground'
+              });
+              run.obstacles.splice(si, 1);
+            }
+          }
+          if (g.suckedPool.length === 0) {
+            const fallbackPool = (DATA.OBSTACLE_PRESETS && DATA.OBSTACLE_PRESETS[run.seasonId])
+              || (DATA.OBSTACLE_PRESETS && DATA.OBSTACLE_PRESETS.autumn) || [];
+            const usableFb = fallbackPool.filter((p) => p && p.lane !== 'lightning' && p.lane !== 'icicle');
+            for (let fi = 0; fi < 5 && usableFb.length > 0; fi++) {
+              const p = usableFb[Math.floor(Math.random() * usableFb.length)];
+              g.suckedPool.push({ type: p.type, sprite: p.sprite, w: p.w, h: p.h, lane: p.lane || 'ground' });
+            }
+          }
+          g.phase = 'eject';
+          g.timer = 1.15;
+          g.maxTimer = 1.15;
+          g.ejectedList = [];
+          const launchCnt = Math.min(7, Math.max(5, g.suckedPool.length));
+          for (let ei = 0; ei < launchCnt; ei++) {
+            const tpl = g.suckedPool[ei % g.suckedPool.length];
+            g.ejectedList.push({
+              ...tpl,
+              x: g.funnelX - tpl.w * 0.5 + (Math.random() - 0.5) * 34,
+              y: Renderer.GROUND_Y - 70 - ei * 12,
+              vx: (Math.random() - 0.5) * 110,
+              vy: -(430 + Math.random() * 220),
+              rot: Math.random() * Math.PI * 2,
+              rotSpeed: (Math.random() < 0.5 ? -1 : 1) * (8 + Math.random() * 6),
+              delay: ei * 0.08
+            });
+          }
+          triggerCameraShake(5.5, 0.25);
+          SFX.playWeatherCue('gust');
+          syncTyphoonControlUI();
+          showRunBanner('장애물 분출! 좌우로 피하세요!', 2000, 'gold', '태풍');
+        }
+      } else if (g.phase === 'eject') {
+        g.timer -= dt;
+        if (g.timer < 0.42) {
+          g.funnelScale = Math.max(0, g.timer / 0.42);
+        }
+        for (let ei = g.ejectedList.length - 1; ei >= 0; ei--) {
+          const ej = g.ejectedList[ei];
+          if (ej.delay > 0) {
+            ej.delay -= dt;
+            continue;
+          }
+          ej.x += ej.vx * dt;
+          ej.y += ej.vy * dt;
+          ej.rot += ej.rotSpeed * dt;
+          if (ej.y + ej.h < -50) {
+            g.ejectedList.splice(ei, 1);
+          }
+        }
+        if (g.timer <= 0) {
+          g.phase = 'fall';
+          g.funnelScale = 0;
+          g.ejectedList = [];
+          g.fallingDrops = [];
+          g.dropsToSpawn = Math.min(9, 6 + Math.floor(run.year / 2));
+          g.dropSpawnCd = 0.22;
+          run.sliding = false;
+          run.slideInputHeld = false;
+          run.moveLeftHeld = false;
+          run.moveRightHeld = false;
+          syncTyphoonControlUI();
+        }
+      } else if (g.phase === 'fall') {
+        if (g.dropsToSpawn > 0) {
+          g.dropSpawnCd -= dt;
+          if (g.dropSpawnCd <= 0) {
+            const batch = (g.dropsToSpawn >= 2 && Math.random() < 0.36) ? 2 : 1;
+            const spawnedXs = [];
+            for (let bi = 0; bi < batch && g.dropsToSpawn > 0; bi++) {
+              const tpl = g.suckedPool[Math.floor(Math.random() * g.suckedPool.length)];
+              if (!tpl) break;
+              const minX = 48;
+              const maxX = Math.max(minX + 60, viewW - 48 - tpl.w);
+              let dropX = minX + Math.random() * (maxX - minX);
+              if (bi === 0 && Math.random() < 0.62) {
+                dropX = Math.max(minX, Math.min(maxX, run.playerX - tpl.w * 0.5 + (Math.random() - 0.5) * 52));
+              }
+              for (let tries = 0; tries < 6; tries++) {
+                const tooClose = spawnedXs.some((ox) => Math.abs(ox - dropX) < Math.max(88, tpl.w + 46))
+                  || (bi === 0 && Math.abs(g.lastDropX - dropX) < 54);
+                if (!tooClose) break;
+                dropX = minX + Math.random() * (maxX - minX);
+              }
+              spawnedXs.push(dropX);
+              g.lastDropX = dropX;
+              const warnDur = Math.max(0.62, 0.86 - (run.year - 1) * 0.04);
+              g.fallingDrops.push({
+                ...tpl,
+                x: dropX,
+                y: -tpl.h - 26,
+                vy: 290,
+                rot: (Math.random() - 0.5) * 0.4,
+                rotSpeed: (Math.random() < 0.5 ? -1 : 1) * 3.8,
+                state: 'warn',
+                warnTimer: warnDur,
+                maxWarn: warnDur
+              });
+              g.dropsToSpawn -= 1;
+            }
+            SFX.fakeAlert();
+            g.dropSpawnCd = Math.max(0.56, 0.80 - (run.year - 1) * 0.035);
+          }
+        }
+
+        const invincibleFall = run.feverTimer > 0 || run.speedBoostTimer > 0 || isPengiIceSlide || isGonnyongRampage;
+        for (let di = g.fallingDrops.length - 1; di >= 0; di--) {
+          const drop = g.fallingDrops[di];
+          if (drop.state === 'warn') {
+            drop.warnTimer -= dt;
+            if (drop.warnTimer <= 0) {
+              drop.state = 'fall';
+              drop.y = -drop.h - 10;
+            }
+            continue;
+          }
+          drop.vy = Math.min(820, drop.vy + 780 * dt);
+          drop.y += drop.vy * dt;
+          drop.rot += drop.rotSpeed * dt;
+
+          const padX = Math.round(drop.w * 0.24);
+          const padY = Math.round(drop.h * 0.22);
+          const dBox = {
+            x: drop.x + padX,
+            y: drop.y + padY,
+            w: Math.max(8, drop.w - padX * 2),
+            h: Math.max(8, drop.h - padY * 2)
+          };
+          const hitDrop =
+            pBox.x < dBox.x + dBox.w &&
+            pBox.x + pBox.w > dBox.x &&
+            pBox.y < dBox.y + dBox.h &&
+            pBox.y + pBox.h > dBox.y;
+
+          if (hitDrop) {
+            if (invincibleFall) {
+              g.fallingDrops.splice(di, 1);
+              run.score += Math.round(150 * run.scoreMult);
+              SFX.guard();
+              Renderer.spawnPickupEffect(drop.x + drop.w * 0.5, drop.y + drop.h * 0.5, '#ffe866', true);
+              Renderer.spawnFloater('낙하 장애물 격파! +150', '#ffe866', run.playerX + 10, run.playerY - 48);
+              continue;
+            } else if (run.shield) {
+              consumeShieldHit('보호막 낙하 장애물 방어!');
+              g.fallingDrops.splice(di, 1);
+              continue;
+            } else if (run.invulnTimer <= 0) {
+              run.hp = Math.max(0, run.hp - 1);
+              run.invulnTimer = 1.05;
+              run.hitPoseTimer = 0.42;
+              run.hitFlashTimer = 0.28;
+              run.hitStopTimer = 0.05;
+              run.dodgeCombo = 0;
+              triggerCameraShake(6.5, 0.24);
+              haptic(30);
+              SFX.hit();
+              run.lastHitCause = `${run.year}년 차 태풍이 뱉어낸 낙하 장애물에 맞고 쓰러졌습니다!`;
+              Renderer.spawnFloater('낙하 장애물 적중! -1 HP', '#ff5c7c', run.playerX + 10, run.playerY - 48);
+              g.fallingDrops.splice(di, 1);
+              continue;
+            }
+          }
+
+          if (drop.y + drop.h >= Renderer.GROUND_Y) {
+            if (Renderer.spawnDust) {
+              Renderer.spawnDust(drop.x + drop.w * 0.5, Renderer.GROUND_Y - 4, false);
+            }
+            run.score += Math.round(45 * run.scoreMult);
+            g.fallingDrops.splice(di, 1);
+          }
+        }
+
+        if (g.dropsToSpawn <= 0 && g.fallingDrops.length === 0) {
+          run.typhoonGimmick = null;
+          run.moveLeftHeld = false;
+          run.moveRightHeld = false;
+          run.obstacleCd = 0.78;
+          run.weatherEventTimer = Math.min(run.weatherEventTimer, 1.0);
+          syncTyphoonControlUI();
+          Renderer.spawnFloater('태풍 돌파 성공! +200', '#7ef8ff', run.playerX + 10, run.playerY - 52);
+          run.score += Math.round(200 * run.scoreMult);
+        }
+      }
+    }
+
     for (let i = run.obstacles.length - 1; i >= 0; i--) {
       const ob = run.obstacles[i];
+      if (ob.typhoonSucked) continue;
 
       // Special movement & telegraph for Summer Lightning and Winter Falling Icicle!
       if (ob.lane === 'lightning') {
@@ -26224,7 +26632,15 @@
         return;
       }
       const action = resolveKeyAction(e.code, save && save.keyBinds);
-      if (action === 'jump') {
+      if (isTyphoonLRMode() && (e.code === 'ArrowLeft' || e.code === 'KeyA')) {
+        e.preventDefault();
+        el.btnJump.classList.add('pressed');
+        doJumpPress();
+      } else if (isTyphoonLRMode() && (e.code === 'ArrowRight' || e.code === 'KeyD')) {
+        e.preventDefault();
+        el.btnSlide.classList.add('pressed');
+        doSlideStart();
+      } else if (action === 'jump') {
         e.preventDefault();
         el.btnJump.classList.add('pressed');
         doJumpPress();
@@ -26256,6 +26672,13 @@
     window.addEventListener('keyup', (e) => {
       if (!run) return;
       const action = resolveKeyAction(e.code, save && save.keyBinds);
+      if (isTyphoonLRMode() && (e.code === 'ArrowLeft' || e.code === 'KeyA')) {
+        el.btnJump.classList.remove('pressed');
+        doJumpRelease();
+      } else if (isTyphoonLRMode() && (e.code === 'ArrowRight' || e.code === 'KeyD')) {
+        el.btnSlide.classList.remove('pressed');
+        doSlideEnd();
+      }
       if (action === 'jump') {
         el.btnJump.classList.remove('pressed');
         doJumpRelease();

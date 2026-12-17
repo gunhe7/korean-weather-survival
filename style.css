@@ -4500,7 +4500,9 @@ input:focus-visible {
   opacity: 1;
 }
 
-.ctrl-img.down {
+.ctrl-img.down,
+.ctrl-img.alt-up,
+.ctrl-img.alt-down {
   opacity: 0;
 }
 
@@ -4511,6 +4513,46 @@ input:focus-visible {
 
 .img-ctrl-btn.pressed .ctrl-img.down {
   opacity: 1;
+}
+
+/* Typhoon Phase 3: Instant Left/Right Glass-Bubble Button Swap! */
+#mobile-controls.typhoon-lr-mode .main-img-btn .ctrl-img.up,
+#mobile-controls.typhoon-lr-mode .main-img-btn .ctrl-img.down,
+#mobile-controls.typhoon-lr-mode .main-img-btn.pressed .ctrl-img.down {
+  opacity: 0;
+}
+
+#mobile-controls.typhoon-lr-mode .main-img-btn .ctrl-img.alt-up {
+  opacity: 1;
+}
+
+#mobile-controls.typhoon-lr-mode .main-img-btn.pressed .ctrl-img.alt-up {
+  opacity: 0;
+}
+
+#mobile-controls.typhoon-lr-mode .main-img-btn.pressed .ctrl-img.alt-down {
+  opacity: 1;
+}
+
+#mobile-controls.typhoon-lr-mode .main-img-btn {
+  filter: drop-shadow(0 0 12px rgba(108, 246, 251, 0.72)) drop-shadow(0 4px 8px rgba(6, 18, 44, 0.45));
+}
+
+/* Typhoon Phase 1 Suction: Highlight Slide-Only Brace & Softly Dim Locked Jump */
+#btn-slide.typhoon-slide-prompt {
+  opacity: 1;
+  filter: drop-shadow(0 0 14px rgba(255, 224, 72, 0.88)) drop-shadow(0 4px 8px rgba(6, 18, 44, 0.48));
+  animation: typhoonSlidePulse 0.65s ease-in-out infinite alternate;
+}
+
+#btn-jump.typhoon-jump-locked {
+  opacity: 0.36;
+  filter: grayscale(0.7) drop-shadow(0 3px 6px rgba(6, 18, 44, 0.32));
+}
+
+@keyframes typhoonSlidePulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.07); }
 }
 
 .img-ctrl-btn.pressed {

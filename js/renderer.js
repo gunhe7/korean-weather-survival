@@ -2087,6 +2087,195 @@ window.RunRenderer = (function () {
     }
   }
 
+  function drawTyphoonGimmick(ctx, run, t) {
+    const g = run && run.typhoonGimmick;
+    if (!g) return;
+
+    // 1. Swirling Typhoon Funnel during Suction & Eject phases
+    if ((g.phase === 'suction' || g.phase === 'eject') && g.funnelScale > 0.02) {
+      const fx = g.funnelX;
+      const baseY = GROUND_Y + 2;
+      const sc = g.funnelScale;
+      const funnelH = 195 * sc;
+      const isEject = g.phase === 'eject';
+
+      ctx.save();
+      // Ground swirling dust vortex shadow
+      ctx.fillStyle = 'rgba(20, 48, 86, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(fx, baseY, 44 * sc, 10 * sc, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Stacked spinning funnel rings (narrow base -> wide churning top)
+      const rings = 13;
+      for (let i = 0; i < rings; i++) {
+        const p = i / (rings - 1); // 0 = ground, 1 = top
+        const ry = baseY - p * funnelH;
+        const sway = Math.sin(t * (isEject ? 18 : 11) + p * 5.2) * (5 + p * 12) * sc;
+        const rx = (12 + Math.pow(p, 1.25) * 56) * sc * (isEject ? 1.15 : 1.0);
+        const rh = (5.5 + p * 7.5) * sc;
+        const alpha = (0.28 + (1 - Math.abs(p - 0.5)) * 0.36) * sc;
+
+        ctx.fillStyle = isEject
+          ? `rgba(170, 232, 255, ${alpha.toFixed(3)})`
+          : `rgba(130, 198, 238, ${alpha.toFixed(3)})`;
+        ctx.strokeStyle = isEject
+          ? `rgba(235, 252, 255, ${(alpha * 0.95).toFixed(3)})`
+          : `rgba(60, 118, 178, ${(alpha * 0.85).toFixed(3)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(fx + sway, ry, Math.max(4, rx), Math.max(2, rh), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Suction wind streaks pulling inward toward funnel
+      if (g.phase === 'suction') {
+        ctx.strokeStyle = 'rgba(218, 248, 255, 0.62)';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        for (let w = 0; w < 6; w++) {
+          const prog = (t * 2.2 + w * 0.17) % 1;
+          const fromLeft = w % 2 === 0;
+          const sx = fromLeft ? fx - 170 * (1 - prog) : fx + 150 * (1 - prog);
+          const sy = baseY - 24 - (w * 24) - Math.sin(prog * Math.PI) * 18;
+          const len = 18 + (1 - prog) * 16;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + (fromLeft ? len : -len), sy - 4);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // Diegetic Slide-Brace prompt above runner during Suction if not yet sliding
+      if (g.phase === 'suction' && !run.sliding && !run.dead && !run.dying) {
+        const bx = run.playerX;
+        const by = run.playerY - 76 + Math.sin(t * 14) * 3;
+        ctx.save();
+        drawRoundRect(ctx, bx - 44, by - 12, 88, 22, 11);
+        ctx.fillStyle = 'rgba(8, 24, 62, 0.86)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#6cf6fb';
+        ctx.stroke();
+        ctx.font = '900 11px "BithumbGothic", "Malgun Gothic", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fff46a';
+        ctx.fillText('슬라이드 버티기!', bx, by + 3);
+        ctx.restore();
+      }
+    }
+
+    // 2. Ejected Obstacles rocketing straight up out of the funnel
+    if (g.phase === 'eject' && Array.isArray(g.ejectedList)) {
+      for (let i = 0; i < g.ejectedList.length; i++) {
+        const ej = g.ejectedList[i];
+        if (ej.delay > 0) continue;
+        const cx = ej.x + ej.w * 0.5;
+        const cy = ej.y + ej.h * 0.5;
+        ctx.save();
+        // Upward wind trail
+        ctx.strokeStyle = 'rgba(210, 246, 255, 0.58)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + 8);
+        ctx.lineTo(cx - ej.vx * 0.06, cy + 36);
+        ctx.stroke();
+        ctx.translate(cx, cy);
+        ctx.rotate(ej.rot || 0);
+        ctx.translate(-cx, -cy);
+        drawObstacle(ctx, ej, t);
+        ctx.restore();
+      }
+    }
+
+    // 3. Phase 3: Pre-Drop Warning Columns & Vertical Falling Obstacles
+    if (g.phase === 'fall' && Array.isArray(g.fallingDrops)) {
+      for (let i = 0; i < g.fallingDrops.length; i++) {
+        const drop = g.fallingDrops[i];
+        const cx = drop.x + drop.w * 0.5;
+        const colW = Math.max(26, drop.w * 0.92);
+
+        // Pre-drop warning beam & ground target reticle
+        if (drop.state === 'warn') {
+          const ratio = 1 - Math.max(0, drop.warnTimer / Math.max(0.1, drop.maxWarn));
+          const pulse = 0.55 + 0.45 * Math.sin(t * 22);
+          ctx.save();
+          // Vertical translucent danger beam from top of screen to ground
+          const grad = ctx.createLinearGradient(cx, 0, cx, GROUND_Y);
+          grad.addColorStop(0, `rgba(255, 58, 88, ${(0.34 * pulse + 0.14).toFixed(3)})`);
+          grad.addColorStop(0.65, `rgba(255, 110, 52, ${(0.22 * pulse + 0.10).toFixed(3)})`);
+          grad.addColorStop(1, `rgba(255, 42, 74, ${(0.44 * pulse + 0.16).toFixed(3)})`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(cx - colW * 0.5, 0, colW, GROUND_Y);
+
+          // Dashed vertical guide edges
+          ctx.strokeStyle = `rgba(255, 224, 120, ${(0.55 + 0.35 * pulse).toFixed(3)})`;
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([6, 5]);
+          ctx.beginPath();
+          ctx.moveTo(cx - colW * 0.5, 0);
+          ctx.lineTo(cx - colW * 0.5, GROUND_Y);
+          ctx.moveTo(cx + colW * 0.5, 0);
+          ctx.lineTo(cx + colW * 0.5, GROUND_Y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Ground target ring (outer danger ring + shrinking fill countdown)
+          ctx.fillStyle = `rgba(255, 52, 82, ${(0.28 + 0.25 * ratio).toFixed(3)})`;
+          ctx.strokeStyle = '#ff3858';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.ellipse(cx, GROUND_Y, colW * 0.55, 7.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = '#fff078';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(cx, GROUND_Y, Math.max(4, colW * 0.55 * (1 - ratio)), Math.max(1.5, 7.5 * (1 - ratio)), 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Bouncing top warning badge '!' + downward chevron
+          const badgeY = 26 + Math.sin(t * 20) * 3;
+          drawRoundRect(ctx, cx - 12, badgeY - 12, 24, 24, 8);
+          ctx.fillStyle = pulse > 0.72 ? '#ff2a48' : '#ff8c1a';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#081228';
+          ctx.stroke();
+          ctx.font = '900 15px "BithumbGothic", "Malgun Gothic", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText('!', cx, badgeY + 5);
+          ctx.restore();
+        } else if (drop.state === 'fall') {
+          // Faint residual guide line + falling vertical obstacle sprite!
+          ctx.save();
+          ctx.fillStyle = 'rgba(255, 68, 92, 0.14)';
+          ctx.fillRect(cx - colW * 0.45, Math.max(0, drop.y), colW * 0.9, Math.max(0, GROUND_Y - Math.max(0, drop.y)));
+          // Vertical motion streaks above falling obstacle
+          ctx.strokeStyle = 'rgba(255, 244, 210, 0.65)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx - 8, drop.y - 4);
+          ctx.lineTo(cx - 8, drop.y - 26);
+          ctx.moveTo(cx + 8, drop.y - 6);
+          ctx.lineTo(cx + 8, drop.y - 30);
+          ctx.stroke();
+
+          const cy = drop.y + drop.h * 0.5;
+          ctx.translate(cx, cy);
+          ctx.rotate(drop.rot || 0);
+          ctx.translate(-cx, -cy);
+          drawObstacle(ctx, drop, t);
+          ctx.restore();
+        }
+      }
+    }
+  }
+
   function drawCovidAttack(ctx, attack, playerX, playerY, t) {
     if (!attack) return;
     const spr = getSprite('sp_covid_virus');
@@ -4032,8 +4221,24 @@ window.RunRenderer = (function () {
     // Collectibles
     run.items.forEach((it) => drawItem(ctx, it, t));
 
-    // Obstacles
-    run.obstacles.forEach((ob) => drawObstacle(ctx, ob, t));
+    // Obstacles (with spiral spin & shrink when sucked by Typhoon!)
+    run.obstacles.forEach((ob) => {
+      if (ob.typhoonSucked) {
+        const cx = ob.x + ob.w * 0.5;
+        const cy = ob.y + ob.h * 0.5;
+        const sc = ob.suckScale != null ? ob.suckScale : 1;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ob.suckRot || 0);
+        ctx.scale(sc, sc);
+        ctx.translate(-cx, -cy);
+        ctx.globalAlpha = Math.max(0.35, Math.min(1, sc + 0.25));
+        drawObstacle(ctx, ob, t);
+        ctx.restore();
+      } else {
+        drawObstacle(ctx, ob, t);
+      }
+    });
 
     // Helper to draw a competitive 1v1 / 2v2 ghost (or full-opacity spectated teammate in 2v2!)
     const drawCompGhost = (g) => {
@@ -4207,6 +4412,9 @@ window.RunRenderer = (function () {
       ctx.fill();
       ctx.restore();
     }
+
+    // 3-Phase Typhoon Gimmick (Funnel Vortex, Ejected Debris, Pre-Drop Warnings & Vertical Drops)
+    drawTyphoonGimmick(ctx, run, t);
 
     // Corona Virus Timed Rush Attack & Multi-Hailstone Volley + Deflected Hail FX!
     drawCovidAttack(ctx, run.covidAttack, run.playerX, run.playerY, t);
