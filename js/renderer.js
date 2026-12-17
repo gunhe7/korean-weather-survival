@@ -163,6 +163,7 @@ window.RunRenderer = (function () {
   SEASON_NATURE_SPRITES.forEach((key) => {
     SPRITE_URL_MAP[key] = `assets/world/${key}.png?v=${SEASON_BG_VER}`;
   });
+  SPRITE_URL_MAP['sp_typhoon_vortex'] = 'assets/weather/typhoon_vortex.png?v=20261121hd327';
 
   function requestSprite(key) {
     if (!key) return null;
@@ -211,7 +212,7 @@ window.RunRenderer = (function () {
     'sp_hail_0', 'sp_hail_1', 'sp_hail_2', 'sp_hail_3', 'sp_hail_4', 'sp_hail_5', 'sp_hail_6', 'sp_hail_7',
     'bg_sky_spring', 'bg_sky_summer', 'bg_sky_autumn', 'bg_sky_winter',
     'ground_spring', 'ground_summer', 'ground_autumn', 'ground_winter',
-    'sp_red_car', 'sp_crate', 'sp_metal_box'
+    'sp_red_car', 'sp_crate', 'sp_metal_box', 'sp_typhoon_vortex'
   ];
   const preloadedSeasons = new Set();
 
@@ -2088,63 +2089,199 @@ window.RunRenderer = (function () {
   }
 
   function drawTyphoonGimmick(ctx, run, t) {
+    // 0. Persistent Ground Impact Shockwave & Debris Burst FX (continues smoothly even after Phase 3 ends!)
+    if (run && Array.isArray(run.typhoonImpacts) && run.typhoonImpacts.length > 0) {
+      ctx.save();
+      for (let ii = 0; ii < run.typhoonImpacts.length; ii++) {
+        const imp = run.typhoonImpacts[ii];
+        const p = Math.max(0, Math.min(1, imp.age / Math.max(0.05, imp.maxAge || 0.32)));
+        const easeOut = 1 - Math.pow(1 - p, 3);
+        const fade = 1 - p;
+        const baseR = imp.r || 24;
+        const rx = baseR * (0.42 + easeOut * 1.38);
+        const ry = rx * 0.25;
+
+        // Expanding dust shockwave ring on the road
+        ctx.strokeStyle = `rgba(255, 246, 214, ${(fade * 0.85).toFixed(3)})`;
+        ctx.lineWidth = Math.max(1, 3.2 * fade);
+        ctx.beginPath();
+        ctx.ellipse(imp.x, imp.y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Warm impact flash core on initial frame
+        if (p < 0.42) {
+          const fp = 1 - p / 0.42;
+          ctx.fillStyle = `rgba(255, 232, 168, ${(fp * 0.55).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.ellipse(imp.x, imp.y - 1, baseR * 0.65 * (0.6 + p), baseR * 0.22 * (0.6 + p), 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Crisp outward flying impact gravel puffs
+        ctx.fillStyle = `rgba(232, 244, 255, ${(fade * 0.78).toFixed(3)})`;
+        for (let k = 0; k < 4; k++) {
+          const dir = (k % 2 === 0 ? -1 : 1) * (0.55 + (k >= 2 ? 0.45 : 0));
+          const px = imp.x + dir * easeOut * (baseR * 1.15);
+          const py = imp.y - 2 - Math.sin(p * Math.PI) * (12 + (k % 2) * 7);
+          const sz = Math.max(1.2, (3.6 - k * 0.45) * fade);
+          ctx.beginPath();
+          ctx.arc(px, py, sz, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
     const g = run && run.typhoonGimmick;
     if (!g) return;
 
-    // 1. Swirling Typhoon Funnel during Suction & Eject phases
-    if ((g.phase === 'suction' || g.phase === 'eject') && g.funnelScale > 0.02) {
+    // 1. Custom Animated Cartoon Typhoon Vortex during Suction & Eject phases
+    const fAlpha = g.funnelAlpha != null ? g.funnelAlpha : (g.funnelScale || 0);
+    if ((g.phase === 'suction' || g.phase === 'eject') && g.funnelScale > 0.01 && fAlpha > 0.01) {
       const fx = g.funnelX;
-      const baseY = GROUND_Y + 2;
+      const baseY = GROUND_Y + 4;
       const sc = g.funnelScale;
-      const funnelH = 195 * sc;
       const isEject = g.phase === 'eject';
+      const ejT = g.ejectElapsed || 0;
+
+      // Multi-frequency organic living sway, squash-stretch breathing & eject anticipation/launch!
+      const swayX = (Math.sin(t * 5.6) * 5.0 + Math.sin(t * 11.4) * 2.0) * sc;
+      let breathX = 1 + Math.sin(t * 13.5) * 0.055;
+      let breathY = 1 / breathX;
+      let tilt = Math.sin(t * 7.2) * 0.055;
+      let dissolveLift = 0;
+      let ejectBurst = 0;
+
+      if (isEject) {
+        if (ejT < 0.18) {
+          // Snappy anticipation compress before launching obstacles upward
+          const cp = Math.sin((ejT / 0.18) * Math.PI);
+          breathX = 1 + cp * 0.22;
+          breathY = 1 - cp * 0.17;
+          tilt = Math.sin(t * 26) * 0.065;
+        } else if (ejT < 0.58) {
+          // Explosive upward launch stretch + luminous updraft halo
+          const lp = 1 - (ejT - 0.18) / 0.40;
+          const easeLp = lp * lp;
+          ejectBurst = easeLp;
+          breathX = 1 - easeLp * 0.14;
+          breathY = 1 + easeLp * 0.22;
+          tilt = Math.sin(t * 20) * 0.04;
+        }
+        if (g.timer < 0.48) {
+          dissolveLift = (1 - fAlpha) * 42;
+        }
+      }
+
+      const vortexSpr = getSprite('sp_typhoon_vortex');
+      const drawH = 178 * sc;
+      const sprRatio = (vortexSpr && vortexSpr.naturalWidth > 0 && vortexSpr.naturalHeight > 0)
+        ? (vortexSpr.naturalWidth / vortexSpr.naturalHeight)
+        : 0.906;
+      const drawW = drawH * sprRatio;
+      const centerX = fx + swayX;
+      const anchorY = baseY - dissolveLift;
 
       ctx.save();
-      // Ground swirling dust vortex shadow
-      ctx.fillStyle = 'rgba(20, 48, 86, 0.34)';
+      ctx.globalAlpha = Math.max(0, Math.min(1, fAlpha));
+
+      // Layer A: Soft storm backlight glow + swirling ground dust shadow
+      const glowGrad = ctx.createRadialGradient(centerX, anchorY - drawH * 0.56, 8, centerX, anchorY - drawH * 0.56, drawW * 0.78);
+      glowGrad.addColorStop(0, isEject
+        ? `rgba(175, 240, 255, ${(0.38 + ejectBurst * 0.28).toFixed(3)})`
+        : 'rgba(130, 212, 255, 0.26)');
+      glowGrad.addColorStop(1, 'rgba(60, 140, 220, 0)');
+      ctx.fillStyle = glowGrad;
       ctx.beginPath();
-      ctx.ellipse(fx, baseY, 44 * sc, 10 * sc, 0, 0, Math.PI * 2);
+      ctx.arc(centerX, anchorY - drawH * 0.56, drawW * 0.78, 0, Math.PI * 2);
       ctx.fill();
 
-      // Stacked spinning funnel rings (narrow base -> wide churning top)
-      const rings = 13;
-      for (let i = 0; i < rings; i++) {
-        const p = i / (rings - 1); // 0 = ground, 1 = top
-        const ry = baseY - p * funnelH;
-        const sway = Math.sin(t * (isEject ? 18 : 11) + p * 5.2) * (5 + p * 12) * sc;
-        const rx = (12 + Math.pow(p, 1.25) * 56) * sc * (isEject ? 1.15 : 1.0);
-        const rh = (5.5 + p * 7.5) * sc;
-        const alpha = (0.28 + (1 - Math.abs(p - 0.5)) * 0.36) * sc;
+      // Ground contact vortex shadow + spinning base wind ring
+      ctx.fillStyle = 'rgba(16, 40, 78, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(centerX, GROUND_Y + 2, 46 * sc * breathX, 9.5 * sc, 0, 0, Math.PI * 2);
+      ctx.fill();
 
-        ctx.fillStyle = isEject
-          ? `rgba(170, 232, 255, ${alpha.toFixed(3)})`
-          : `rgba(130, 198, 238, ${alpha.toFixed(3)})`;
-        ctx.strokeStyle = isEject
-          ? `rgba(235, 252, 255, ${(alpha * 0.95).toFixed(3)})`
-          : `rgba(60, 118, 178, ${(alpha * 0.85).toFixed(3)})`;
-        ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(220, 246, 255, 0.56)';
+      ctx.lineWidth = 2.0 * sc;
+      ctx.beginPath();
+      const baseRingPhase = (t * 8) % (Math.PI * 2);
+      ctx.ellipse(centerX, GROUND_Y + 1, 34 * sc, 7 * sc, 0, baseRingPhase, baseRingPhase + Math.PI * 1.25);
+      ctx.stroke();
+
+      // Sweeping curved suction wind ribbons pulling into the funnel
+      if (g.phase === 'suction') {
+        ctx.lineCap = 'round';
+        for (let w = 0; w < 7; w++) {
+          const prog = (t * 1.85 + w * 0.143) % 1;
+          const easeP = prog * prog * (3 - 2 * prog);
+          const fromLeft = w % 2 === 0;
+          const startDist = fromLeft ? 195 : 160;
+          const x0 = centerX + (fromLeft ? -1 : 1) * startDist * (1 - easeP);
+          const y0 = GROUND_Y - 18 - (w % 4) * 26 - easeP * 68 - Math.sin(easeP * Math.PI) * 20;
+          const len = (24 - easeP * 10) * sc;
+          const alphaW = Math.sin(prog * Math.PI) * 0.68;
+          ctx.strokeStyle = `rgba(224, 248, 255, ${alphaW.toFixed(3)})`;
+          ctx.lineWidth = 2.2 * (1 - easeP * 0.35);
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.quadraticCurveTo(
+            x0 + (fromLeft ? len * 0.55 : -len * 0.55),
+            y0 - 6,
+            x0 + (fromLeft ? len : -len),
+            y0 - 10
+          );
+          ctx.stroke();
+        }
+      }
+
+      // Layer B: Custom Cartoon Tornado Sprite (with smooth squash-stretch & tilt rock)
+      if (vortexSpr) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        if (ctx.imageSmoothingQuality) ctx.imageSmoothingQuality = 'high';
+        ctx.translate(centerX, anchorY);
+        ctx.rotate(tilt);
+        ctx.scale(breathX, breathY);
+        ctx.drawImage(vortexSpr, -drawW * 0.5, -drawH, drawW, drawH);
+        ctx.restore();
+      } else {
+        // Graceful procedural fallback while sprite loads
+        const rings = 11;
+        for (let i = 0; i < rings; i++) {
+          const p = i / (rings - 1);
+          const ry = anchorY - p * drawH;
+          const rx = (12 + Math.pow(p, 1.25) * 52) * sc;
+          ctx.fillStyle = `rgba(145, 206, 246, ${(0.34 + (1 - Math.abs(p - 0.5)) * 0.36).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.ellipse(centerX + Math.sin(t * 11 + p * 5) * 6 * sc, ry, rx, (5 + p * 6) * sc, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Layer C: Translucent foreground whipping wind arcs around the sprite for lively 3D spin illusion
+      ctx.lineCap = 'round';
+      for (let a = 0; a < 3; a++) {
+        const arcP = (t * (isEject ? 3.8 : 2.6) + a * 0.333) % 1;
+        const arcH = 0.24 + arcP * 0.58;
+        const arcY = anchorY - drawH * arcH;
+        const halfSpan = (18 + arcH * 48) * sc * breathX;
+        const arcFade = Math.sin(arcP * Math.PI) * 0.62;
+        ctx.strokeStyle = `rgba(240, 252, 255, ${arcFade.toFixed(3)})`;
+        ctx.lineWidth = (2.6 - arcP * 0.8) * sc;
         ctx.beginPath();
-        ctx.ellipse(fx + sway, ry, Math.max(4, rx), Math.max(2, rh), 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(centerX - halfSpan * 0.72, arcY + 4 * sc);
+        ctx.quadraticCurveTo(centerX, arcY + (11 + arcH * 5) * sc, centerX + halfSpan * 0.78, arcY - 2 * sc);
         ctx.stroke();
       }
 
-      // Suction wind streaks pulling inward toward funnel
-      if (g.phase === 'suction') {
-        ctx.strokeStyle = 'rgba(218, 248, 255, 0.62)';
-        ctx.lineWidth = 2;
-        ctx.lineCap = 'round';
-        for (let w = 0; w < 6; w++) {
-          const prog = (t * 2.2 + w * 0.17) % 1;
-          const fromLeft = w % 2 === 0;
-          const sx = fromLeft ? fx - 170 * (1 - prog) : fx + 150 * (1 - prog);
-          const sy = baseY - 24 - (w * 24) - Math.sin(prog * Math.PI) * 18;
-          const len = 18 + (1 - prog) * 16;
-          ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          ctx.lineTo(sx + (fromLeft ? len : -len), sy - 4);
-          ctx.stroke();
-        }
+      // Eject launch updraft ring flash at the tornado mouth
+      if (ejectBurst > 0.04) {
+        ctx.strokeStyle = `rgba(235, 253, 255, ${(ejectBurst * 0.82).toFixed(3)})`;
+        ctx.lineWidth = 3.2 * ejectBurst;
+        ctx.beginPath();
+        ctx.ellipse(centerX, anchorY - drawH * 0.78, drawW * (0.44 + (1 - ejectBurst) * 0.34), drawW * 0.14, 0, 0, Math.PI * 2);
+        ctx.stroke();
       }
       ctx.restore();
 
@@ -2167,24 +2304,28 @@ window.RunRenderer = (function () {
       }
     }
 
-    // 2. Ejected Obstacles rocketing straight up out of the funnel
+    // 2. Ejected Obstacles rocketing straight up out of the funnel mouth (smooth scale-in emergence!)
     if (g.phase === 'eject' && Array.isArray(g.ejectedList)) {
       for (let i = 0; i < g.ejectedList.length; i++) {
         const ej = g.ejectedList[i];
         if (ej.delay > 0) continue;
         const cx = ej.x + ej.w * 0.5;
         const cy = ej.y + ej.h * 0.5;
+        const esc = ej.scale != null ? ej.scale : 1;
         ctx.save();
         // Upward wind trail
         ctx.strokeStyle = 'rgba(210, 246, 255, 0.58)';
         ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(cx, cy + 8);
-        ctx.lineTo(cx - ej.vx * 0.06, cy + 36);
+        ctx.lineTo(cx - ej.vx * 0.06, cy + 38);
         ctx.stroke();
         ctx.translate(cx, cy);
         ctx.rotate(ej.rot || 0);
+        ctx.scale(esc, esc);
         ctx.translate(-cx, -cy);
+        ctx.globalAlpha = Math.min(1, esc * 1.25);
         drawObstacle(ctx, ej, t);
         ctx.restore();
       }
@@ -3368,10 +3509,12 @@ window.RunRenderer = (function () {
       const bob = running && !dead && !inAir && !sliding ? Math.abs(Math.sin(t * 14)) * 2.0 : 0;
       const sx = opts.squashX !== undefined ? opts.squashX : 1;
       const sy = opts.squashY !== undefined ? opts.squashY : 1;
+      const lean = opts.lean || 0;
 
       ctx.save();
       if (isGhost) ctx.globalAlpha = ghostAlpha;
-      ctx.translate(cx, Math.floor(cy - bob));
+      ctx.translate(cx, cy - bob);
+      if (lean) ctx.rotate(lean);
       if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
       const drawSpr = (skinDef && (skinDef.outfitColor || (skinDef.filter && skinDef.filter !== 'none')))
         ? getFilteredCharSprite(spr, skinDef)
@@ -3654,7 +3797,7 @@ window.RunRenderer = (function () {
   function drawObstacle(ctx, ob, t) {
     // Right-edge glossy cartoon warning badge before fast flying aerial obstacle enters
     const rightEdge = Math.floor(curView.maxX);
-    if (ob.warn && ob.x > rightEdge - 18 && ob.lane !== 'icicle') {
+    if (!ob.typhoonSucked && ob.warn && ob.x > rightEdge - 18 && ob.lane !== 'icicle') {
       const wy = Math.floor(ob.y + ob.h / 2);
       const blink = Math.floor(t * 14) % 2 === 0;
       ctx.save();
@@ -3684,12 +3827,12 @@ window.RunRenderer = (function () {
     const x = ob.x;
     let y = ob.y;
 
-    if (ob.lane === 'air') {
+    if (!ob.typhoonSucked && ob.lane === 'air') {
       y += Math.sin(t * 9 + ob.x * 0.04) * 3;
     }
 
     // Top glossy rounded warning badge while winter icicles hang before dropping
-    if (ob.lane === 'icicle' && y < 38) {
+    if (!ob.typhoonSucked && ob.lane === 'icicle' && y < 38) {
       const blink = Math.floor(t * 16) % 2 === 0;
       const ix = x + Math.floor(ob.w / 2);
       ctx.save();
@@ -4221,18 +4364,20 @@ window.RunRenderer = (function () {
     // Collectibles
     run.items.forEach((it) => drawItem(ctx, it, t));
 
-    // Obstacles (with spiral spin & shrink when sucked by Typhoon!)
+    // Obstacles (with smooth inertial spiral spin, scale & alpha fade when sucked by Typhoon!)
     run.obstacles.forEach((ob) => {
       if (ob.typhoonSucked) {
         const cx = ob.x + ob.w * 0.5;
         const cy = ob.y + ob.h * 0.5;
         const sc = ob.suckScale != null ? ob.suckScale : 1;
+        const al = ob.suckAlpha != null ? ob.suckAlpha : Math.max(0.25, Math.min(1, sc + 0.25));
+        if (al <= 0.01) return;
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(ob.suckRot || 0);
         ctx.scale(sc, sc);
         ctx.translate(-cx, -cy);
-        ctx.globalAlpha = Math.max(0.35, Math.min(1, sc + 0.25));
+        ctx.globalAlpha = al;
         drawObstacle(ctx, ob, t);
         ctx.restore();
       } else {
@@ -4380,6 +4525,7 @@ window.RunRenderer = (function () {
         skinDef: run.skinDef || null,
         squashX: run.squashX !== undefined ? run.squashX : 1,
         squashY: run.squashY !== undefined ? run.squashY : 1,
+        lean: run.playerLean || 0,
         scaleHeight: RUNNER_SCALE_HEIGHT,
         ghostAlpha: fallenAlpha
       }, t);

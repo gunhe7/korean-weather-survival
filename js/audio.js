@@ -1064,6 +1064,26 @@ window.SFX = (function () {
       tone(2093, 0.09, 'sine', 0.062, 0.035);
       playNoiseBurst({ bufType: 'white', dur: 0.09, filterType: 'highpass', startFreq: 2800, endFreq: 4200, gainVal: 0.075, attack: 0.008 });
     },
+    typhoonSuctionSwallow(variant = 0) {
+      // Soft upward whoosh as a spiraling obstacle gets swallowed into the vortex mouth
+      const p = 0.88 + (Math.abs(variant) % 1) * 0.28;
+      slideTone(260 * p, 640 * p, 0.11, 'sine', 0.038);
+      playNoiseBurst({ bufType: 'pink', dur: 0.10, filterType: 'bandpass', startFreq: 680 * p, endFreq: 1680 * p, Q: 2.1, gainVal: 0.052, attack: 0.012 });
+    },
+    typhoonEject() {
+      // Rising updraft launch burst as the typhoon spits obstacles skyward!
+      playNoiseBurst({ bufType: 'pink', dur: 0.56, filterType: 'bandpass', startFreq: 280, endFreq: 2150, Q: 2.0, gainVal: 0.20, attack: 0.045 });
+      slideTone(190, 680, 0.34, 'triangle', 0.075);
+      slideTone(340, 960, 0.28, 'sine', 0.052, 0.08);
+    },
+    typhoonDropImpact(variant = 0) {
+      // Punchy ground crash thud + debris crunch when a falling obstacle hits the road!
+      const p = 0.90 + (Math.abs(variant) % 1) * 0.22;
+      slideTone(158 * p, 42 * p, 0.145, 'triangle', 0.135);
+      slideTone(96 * p, 34 * p, 0.115, 'sine', 0.125);
+      playNoiseBurst({ bufType: 'pink', dur: 0.135, filterType: 'bandpass', startFreq: 940 * p, endFreq: 240 * p, Q: 1.45, gainVal: 0.175, attack: 0.004 });
+      playNoiseBurst({ bufType: 'white', dur: 0.085, filterType: 'highpass', startFreq: 1850, endFreq: 900, gainVal: 0.062, attack: 0.006, delay: 0.014 });
+    },
     click() { tone(700, 0.04, 'triangle', 0.055); },
     buy() {
       tone(880, 0.055, 'triangle', 0.065, 0);

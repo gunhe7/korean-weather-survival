@@ -5,8 +5,8 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd326` (`index.html` + `sw.js`)
-- **Last Verified Commit**: Add 3-phase Typhoon weather gimmick and 6 glass-bubble HUD control buttons (`v20261121hd326`)
+- **Latest Cache Version**: `v20261121hd327` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Polish Typhoon gimmick animations, custom tornado sprite, impact SFX, and smooth character return (`v20261121hd327`)
 - **Last Active Agent**: Antigravity (2026-12-17 KST)
 
 ## Recently Completed UI & Feature Upgrades
@@ -25,6 +25,16 @@ Keep this file concise and up to date at the end of every work session so either
 ---
 
 ## Session Handoff Template (Prepend new entries below)
+
+### [2026-12-17 23:12 KST] Agent: Antigravity
+- **Commit / Cache**: `v20261121hd327` (Fluid Typhoon Gimmick Polish + Custom Tornado Sprite + Ground Impact Audio)
+- **Changes**:
+  - Trimmed & installed user's custom transparent cartoon tornado sprite at `assets/weather/typhoon_vortex.png` (`348x384`), registered in `js/renderer.js` (`sp_typhoon_vortex`, `CORE_BOOT_KEYS`) and `sw.js` `CORE_ASSETS`.
+  - Upgraded `js/renderer.js` `drawTyphoonGimmick`: replaced stacked ellipses with animated custom tornado sprite (smooth cubic glide-in, multi-frequency sway, volume-conserving squash-stretch breathing, tilt rock, orbiting foreground wind arcs, eject wind-up compression + launch stretch + smooth dissolve lift-off) and persistent ground shockwave + gravel impact FX (`run.typhoonImpacts`).
+  - Upgraded `js/game.js`: fixed `DATA.OBSTACLE_PRESETS` -> `DATA.OBSTACLES_BY_SEASON`, preserved live running velocity of existing on-screen obstacles (`ob.suckVx`, `ob.suckVy`) for zero-snap inertial spiral suction with smoothstep scale & alpha fade into the vortex mouth (plus brief completion grace so visible obstacles finish spiraling cleanly), and skipped `!` warn badges on sucked obstacles.
+  - Added analytical critically-damped spring X physics (`springPlayerToX`, `run.playerVx`, `run.playerLean`, `run.typhoonReturning`) so Left/Right dodging and post-typhoon return back to `run.basePlayerX` are 100% C1-continuous with zero snapping or jitter.
+  - Added Web Audio SFX in `js/audio.js`: `typhoonDropImpact` (punchy ground crash thud + debris crunch), `typhoonEject` (rising updraft burst), and `typhoonSuctionSwallow` (soft vortex swallow whoosh).
+- **Verification**: `npm run verify` PASSED (`v20261121hd327`).
 
 ### [2026-12-17 22:48 KST] Agent: Antigravity
 - **Commit / Cache**: `v20261121hd326` (3-Phase Typhoon Gimmick + 6 Glass-Bubble HUD Buttons)

@@ -20509,6 +20509,8 @@
       // Player physics (16:9 Cookie Run widescreen framing · clear of left thumb controls!)
       basePlayerX: 144,
       playerX: 144,
+      playerVx: 0,
+      playerLean: 0,
       playerY: Renderer.GROUND_Y,
       currentFloorY: Renderer.GROUND_Y,
       onPlatform: false,
@@ -20526,6 +20528,8 @@
       moveLeftHeld: false,
       moveRightHeld: false,
       typhoonGimmick: null,
+      typhoonReturning: false,
+      typhoonImpacts: [],
       iceSlideInertia: 0,
       iceSlipTimer: 0,
       gliding: false,
@@ -20999,11 +21003,11 @@
   }
 
   function isTyphoonLRMode() {
-    return Boolean(run && run.typhoonGimmick && run.typhoonGimmick.phase === 'fall');
+    return Boolean(run && !run.dead && !run.dying && run.typhoonGimmick && run.typhoonGimmick.phase === 'fall');
   }
 
   function isTyphoonSuctionMode() {
-    return Boolean(run && run.typhoonGimmick && run.typhoonGimmick.phase === 'suction');
+    return Boolean(run && !run.dead && !run.dying && run.typhoonGimmick && run.typhoonGimmick.phase === 'suction');
   }
 
   function syncTyphoonControlUI() {
@@ -21035,29 +21039,43 @@
   function startTyphoonGimmick() {
     if (!run || run.isTutorial) return;
     const viewW = Math.max(460, getSpawnRight() - 20);
-    const funnelX = Math.max(250, Math.min(viewW - 95, viewW * 0.72));
+    const funnelTargetX = Math.max(255, Math.min(viewW - 95, viewW * 0.72));
+    const funnelStartX = viewW + 92;
     const suckedPool = [];
-    // Mark all existing non-lightning obstacles on screen as sucked (collision disabled!)
+    const liveRunSpeed = run.speed || 200;
+
+    // Mark all existing non-lightning obstacles as sucked while preserving their live velocity for zero-snap transition!
     for (let i = run.obstacles.length - 1; i >= 0; i--) {
       const ob = run.obstacles[i];
       if (ob.lane === 'lightning') {
         run.obstacles.splice(i, 1);
         continue;
       }
+      const ocx = ob.x + ob.w * 0.5;
       ob.typhoonSucked = true;
-      ob.suckRot = 0;
+      ob.warn = false;
+      ob.suckVx = -(liveRunSpeed + (ob.extraSpeed || 0));
+      ob.suckVy = ob.lane === 'icicle' ? (ob.vy || 0) : 0;
+      ob.suckRot = ob.suckRot || 0;
+      ob.suckRotSpeed = 0;
       ob.suckScale = 1;
-      ob.suckAngle = Math.atan2((ob.y + ob.h * 0.5) - (Renderer.GROUND_Y - 74), (ob.x + ob.w * 0.5) - funnelX);
+      ob.suckAlpha = 1;
+      ob.suckElapsed = 0;
+      ob.suckSpinDir = ocx < funnelTargetX ? 1 : -1;
+      ob.suckOrbitSign = ocx < funnelTargetX ? -1 : 1;
+      ob.suckLiftBias = 0.80 + Math.random() * 0.42;
+      ob.suckSeed = Math.random() * Math.PI * 2;
     }
-    // Guarantee at least 5 obstacles visibly spiral into the typhoon funnel
-    const seasonPool = (DATA.OBSTACLE_PRESETS && DATA.OBSTACLE_PRESETS[run.seasonId])
-      || (DATA.OBSTACLE_PRESETS && DATA.OBSTACLE_PRESETS.autumn)
+
+    // Guarantee at least 5 obstacles visibly glide in and spiral smoothly into the typhoon funnel
+    const seasonPool = (DATA.OBSTACLES_BY_SEASON && DATA.OBSTACLES_BY_SEASON[run.seasonId])
+      || (DATA.OBSTACLES_BY_SEASON && DATA.OBSTACLES_BY_SEASON.autumn)
       || [];
     const usable = seasonPool.filter((p) => p && p.lane !== 'lightning' && p.lane !== 'icicle');
     const needExtra = Math.max(0, 5 - run.obstacles.length);
     for (let k = 0; k < needExtra && usable.length > 0; k++) {
       const preset = usable[Math.floor(Math.random() * usable.length)];
-      const sx = Math.max(funnelX + 70, viewW + 10) + k * 44;
+      const sx = viewW + 24 + k * 54;
       const sy = preset.lane === 'air' ? (Renderer.GROUND_Y - preset.h - 46) : (Renderer.GROUND_Y - preset.h);
       run.obstacles.push({
         ...preset,
@@ -21065,22 +21083,42 @@
         y: sy,
         passed: true,
         nearMissed: true,
+        warn: false,
         extraSpeed: 0,
         typhoonSucked: true,
+        suckVx: -liveRunSpeed * 0.95,
+        suckVy: 0,
         suckRot: 0,
+        suckRotSpeed: 0,
         suckScale: 1,
-        suckAngle: 0
+        suckAlpha: 1,
+        suckElapsed: 0,
+        suckSpinDir: -1,
+        suckOrbitSign: 1,
+        suckLiftBias: 0.85 + Math.random() * 0.35,
+        suckSeed: Math.random() * Math.PI * 2
       });
     }
+
+    run.typhoonReturning = false;
     run.typhoonGimmick = {
       phase: 'suction',
-      timer: 2.8,
-      maxTimer: 2.8,
+      timer: 3.0,
+      maxTimer: 3.0,
+      extraSuctionWait: 0.65,
       graceTimer: 0.72,
       noSlideExpose: 0,
-      funnelX,
+      funnelStartX,
+      funnelTargetX,
+      funnelX: funnelStartX,
       funnelY: Renderer.GROUND_Y,
-      funnelScale: 0.15,
+      funnelEnterT: 0,
+      funnelEnterDur: 0.68,
+      funnelScale: 0,
+      funnelAlpha: 0,
+      ejectElapsed: 0,
+      ejectDur: 1.25,
+      swallowSfxCd: 0,
       suckedPool,
       ejectedList: [],
       fallingDrops: [],
@@ -21959,38 +21997,69 @@
     run.distanceM = Math.floor(run.scroll / 14);
     run.score += run.speed * dt * 0.16 * run.scoreMult * diff.scoreMult * boostScoreMult;
 
-    // Horizontal Runner X Control: Typhoon Phase 3 Left/Right Dodge vs Normal Gust / Return!
+    // Horizontal Runner X Control: Critically-Damped Smooth Motion across Typhoon Phases, Return Glide & Normal Running!
+    const springPlayerToX = (targetX, omega) => {
+      const disp = run.playerX - targetX;
+      const exp = Math.exp(-omega * dt);
+      const vx0 = run.playerVx || 0;
+      const newDisp = (disp + (vx0 + omega * disp) * dt) * exp;
+      run.playerVx = (vx0 - omega * (vx0 + omega * disp) * dt) * exp;
+      run.playerX = targetX + newDisp;
+    };
+
     if (run.typhoonGimmick && run.typhoonGimmick.phase === 'fall') {
       const viewW = Math.max(460, getSpawnRight() - 20);
       const moveDir = (run.moveRightHeld ? 1 : 0) - (run.moveLeftHeld ? 1 : 0);
-      run.playerX = Math.max(38, Math.min(viewW - 38, run.playerX + moveDir * 275 * dt));
+      const targetVx = moveDir * 308;
+      const resp = moveDir !== 0 ? 17.5 : 13.0;
+      run.playerVx = (run.playerVx || 0) + (targetVx - (run.playerVx || 0)) * (1 - Math.exp(-resp * dt));
+      run.playerX += run.playerVx * dt;
+      if (run.playerX < 38) {
+        run.playerX = 38;
+        if (run.playerVx < 0) run.playerVx = 0;
+      } else if (run.playerX > viewW - 38) {
+        run.playerX = viewW - 38;
+        if (run.playerVx > 0) run.playerVx = 0;
+      }
       run.sliding = false;
     } else if (run.typhoonGimmick && run.typhoonGimmick.phase === 'eject') {
       const viewW = Math.max(460, getSpawnRight() - 20);
-      const targetX = Math.max(120, viewW * 0.34);
-      run.playerX += (targetX - run.playerX) * Math.min(1, dt * 4.2);
+      const targetX = Math.max(120, viewW * 0.36);
+      springPlayerToX(targetX, 5.2);
     } else if (run.typhoonGimmick && run.typhoonGimmick.phase === 'suction') {
-      if (run.sliding) {
-        run.playerX += (run.basePlayerX - run.playerX) * Math.min(1, dt * 5.0);
-      } else if (run.feverTimer <= 0 && run.speedBoostTimer <= 0 && !isPengiIceSlide && !isGonnyongRampage) {
-        const pullTarget = Math.min(run.typhoonGimmick.funnelX - 68, run.playerX + 54 * dt);
-        run.playerX = pullTarget;
+      if (run.sliding || run.feverTimer > 0 || run.speedBoostTimer > 0 || isPengiIceSlide || isGonnyongRampage) {
+        springPlayerToX(run.basePlayerX, 6.2);
+      } else {
+        const pullMaxX = Math.max(run.basePlayerX + 12, run.typhoonGimmick.funnelX - 72);
+        const pullTargetVx = run.playerX < pullMaxX ? 62 : 0;
+        run.playerVx = (run.playerVx || 0) + (pullTargetVx - (run.playerVx || 0)) * (1 - Math.exp(-7.5 * dt));
+        run.playerX = Math.min(pullMaxX, run.playerX + run.playerVx * dt);
+      }
+    } else if (run.typhoonReturning) {
+      // C1-continuous critically-damped glide smoothly returning the runner back to basePlayerX after typhoon!
+      springPlayerToX(run.basePlayerX, 4.4);
+      if (Math.abs(run.playerX - run.basePlayerX) < 0.6 && Math.abs(run.playerVx || 0) < 3) {
+        run.playerX = run.basePlayerX;
+        run.playerVx = 0;
+        run.typhoonReturning = false;
       }
     } else if (run.weatherEvent === 'gust' && run.feverTimer <= 0 && run.speedBoostTimer <= 0 && !isPengiIceSlide && !isGonnyongRampage) {
-      if (run.sliding) {
-        run.playerX = Math.min(run.basePlayerX + 10, run.playerX + 72 * dt);
-      } else if (run.playerY < run.currentFloorY - 2) {
-        run.playerX = Math.max(66, run.playerX - 58 * dt); // Blown back in midair!
-      } else {
-        run.playerX = Math.max(78, run.playerX - 18 * dt);
-      }
+      const gustTargetVx = run.sliding ? 72 : (run.playerY < run.currentFloorY - 2 ? -58 : -18);
+      run.playerVx = (run.playerVx || 0) + (gustTargetVx - (run.playerVx || 0)) * (1 - Math.exp(-8.5 * dt));
+      run.playerX = Math.max(66, Math.min(run.basePlayerX + 10, run.playerX + run.playerVx * dt));
     } else {
-      // Gently return toward standard runner X position
+      // Smoothly ease toward standard runner X position
       const slipOffset = run.iceSlipTimer > 0 ? 16 : 0;
       if (run.iceSlipTimer > 0) run.iceSlipTimer = Math.max(0, run.iceSlipTimer - dt);
       const targetX = run.basePlayerX + slipOffset;
-      run.playerX += (targetX - run.playerX) * Math.min(1, dt * 4.5);
+      springPlayerToX(targetX, 5.4);
     }
+
+    // Subtle organic horizontal lean during typhoon dodge & smooth return glide
+    const targetLean = (run.typhoonGimmick || run.typhoonReturning) && !run.sliding && !run.dead && !run.dying
+      ? Math.max(-0.14, Math.min(0.14, (run.playerVx || 0) / 2150))
+      : 0;
+    run.playerLean = (run.playerLean || 0) + (targetLean - (run.playerLean || 0)) * (1 - Math.exp(-14 * dt));
 
     // Vertical Physics + Apex Hang + Coyote Time + Jump Buffer + One-Way Platforms!
     const prevY = run.playerY;
@@ -22936,38 +23005,104 @@
       if (it.x < -30) run.items.splice(i, 1);
     }
 
+    // Update persistent ground impact shockwaves (continues smoothly even after Phase 3 concludes!)
+    if (Array.isArray(run.typhoonImpacts) && run.typhoonImpacts.length > 0) {
+      for (let ii = run.typhoonImpacts.length - 1; ii >= 0; ii--) {
+        const imp = run.typhoonImpacts[ii];
+        imp.age += dt;
+        if (imp.age >= imp.maxAge) {
+          run.typhoonImpacts.splice(ii, 1);
+        }
+      }
+    }
+
     // ---- 3-PHASE TYPHOON GIMMICK (1: SUCTION + SLIDE BRACE -> 2: EJECT UP -> 3: VERTICAL FALL + LEFT/RIGHT DODGE) ----
     if (run.typhoonGimmick && !run.dead && !run.dying) {
       const g = run.typhoonGimmick;
       const viewW = Math.max(460, getSpawnRight() - 20);
-      const vortexY = Renderer.GROUND_Y - 78;
 
       if (g.phase === 'suction') {
         g.timer -= dt;
-        g.funnelScale = Math.min(1, g.funnelScale + dt * 2.4);
+        if (g.swallowSfxCd > 0) g.swallowSfxCd = Math.max(0, g.swallowSfxCd - dt);
         if (g.graceTimer > 0) g.graceTimer = Math.max(0, g.graceTimer - dt);
 
-        // Spiral all sucked obstacles into the typhoon funnel (ZERO damage hitbox while sucked!)
+        // Smooth cubic ease-out funnel entrance glide from the right edge
+        g.funnelEnterT = Math.min(1, (g.funnelEnterT || 0) + dt / Math.max(0.1, g.funnelEnterDur || 0.68));
+        const enterEase = 1 - Math.pow(1 - g.funnelEnterT, 3);
+        const scaleEase = 1 - Math.pow(1 - g.funnelEnterT, 2.5);
+        g.funnelX = (g.funnelStartX != null ? g.funnelStartX : g.funnelTargetX)
+          + ((g.funnelTargetX != null ? g.funnelTargetX : g.funnelX) - (g.funnelStartX != null ? g.funnelStartX : g.funnelTargetX)) * enterEase;
+        g.funnelScale = 0.08 + 0.92 * scaleEase;
+        g.funnelAlpha = Math.min(1, g.funnelEnterT * 1.45);
+
+        // Smooth inertial velocity-blended spiral suction for ALL existing & incoming obstacles (ZERO hitbox while sucked!)
+        const hurryMult = g.timer <= 0 ? 1.45 : 1.0;
+        let visibleSuckedRemaining = 0;
         for (let si = run.obstacles.length - 1; si >= 0; si--) {
           const ob = run.obstacles[si];
           if (!ob.typhoonSucked) {
+            const ocx = ob.x + ob.w * 0.5;
             ob.typhoonSucked = true;
+            ob.warn = false;
+            ob.suckVx = -(run.speed + (ob.extraSpeed || 0));
+            ob.suckVy = 0;
             ob.suckRot = 0;
+            ob.suckRotSpeed = 0;
             ob.suckScale = 1;
+            ob.suckAlpha = 1;
+            ob.suckElapsed = 0;
+            ob.suckSpinDir = ocx < g.funnelX ? 1 : -1;
+            ob.suckOrbitSign = ocx < g.funnelX ? -1 : 1;
+            ob.suckLiftBias = 0.85 + Math.random() * 0.35;
+            ob.suckSeed = Math.random() * Math.PI * 2;
           }
+
+          ob.suckElapsed = (ob.suckElapsed || 0) + dt;
+          const rampT = Math.min(1, ob.suckElapsed / 0.44);
+          const smoothRamp = rampT * rampT * (3 - 2 * rampT);
+
           const cx = ob.x + ob.w * 0.5;
           const cy = ob.y + ob.h * 0.5;
-          const dx = g.funnelX - cx;
-          const dy = vortexY - cy;
+          const rawDist = Math.hypot(g.funnelX - cx, (Renderer.GROUND_Y - 108) - cy) || 1;
+          const mouthProgress = Math.max(0, Math.min(1, 1 - rawDist / 260));
+          const targetX = g.funnelX + Math.sin(ob.suckElapsed * 6.2 + (ob.suckSeed || 0)) * (13 * (1 - mouthProgress * 0.72));
+          const targetY = Renderer.GROUND_Y - (60 + mouthProgress * 64);
+
+          const dx = targetX - cx;
+          const dy = targetY - cy;
           const dist = Math.hypot(dx, dy) || 1;
-          const pullSpeed = Math.min(540, 260 + (1 - Math.min(1, dist / 420)) * 280);
-          const swirlX = (-dy / dist) * 95;
-          const swirlY = (dx / dist) * 55;
-          ob.x += ((dx / dist) * pullSpeed + swirlX) * dt;
-          ob.y += ((dy / dist) * pullSpeed + swirlY) * dt;
-          ob.suckRot = (ob.suckRot || 0) + dt * 9.5;
-          ob.suckScale = Math.max(0.26, Math.min(1, dist / 140));
-          if (dist < 26) {
+          const dirX = dx / dist;
+          const dirY = dy / dist;
+
+          // Smooth pull acceleration + graceful upward arc lift + tightening vortex orbit near the mouth
+          const pullSpeed = Math.min(590, (245 + (1 - Math.min(1, dist / 390)) * 315) * hurryMult);
+          const orbitStrength = Math.max(0, Math.min(1, 1 - Math.abs(dist - 88) / 145)) * 135;
+          const orbitSign = ob.suckOrbitSign || 1;
+          const arcLift = Math.max(0, 1 - mouthProgress) * -96 * (ob.suckLiftBias || 1);
+
+          const desiredVx = dirX * pullSpeed + (-dirY) * orbitStrength * orbitSign;
+          const desiredVy = dirY * pullSpeed + dirX * orbitStrength * 0.48 * orbitSign + arcLift;
+
+          // Blend continuously from existing runner velocity -> curved spiral trajectory (zero frame-1 snap!)
+          const velBlend = 1 - Math.exp(-dt * (3.5 + 5.8 * smoothRamp) * hurryMult);
+          ob.suckVx = (ob.suckVx != null ? ob.suckVx : -run.speed) + (desiredVx - (ob.suckVx != null ? ob.suckVx : -run.speed)) * velBlend;
+          ob.suckVy = (ob.suckVy || 0) + (desiredVy - (ob.suckVy || 0)) * velBlend;
+
+          ob.x += ob.suckVx * dt;
+          ob.y += ob.suckVy * dt;
+
+          const targetRotSpd = (ob.suckSpinDir || 1) * (2.6 + (1 - Math.min(1, dist / 300)) * 9.8) * smoothRamp;
+          ob.suckRotSpeed = (ob.suckRotSpeed || 0) + (targetRotSpd - (ob.suckRotSpeed || 0)) * (1 - Math.exp(-dt * 7.5));
+          ob.suckRot = (ob.suckRot || 0) + ob.suckRotSpeed * dt;
+
+          // Smoothstep shrink & opacity fade cleanly inside the vortex eye
+          const scT = Math.max(0, Math.min(1, (dist - 16) / 106));
+          const smoothSc = scT * scT * (3 - 2 * scT);
+          ob.suckScale = 0.16 + 0.84 * smoothSc;
+          const alT = Math.max(0, Math.min(1, (dist - 16) / 28));
+          ob.suckAlpha = alT * alT * (3 - 2 * alT);
+
+          if (dist < 22 || (g.timer <= 0 && dist < 38)) {
             g.suckedPool.push({
               type: ob.type,
               sprite: ob.sprite,
@@ -22975,7 +23110,16 @@
               h: ob.h,
               lane: ob.lane || 'ground'
             });
+            if (Renderer.spawnDust) {
+              Renderer.spawnDust(g.funnelX + (Math.random() - 0.5) * 18, Renderer.GROUND_Y - 114, false);
+            }
+            if (g.swallowSfxCd <= 0 && SFX.typhoonSuctionSwallow) {
+              SFX.typhoonSuctionSwallow(Math.random());
+              g.swallowSfxCd = 0.11;
+            }
             run.obstacles.splice(si, 1);
+          } else if (ob.x + ob.w > -12 && ob.x < viewW + 24) {
+            visibleSuckedRemaining += 1;
           }
         }
 
@@ -23006,7 +23150,17 @@
           }
         }
 
+        // Let any remaining on-screen spiraling obstacles finish cleanly (up to extraSuctionWait) before eject!
+        let readyToEject = false;
         if (g.timer <= 0) {
+          if (visibleSuckedRemaining === 0 || (g.extraSuctionWait || 0) <= 0) {
+            readyToEject = true;
+          } else {
+            g.extraSuctionWait -= dt;
+          }
+        }
+
+        if (readyToEject) {
           for (let si = run.obstacles.length - 1; si >= 0; si--) {
             const ob = run.obstacles[si];
             if (ob.typhoonSucked) {
@@ -23021,8 +23175,8 @@
             }
           }
           if (g.suckedPool.length === 0) {
-            const fallbackPool = (DATA.OBSTACLE_PRESETS && DATA.OBSTACLE_PRESETS[run.seasonId])
-              || (DATA.OBSTACLE_PRESETS && DATA.OBSTACLE_PRESETS.autumn) || [];
+            const fallbackPool = (DATA.OBSTACLES_BY_SEASON && DATA.OBSTACLES_BY_SEASON[run.seasonId])
+              || (DATA.OBSTACLES_BY_SEASON && DATA.OBSTACLES_BY_SEASON.autumn) || [];
             const usableFb = fallbackPool.filter((p) => p && p.lane !== 'lightning' && p.lane !== 'icicle');
             for (let fi = 0; fi < 5 && usableFb.length > 0; fi++) {
               const p = usableFb[Math.floor(Math.random() * usableFb.length)];
@@ -23030,32 +23184,47 @@
             }
           }
           g.phase = 'eject';
-          g.timer = 1.15;
-          g.maxTimer = 1.15;
+          g.ejectDur = 1.25;
+          g.timer = g.ejectDur;
+          g.maxTimer = g.ejectDur;
+          g.ejectElapsed = 0;
           g.ejectedList = [];
           const launchCnt = Math.min(7, Math.max(5, g.suckedPool.length));
           for (let ei = 0; ei < launchCnt; ei++) {
             const tpl = g.suckedPool[ei % g.suckedPool.length];
             g.ejectedList.push({
               ...tpl,
-              x: g.funnelX - tpl.w * 0.5 + (Math.random() - 0.5) * 34,
-              y: Renderer.GROUND_Y - 70 - ei * 12,
-              vx: (Math.random() - 0.5) * 110,
-              vy: -(430 + Math.random() * 220),
+              warn: false,
+              typhoonSucked: true,
+              x: g.funnelX - tpl.w * 0.5 + (Math.random() - 0.5) * 26,
+              y: Renderer.GROUND_Y - 118 - ei * 6,
+              vx: (Math.random() - 0.5) * 95,
+              vy: -(450 + Math.random() * 210),
               rot: Math.random() * Math.PI * 2,
-              rotSpeed: (Math.random() < 0.5 ? -1 : 1) * (8 + Math.random() * 6),
-              delay: ei * 0.08
+              rotSpeed: (Math.random() < 0.5 ? -1 : 1) * (7.5 + Math.random() * 5.5),
+              delay: 0.14 + ei * 0.075,
+              age: 0,
+              scale: 0.28
             });
           }
           triggerCameraShake(5.5, 0.25);
-          SFX.playWeatherCue('gust');
+          if (SFX.typhoonEject) SFX.typhoonEject();
+          else SFX.playWeatherCue('gust');
           syncTyphoonControlUI();
           showRunBanner('장애물 분출! 좌우로 피하세요!', 2000, 'gold', '태풍');
         }
       } else if (g.phase === 'eject') {
         g.timer -= dt;
-        if (g.timer < 0.42) {
-          g.funnelScale = Math.max(0, g.timer / 0.42);
+        g.ejectElapsed = (g.ejectElapsed || 0) + dt;
+        // Smooth cubic ease-out dissolution during the last 0.48s of eject
+        if (g.timer < 0.48) {
+          const p = Math.max(0, g.timer / 0.48);
+          const smooth = p * p * (3 - 2 * p);
+          g.funnelScale = smooth;
+          g.funnelAlpha = smooth;
+        } else {
+          g.funnelScale = 1;
+          g.funnelAlpha = 1;
         }
         for (let ei = g.ejectedList.length - 1; ei >= 0; ei--) {
           const ej = g.ejectedList[ei];
@@ -23063,20 +23232,24 @@
             ej.delay -= dt;
             continue;
           }
+          ej.age = (ej.age || 0) + dt;
+          const scProg = Math.min(1, ej.age / 0.16);
+          ej.scale = 0.28 + 0.72 * (1 - Math.pow(1 - scProg, 3));
           ej.x += ej.vx * dt;
           ej.y += ej.vy * dt;
           ej.rot += ej.rotSpeed * dt;
-          if (ej.y + ej.h < -50) {
+          if (ej.y + ej.h < -55) {
             g.ejectedList.splice(ei, 1);
           }
         }
         if (g.timer <= 0) {
           g.phase = 'fall';
           g.funnelScale = 0;
+          g.funnelAlpha = 0;
           g.ejectedList = [];
           g.fallingDrops = [];
           g.dropsToSpawn = Math.min(9, 6 + Math.floor(run.year / 2));
-          g.dropSpawnCd = 0.22;
+          g.dropSpawnCd = 0.24;
           run.sliding = false;
           run.slideInputHeld = false;
           run.moveLeftHeld = false;
@@ -23109,9 +23282,11 @@
               const warnDur = Math.max(0.62, 0.86 - (run.year - 1) * 0.04);
               g.fallingDrops.push({
                 ...tpl,
+                warn: false,
+                typhoonSucked: true,
                 x: dropX,
                 y: -tpl.h - 26,
-                vy: 290,
+                vy: 265,
                 rot: (Math.random() - 0.5) * 0.4,
                 rotSpeed: (Math.random() < 0.5 ? -1 : 1) * 3.8,
                 state: 'warn',
@@ -23132,11 +23307,11 @@
             drop.warnTimer -= dt;
             if (drop.warnTimer <= 0) {
               drop.state = 'fall';
-              drop.y = -drop.h - 10;
+              drop.y = -drop.h - 14;
             }
             continue;
           }
-          drop.vy = Math.min(820, drop.vy + 780 * dt);
+          drop.vy = Math.min(860, drop.vy + 820 * dt);
           drop.y += drop.vy * dt;
           drop.rot += drop.rotSpeed * dt;
 
@@ -23184,8 +23359,20 @@
           }
 
           if (drop.y + drop.h >= Renderer.GROUND_Y) {
-            if (Renderer.spawnDust) {
-              Renderer.spawnDust(drop.x + drop.w * 0.5, Renderer.GROUND_Y - 4, false);
+            const impX = drop.x + drop.w * 0.5;
+            if (SFX.typhoonDropImpact) SFX.typhoonDropImpact(Math.random());
+            triggerCameraShake(2.2, 0.09);
+            haptic(8);
+            if (Renderer.spawnLandDust) Renderer.spawnLandDust(impX, Renderer.GROUND_Y);
+            if (Renderer.spawnDust) Renderer.spawnDust(impX, Renderer.GROUND_Y - 5, false);
+            if (Array.isArray(run.typhoonImpacts)) {
+              run.typhoonImpacts.push({
+                x: impX,
+                y: Renderer.GROUND_Y,
+                age: 0,
+                maxAge: 0.32,
+                r: Math.max(20, drop.w * 0.58)
+              });
             }
             run.score += Math.round(45 * run.scoreMult);
             g.fallingDrops.splice(di, 1);
@@ -23194,9 +23381,10 @@
 
         if (g.dropsToSpawn <= 0 && g.fallingDrops.length === 0) {
           run.typhoonGimmick = null;
+          run.typhoonReturning = true;
           run.moveLeftHeld = false;
           run.moveRightHeld = false;
-          run.obstacleCd = 0.78;
+          run.obstacleCd = 1.18;
           run.weatherEventTimer = Math.min(run.weatherEventTimer, 1.0);
           syncTyphoonControlUI();
           Renderer.spawnFloater('태풍 돌파 성공! +200', '#7ef8ff', run.playerX + 10, run.playerY - 52);
@@ -23366,6 +23554,9 @@
     run.hailAttack = null;
     run.hailEffects = [];
     run.umbrellaHailBlockTimer = 0;
+    run.typhoonGimmick = null;
+    run.typhoonReturning = false;
+    syncTyphoonControlUI();
     releaseAllControlButtons();
     el.mudOverlay.classList.add('hidden');
     hideWeatherCenterAlert();
