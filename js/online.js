@@ -2468,6 +2468,7 @@ window.OnlineService = (function () {
     onCloudSyncStatusChange,
     waitForAuthReady,
     getAppCheckToken,
+    callSecurityFunction,
     verifyPlayPurchase,
     startRunSession,
     submitVerifiedRunScore,

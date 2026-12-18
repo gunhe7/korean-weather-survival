@@ -1,4 +1,4 @@
-const CACHE_NAME = 'k-weather-survival-v20261121hd328';
+const CACHE_NAME = 'k-weather-survival-v20261121hd329';
 const ASSET_CACHE_NAME = 'k-weather-survival-assets-v1';
 const CORE_ASSETS = [
   './',
@@ -13,6 +13,9 @@ const CORE_ASSETS = [
   './js/native-bridge.js',
   './js/online.js',
   './js/renderer.js',
+  './js/clan-data.js',
+  './js/clan-service.js',
+  './js/clan-ui.js',
   './js/game.js',
   './assets/studio/yagun_mark.webp',
   './assets/ui/cl_jelly_gloss_pill.svg',
@@ -33,6 +36,7 @@ const CORE_ASSETS = [
   './assets/nav/nav_ico_mission.png',
   './assets/nav/nav_ico_char.png',
   './assets/nav/nav_ico_rank.png',
+  './assets/nav/nav_ico_clan.png',
   './assets/ctrl/btn_jump_up.png',
   './assets/ctrl/btn_jump_down.png',
   './assets/ctrl/btn_slide_up.png',

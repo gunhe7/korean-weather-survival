@@ -388,6 +388,37 @@
     return out;
   }
 
+  // Clan save block (Phase 1): safe merge that keeps 100% backward compatibility with old saves
+  function normalizeClanSave(rawClan) {
+    const src = rawClan && typeof rawClan === 'object' ? rawClan : {};
+    const safeStr = (v, max) => (typeof v === 'string' ? v.replace(/[<>]/g, '').slice(0, max) : '');
+    const safeArr = (v) => (Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []))
+      .filter((x) => typeof x === 'string' && x.length <= 60).slice(0, 200);
+    const safeMap = (v) => {
+      const out = {};
+      if (v && typeof v === 'object') {
+        Object.keys(v).slice(0, 400).forEach((k) => {
+          if (/^[A-Za-z0-9_\-:]{1,80}$/.test(k)) out[k] = v[k] === true ? true : (Number.isFinite(Number(v[k])) ? Number(v[k]) : true);
+        });
+      }
+      return out;
+    };
+    return {
+      clanId: safeStr(src.clanId, 40),
+      clanPoints: clampSaveInt(src.clanPoints, 0, 10000000, 0),
+      ownedShopItems: Array.from(new Set(safeArr(src.ownedShopItems))),
+      equippedTitle: safeStr(src.equippedTitle, 60),
+      equippedProfileBorder: safeStr(src.equippedProfileBorder, 60),
+      equippedCharEffect: safeStr(src.equippedCharEffect, 60),
+      equippedEmblemDeco: safeStr(src.equippedEmblemDeco, 60),
+      dailyDonatedGold: clampSaveInt(src.dailyDonatedGold, 0, 10000000, 0),
+      dailyDonatedDate: safeStr(src.dailyDonatedDate, 12),
+      claimedMissionKeys: safeMap(src.claimedMissionKeys),
+      claimedWarWeeks: safeMap(src.claimedWarWeeks),
+      processedRunIds: safeMap(src.processedRunIds)
+    };
+  }
+
   function hydrateSaveData(raw, authProfile) {
     const today = getTodayKey();
     const week = getWeekKey();
@@ -471,7 +502,8 @@
       compSeasonId: (DATA.getGameSeasonInfo ? DATA.getGameSeasonInfo().seasonId : 's1'),
       compSeasonMatches: 0,
       pendingCompMatches: [],
-      friends: { links: {}, rev: 0 }
+      friends: { links: {}, rev: 0 },
+      clan: normalizeClanSave(null)
     };
 
     if (!raw || typeof raw !== 'object') return def;
@@ -704,7 +736,8 @@
           links: cleanLinks,
           rev: Math.max(0, Math.floor(Number(fr.rev) || 0))
         };
-      })()
+      })(),
+      clan: normalizeClanSave(raw.clan)
     };
   }
 
@@ -10266,7 +10299,7 @@
   }
 
   // ===================== APPLE DYNAMIC COLOR LIQUID MENU BAR (EXACT 1v1/2v2 LIQUID-THUMB ENGINE · hd272) =====================
-  const DYN_NAV_TABS = ['shop', 'missions', 'home', 'chars', 'rank'];
+  const DYN_NAV_TABS = ['shop', 'missions', 'home', 'chars', 'clan'];
 
   const dynMenuBar = {
     expanded: false,
@@ -11064,6 +11097,13 @@
     return friendsSummaryCache;
   }
 
+  function updateHomeRankButton() {
+    const sub = document.getElementById('home-rank-btn-sub');
+    if (!sub) return;
+    const tr = Math.max(0, Math.floor(Number(save.trophies) || 0));
+    sub.textContent = `${tr.toLocaleString('ko-KR')}`;
+  }
+
   function updateHomeFriendsButton() {
     recomputeFriendsSummary();
     const friendCnt = friendsSummaryCache.friends.length;
@@ -11715,6 +11755,7 @@
     if (currentTab === 'home') {
       updateHomeWeatherMiniSummary();
       updateHomeFriendsButton();
+      updateHomeRankButton();
       renderHomeCharStage();
       renderHomeModeUI();
       updateCompLobbyMatchStateUI();
@@ -11726,6 +11767,9 @@
     else if (currentTab === 'missions') renderBrawlQuests();
     else if (currentTab === 'rank') renderRankingTab();
     else if (currentTab === 'comp') renderCompetitiveLobby();
+    else if (currentTab === 'clan' && window.ClanUI && typeof window.ClanUI.onMenusRefresh === 'function') {
+      try { window.ClanUI.onMenusRefresh(); } catch {}
+    }
 
     // Render modals ONLY when actively open
     if (el.attendanceOverlay && !el.attendanceOverlay.classList.contains('hidden')) renderAttendanceUI();
@@ -20145,6 +20189,7 @@
       appShell.classList.toggle('is-chars-tab', tab === 'chars');
       appShell.classList.toggle('is-missions-tab', tab === 'missions');
       appShell.classList.toggle('is-rank-tab', tab === 'rank');
+      appShell.classList.toggle('is-clan-tab', tab === 'clan');
     }
     document.querySelectorAll('.nav-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.tab === tab);
@@ -20184,6 +20229,9 @@
     playDynamicHeaderMotion(hdrSnap);
     scheduleNicknameFit();
     if (tab === 'rank') startRankPodiumFx();
+    if (tab === 'clan' && window.ClanUI && typeof window.ClanUI.onTabEnter === 'function') {
+      try { window.ClanUI.onTabEnter(); } catch (err) { console.warn('ClanUI.onTabEnter failed', err); }
+    }
     if (tab === 'home' && Renderer && Renderer.preloadSeason) Renderer.preloadSeason('spring');
     if (tab === 'comp' && Renderer && Renderer.preloadSeason) Renderer.preloadSeason('autumn');
     if (!run || !run.active) {
@@ -25478,6 +25526,15 @@
     if (el.btnHomeFriends) {
       el.btnHomeFriends.addEventListener('click', () => openFriendsModal());
     }
+    // Ranking moved from the bottom menu to the Home right dock (bottom slot 5 is now Clan)
+    const btnHomeRank = document.getElementById('btn-home-rank');
+    if (btnHomeRank) {
+      btnHomeRank.addEventListener('click', () => switchTab('rank'));
+    }
+    const btnRankBackHome = document.getElementById('btn-rank-back-home');
+    if (btnRankBackHome) {
+      btnRankBackHome.addEventListener('click', () => switchTab('home'));
+    }
     if (el.btnCloseFriends) {
       el.btnCloseFriends.addEventListener('click', () => {
         SFX.click();
@@ -27091,6 +27148,66 @@
     } else {
       startAuthListeners();
     }
+  }
+
+  // ===================== CLAN GAME BRIDGE (Phase 1) =====================
+  // Narrow, read-mostly API so js/clan-*.js never touch game internals directly.
+  window.ClanGameBridge = Object.freeze({
+    getSave: () => save,
+    persistSave: (immediateCloud = false) => persistSave(Boolean(immediateCloud)),
+    spendGold: (amt) => {
+      const n = Math.max(0, Math.floor(Number(amt) || 0));
+      if (!n || (Number(save.gold) || 0) < n) return false;
+      save.gold -= n;
+      persistSave(true);
+      if (el.uiGold) el.uiGold.textContent = save.gold.toLocaleString('ko-KR');
+      return true;
+    },
+    addGold: (amt) => {
+      const n = Math.max(0, Math.min(1000000, Math.floor(Number(amt) || 0)));
+      if (!n) return false;
+      save.gold = Math.min(50000000, (Number(save.gold) || 0) + n);
+      persistSave(true);
+      if (el.uiGold) el.uiGold.textContent = save.gold.toLocaleString('ko-KR');
+      return true;
+    },
+    addGems: (amt) => {
+      const n = Math.max(0, Math.min(5000, Math.floor(Number(amt) || 0)));
+      if (!n) return false;
+      save.gems = Math.min(5000000, (Number(save.gems) || 0) + n);
+      persistSave(true);
+      if (el.uiGems) el.uiGems.textContent = save.gems.toLocaleString('ko-KR');
+      return true;
+    },
+    getIdentity: () => {
+      const auth = save.auth || {};
+      const charId = save.selectedChar || 'umbrella_master';
+      return {
+        uid: auth.uid || '',
+        nickname: auth.nickname || '날씨러너',
+        provider: auth.loggedIn ? (auth.provider || 'guest') : 'guest',
+        charId,
+        skinId: (save.equippedSkins && save.equippedSkins[charId]) || '',
+        trophies: Number(save.trophies) || 0,
+        bestScore: Number(save.bestScore) || 0
+      };
+    },
+    getOnlineService: () => ONLINE || null,
+    refreshAllMenus: () => { try { refreshAllMenus(); } catch {} },
+    showToast: (msg) => { try { showToast(String(msg || '')); } catch {} },
+    playSfx: (name) => {
+      try {
+        if (SFX && typeof SFX[name] === 'function') SFX[name]();
+        else if (SFX && typeof SFX.click === 'function') SFX.click();
+      } catch {}
+    },
+    openAccountModal: () => { try { openLoginOverlay(); } catch {} }
+  });
+  if (window.ClanService && typeof window.ClanService.init === 'function') {
+    try { window.ClanService.init(); } catch (err) { console.warn('ClanService init failed', err); }
+  }
+  if (window.ClanUI && typeof window.ClanUI.init === 'function') {
+    try { window.ClanUI.init(); } catch (err) { console.warn('ClanUI init failed', err); }
   }
 
   try { tryAutoLockLandscape(false); } catch {}

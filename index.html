@@ -28,7 +28,8 @@
   <link rel="preload" as="image" href="assets/nav/nav_ico_mission.png?v=20261121hd314" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_char.png?v=20261121hd314" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_rank.png?v=20261121hd314" />
-  <link rel="stylesheet" href="style.css?v=20261121hd328" />
+  <link rel="preload" as="image" href="assets/nav/nav_ico_clan.png?v=20261121hd329" />
+  <link rel="stylesheet" href="style.css?v=20261121hd329" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -419,6 +420,22 @@
                 <span id="home-friends-btn-count" class="cl-dock-sub">0명</span>
               </span>
               <span id="home-friends-dot" class="bs-rd-dot hidden" aria-hidden="true">0</span>
+            </button>
+
+            <button id="btn-home-rank" class="bs-right-dock-btn rank-dock-btn cl-dock-pill cl-gold" type="button" aria-label="랭킹 화면 열기" title="경쟁전 · 주간 · 오늘의 날씨 랭킹">
+              <span class="cl-dock-ico" aria-hidden="true">
+                <svg viewBox="0 0 36 32" width="26" height="24" aria-hidden="true">
+                  <path d="M10.6 4.2h14.8v7.4a7.4 7.4 0 0 1-14.8 0z" fill="#ffe54a" stroke="#071022" stroke-width="2.3" stroke-linejoin="round"/>
+                  <path d="M10.6 6.6H5.8v2.2a5 5 0 0 0 5.4 5M25.4 6.6h4.8v2.2a5 5 0 0 1-5.4 5" fill="none" stroke="#071022" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M15.4 18.6h5.2v4.2h-5.2z" fill="#f59000" stroke="#071022" stroke-width="2.1" stroke-linejoin="round"/>
+                  <path d="M11.2 27.4c0-2.6 2-4.6 4.6-4.6h4.4c2.6 0 4.6 2 4.6 4.6z" fill="#ffc114" stroke="#071022" stroke-width="2.2" stroke-linejoin="round"/>
+                  <path d="M14 7.4v4.2a4 4 0 0 0 2.2 3.6" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" opacity="0.9"/>
+                </svg>
+              </span>
+              <span class="cl-dock-copy">
+                <span class="cl-dock-lbl">랭킹</span>
+                <span id="home-rank-btn-sub" class="cl-dock-sub">0</span>
+              </span>
             </button>
           </div>
 
@@ -843,6 +860,12 @@
         <div class="rank-fixed-top">
           <div class="rank-live-header">
             <div class="rank-live-title-row">
+              <button id="btn-rank-back-home" class="clan-btn cl-f-navy clan-btn-sm rank-back-home-btn" type="button" aria-label="홈으로 돌아가기" title="홈으로">
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                  <path d="M15 5l-7 7 7 7" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>홈</span>
+              </button>
               <img id="rank-header-ico" src="assets/icons/ico_trophy.png?v=20261121hd168" alt="" class="rank-hdr-ico" aria-hidden="true" draggable="false" />
               <h2 id="rank-screen-title">경쟁전 트로피 랭킹</h2>
               <span id="rank-live-pill" class="rank-live-pill"><span class="live-dot"></span>LIVE</span>
@@ -944,6 +967,30 @@
 
           <div id="rank-podium-stage" class="rank-podium-stage hidden"></div>
           <div id="rank-board-list" class="rank-board-list"></div>
+        </div>
+      </section>
+
+      <!-- 5-B. CLAN TAB (Phase 1: 생성 / 가입 / 탈퇴 / 회원 관리) -->
+      <section id="view-clan" class="tab-view clan-view" aria-label="클랜">
+        <div class="clan-topbar">
+          <div class="clan-topbar-title">
+            <img src="assets/nav/nav_ico_clan.png?v=20261121hd329" alt="" class="clan-topbar-ico" aria-hidden="true" draggable="false" />
+            <h2>클랜</h2>
+            <span id="clan-backend-pill" class="clan-backend-pill" title="클랜 데이터 저장 위치">LOCAL</span>
+          </div>
+          <div class="clan-topbar-right">
+            <span class="clan-gold-pill" aria-label="보유 골드">
+              <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <circle cx="10" cy="10" r="8" fill="#ffc114" stroke="#000116" stroke-width="2"/>
+                <circle cx="10" cy="10" r="4.6" fill="none" stroke="#9c3c00" stroke-width="1.6"/>
+                <ellipse cx="7.4" cy="6.6" rx="2.2" ry="1.2" fill="#ffffff" opacity="0.8" transform="rotate(-28 7.4 6.6)"/>
+              </svg>
+              <strong id="clan-gold-amt">0</strong>
+            </span>
+          </div>
+        </div>
+        <div id="clan-scroll-body" class="clan-scroll-body">
+          <div id="clan-root" class="clan-root" aria-live="polite"></div>
         </div>
       </section>
 
@@ -1267,8 +1314,8 @@
         <img src="assets/nav/nav_ico_char.png?v=20261121hd314" alt="캐릭터" class="nav-ico-img" draggable="false" />
       </button>
 
-      <button class="nav-btn" data-tab="rank" data-nav-idx="4" type="button" aria-label="랭킹" tabindex="-1">
-        <img src="assets/nav/nav_ico_rank.png?v=20261121hd314" alt="랭킹" class="nav-ico-img" draggable="false" />
+      <button class="nav-btn" data-tab="clan" data-nav-idx="4" type="button" aria-label="클랜" tabindex="-1">
+        <img src="assets/nav/nav_ico_clan.png?v=20261121hd329" alt="클랜" class="nav-ico-img" draggable="false" />
       </button>
     </nav>
 
@@ -3506,6 +3553,87 @@
       <span id="comp-pending-pill-txt">경쟁전 집계 중 · 30s</span>
     </button>
 
+    <!-- ================= CLAN MODALS (Phase 1) ================= -->
+    <div id="clan-create-overlay" class="clan-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="clan-create-title">
+      <div class="clan-modal clan-create-modal">
+        <header class="clan-modal-hdr">
+          <h3 id="clan-create-title">클랜 생성</h3>
+          <button class="clan-x-btn" type="button" data-clan-close="clan-create-overlay" aria-label="닫기">
+            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <div class="clan-modal-body">
+          <label class="clan-field" for="clan-create-name">
+            <span class="clan-field-lbl">클랜 이름 <em id="clan-create-name-count">0/12</em></span>
+            <input id="clan-create-name" class="clan-input" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="2~12자 (한글/영문/숫자)" />
+            <span id="clan-create-name-hint" class="clan-field-hint"></span>
+          </label>
+          <label class="clan-field" for="clan-create-desc">
+            <span class="clan-field-lbl">소개글 <em id="clan-create-desc-count">0/60</em></span>
+            <textarea id="clan-create-desc" class="clan-input clan-textarea" maxlength="60" rows="2" placeholder="클랜을 소개해 주세요 (최대 60자)"></textarea>
+          </label>
+          <div class="clan-field">
+            <span class="clan-field-lbl">가입 방식</span>
+            <div id="clan-create-jointype" class="clan-seg" role="radiogroup" aria-label="가입 방식">
+              <button type="button" class="clan-btn clan-btn-sm cl-f-sky is-active" data-join="open" role="radio" aria-checked="true">공개 가입</button>
+              <button type="button" class="clan-btn clan-btn-sm cl-f-navy" data-join="approval" role="radio" aria-checked="false">가입 승인</button>
+            </div>
+          </div>
+          <div class="clan-field">
+            <span class="clan-field-lbl">엠블럼 선택</span>
+            <div id="clan-create-emblems" class="clan-emblem-grid" role="radiogroup" aria-label="엠블럼"></div>
+          </div>
+        </div>
+        <footer class="clan-modal-foot">
+          <div class="clan-cost-line">생성 비용 <strong class="is-gold">2,000G</strong><span class="clan-cost-sep"></span>보유 <strong id="clan-create-gold">0G</strong></div>
+          <button id="clan-create-submit" class="clan-btn cl-f-gold" type="button">클랜 생성</button>
+        </footer>
+      </div>
+    </div>
+
+    <div id="clan-settings-overlay" class="clan-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="clan-settings-title">
+      <div class="clan-modal clan-settings-modal">
+        <header class="clan-modal-hdr">
+          <h3 id="clan-settings-title">클랜 설정</h3>
+          <button class="clan-x-btn" type="button" data-clan-close="clan-settings-overlay" aria-label="닫기">
+            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <div id="clan-settings-body" class="clan-modal-body"></div>
+        <footer class="clan-modal-foot">
+          <button class="clan-btn cl-f-navy" type="button" data-clan-close="clan-settings-overlay">취소</button>
+          <button id="clan-settings-save" class="clan-btn cl-f-green" type="button">저장</button>
+        </footer>
+      </div>
+    </div>
+
+    <div id="clan-member-overlay" class="clan-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="clan-member-title">
+      <div class="clan-modal clan-member-modal">
+        <header class="clan-modal-hdr">
+          <h3 id="clan-member-title">회원 관리</h3>
+          <button class="clan-x-btn" type="button" data-clan-close="clan-member-overlay" aria-label="닫기">
+            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <div id="clan-member-body" class="clan-modal-body"></div>
+      </div>
+    </div>
+
+    <div id="clan-confirm-overlay" class="clan-modal-overlay clan-confirm-layer hidden" role="alertdialog" aria-modal="true" aria-labelledby="clan-confirm-title">
+      <div class="clan-modal clan-confirm-modal">
+        <header class="clan-modal-hdr">
+          <h3 id="clan-confirm-title">확인</h3>
+        </header>
+        <div class="clan-modal-body">
+          <p id="clan-confirm-msg" class="clan-confirm-msg"></p>
+        </div>
+        <footer class="clan-modal-foot">
+          <button id="clan-confirm-cancel" class="clan-btn cl-f-navy" type="button">취소</button>
+          <button id="clan-confirm-ok" class="clan-btn cl-f-red" type="button">확인</button>
+        </footer>
+      </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="global-toast" class="global-toast hidden"></div>
   </div>
@@ -3519,17 +3647,20 @@
   <script src="js/audio.js?v=20261121hd328"></script>
   <script src="js/studio-intro.js?v=20261121hd305"></script>
   <script src="js/native-bridge.js?v=20261121hd213"></script>
-  <script src="js/online.js?v=20261121hd213"></script>
+  <script src="js/online.js?v=20261121hd329"></script>
   <script src="js/renderer.js?v=20261121hd328"></script>
-  <script src="js/game.js?v=20261121hd328"></script>
+  <script src="js/clan-data.js?v=20261121hd329"></script>
+  <script src="js/clan-service.js?v=20261121hd329"></script>
+  <script src="js/clan-ui.js?v=20261121hd329"></script>
+  <script src="js/game.js?v=20261121hd329"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd328') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd328');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd329') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd329');
         } catch {}
         swReloading = true;
         location.reload();

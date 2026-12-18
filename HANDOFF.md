@@ -5,9 +5,9 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd328` (`index.html` + `sw.js`)
-- **Last Verified Commit**: Separate Typhoon (Summer/Autumn only) from Gust, add 8-frame GIF tornado animation, jump fast-suction physics, and control key fixes (`v20261121hd328`)
-- **Last Active Agent**: Antigravity (2026-12-17 KST)
+- **Latest Cache Version**: `v20261121hd329` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Clan System Phase 1 (uncommitted at handoff; see 2026-12-18 entry) (`v20261121hd329`)
+- **Last Active Agent**: Claude Code (2026-12-18 KST)
 
 ## Recently Completed UI & Feature Upgrades
 - **Home Mode Dock** (`87b2b35`, `44688e2`): Unified `#home-play-dock-bg` upward-stretching 120fps shell behind `플레이` + `일반 모드`; centered mode pill cleanly.
@@ -25,6 +25,20 @@ Keep this file concise and up to date at the end of every work session so either
 ---
 
 ## Session Handoff Template (Prepend new entries below)
+
+### [2026-12-18 KST] Agent: Claude Code
+- **Commit / Cache**: not committed yet / `v20261121hd329` (Clan System Phase 1: create / join / leave / member management)
+- **Changes**:
+  - Bottom menu slot 5 (`data-nav-idx="4"`) is now `data-tab="clan"` with `assets/nav/nav_ico_clan.png`; `DYN_NAV_TABS = ['shop','missions','home','chars','clan']`.
+  - Ranking moved to Home right dock: new gold `#btn-home-rank` (`cl-dock-pill cl-gold rank-dock-btn`, sub `#home-rank-btn-sub` = trophies). `#view-rank` unchanged except compact `#btn-rank-back-home` in `.rank-live-title-row`.
+  - New modules (loaded before `game.js`): `js/clan-data.js` (`window.CLAN_DATA`: constants, roles/permissions, 16 SVG emblems + `renderEmblemSvg`, Lv1-30 curve + rewards, weekly missions / shop / donation / war rewards), `js/clan-service.js` (`window.ClanService`: server `clanAction` for Google/Apple, persistent local fallback `kr_weather_clans_v1` + BroadcastChannel, AI clans, 60s heartbeat), `js/clan-ui.js` (`window.ClanUI`).
+  - `js/game.js`: `normalizeClanSave()` merged into `hydrateSaveData` as `save.clan` (backward compatible), `window.ClanGameBridge`, `is-clan-tab` toggle + `ClanUI.onTabEnter()` in `switchTab`, `ClanUI.onMenusRefresh()` in `refreshAllMenus`.
+  - `js/online.js`: exported existing `callSecurityFunction` (used by clan service).
+  - `functions/index.js`: `exports.clanAction` (13 actions, RTDB transactions, server gold charge on `/user_saves/$uid/gold`, one-clan lock `/clan_memberships/$uid`, unique names `/clan_names`, public `/clan_directory`, leader auto-succession, dissolve on last member). `deleteUserAccountData` now leaves the clan first.
+  - `database.rules.json` / `.strict.json`: `/clans` (members-only read), `/clan_directory` (auth read), `/clan_names`, `/clan_memberships/$uid` (owner read), `/clan_wars` (auth read); all client writes blocked.
+  - `style.css` Section 38 (clan jelly buttons `.clan-btn.cl-f-*`, clan tab, modals, `@media (max-height: 540px)`).
+- **Verification**: Node execution required approval in this session, so `node --check` / `npm run verify` could NOT be run by Claude. Emoji scan of all new/edited lines done via ripgrep (none added). Please run `npm run verify` before committing.
+- **Follow-ups**: Deploy `firebase deploy --only functions:clanAction,database` so logged-in users use the server backend (until then they fall back to the local store). Phase 2-4 mount containers: `#clan-mount-missions|war|shop|donate`.
 
 ### [2026-12-17 23:24 KST] Agent: Antigravity
 - **Commit / Cache**: `v20261121hd328` (Separate Gust vs Summer/Autumn Typhoon + 8-Frame GIF Tornado + Jump Fast Suction + Control Key Fixes)
