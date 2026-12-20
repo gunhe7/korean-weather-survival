@@ -1,5 +1,7 @@
 /* =========================================================================
-   CLAN UI (Phase 1 + 2) - window.ClanUI
+   CLAN UI (Phase 1 + 2 + 3) - window.ClanUI
+   Phase 3: live clan shop (6 categories + free level rewards, buy / equip /
+   unequip) and clan donation tab (3 tiers, daily cap bar, TOP donors, log).
    Phase 2: live weekly missions tab (level / XP / points / 5 mission cards /
    one-time claim), live info + member contribution, 13s polling on tab enter.
    Unjoined: search / filter / refresh / create (2,000G) / clan cards.
@@ -48,7 +50,12 @@ window.ClanUI = (function () {
     weekly: null,
     claiming: '',
     renderSig: '',
-    countdownTimer: null
+    countdownTimer: null,
+    shop: null,
+    shopCat: 'all',
+    shopBusy: '',
+    donations: null,
+    donating: ''
   };
 
   // ===================== HELPERS =====================
@@ -211,8 +218,8 @@ window.ClanUI = (function () {
     const w = state.weekly;
     if (!c) return '';
     return JSON.stringify([
-      c.xp, c.memberCount, c.myRole, c.requestCount, c.emblemId, c.joinType, c.desc,
-      (c.members || []).map((m) => [m.uid, m.role, m.contribution, m.weeklyContribution, m.weeklyKey, D.isOnline(m.lastActiveAt, Date.now())]),
+      c.xp, c.memberCount, c.myRole, c.requestCount, c.emblemId, c.emblemDeco, c.joinType, c.desc, c.totalDonatedGold,
+      (c.members || []).map((m) => [m.uid, m.role, m.contribution, m.weeklyContribution, m.weeklyKey, m.donatedGold, m.cosmetics || null, D.isOnline(m.lastActiveAt, Date.now())]),
       w ? [w.weekKey, w.points, w.activityScore, w.myActivity, (w.missions || []).map((m) => [m.progress, m.myContrib, m.completed, m.claimed])] : null
     ]);
   }
@@ -553,15 +560,19 @@ window.ClanUI = (function () {
     const lv = D.getLevelInfo(c.xp);
     const reqCnt = D.canApproveJoin(c.myRole) ? (c.requests || []).length : 0;
     state.mode = 'clan';
+    const mine = myCosmetics();
+    const myBg = D.CLAN_BG_STYLES[equippedNow().bg || ''];
+    const bannerBg = myBg ? ` has-clan-bg" style="--clan-bg-a:${myBg.a};--clan-bg-b:${myBg.b};` : '';
     root.innerHTML = `
       <div class="clan-joined">
-        <div class="clan-banner">
+        <div class="clan-banner${bannerBg}">
           <div class="clan-banner-emblem">${D.renderEmblemSvg(c.emblemId, c.emblemDeco, 66)}</div>
           <div class="clan-banner-main">
             <div class="clan-banner-top">
               <span class="clan-banner-name">${esc(c.name)}</span>
               <span class="clan-lv-badge is-lg">Lv.${lv.level}</span>
               ${roleBadge(c.myRole)}
+              ${titleBadge(mine.title)}
             </div>
             <div class="clan-banner-meta">
               <span class="clan-chip">${ICON.people}<span>${fmt(c.memberCount)}/${D.MAX_MEMBERS}</span></span>
@@ -592,6 +603,12 @@ window.ClanUI = (function () {
     else if (state.subTab === 'missions') {
       panel.innerHTML = renderMissionsPanel(c);
       if (!state.weekly) loadMissions(false);
+    } else if (state.subTab === 'shop') {
+      panel.innerHTML = renderShopPanel(c);
+      if (!state.shop) loadShop(false);
+    } else if (state.subTab === 'donate') {
+      panel.innerHTML = renderDonatePanel(c);
+      if (!state.donations) loadDonations(false);
     }
     else panel.innerHTML = renderMountPanel(state.subTab, c);
     if (state.subTab === 'info') {
@@ -652,7 +669,7 @@ window.ClanUI = (function () {
         <div class="clan-info-card clan-reward-card">
           <div class="clan-section-hdr"><strong>레벨 해금 보상</strong><span>Lv.1 ~ Lv.${D.MAX_LEVEL}</span></div>
           <div class="clan-reward-track">${track.join('')}</div>
-          <p class="clan-section-note">클랜 경험치는 클랜원의 플레이 기록과 주간 미션 달성으로 실시간 적립돼요. 기부·클랜 대항전 경험치는 3~4단계에서 오픈돼요.</p>
+          <p class="clan-section-note">클랜 경험치는 클랜원의 플레이 기록, 주간 미션 달성, 클랜 기부로 실시간 적립돼요. 해금된 칭호·테두리·배경은 클랜 상점에서 무료로 장착할 수 있어요. 클랜 대항전은 4단계에서 오픈돼요.</p>
         </div>
       </div>`;
   }
@@ -703,14 +720,19 @@ window.ClanUI = (function () {
       const online = D.isOnline(m.lastActiveAt, nowMs);
       const isMe = m.uid === ident.uid;
       const acts = memberActions(c.myRole, m, ident.uid);
+      // My own row uses the live local equip state; others use the server cosmetics snapshot
+      const cos = isMe ? myCosmetics() : (m.cosmetics || {});
+      const nc = nameColorAttr(cos.nameColor);
+      const decoMini = cos.deco ? `<span class="clan-member-deco" aria-hidden="true">${D.renderEmblemSvg(c.emblemId, cos.deco, 18)}</span>` : '';
       return `
         <div class="clan-member-row${isMe ? ' is-me' : ''}">
           <span class="clan-dot ${online ? 'on' : 'off'}" title="${online ? '접속 중' : '오프라인'}" aria-hidden="true"></span>
-          <span class="clan-avatar" aria-hidden="true">${esc(String(m.nickname || '?').slice(0, 1))}</span>
+          <span class="clan-avatar${cos.border ? ' has-clan-border' : ''}"${borderStyleAttr(cos.border)} aria-hidden="true">${esc(String(m.nickname || '?').slice(0, 1))}${ringHtml(cos.border)}${decoMini}</span>
           <div class="clan-member-main">
             <div class="clan-member-top">
               ${roleBadge(m.role)}
-              <span class="clan-member-name">${esc(m.nickname || '날씨러너')}</span>
+              <span class="clan-member-name${nc.cls}"${nc.style}>${esc(m.nickname || '날씨러너')}</span>
+              ${titleBadge(cos.title, 'sm')}
               ${isMe ? '<span class="clan-chip is-me sm">나</span>' : ''}
               ${m.npc ? '<span class="clan-chip is-ai sm">AI</span>' : ''}
             </div>
@@ -734,42 +756,15 @@ window.ClanUI = (function () {
 
   function renderMountPanel(tabId, c) {
     const lv = D.getLevelInfo(c.xp).level;
-    let preview = '';
-    let title = '';
-    let phase = 3;
-    if (tabId === 'war') {
-      title = '클랜 대항전';
-      phase = 4;
-      preview = D.WAR_REWARDS.map((w) => `
+    const title = '클랜 대항전';
+    const phase = 4;
+    const preview = D.WAR_REWARDS.map((w) => `
         <div class="clan-preview-row">
           <span class="clan-preview-name">${esc(w.label)}</span>
           <span class="clan-preview-desc">${w.emblem ? `한정 엠블럼 ${esc((D.EMBLEM_MAP[w.emblem] || {}).name || '')}` : '주간 순위 보상'}</span>
           <span class="clan-chip is-gold">+${fmt(w.points)} 클랜 포인트</span>
           ${w.gems ? `<span class="clan-chip is-gem">+${fmt(w.gems)} 젬</span>` : ''}
         </div>`).join('');
-    } else if (tabId === 'shop') {
-      title = '클랜 상점';
-      phase = 3;
-      preview = D.SHOP_CATEGORIES.map((cat) => {
-        const items = D.SHOP_ITEMS.filter((it) => it.cat === cat.id);
-        return `
-          <div class="clan-preview-row">
-            <span class="clan-preview-name">${esc(cat.name)}</span>
-            <span class="clan-preview-desc">${items.map((it) => esc(it.name)).join(' · ')}</span>
-            <span class="clan-chip">${items.length}종</span>
-          </div>`;
-      }).join('');
-    } else {
-      title = '클랜 기부';
-      phase = 3;
-      preview = D.DONATION_TIERS.map((t) => `
-        <div class="clan-preview-row">
-          <span class="clan-preview-name">${esc(t.name)}</span>
-          <span class="clan-preview-desc">${fmt(t.gold)}G 기부 · 기여도 +${fmt(t.contribution)}</span>
-          <span class="clan-chip">+${fmt(t.clanXp)} XP</span>
-          <span class="clan-chip is-gold">+${fmt(t.points)} 클랜 포인트</span>
-        </div>`).join('') + `<div class="clan-preview-foot">하루 최대 ${fmt(D.DONATION_DAILY_CAP_GOLD)}G까지 기부할 수 있어요.</div>`;
-    }
     return `
       <div id="clan-mount-${esc(tabId)}" class="clan-mount" data-phase="${phase}" data-clan-level="${lv}">
         <div class="clan-mount-hdr">
@@ -778,6 +773,358 @@ window.ClanUI = (function () {
         </div>
         <div class="clan-preview-list">${preview}</div>
       </div>`;
+  }
+
+  // ===================== PHASE 3: COSMETIC HELPERS =====================
+  const FX_ICON = {
+    cs_fx_petal: '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><g stroke="#000116" stroke-width="2" stroke-linejoin="round"><path d="M24 8c5 4 7 9 5 14-1.6 4-5 6-5 6s-3.4-2-5-6c-2-5 0-10 5-14z" fill="#ff8ec7"/><path d="M40 22c-2 6-6 9-11 9-4 0-7-3-7-3s1-4 4-6.6c4-3.4 9-3 14 .6z" fill="#ffc2df"/><path d="M33 40c-6 1-10-1-12-5.6-1.6-3.6-.6-7.4-.6-7.4s4 .2 7 2.6c4 3 5.8 6.6 5.6 10.4z" fill="#ff8ec7"/><path d="M13 39c-3-5-2.6-9.6.8-13 2.8-2.8 6.6-3.2 6.6-3.2s1.2 3.8 0 7.4C18.8 35 16.4 37.8 13 39z" fill="#ffc2df"/><path d="M8 20c6-1.6 10.4.2 12.8 4.4 2 3.4 1.4 7.2 1.4 7.2s-4 .2-7.2-2C11.4 27 9 24 8 20z" fill="#ff8ec7"/></g><circle cx="24" cy="26" r="3.6" fill="#ffe54a" stroke="#000116" stroke-width="1.8"/></svg>',
+    cs_fx_spark: '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="#57ddfd" opacity="0.28"/><path d="M27 5L13 27h9l-4 16 17-24h-10z" fill="#ffe54a" stroke="#000116" stroke-width="2.4" stroke-linejoin="round"/><path d="M7 14l5 3M41 30l-5-2M38 9l-3 4M9 36l4-3" stroke="#4ef2ff" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    cs_fx_aurora: '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><defs><linearGradient id="clfxau" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5ef7c8"/><stop offset="0.5" stop-color="#57ddfd"/><stop offset="1" stop-color="#b24ef7"/></linearGradient></defs><ellipse cx="24" cy="34" rx="18" ry="6" fill="none" stroke="#000116" stroke-width="6"/><ellipse cx="24" cy="34" rx="18" ry="6" fill="none" stroke="url(#clfxau)" stroke-width="3.4"/><ellipse cx="24" cy="21" rx="14" ry="4.6" fill="none" stroke="#000116" stroke-width="5"/><ellipse cx="24" cy="21" rx="14" ry="4.6" fill="none" stroke="url(#clfxau)" stroke-width="2.6"/><circle cx="14" cy="11" r="2.2" fill="#b2fff5"/><circle cx="33" cy="8" r="1.8" fill="#f0c4ff"/><circle cx="24" cy="5" r="1.4" fill="#ffffff"/></svg>'
+  };
+  const PERSON_SVG = '<svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><circle cx="20" cy="15" r="7" fill="#eaf4ff" stroke="#000116" stroke-width="2.2"/><path d="M7 36c1-8 6-12 13-12s12 4 13 12z" fill="#57ddfd" stroke="#000116" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+
+  function equippedNow() {
+    const b = bridge();
+    return (b && b.getClanEquipped) ? (b.getClanEquipped() || {}) : {};
+  }
+
+  function borderStyleAttr(borderId) {
+    const st = D.BORDER_STYLES[borderId];
+    if (!st) return '';
+    return ` data-clan-border="${esc(borderId)}" style="--clan-b1:${st.c1};--clan-b2:${st.c2};--clan-glow:${st.glow};"`;
+  }
+
+  function ringHtml(borderId) {
+    const st = D.BORDER_STYLES[borderId];
+    if (!st) return '';
+    return `<span class="clan-pf-ring${st.rainbow ? ' is-rainbow' : ''}${st.aurora ? ' is-aurora' : ''}" aria-hidden="true"></span>`;
+  }
+
+  function titleBadge(titleId, extra) {
+    const label = D.getTitleLabel(titleId);
+    if (!label) return '';
+    const fam = D.TITLE_STYLES[titleId] || 'sky';
+    return `<span class="clan-title-badge fam-${esc(fam)}${extra ? ` ${extra}` : ''}">${esc(label)}</span>`;
+  }
+
+  function nameColorAttr(colorId) {
+    const it = D.getNameColorItem(colorId);
+    if (!it) return { cls: '', style: '' };
+    if (it.gradient === 'aurora') return { cls: ' nick-clan-aurora', style: '' };
+    return { cls: ' has-clan-color', style: ` style="color:${it.color};"` };
+  }
+
+  function fmtWhen(ts) {
+    const t = Number(ts) || 0;
+    if (!t) return '';
+    const diff = Math.max(0, Date.now() - t);
+    const min = Math.floor(diff / 60000);
+    if (min < 1) return '방금 전';
+    if (min < 60) return `${min}분 전`;
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return `${hr}시간 전`;
+    return `${Math.floor(hr / 24)}일 전`;
+  }
+
+  function myCosmetics() {
+    const eq = equippedNow();
+    return { title: eq.title || '', border: eq.border || '', nameColor: eq.nameColor || '', fx: eq.fx || '', deco: eq.deco || '' };
+  }
+
+  function myPoints() {
+    if (state.shop && Number.isFinite(Number(state.shop.points))) return Math.max(0, Math.floor(Number(state.shop.points)));
+    const b = bridge();
+    const sv = b && b.getSave ? b.getSave() : null;
+    return Math.max(0, Math.floor(Number(sv && sv.clan && sv.clan.clanPoints) || 0));
+  }
+
+  // ===================== PHASE 3: CLAN SHOP =====================
+  async function loadShop(force) {
+    if (!state.myClan) return;
+    let res = null;
+    try { res = await S.getClanShop(Boolean(force)); } catch { res = null; }
+    if (!res || !res.ok || !res.shop) {
+      if (res && !res.ok && state.subTab === 'shop' && !state.shop) {
+        const panel = $('clan-panel');
+        if (panel) panel.innerHTML = `<div class="clan-empty">${esc(res.message || S.errorMessage('offline'))}</div>`;
+      }
+      return;
+    }
+    state.shop = res.shop;
+    if (state.subTab === 'shop' && state.mode === 'clan' && !state.busy) renderPanel();
+  }
+
+  function shopItemArt(it, c) {
+    const b = bridge();
+    switch (it.cat) {
+      case 'skin': {
+        const src = b && b.getSkinAvatarUrl ? b.getSkinAvatarUrl(it.skinId) : '';
+        return src ? `<img class="clan-shop-skin-img" src="${esc(src)}" alt="" />` : PERSON_SVG;
+      }
+      case 'profile_border':
+        return `<span class="clan-shop-border-prev"${borderStyleAttr(it.id)}>${PERSON_SVG}${ringHtml(it.id)}</span>`;
+      case 'name_color': {
+        const nc = nameColorAttr(it.id);
+        return `<span class="clan-shop-color-prev"><span class="clan-shop-swatch${it.gradient === 'aurora' ? ' is-aurora' : ''}"${it.gradient === 'aurora' ? '' : ` style="background:${it.color};"`}></span><span class="clan-shop-nick${nc.cls}"${nc.style}>닉네임</span></span>`;
+      }
+      case 'char_effect':
+        return `<span class="clan-shop-fx-prev fx-${esc(it.id)}">${FX_ICON[it.id] || ''}</span>`;
+      case 'title':
+        return `<span class="clan-shop-title-prev">${titleBadge(it.id)}</span>`;
+      case 'emblem_deco':
+        return D.renderEmblemSvg(c.emblemId, it.id, 58);
+      case 'clan_bg': {
+        const bg = D.CLAN_BG_STYLES[it.id] || {};
+        return `<span class="clan-shop-bg-prev" style="--clan-bg-a:${bg.a || '#57ddfd'};--clan-bg-b:${bg.b || '#003eeb'};"></span>`;
+      }
+      default:
+        return '';
+    }
+  }
+
+  function isItemEquipped(it, eq) {
+    const b = bridge();
+    if (it.cat === 'skin') {
+      const sv = b && b.getSave ? b.getSave() : null;
+      return Boolean(sv && sv.equippedSkins && sv.equippedSkins[it.charId] === it.skinId);
+    }
+    const key = { profile_border: 'border', name_color: 'nameColor', char_effect: 'fx', title: 'title', emblem_deco: 'deco', clan_bg: 'bg' }[it.cat];
+    return Boolean(key && eq[key] === it.id);
+  }
+
+  function renderShopPanel(c) {
+    const shop = state.shop;
+    if (!shop) {
+      return '<div class="clan-loading"><span class="clan-spinner" aria-hidden="true"></span><span>클랜 상점을 불러오는 중...</span></div>';
+    }
+    const lv = Math.max(Number(shop.level) || 1, D.getLevelInfo(c.xp).level);
+    const owned = new Set(shop.ownedItems || []);
+    const eq = equippedNow();
+    const pts = myPoints();
+    const cats = [{ id: 'all', name: '전체' }].concat(D.SHOP_CATEGORIES);
+    const items = D.ALL_ITEMS.filter((it) => state.shopCat === 'all' || it.cat === state.shopCat);
+    const canSetDeco = c.myRole === 'leader' || c.myRole === 'co_leader';
+    const cards = items.map((it) => {
+      const isLevel = it.source === 'level';
+      const unlocked = lv >= it.minClanLevel;
+      const has = isLevel ? unlocked : owned.has(it.id);
+      const isEq = has && isItemEquipped(it, eq);
+      const busy = state.shopBusy === it.id;
+      let btn = '';
+      if (!unlocked && !(has && !isLevel)) {
+        btn = `<button class="clan-btn clan-btn-sm cl-f-navy clan-shop-btn" type="button" disabled>${ICON.lock}<span>Lv.${it.minClanLevel} 필요</span></button>`;
+      } else if (!has) {
+        const short = pts < it.cost;
+        btn = `<button class="clan-btn clan-btn-sm cl-f-gold clan-shop-btn${short ? ' is-short' : ''}" type="button" data-act="shop-buy" data-item="${esc(it.id)}"${busy || short ? ' disabled' : ''}>${ICON.cpoint}<span>${busy ? '구매 중...' : `${fmt(it.cost)} 구매`}</span></button>`;
+      } else if (isEq) {
+        btn = `<button class="clan-btn clan-btn-sm cl-f-sky clan-shop-btn is-equipped" type="button" data-act="shop-unequip" data-item="${esc(it.id)}"${busy ? ' disabled' : ''}>${ICON.check}<span>${busy ? '처리 중...' : '장착 중 (해제)'}</span></button>`;
+      } else {
+        btn = `<button class="clan-btn clan-btn-sm cl-f-green clan-shop-btn" type="button" data-act="shop-equip" data-item="${esc(it.id)}"${busy ? ' disabled' : ''}><span>${busy ? '장착 중...' : '장착'}</span></button>`;
+      }
+      const catName = (D.SHOP_CATEGORIES.find((x) => x.id === it.cat) || { name: it.cat === 'clan_bg' ? '클랜 배경' : '' }).name;
+      let sub = isLevel ? `클랜 Lv.${it.minClanLevel} 보상 · 무료` : `${fmt(it.cost)} 포인트 · Lv.${it.minClanLevel}+`;
+      if (it.cat === 'skin') {
+        const b = bridge();
+        const charName = b && b.getCharName ? b.getCharName(it.charId) : '';
+        if (charName) sub = `${charName} 전용 · ${sub}`;
+      }
+      if (it.cat === 'emblem_deco' && canSetDeco) sub += ' · 클랜 대표 엠블럼 적용';
+      return `
+        <div class="clan-shop-card cat-${esc(it.cat)}${has ? ' is-owned' : ''}${isEq ? ' is-equipped' : ''}${unlocked ? '' : ' is-locked'}">
+          <span class="clan-shop-cat">${esc(catName)}${isLevel ? '<em>레벨 보상</em>' : ''}</span>
+          <div class="clan-shop-art">${shopItemArt(it, c)}${unlocked ? '' : `<span class="clan-shop-lock">${ICON.lock}</span>`}</div>
+          <strong class="clan-shop-name">${esc(it.name)}</strong>
+          <span class="clan-shop-sub">${esc(sub)}</span>
+          <div class="clan-shop-act">${btn}</div>
+        </div>`;
+    }).join('');
+    return `
+      <div class="clan-shop">
+        <div class="clan-shop-head">
+          <div class="clan-shop-points">${ICON.cpoint}<div><strong>${fmt(pts)}</strong><span>보유 클랜 포인트</span></div></div>
+          <div class="clan-shop-level"><span class="clan-lv-badge is-lg">Lv.${lv}</span><span>클랜 레벨이 오를수록 더 많은 아이템이 해금돼요. 레벨 보상은 무료로 장착할 수 있어요.</span></div>
+        </div>
+        <div class="clan-shop-chips" role="tablist" aria-label="상점 카테고리">
+          ${cats.map((ct) => `<button class="clan-btn clan-btn-sm ${state.shopCat === ct.id ? 'cl-f-sky is-active' : 'cl-f-navy'}" type="button" role="tab" aria-selected="${state.shopCat === ct.id}" data-act="shop-cat" data-cat="${esc(ct.id)}">${esc(ct.name)}</button>`).join('')}
+        </div>
+        <div class="clan-shop-grid">${cards || '<div class="clan-empty">표시할 아이템이 없어요.</div>'}</div>
+        <p class="clan-section-note">클랜 포인트는 주간 미션 보상과 클랜 기부로 모을 수 있어요. 구매한 아이템은 계정에 영구 보관되고, 장착 즉시 홈/프로필/캐릭터/인게임에 반영돼요.</p>
+      </div>`;
+  }
+
+  async function doShopBuy(itemId) {
+    if (state.busy || state.shopBusy) return;
+    const it = D.getItem(itemId);
+    if (!it) return;
+    const ok = await confirmDialog('클랜 상점 구매', `'${it.name}'을(를) ${fmt(it.cost)} 클랜 포인트로 구매할까요?`, '구매', 'cl-f-gold');
+    if (!ok) return;
+    state.shopBusy = it.id;
+    renderPanel();
+    let res = null;
+    try { res = await S.buyClanShopItem(it.id); } catch { res = null; }
+    state.shopBusy = '';
+    if (!res || !res.ok) {
+      toast((res && res.message) || S.errorMessage('unknown'));
+      sfx('fail');
+      loadShop(true);
+      renderPanel();
+      return;
+    }
+    if (res.shop) state.shop = res.shop;
+    if (res.clan) state.myClan = res.clan;
+    if (state.weekly) state.weekly = { ...state.weekly, points: res.points };
+    sfx('reward');
+    toast(`'${it.name}' 구매 완료! 클랜 포인트 -${fmt(it.cost)} (잔액 ${fmt(res.points)})`);
+    renderClanMode();
+    refreshGameMenus();
+  }
+
+  async function doShopEquip(itemId, unequip) {
+    if (state.busy || state.shopBusy) return;
+    const it = D.getItem(itemId);
+    if (!it) return;
+    state.shopBusy = it.id;
+    renderPanel();
+    let res = null;
+    try { res = await S.equipClanItem(it.cat, unequip ? '' : it.id); } catch { res = null; }
+    state.shopBusy = '';
+    if (!res || !res.ok) {
+      toast((res && res.message) || S.errorMessage('unknown'));
+      sfx('fail');
+      renderPanel();
+      return;
+    }
+    if (res.shop) state.shop = res.shop;
+    if (res.clan) state.myClan = res.clan;
+    sfx(unequip ? 'click' : 'reward');
+    toast(unequip ? `'${it.name}' 장착을 해제했어요.` : `'${it.name}' 장착 완료!`);
+    renderClanMode();
+  }
+
+  // ===================== PHASE 3: CLAN DONATION =====================
+  async function loadDonations(force) {
+    if (!state.myClan) return;
+    let res = null;
+    try { res = await S.getClanDonations(Boolean(force)); } catch { res = null; }
+    if (!res || !res.ok || !res.donations) {
+      if (res && !res.ok && state.subTab === 'donate' && !state.donations) {
+        const panel = $('clan-panel');
+        if (panel) panel.innerHTML = `<div class="clan-empty">${esc(res.message || S.errorMessage('offline'))}</div>`;
+      }
+      return;
+    }
+    state.donations = res.donations;
+    if (state.subTab === 'donate' && state.mode === 'clan' && !state.busy) renderPanel();
+  }
+
+  function renderDonatePanel(c) {
+    const v = state.donations;
+    if (!v) {
+      return '<div class="clan-loading"><span class="clan-spinner" aria-hidden="true"></span><span>기부 현황을 불러오는 중...</span></div>';
+    }
+    const gold = getGold();
+    const lv = D.getLevelInfo(c.xp).level;
+    const bonus = D.donationXpBonusPct(lv);
+    const today = Math.max(0, Number(v.dailyDonatedGold) || 0);
+    const cap = Number(v.dailyCap) || D.DONATION_DAILY_CAP_GOLD;
+    const remaining = Math.max(0, cap - today);
+    const pct = Math.max(0, Math.min(100, (today / cap) * 100));
+    const tiers = D.DONATION_TIERS.map((t, i) => {
+      const xp = D.donationXpFor(t, lv);
+      const busy = state.donating === t.id;
+      const noGold = gold < t.gold;
+      const capped = remaining < t.gold;
+      const label = busy ? '기부 중...' : (capped ? '오늘 한도 초과' : (noGold ? '골드 부족' : `${fmt(t.gold)}G 기부`));
+      return `
+        <div class="clan-don-tier tier-${i + 1}${noGold || capped ? ' is-disabled' : ''}">
+          <span class="clan-don-coin" aria-hidden="true">${MISSION_ICON.coins}</span>
+          <strong class="clan-don-name">${esc(t.name)}</strong>
+          <span class="clan-don-gold">${fmt(t.gold)}G</span>
+          <div class="clan-don-rewards">
+            <span class="clan-chip">+${fmt(xp)} XP${bonus ? ` <em>(+${bonus}%)</em>` : ''}</span>
+            <span class="clan-chip is-gold">+${fmt(t.points)}P</span>
+            <span class="clan-chip is-contrib">기여도 +${fmt(t.contribution)}</span>
+          </div>
+          <button class="clan-btn ${i === 2 ? 'cl-f-blaze' : 'cl-f-gold'} clan-don-btn" type="button" data-act="donate" data-tier="${esc(t.id)}"${busy || noGold || capped || state.donating ? ' disabled' : ''}><span>${label}</span></button>
+        </div>`;
+    }).join('');
+    const ranking = (v.ranking || []).map((m, i) => `
+      <div class="clan-don-rank-row${i < 3 ? ` top-${i + 1}` : ''}">
+        <span class="clan-don-rank-no">${i + 1}</span>
+        ${roleBadge(m.role)}
+        <span class="clan-don-rank-name">${esc(m.nickname)}</span>
+        <span class="clan-don-rank-gold">${fmt(m.donatedGold)}G</span>
+        <span class="clan-don-rank-contrib">기여도 ${fmt(m.contribution)}</span>
+      </div>`).join('');
+    const logs = (v.donations || []).map((d) => `
+      <div class="clan-don-log-row">
+        <span class="clan-don-log-name">${esc(d.nickname)}</span>
+        <span class="clan-don-log-gold">${fmt(d.gold)}G</span>
+        <span class="clan-chip">+${fmt(d.xpGained)} XP</span>
+        <span class="clan-don-log-when">${esc(fmtWhen(d.at))}</span>
+      </div>`).join('');
+    return `
+      <div class="clan-don">
+        <div class="clan-don-head">
+          <div class="clan-don-stat is-total"><span>클랜 누적 기부</span><strong>${fmt(v.totalDonatedGold)}G</strong></div>
+          <div class="clan-don-stat"><span>내 총 기부</span><strong>${fmt(v.myDonatedGold)}G</strong><em>기여도 ${fmt(v.myContribution)}</em></div>
+          <div class="clan-don-today">
+            <div class="clan-don-today-row"><span>오늘 기부</span><b>${fmt(today)} / ${fmt(cap)}G</b>${bonus ? `<span class="clan-chip is-bonus">Lv.${lv} 기부 XP +${bonus}%</span>` : '<span class="clan-chip is-soon">Lv.10 기부 XP +5%</span>'}</div>
+            <div class="clan-xp-bar"><span class="clan-xp-fill is-gold" style="width:${pct.toFixed(1)}%"></span><span class="clan-xp-txt">남은 한도 ${fmt(remaining)}G</span></div>
+          </div>
+        </div>
+        <div class="clan-don-tiers">${tiers}</div>
+        <div class="clan-don-lists">
+          <div class="clan-don-card">
+            <div class="clan-section-hdr"><strong>기부왕 TOP</strong><span>누적 기부 골드 순</span></div>
+            <div class="clan-don-rank">${ranking || '<div class="clan-empty sm">아직 기부 기록이 없어요. 첫 기부자가 되어 보세요!</div>'}</div>
+          </div>
+          <div class="clan-don-card">
+            <div class="clan-section-hdr"><strong>최근 기부 내역</strong><span>최신 ${D.DONATION_LOG_MAX}건</span></div>
+            <div class="clan-don-log">${logs || '<div class="clan-empty sm">최근 기부 내역이 없어요.</div>'}</div>
+          </div>
+        </div>
+        <p class="clan-section-note">기부한 골드는 클랜 경험치와 내 기여도로 전환되고, 클랜 포인트를 즉시 받아요. 하루 최대 ${fmt(D.DONATION_DAILY_CAP_GOLD)}G까지 기부할 수 있으며 매일 00:00(KST)에 초기화돼요.</p>
+      </div>`;
+  }
+
+  async function doDonate(tierId) {
+    if (state.busy || state.donating) return;
+    const t = D.DONATION_TIER_MAP[tierId];
+    if (!t) return;
+    if (getGold() < t.gold) {
+      toast(S.errorMessage('insufficient_gold_donate'));
+      sfx('fail');
+      return;
+    }
+    state.donating = t.id;
+    renderPanel();
+    let res = null;
+    try { res = await S.donateGold(t.id); } catch { res = null; }
+    state.donating = '';
+    if (!res || !res.ok) {
+      toast((res && res.message) || S.errorMessage('unknown'));
+      sfx('fail');
+      loadDonations(true);
+      renderPanel();
+      updateTopbar();
+      return;
+    }
+    if (res.donations) state.donations = res.donations;
+    if (res.clan) state.myClan = res.clan;
+    if (state.weekly && res.clan) state.weekly = { ...state.weekly, xp: res.clan.xp, points: Number(res.points) || state.weekly.points };
+    if (state.shop) state.shop = { ...state.shop, points: Number(res.points) || state.shop.points, level: res.clan ? res.clan.level : state.shop.level };
+    syncXpFromWeekly();
+    sfx('reward');
+    toast(res.duplicate
+      ? '이미 처리된 기부예요. 최신 상태로 갱신했어요.'
+      : `${fmt(t.gold)}G 기부 완료! 클랜 XP +${fmt(res.xpGained)} · 클랜 포인트 +${fmt(res.pointsGained)} · 기여도 +${fmt(res.contributionGained)}`);
+    if (res.leveledUp) {
+      setTimeout(() => { sfx('levelUp'); toast(`클랜 레벨 업! Lv.${res.levelAfter} 달성!`); }, 1800);
+    }
+    updateTopbar();
+    renderClanMode();
+    refreshGameMenus();
   }
 
   // ===================== CREATE MODAL =====================
@@ -1227,6 +1574,8 @@ window.ClanUI = (function () {
           b.setAttribute('aria-selected', on ? 'true' : 'false');
         });
         renderPanel();
+        if (state.subTab === 'shop') loadShop(true);
+        else if (state.subTab === 'donate') loadDonations(true);
         break;
       case 'open-settings':
         openSettingsModal();
@@ -1245,6 +1594,24 @@ window.ClanUI = (function () {
         break;
       case 'claim-mission':
         doClaimMission(btn.dataset.mission);
+        break;
+      case 'shop-cat':
+        if (state.shopCat === btn.dataset.cat) return;
+        sfx('click');
+        state.shopCat = btn.dataset.cat || 'all';
+        renderPanel();
+        break;
+      case 'shop-buy':
+        doShopBuy(btn.dataset.item);
+        break;
+      case 'shop-equip':
+        doShopEquip(btn.dataset.item, false);
+        break;
+      case 'shop-unequip':
+        doShopEquip(btn.dataset.item, true);
+        break;
+      case 'donate':
+        doDonate(btn.dataset.tier);
         break;
       default:
         break;
@@ -1380,6 +1747,11 @@ window.ClanUI = (function () {
       if (isActive() && state.mode === 'clan') refresh({ silent: true });
       return;
     }
+    if (evt.type === 'left') {
+      state.shop = null;
+      state.donations = null;
+      return;
+    }
     if (evt.type === 'missions' || evt.type === 'run_reported') {
       if (!state.myClan) return;
       const cached = S.getCached().myClan;
@@ -1396,6 +1768,8 @@ window.ClanUI = (function () {
     if (state.lastUid && state.lastUid !== ident.uid) {
       state.myClan = null;
       state.mode = '';
+      state.shop = null;
+      state.donations = null;
       const root = $('clan-root');
       if (root) root.innerHTML = '';
     }
@@ -1404,6 +1778,8 @@ window.ClanUI = (function () {
     const scroll = $('clan-scroll-body');
     if (scroll) scroll.scrollTop = 0;
     refresh({ silent: state.mode === 'clan' || state.mode === 'browse' });
+    if (state.myClan && state.subTab === 'shop') loadShop(true);
+    else if (state.myClan && state.subTab === 'donate') loadDonations(true);
     S.heartbeat().catch(() => {});
     S.startMissionPolling(13000);
     startCountdown();
@@ -1432,12 +1808,28 @@ window.ClanUI = (function () {
     S.onChange(onServiceEvent);
   }
 
+  // Deep-link into a joined-clan sub tab (e.g. character skins modal -> clan shop "skin" filter)
+  function openSubTab(sub, shopCat) {
+    if (!SUB_TABS.some((t) => t.id === sub)) return;
+    state.subTab = sub;
+    if (sub === 'shop') {
+      const cat = String(shopCat || 'all');
+      state.shopCat = cat === 'all' || D.SHOP_CATEGORIES.some((x) => x.id === cat) ? cat : 'all';
+    }
+    if (state.mode === 'clan' && state.myClan && isActive()) {
+      renderClanMode();
+      if (sub === 'shop') loadShop(true);
+      else if (sub === 'donate') loadDonations(true);
+    }
+  }
+
   return Object.freeze({
     init,
     onTabEnter,
     onTabLeave,
     onMenusRefresh,
     refresh,
-    openCreateModal
+    openCreateModal,
+    openSubTab
   });
 })();

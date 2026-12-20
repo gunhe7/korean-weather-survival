@@ -5,8 +5,8 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd330` (`index.html` + `sw.js`)
-- **Last Verified Commit**: Clan System Phase 2 (uncommitted at handoff; see 2026-12-20 entry) (`v20261121hd330`)
+- **Latest Cache Version**: `v20261121hd331` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Clan System Phase 3 (uncommitted at handoff; see 2026-12-20 Phase 3 entry) (`v20261121hd331`)
 - **Last Active Agent**: Claude Code (2026-12-20 KST)
 
 ## Recently Completed UI & Feature Upgrades
@@ -25,6 +25,21 @@ Keep this file concise and up to date at the end of every work session so either
 ---
 
 ## Session Handoff Template (Prepend new entries below)
+
+### [2026-12-20 KST] Agent: Claude Code (Clan Phase 3)
+- **Commit / Cache**: not committed yet / `v20261121hd331` (Clan System Phase 3: clan points, gold donations, clan shop + equip)
+- **Changes**:
+  - `js/clan-data.js`: 6 shop categories (skin / profile_border / name_color / char_effect / title / emblem_deco) + `clan_bg` equip slot, `SHOP_ITEMS` + `LEVEL_ITEMS` (from `LEVEL_REWARDS`, free), `DONATION_TIERS` (500G 40XP/15P/20, 2000G 180/65/85, 5000G 480/175/220), daily cap 10,000G (KST), Lv10+ +5% / Lv21+ +10% donation XP, `applyDonation`, `buildDonationView`, `buildShopView`, `buildCosmetics`.
+  - `functions/index.js` `clanAction`: `donateGold` (idempotent `/clan_donate_receipts/$uid/$requestId` + `_daily` cap tx, `user_saves` gold tx with rollback/refund, clan tx, donations log latest 30, wallet points), `getClanDonations`, `getClanShop`, `buyClanShopItem`, `equipClanItem` (member `cosmetics`, leader/co-leader emblem deco). Account deletion clears donate receipts.
+  - `database.rules*.json`: `clan_donate_receipts` fully blocked (nameColor rules untouched).
+  - `js/clan-service.js`: local backend mirrors all 5 actions with identical rules (`walletOwned` / `walletEquipped` / `donateReceipts`); pendingDonate requestId reuse for safe retry; bridge hooks.
+  - `js/data.js`: clan-exclusive skins `cs_skin_storm_knight`, `cs_skin_aurora_guard` (`clanExclusive: true`, excluded from gacha / chests / exchange in `game.js`).
+  - `js/game.js`: clan cosmetics on header avatar, home avatar box, profile modal (`data-clan-border` ring, title badge, aurora nickname class), home preview FX overlay, `run.clanEffect` -> renderer, clan name colors in profile color tab, `ClanGameBridge` shop/equip hooks.
+  - `js/renderer.js`: `drawClanEffect` (petal / spark / aurora back+front layers) in `drawCharacter`.
+  - `js/clan-ui.js`: live 클랜 상점 tab (points, chips, buy / equip / unequip / Lv lock) and 기부 tab (totals, my contribution, daily progress, bonus badge, 3 tiers, TOP donors, recent log); `ClanUI.openSubTab(sub, shopCat)`.
+  - `style.css` Section 38-15 (responsive + `@media (max-height: 540px)` + reduced-motion).
+- **Verification**: `node` / `npm run verify` NOT run in this session (permission blocked). Manual consistency review done. Please run `npm run verify` before committing.
+- **Follow-ups**: `firebase deploy --only functions:clanAction,database`. Clan war mount (`#clan-mount-war`) remains for Phase 4.
 
 ### [2026-12-20 KST] Agent: Claude Code
 - **Commit / Cache**: not committed yet / `v20261121hd330` (Clan System Phase 2: clan level / XP / weekly shared missions)

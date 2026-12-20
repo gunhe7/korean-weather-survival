@@ -411,6 +411,9 @@
       equippedProfileBorder: safeStr(src.equippedProfileBorder, 60),
       equippedCharEffect: safeStr(src.equippedCharEffect, 60),
       equippedEmblemDeco: safeStr(src.equippedEmblemDeco, 60),
+      equippedNameColor: safeStr(src.equippedNameColor, 60),
+      equippedClanBg: safeStr(src.equippedClanBg, 60),
+      totalDonatedGold: clampSaveInt(src.totalDonatedGold, 0, 1000000000, 0),
       dailyDonatedGold: clampSaveInt(src.dailyDonatedGold, 0, 10000000, 0),
       dailyDonatedDate: safeStr(src.dailyDonatedDate, 12),
       claimedMissionKeys: safeMap(src.claimedMissionKeys),
@@ -1714,7 +1717,33 @@
     return DATA.getSkinById(sid);
   }
 
+  // Clan-exclusive skins: portrait = base character portrait recolored with the skin's outfitColor
+  const recoloredPortraitCache = {};
+  const recoloredPortraitLoading = {};
+  function getRecoloredSkinPortrait(charDef, skinDef) {
+    const key = skinDef.id;
+    if (recoloredPortraitCache[key]) return recoloredPortraitCache[key];
+    if (!recoloredPortraitLoading[key] && charDef && charDef.avatar && Renderer && typeof Renderer.getRecoloredDataUrl === 'function') {
+      recoloredPortraitLoading[key] = true;
+      const img = new Image();
+      img.onload = () => {
+        let url = null;
+        try { url = Renderer.getRecoloredDataUrl(img, skinDef); } catch { url = null; }
+        if (url && url.indexOf('data:') === 0) {
+          recoloredPortraitCache[key] = url;
+          setTimeout(() => { try { refreshAllMenus(); } catch {} }, 0);
+        }
+      };
+      img.src = charDef.avatar;
+    }
+    return null;
+  }
+
   function getSkinAvatar(charDef, skinDef) {
+    if (skinDef && skinDef.recolorAvatar && skinDef.outfitColor) {
+      const url = getRecoloredSkinPortrait(charDef, skinDef);
+      if (url) return url;
+    }
     return (skinDef && skinDef.customAvatar) ? skinDef.customAvatar : charDef.avatar;
   }
 
@@ -1769,11 +1798,12 @@
       if (r < acc) { hitRarity = k; break; }
     }
 
-    let pool = DATA.SKINS.filter((s) => DATA.isPassSkinReleased(s) && s.rarity === hitRarity);
+    // Clan-exclusive skins (clan shop only) never appear in the gacha pool
+    let pool = DATA.SKINS.filter((s) => !s.clanExclusive && DATA.isPassSkinReleased(s) && s.rarity === hitRarity);
     if (pool.length === 0) {
       // Gracefully fall back to rare skins if an intermediate tier has no skins yet (Mythic stays strictly at its exact rate!)
-      pool = DATA.SKINS.filter((s) => DATA.isPassSkinReleased(s) && s.rarity === 'rare');
-      if (pool.length === 0) pool = DATA.SKINS.filter((s) => DATA.isPassSkinReleased(s));
+      pool = DATA.SKINS.filter((s) => !s.clanExclusive && DATA.isPassSkinReleased(s) && s.rarity === 'rare');
+      if (pool.length === 0) pool = DATA.SKINS.filter((s) => !s.clanExclusive && DATA.isPassSkinReleased(s));
     }
     const picked = pool[Math.floor(Math.random() * pool.length)];
     const alreadyOwned = save.unlockedSkins.includes(picked.id);
@@ -4526,9 +4556,9 @@
   function pickSkinOrDupGold(rarity, pityTriggered) {
     // 신화(mythic) 등급 및 시즌패스 전용(seasonExclusive) 스킨은 상자에서 절대 출현하지 않음!
     if (rarity === 'mythic') rarity = 'legendary';
-    let pool = DATA.SKINS.filter((s) => !s.seasonExclusive && s.rarity === rarity && s.rarity !== 'mythic');
+    let pool = DATA.SKINS.filter((s) => !s.seasonExclusive && !s.clanExclusive && s.rarity === rarity && s.rarity !== 'mythic');
     if (pool.length === 0) {
-      pool = DATA.SKINS.filter((s) => !s.seasonExclusive && s.rarity !== 'mythic');
+      pool = DATA.SKINS.filter((s) => !s.seasonExclusive && !s.clanExclusive && s.rarity !== 'mythic');
     }
     const unowned = pool.filter((s) => !save.unlockedSkins.includes(s.id));
     if (unowned.length > 0) {
@@ -7344,6 +7374,253 @@
     }
   }
 
+  // ===================== CLAN COSMETICS (Phase 3) =====================
+  // Equipped clan items live in save.clan; every getter validates against CLAN_DATA so stale ids are ignored.
+  function getClanDataSafe() {
+    return window.CLAN_DATA || null;
+  }
+
+  function getClanEquipped() {
+    const CD = getClanDataSafe();
+    const c = save.clan || {};
+    const out = { title: '', border: '', nameColor: '', fx: '', deco: '', bg: '' };
+    if (!CD) return out;
+    const valid = (id, cat) => {
+      const it = CD.getItem(id);
+      return it && it.cat === cat ? it.id : '';
+    };
+    out.title = valid(c.equippedTitle, 'title');
+    out.border = valid(c.equippedProfileBorder, 'profile_border');
+    out.fx = valid(c.equippedCharEffect, 'char_effect');
+    out.deco = valid(c.equippedEmblemDeco, 'emblem_deco');
+    out.bg = valid(c.equippedClanBg, 'clan_bg');
+    const nc = CD.getNameColorItem(c.equippedNameColor);
+    if (nc && (save.profile || {}).nameColor === nc.color) out.nameColor = nc.id;
+    return out;
+  }
+
+  function getEquippedClanFx() {
+    return getClanEquipped().fx;
+  }
+
+  function isClanAuroraNameActive() {
+    const CD = getClanDataSafe();
+    const id = getClanEquipped().nameColor;
+    const it = CD && id ? CD.getNameColorItem(id) : null;
+    return Boolean(it && it.gradient === 'aurora');
+  }
+
+  function applyClanBorderAttr(node, borderId) {
+    if (!node) return;
+    const CD = getClanDataSafe();
+    const st = CD && borderId ? CD.BORDER_STYLES[borderId] : null;
+    let ring = node.querySelector(':scope > .clan-pf-ring');
+    if (!st) {
+      node.removeAttribute('data-clan-border');
+      if (ring) ring.remove();
+      return;
+    }
+    node.setAttribute('data-clan-border', borderId);
+    node.style.setProperty('--clan-b1', st.c1);
+    node.style.setProperty('--clan-b2', st.c2);
+    node.style.setProperty('--clan-glow', st.glow);
+    if (!ring) {
+      ring = document.createElement('span');
+      ring.className = 'clan-pf-ring';
+      ring.setAttribute('aria-hidden', 'true');
+      node.appendChild(ring);
+    }
+    ring.classList.toggle('is-rainbow', Boolean(st.rainbow));
+    ring.classList.toggle('is-aurora', Boolean(st.aurora));
+  }
+
+  function clanTitleBadgeHtml(titleId, extraCls = '') {
+    const CD = getClanDataSafe();
+    const label = CD ? CD.getTitleLabel(titleId) : '';
+    if (!label) return '';
+    const fam = (CD.TITLE_STYLES && CD.TITLE_STYLES[titleId]) || 'sky';
+    return `<span class="clan-title-badge fam-${fam}${extraCls ? ` ${extraCls}` : ''}">${escapeNickHtml(label)}</span>`;
+  }
+
+  function ensureClanSlot(parent, id, cls) {
+    if (!parent) return null;
+    let node = document.getElementById(id);
+    if (!node) {
+      node = document.createElement('span');
+      node.id = id;
+      node.className = cls;
+      parent.appendChild(node);
+    }
+    return node;
+  }
+
+  function renderClanProfileCosmetics() {
+    const eq = getClanEquipped();
+    // Home header avatar box + title badge
+    applyClanBorderAttr(document.getElementById('btn-header-profile'), eq.border);
+    const widget = document.querySelector('#app-header .bs-profile-widget');
+    const hdrSlot = ensureClanSlot(widget, 'hdr-clan-title', 'clan-title-slot hdr');
+    if (hdrSlot) {
+      hdrSlot.innerHTML = clanTitleBadgeHtml(eq.title, 'sm');
+      hdrSlot.classList.toggle('hidden', !eq.title);
+    }
+    if (el.hdrProfileName) el.hdrProfileName.classList.toggle('nick-clan-aurora', isClanAuroraNameActive());
+    // Profile edit modal preview card
+    applyClanBorderAttr(document.querySelector('.prof-prev-avatar-box'), eq.border);
+    const info = document.querySelector('.prof-preview-card .prof-prev-info');
+    const stats = document.getElementById('prof-prev-stats');
+    let profSlot = document.getElementById('prof-clan-title');
+    if (!profSlot && info) {
+      profSlot = document.createElement('div');
+      profSlot.id = 'prof-clan-title';
+      profSlot.className = 'clan-title-slot prof';
+      if (stats && stats.parentElement === info) info.insertBefore(profSlot, stats);
+      else info.appendChild(profSlot);
+    }
+    if (profSlot) {
+      profSlot.innerHTML = clanTitleBadgeHtml(eq.title);
+      profSlot.classList.toggle('hidden', !eq.title);
+    }
+    if (el.profPrevNameWrap && isClanAuroraNameActive()) {
+      el.profPrevNameWrap.querySelectorAll('.np-nick-txt, .rnp-txt-inner').forEach((n) => n.classList.add('nick-clan-aurora'));
+    }
+  }
+
+  // Lightweight CSS particle overlay on the DOM home hero (canvas runs use Renderer opts.clanEffect)
+  function renderHomeClanFx() {
+    const stage = (el.homeHeroImg && el.homeHeroImg.parentElement) || el.homeHeroStage;
+    if (!stage) return;
+    const fx = getEquippedClanFx();
+    let layer = stage.querySelector(':scope > .clan-home-fx');
+    if (!fx) {
+      if (layer) layer.remove();
+      return;
+    }
+    if (!layer) {
+      layer = document.createElement('span');
+      layer.className = 'clan-home-fx';
+      layer.setAttribute('aria-hidden', 'true');
+      layer.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b class="clan-home-fx-ring"></b>';
+      stage.appendChild(layer);
+    }
+    layer.dataset.fx = fx;
+  }
+
+  function applyClanCosmeticsEverywhere() {
+    try { renderProfileUI(); } catch {}
+    try { renderHomeCharStage(); } catch {}
+  }
+
+  // Sync authoritative shop state (points / owned / equipped) into the local save
+  function applyClanShopStateToSave(shop) {
+    if (!shop || typeof shop !== 'object') return;
+    const CD = getClanDataSafe();
+    if (!CD) return;
+    if (!save.clan || typeof save.clan !== 'object') save.clan = normalizeClanSave(null);
+    const c = save.clan;
+    const before = JSON.stringify([c.clanPoints, c.ownedShopItems, c.equippedTitle, c.equippedProfileBorder, c.equippedCharEffect, c.equippedEmblemDeco, c.equippedClanBg, c.equippedNameColor, save.unlockedSkins.length]);
+    c.clanPoints = Math.max(0, Math.min(1e9, Math.floor(Number(shop.points) || 0)));
+    const owned = Array.isArray(shop.ownedItems) ? shop.ownedItems.filter((id) => CD.getItem(id)) : [];
+    c.ownedShopItems = Array.from(new Set(owned));
+    owned.forEach((id) => {
+      const it = CD.getItem(id);
+      if (it && it.cat === 'skin' && it.skinId && DATA.getSkinById(it.skinId) && !save.unlockedSkins.includes(it.skinId)) {
+        save.unlockedSkins.push(it.skinId);
+      }
+    });
+    const eq = shop.equipped || {};
+    c.equippedTitle = String(eq.title || '');
+    c.equippedProfileBorder = String(eq.profile_border || '');
+    c.equippedCharEffect = String(eq.char_effect || '');
+    c.equippedEmblemDeco = String(eq.emblem_deco || '');
+    c.equippedClanBg = String(eq.clan_bg || '');
+    const nc = CD.getNameColorItem(eq.name_color);
+    c.equippedNameColor = nc && (save.profile || {}).nameColor === nc.color ? nc.id : '';
+    const after = JSON.stringify([c.clanPoints, c.ownedShopItems, c.equippedTitle, c.equippedProfileBorder, c.equippedCharEffect, c.equippedEmblemDeco, c.equippedClanBg, c.equippedNameColor, save.unlockedSkins.length]);
+    if (before !== after) {
+      persistSave();
+      applyClanCosmeticsEverywhere();
+    }
+  }
+
+  function grantClanItemToSave(itemId) {
+    const CD = getClanDataSafe();
+    const it = CD ? CD.getItem(itemId) : null;
+    if (!it) return;
+    if (!save.clan || typeof save.clan !== 'object') save.clan = normalizeClanSave(null);
+    if (!save.clan.ownedShopItems.includes(it.id)) save.clan.ownedShopItems.push(it.id);
+    if (it.cat === 'skin' && it.skinId && DATA.getSkinById(it.skinId) && !save.unlockedSkins.includes(it.skinId)) {
+      save.unlockedSkins.push(it.skinId);
+    }
+    persistSave(true);
+    try { refreshAllMenus(); } catch {}
+  }
+
+  function applyClanEquipToGame(category, itemId) {
+    const CD = getClanDataSafe();
+    if (!CD) return;
+    if (!save.clan || typeof save.clan !== 'object') save.clan = normalizeClanSave(null);
+    const c = save.clan;
+    const it = itemId ? CD.getItem(itemId) : null;
+    const prof = ensureSaveProfile();
+    if (category === 'skin') {
+      if (it && it.skinId) {
+        const sk = DATA.getSkinById(it.skinId);
+        if (sk) {
+          if (!save.unlockedSkins.includes(sk.id)) save.unlockedSkins.push(sk.id);
+          save.equippedSkins[sk.charId] = sk.id;
+          if (isCharUnlocked(sk.charId)) {
+            save.selectedChar = sk.charId;
+            previewCharIdx = Math.max(0, DATA.CHARACTERS.findIndex((ch) => ch.id === sk.charId));
+          }
+        }
+      } else {
+        // Unequip: drop any equipped clan-exclusive skin
+        Object.keys(save.equippedSkins || {}).forEach((charId) => {
+          const sk = DATA.getSkinById(save.equippedSkins[charId]);
+          if (sk && sk.clanExclusive) delete save.equippedSkins[charId];
+        });
+      }
+    } else if (category === 'name_color') {
+      if (it && it.color) {
+        prof.nameColor = it.color;
+        c.equippedNameColor = it.id;
+      } else {
+        if (c.equippedNameColor) prof.nameColor = '#ffffff';
+        c.equippedNameColor = '';
+      }
+    } else if (category === 'title') c.equippedTitle = it ? it.id : '';
+    else if (category === 'profile_border') c.equippedProfileBorder = it ? it.id : '';
+    else if (category === 'char_effect') c.equippedCharEffect = it ? it.id : '';
+    else if (category === 'emblem_deco') c.equippedEmblemDeco = it ? it.id : '';
+    else if (category === 'clan_bg') c.equippedClanBg = it ? it.id : '';
+    if (category === 'name_color') {
+      syncProfileOnlineIfLinked();
+    } else {
+      persistSave(true);
+    }
+    try { refreshAllMenus(); } catch {}
+  }
+
+  // Leaving a clan unequips free level rewards (shop purchases stay owned & equipped)
+  function onClanLeftCleanup() {
+    const CD = getClanDataSafe();
+    if (!CD || !save.clan) return;
+    const c = save.clan;
+    const isLevelItem = (id) => {
+      const it = CD.getItem(id);
+      return Boolean(it && it.source === 'level');
+    };
+    let changed = false;
+    ['equippedTitle', 'equippedProfileBorder', 'equippedClanBg'].forEach((k) => {
+      if (c[k] && isLevelItem(c[k])) { c[k] = ''; changed = true; }
+    });
+    if (changed) {
+      persistSave();
+      applyClanCosmeticsEverywhere();
+    }
+  }
+
   function renderProfileUI() {
     const auth = save.auth || { loggedIn: false, provider: 'guest', nickname: '게스트' };
     const meta = ONLINE ? ONLINE.getProviderMeta(auth.provider) : { badge: 'GUEST', label: '게스트' };
@@ -7441,6 +7718,7 @@
     if (el.profileEditOverlay && !el.profileEditOverlay.classList.contains('hidden')) {
       renderProfileEditModal();
     }
+    try { renderClanProfileCosmetics(); } catch {}
   }
 
   function renderProfileEditModal() {
@@ -7472,6 +7750,7 @@
       const expTxt = frameToUse !== 'none' ? getFrameRemainingLabel(frameToUse) : '';
       el.profPrevNameWrap.innerHTML = `${renderNameplateHtml(nick, frameToUse, prof.nameColor, 'lg')}${expTxt ? `<span class="prof-frame-exp-mini">${expTxt}</span>` : ''}`;
     }
+    try { renderClanProfileCosmetics(); } catch {}
     if (el.profPrevStats) {
       el.profPrevStats.textContent = `최고 ${(save.bestScore || 0).toLocaleString('ko-KR')}점 · ${save.bestYear || 1}년 차 · 캐릭터 ${save.unlockedChars.length}/${DATA.CHARACTERS.length}`;
     }
@@ -7542,9 +7821,10 @@
       });
     } else if (currentProfileTab === 'colors') {
       const hasGoldPass = ensureSeasonPass().goldUnlocked;
+      const clanNameColorId = getClanEquipped().nameColor;
       (DATA.PROFILE_NAME_COLORS || []).forEach((col) => {
         const locked = Boolean(col.requiresGoldPass && !hasGoldPass);
-        const eq = (prof.nameColor || '#ffffff') === col.color && !locked;
+        const eq = !clanNameColorId && (prof.nameColor || '#ffffff') === col.color && !locked;
         const card = document.createElement('button');
         card.type = 'button';
         card.className = `prof-item-card${eq ? ' equipped' : ''}${locked ? ' locked' : ''}`;
@@ -7565,11 +7845,43 @@
             return;
           }
           prof.nameColor = col.color;
+          if (save.clan) save.clan.equippedNameColor = '';
           syncProfileOnlineIfLinked();
           showToast(`닉네임 색상 [${col.name}] 적용!`);
         };
         el.profCustomGrid.appendChild(card);
       });
+      // Clan shop name colors (owned via clan points) can be equipped right here too
+      const CDc = getClanDataSafe();
+      const ownedClan = (save.clan && Array.isArray(save.clan.ownedShopItems)) ? save.clan.ownedShopItems : [];
+      if (CDc) {
+        CDc.SHOP_ITEMS.filter((it) => it.cat === 'name_color').forEach((it) => {
+          const owned = ownedClan.includes(it.id);
+          const eq = clanNameColorId === it.id;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `prof-item-card clan-color-card${eq ? ' equipped' : ''}${owned ? '' : ' locked'}`;
+          const isAur = it.gradient === 'aurora';
+          card.innerHTML = `
+            ${eq ? '<span class="prof-eq-tag">장착</span>' : (owned ? '' : '<span class="prof-eq-tag clan-tag">클랜</span>')}
+            <span class="prof-color-swatch${isAur ? ' clan-aurora' : ''}" ${isAur ? '' : `style="background:${it.color};"`}></span>
+            <span class="prof-card-label">${escapeNickHtml(it.name)}</span>
+          `;
+          card.onclick = () => {
+            SFX.click();
+            if (!owned) {
+              showToast(`[${it.name}]은 클랜 상점에서 클랜 포인트로 구매할 수 있습니다!`);
+              return;
+            }
+            applyClanEquipToGame('name_color', it.id);
+            if (window.ClanService && save.clan && save.clan.clanId) {
+              window.ClanService.equipClanItem('name_color', it.id).catch(() => {});
+            }
+            showToast(`닉네임 색상 [${it.name}] 적용!`);
+          };
+          el.profCustomGrid.appendChild(card);
+        });
+      }
     } else if (currentProfileTab === 'bgs') {
       const curGems = Math.max(0, Math.floor(save.gems || 0));
       const petalSvg = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M8 2.2c2.2 1.8 3.6 4.1 2.8 6.6-.7 2.2-2.8 3.6-2.8 3.6s-2.1-1.4-2.8-3.6C4.4 6.3 5.8 4 8 2.2z" fill="#ffb8d9" stroke="#5e1b3c" stroke-width="1.2"/></svg>';
@@ -17930,6 +18242,7 @@
       ? (skin ? `${skin.name}` : ch.tier)
       : `${ch.price.toLocaleString('ko-KR')}G · 보석 ${ch.gemPrice || 300}`;
     el.homeCharName.textContent = ch.name;
+    try { renderHomeClanFx(); } catch {}
     renderMyHomePartyOverhead();
     invalidateLobbyLayoutCache();
 
@@ -18456,7 +18769,7 @@
           <img src="${skAv}" alt="${sk.name}" class="bs-offer-img skin" style="${skFlt ? `filter:${skFlt};` : ''}" />
         </div>
         <div class="bs-offer-name">${sk.name}</div>
-        <div class="bs-offer-sub">${owned ? '보유 중' : (isPassEx ? '골드 패스 80티어' : (isReleasedPass ? '스킨 뽑기 획득' : `마일리지 ${milPrice}M`))}</div>
+        <div class="bs-offer-sub">${owned ? '보유 중' : (sk.clanExclusive ? '클랜 상점 전용' : (isPassEx ? '골드 패스 80티어' : (isReleasedPass ? '스킨 뽑기 획득' : `마일리지 ${milPrice}M`)))}</div>
       `;
 
       const foot = document.createElement('div');
@@ -18473,6 +18786,17 @@
           persistSave();
           refreshAllMenus();
           showToast(`[${sk.name}] 스킨 장착 완료!`);
+        };
+      } else if (sk.clanExclusive) {
+        btn.className = 'bs-buy-btn gold';
+        btn.textContent = '클랜 상점';
+        btn.onclick = () => {
+          SFX.click();
+          closeCharSkinsModal();
+          closeCharDetail();
+          switchTab('clan');
+          if (window.ClanUI && window.ClanUI.openSubTab) window.ClanUI.openSubTab('shop', 'skin');
+          showToast(`[${sk.name}]은 클랜 상점에서 클랜 포인트로 구매할 수 있습니다!`);
         };
       } else if (isPassEx) {
         btn.className = 'bs-buy-btn gold';
@@ -18910,7 +19234,7 @@
     el.skinExchangeBody.innerHTML = '';
 
     const rarRank = { mythic: 4, legendary: 3, epic: 2, rare: 1 };
-    const sortedSkins = DATA.SKINS.filter((s) => !s.seasonExclusive).sort((a, b) => (rarRank[b.rarity] || 0) - (rarRank[a.rarity] || 0));
+    const sortedSkins = DATA.SKINS.filter((s) => !s.seasonExclusive && !s.clanExclusive).sort((a, b) => (rarRank[b.rarity] || 0) - (rarRank[a.rarity] || 0));
     const mythicSkins = sortedSkins.filter((s) => s.rarity === 'mythic');
     const otherSkins = sortedSkins.filter((s) => s.rarity !== 'mythic');
 
@@ -20878,6 +21202,7 @@
     try {
       const initT = (opts && Number.isFinite(opts.handoffT)) ? opts.handoffT : (performance.now() / 1000);
       if (runCtx && Renderer && typeof Renderer.renderRunFrame === 'function') {
+        run.clanEffect = getEquippedClanFx();
         Renderer.renderRunFrame(runCtx, run, ch, 0, initT);
       }
     } catch {}
@@ -24756,6 +25081,7 @@
         if (run) {
           const animDt = paused || tutFrozen || (!run.active && !run.dying) ? 0 : dt;
           try {
+            if (run.clanEffect === undefined) run.clanEffect = getEquippedClanFx();
             Renderer.renderRunFrame(runCtx, run, getCharDef(run.charId), animDt, t);
           } catch (err) {
             if (!run._renderErrShown) {
@@ -27271,7 +27597,23 @@
         else if (SFX && typeof SFX.click === 'function') SFX.click();
       } catch {}
     },
-    openAccountModal: () => { try { openLoginOverlay(); } catch {} }
+    openAccountModal: () => { try { openLoginOverlay(); } catch {} },
+    // ----- Phase 3: clan shop / equip -> real game state -----
+    applyClanShopState: (shop) => { try { applyClanShopStateToSave(shop); } catch (err) { console.warn('clan shop sync failed', err); } },
+    grantClanItem: (itemId) => { try { grantClanItemToSave(String(itemId || '')); } catch (err) { console.warn('clan grant failed', err); } },
+    applyClanEquip: (category, itemId) => { try { applyClanEquipToGame(String(category || ''), String(itemId || '')); } catch (err) { console.warn('clan equip failed', err); } },
+    getClanEquipped: () => getClanEquipped(),
+    onClanLeft: () => { try { onClanLeftCleanup(); } catch {} },
+    getSkinAvatarUrl: (skinId) => {
+      const sk = DATA.getSkinById(String(skinId || ''));
+      if (!sk) return '';
+      const ch = DATA.CHARACTERS.find((c) => c.id === sk.charId) || DATA.CHARACTERS[0];
+      return getSkinAvatar(ch, sk);
+    },
+    getCharName: (charId) => {
+      const ch = DATA.CHARACTERS.find((c) => c.id === charId);
+      return ch ? ch.name : '';
+    }
   });
   if (window.ClanService && typeof window.ClanService.init === 'function') {
     try { window.ClanService.init(); } catch (err) { console.warn('ClanService init failed', err); }

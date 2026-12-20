@@ -261,6 +261,11 @@
       ".write": false
     },
 
+    "clan_donate_receipts": {
+      ".read": false,
+      ".write": false
+    },
+
     "clan_wallets": {
       ".read": false,
       ".write": false,

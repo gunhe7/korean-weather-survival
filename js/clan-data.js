@@ -470,40 +470,246 @@ window.CLAN_DATA = (function () {
   }
 
   // ===================== CLAN SHOP (Phase 3) =====================
+  // Catalog MUST stay identical to CLAN_SHOP_ITEMS / CLAN_LEVEL_ITEMS in functions/index.js.
+  // Equip slots: skin, profile_border, name_color, char_effect, title, emblem_deco, clan_bg
   const SHOP_CATEGORIES = Object.freeze([
-    { id: 'title', name: '칭호' },
+    { id: 'skin', name: '클랜 스킨' },
     { id: 'profile_border', name: '프로필 테두리' },
-    { id: 'char_effect', name: '캐릭터 효과' },
-    { id: 'emblem_deco', name: '엠블럼 장식' },
-    { id: 'booster', name: '부스터' },
-    { id: 'chest', name: '상자' }
+    { id: 'name_color', name: '닉네임 색상' },
+    { id: 'char_effect', name: '캐릭터 이펙트' },
+    { id: 'title', name: '전용 칭호' },
+    { id: 'emblem_deco', name: '엠블럼 장식' }
   ]);
+  const EQUIP_CATEGORIES = Object.freeze(['skin', 'profile_border', 'name_color', 'char_effect', 'title', 'emblem_deco', 'clan_bg']);
   const SHOP_ITEMS = Object.freeze([
-    { id: 'cs_title_rain', cat: 'title', name: '칭호: 비를 부르는 자', cost: 120, minClanLevel: 1 },
-    { id: 'cs_title_sun', cat: 'title', name: '칭호: 태양의 후예', cost: 220, minClanLevel: 5 },
-    { id: 'cs_title_storm', cat: 'title', name: '칭호: 폭풍 군주', cost: 420, minClanLevel: 16 },
+    { id: 'cs_skin_storm_knight', cat: 'skin', name: '폭풍 기사단 우비 소년', cost: 480, minClanLevel: 3, skinId: 'cs_skin_storm_knight', charId: 'umbrella_master' },
+    { id: 'cs_skin_aurora_guard', cat: 'skin', name: '오로라 수호자', cost: 900, minClanLevel: 12, skinId: 'cs_skin_aurora_guard', charId: 'iced_americano' },
     { id: 'cs_border_sky', cat: 'profile_border', name: '하늘빛 젤리 테두리', cost: 180, minClanLevel: 1 },
     { id: 'cs_border_gold', cat: 'profile_border', name: '황금 젤리 테두리', cost: 380, minClanLevel: 10 },
     { id: 'cs_border_aurora', cat: 'profile_border', name: '오로라 젤리 테두리', cost: 650, minClanLevel: 20 },
-    { id: 'cs_fx_petal', cat: 'char_effect', name: '벚꽃 잔상 효과', cost: 300, minClanLevel: 5 },
-    { id: 'cs_fx_spark', cat: 'char_effect', name: '번개 잔상 효과', cost: 520, minClanLevel: 16 },
-    { id: 'ring_gold', cat: 'emblem_deco', name: '엠블럼 황금 테두리', cost: 260, minClanLevel: 5, leaderOnly: true },
-    { id: 'ring_sapphire', cat: 'emblem_deco', name: '엠블럼 사파이어 테두리', cost: 260, minClanLevel: 5, leaderOnly: true },
-    { id: 'ring_flame', cat: 'emblem_deco', name: '엠블럼 불꽃 테두리', cost: 420, minClanLevel: 16, leaderOnly: true },
-    { id: 'ring_rainbow', cat: 'emblem_deco', name: '엠블럼 무지개 테두리', cost: 700, minClanLevel: 26, leaderOnly: true },
-    { id: 'cs_boost_shield', cat: 'booster', name: '보호막 부스터 x3', cost: 60, minClanLevel: 1, repeatable: true, grant: { boosters: { shield: 3 } } },
-    { id: 'cs_boost_norway', cat: 'booster', name: '노르웨이 부스터 x3', cost: 60, minClanLevel: 1, repeatable: true, grant: { boosters: { norway: 3 } } },
-    { id: 'cs_chest_silver', cat: 'chest', name: '실버 상자', cost: 90, minClanLevel: 1, repeatable: true, grant: { chests: { silver: 1 } } },
-    { id: 'cs_chest_gold', cat: 'chest', name: '골드 상자', cost: 240, minClanLevel: 10, repeatable: true, grant: { chests: { gold: 1 } } }
+    { id: 'cs_color_cyan', cat: 'name_color', name: '클랜 시안', cost: 120, minClanLevel: 1, color: '#4ef2ff' },
+    { id: 'cs_color_gold', cat: 'name_color', name: '클랜 황금', cost: 200, minClanLevel: 5, color: '#ffd84d' },
+    { id: 'cs_color_crimson', cat: 'name_color', name: '클랜 크림슨', cost: 200, minClanLevel: 5, color: '#ff5a7a' },
+    { id: 'cs_color_aurora', cat: 'name_color', name: '오로라 그라데이션', cost: 520, minClanLevel: 18, color: '#9d8cff', gradient: 'aurora' },
+    { id: 'cs_fx_petal', cat: 'char_effect', name: '벚꽃 잔상', cost: 300, minClanLevel: 5 },
+    { id: 'cs_fx_spark', cat: 'char_effect', name: '번개 스파크', cost: 520, minClanLevel: 14 },
+    { id: 'cs_fx_aurora', cat: 'char_effect', name: '오로라 링', cost: 780, minClanLevel: 22 },
+    { id: 'cs_title_rain', cat: 'title', name: '비를 부르는 자', cost: 120, minClanLevel: 1 },
+    { id: 'cs_title_sun', cat: 'title', name: '태양의 후예', cost: 220, minClanLevel: 5 },
+    { id: 'cs_title_storm', cat: 'title', name: '폭풍 군주', cost: 420, minClanLevel: 16 },
+    { id: 'ring_gold', cat: 'emblem_deco', name: '황금 엠블럼 링', cost: 260, minClanLevel: 5 },
+    { id: 'ring_sapphire', cat: 'emblem_deco', name: '사파이어 엠블럼 링', cost: 260, minClanLevel: 5 },
+    { id: 'ring_flame', cat: 'emblem_deco', name: '불꽃 엠블럼 링', cost: 420, minClanLevel: 16 },
+    { id: 'ring_rainbow', cat: 'emblem_deco', name: '무지개 엠블럼 링', cost: 700, minClanLevel: 26 }
   ]);
+  // Free clan-level rewards that can be equipped once the clan reaches the level (derived from LEVEL_REWARDS)
+  const LEVEL_ITEM_CAT = Object.freeze({ title: 'title', border: 'profile_border', bg: 'clan_bg' });
+  const LEVEL_ITEMS = Object.freeze(Object.keys(LEVEL_REWARDS).map((lv) => {
+    const rw = LEVEL_REWARDS[lv];
+    const cat = LEVEL_ITEM_CAT[rw.type];
+    if (!cat) return null;
+    return { id: rw.id, cat, name: String(rw.name).replace(/^[^:]+:\s*/, ''), cost: 0, minClanLevel: Number(lv), source: 'level' };
+  }).filter(Boolean));
+  const ALL_ITEMS = Object.freeze(SHOP_ITEMS.map((it) => ({ ...it, source: 'shop' })).concat(LEVEL_ITEMS));
+  const ITEM_MAP = ALL_ITEMS.reduce((m, it) => { m[it.id] = it; return m; }, {});
+
+  function getItem(id) {
+    const key = String(id || '');
+    return Object.prototype.hasOwnProperty.call(ITEM_MAP, key) ? ITEM_MAP[key] : null;
+  }
+
+  // Visual styles for profile borders / clan backgrounds / name colors / titles (client only)
+  const BORDER_STYLES = Object.freeze({
+    cs_border_sky: { c1: '#8ef8fc', c2: '#006df3', glow: '#57ddfd' },
+    cs_border_gold: { c1: '#fff79c', c2: '#de6900', glow: '#ffc114' },
+    cs_border_aurora: { c1: '#5ef7c8', c2: '#8a5cff', glow: '#7af7ff', aurora: true },
+    cb_sky: { c1: '#b2fff5', c2: '#32b3fa', glow: '#57ddfd' },
+    cb_emerald: { c1: '#a8ffc4', c2: '#048f31', glow: '#26db63' },
+    cb_orchid: { c1: '#f0c4ff', c2: '#630ec4', glow: '#b24ef7' },
+    cb_crimson: { c1: '#ffc2cc', c2: '#b50721', glow: '#f53653' },
+    cb_gold: { c1: '#fff79c', c2: '#f59000', glow: '#ffc114' },
+    cb_rainbow: { c1: '#ff5972', c2: '#32b3fa', glow: '#ffffff', rainbow: true }
+  });
+  const CLAN_BG_STYLES = Object.freeze({
+    cbg_spring: { a: '#ffb8d9', b: '#7a3d8f' },
+    cbg_summer: { a: '#57ddfd', b: '#003eeb' },
+    cbg_autumn: { a: '#ffb05a', b: '#9c2a0a' },
+    cbg_winter: { a: '#eaf4ff', b: '#3d5f99' },
+    cbg_aurora: { a: '#5ef7c8', b: '#2a1170' }
+  });
+  const TITLE_STYLES = Object.freeze({
+    cs_title_rain: 'sky', cs_title_sun: 'gold', cs_title_storm: 'purple',
+    ct_rookie: 'green', ct_storm: 'teal', ct_veteran: 'navy', ct_guardian: 'sky', ct_legend: 'gold', ct_sky_ruler: 'purple'
+  });
+
+  function getTitleLabel(id) {
+    const it = getItem(id);
+    return it && it.cat === 'title' ? it.name : '';
+  }
+  function getNameColorItem(id) {
+    const it = getItem(id);
+    return it && it.cat === 'name_color' ? it : null;
+  }
 
   // ===================== DONATION (Phase 3) =====================
+  // MUST stay identical to CLAN_DONATION_TIERS in functions/index.js
   const DONATION_DAILY_CAP_GOLD = 10000;
   const DONATION_TIERS = Object.freeze([
-    { id: 'don_s', name: '소액 기부', gold: 500, clanXp: 40, points: 8, contribution: 10 },
-    { id: 'don_m', name: '든든 기부', gold: 2000, clanXp: 180, points: 36, contribution: 45 },
-    { id: 'don_l', name: '통큰 기부', gold: 5000, clanXp: 480, points: 100, contribution: 120 }
+    { id: 'don_s', name: '소액 기부', gold: 500, clanXp: 40, points: 15, contribution: 20 },
+    { id: 'don_m', name: '든든 기부', gold: 2000, clanXp: 180, points: 65, contribution: 85 },
+    { id: 'don_l', name: '통큰 기부', gold: 5000, clanXp: 480, points: 175, contribution: 220 }
   ]);
+  const DONATION_TIER_MAP = DONATION_TIERS.reduce((m, x) => { m[x.id] = x; return m; }, {});
+  const DONATION_LOG_MAX = 30;
+  const DONATE_REQ_RE = /^d[0-9a-z]{10,40}$/;
+  const DONATE_RECEIPT_TTL_MS = 8 * 86400000;
+
+  // Level perks: Lv.10+ donation XP +5%, Lv.21+ donation XP +10% (not cumulative)
+  function donationXpBonusPct(level) {
+    const lv = Math.floor(Number(level) || 1);
+    if (lv >= 21) return 10;
+    if (lv >= 10) return 5;
+    return 0;
+  }
+  function donationXpFor(tier, level) {
+    return Math.floor((tier.clanXp * (100 + donationXpBonusPct(level))) / 100);
+  }
+
+  function getKstDateKey(nowMs) {
+    const k = new Date((Number(nowMs) || Date.now()) + KST_OFFSET_MS);
+    return `${k.getUTCFullYear()}-${String(k.getUTCMonth() + 1).padStart(2, '0')}-${String(k.getUTCDate()).padStart(2, '0')}`;
+  }
+
+  function createDonateRequestId() {
+    return `d${createRunId().slice(1)}`;
+  }
+
+  // Apply one donation to the clan record (mutates). Same algorithm as functions/index.js clanApplyDonation.
+  function applyDonation(clan, uid, nickname, tier, requestId, nowMs) {
+    const member = clan.members && clan.members[uid];
+    if (!member) return null;
+    const levelBefore = getLevelInfo(clan.xp).level;
+    const xpGain = donationXpFor(tier, levelBefore);
+    const xpBefore = clampInt(clan.xp, MAX_TOTAL_XP);
+    clan.xp = Math.min(MAX_TOTAL_XP, xpBefore + xpGain);
+    const xpGained = clan.xp - xpBefore;
+    clan.totalDonatedGold = clampInt(clan.totalDonatedGold, 1e12) + tier.gold;
+    member.contribution = clampInt(member.contribution, 1e12) + tier.contribution;
+    member.donatedGold = clampInt(member.donatedGold, 1e12) + tier.gold;
+    const weekKey = getKstWeekKey(nowMs);
+    if (member.weeklyKey !== weekKey) { member.weeklyKey = weekKey; member.weeklyContribution = 0; }
+    member.weeklyContribution = clampInt(member.weeklyContribution, 1e12) + tier.contribution;
+    const w = ensureWeekly(clan, weekKey);
+    w.activityScore = clampInt(w.activityScore, 1e12) + tier.contribution;
+    const mc = w.memberContrib[uid] && typeof w.memberContrib[uid] === 'object' ? w.memberContrib[uid] : {};
+    mc.activity = clampInt(mc.activity, 1e12) + tier.contribution;
+    mc.donatedGold = clampInt(mc.donatedGold, 1e12) + tier.gold;
+    w.memberContrib[uid] = mc;
+    const logs = clan.donations && typeof clan.donations === 'object' ? clan.donations : {};
+    logs[requestId] = {
+      id: requestId,
+      uid,
+      nickname: String(nickname || member.nickname || '날씨러너').slice(0, 12),
+      gold: tier.gold,
+      xpGained,
+      pointsGained: tier.points,
+      at: nowMs
+    };
+    const keys = Object.keys(logs).sort((a, b) => (Number(logs[b] && logs[b].at) || 0) - (Number(logs[a] && logs[a].at) || 0));
+    keys.slice(DONATION_LOG_MAX).forEach((k) => { delete logs[k]; });
+    clan.donations = logs;
+    const levelAfter = getLevelInfo(clan.xp).level;
+    return { xpGained, levelBefore, levelAfter, leveledUp: levelAfter > levelBefore };
+  }
+
+  function listDonations(clan) {
+    const logs = clan && clan.donations && typeof clan.donations === 'object' ? clan.donations : {};
+    return Object.keys(logs).map((k) => logs[k]).filter((x) => x && typeof x === 'object')
+      .sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0)).slice(0, DONATION_LOG_MAX)
+      .map((x) => ({
+        id: String(x.id || ''),
+        uid: String(x.uid || ''),
+        nickname: String(x.nickname || '날씨러너'),
+        gold: clampInt(x.gold, 1e9),
+        xpGained: clampInt(x.xpGained, 1e9),
+        pointsGained: clampInt(x.pointsGained, 1e9),
+        at: Number(x.at) || 0
+      }));
+  }
+
+  // Donation board payload (built identically by server and local backend)
+  function buildDonationView(clan, uid, dailyGold, nowMs) {
+    const members = clan.members || {};
+    const me = members[uid] || {};
+    const lv = getLevelInfo(clan.xp).level;
+    const today = clampInt(dailyGold, 1e9);
+    const ranking = Object.keys(members).map((k) => ({
+      uid: k,
+      nickname: String(members[k].nickname || '날씨러너'),
+      role: members[k].role || 'member',
+      donatedGold: clampInt(members[k].donatedGold, 1e12),
+      contribution: clampInt(members[k].contribution, 1e12)
+    })).filter((m) => m.donatedGold > 0)
+      .sort((a, b) => (b.donatedGold - a.donatedGold) || (b.contribution - a.contribution)).slice(0, 10);
+    return {
+      totalDonatedGold: clampInt(clan.totalDonatedGold, 1e12),
+      myDonatedGold: clampInt(me.donatedGold, 1e12),
+      myContribution: clampInt(me.contribution, 1e12),
+      dailyDate: getKstDateKey(nowMs),
+      dailyDonatedGold: today,
+      dailyCap: DONATION_DAILY_CAP_GOLD,
+      dailyRemaining: Math.max(0, DONATION_DAILY_CAP_GOLD - today),
+      level: lv,
+      xpBonusPct: donationXpBonusPct(lv),
+      ranking,
+      donations: listDonations(clan)
+    };
+  }
+
+  // Shop payload (built identically by server and local backend)
+  function buildShopView(clan, uid, wallet) {
+    const wl = wallet && typeof wallet === 'object' ? wallet : {};
+    const owned = wl.owned && typeof wl.owned === 'object' ? wl.owned : {};
+    const equipped = wl.equipped && typeof wl.equipped === 'object' ? wl.equipped : {};
+    const lv = getLevelInfo(clan && clan.xp).level;
+    const me = clan && clan.members ? clan.members[uid] : null;
+    const role = me ? me.role : '';
+    const eq = {};
+    EQUIP_CATEGORIES.forEach((c) => { eq[c] = typeof equipped[c] === 'string' ? equipped[c] : ''; });
+    return {
+      points: clampInt(wl.points, 1e9),
+      level: lv,
+      myRole: role,
+      canSetClanDeco: role === 'leader' || role === 'co_leader',
+      clanEmblemDeco: (clan && clan.emblemDeco) || 'none',
+      unlockedDecos: Object.keys((clan && clan.unlockedDecos) || {}),
+      ownedItems: Object.keys(owned).filter((k) => getItem(k)),
+      equipped: eq,
+      items: ALL_ITEMS.map((it) => ({
+        id: it.id,
+        cat: it.cat,
+        name: it.name,
+        cost: it.cost,
+        minClanLevel: it.minClanLevel,
+        source: it.source,
+        owned: it.source === 'level' ? lv >= it.minClanLevel : Boolean(owned[it.id]),
+        unlocked: lv >= it.minClanLevel,
+        equipped: eq[it.cat] === it.id
+      }))
+    };
+  }
+
+  // Public cosmetics snapshot stored on the clan member record (member list display)
+  function buildCosmetics(equipped) {
+    const e = equipped && typeof equipped === 'object' ? equipped : {};
+    return {
+      title: getTitleLabel(e.title) ? String(e.title) : '',
+      border: BORDER_STYLES[e.profile_border] ? String(e.profile_border) : '',
+      nameColor: getNameColorItem(e.name_color) ? String(e.name_color) : '',
+      fx: getItem(e.char_effect) && getItem(e.char_effect).cat === 'char_effect' ? String(e.char_effect) : '',
+      deco: getItem(e.emblem_deco) && getItem(e.emblem_deco).cat === 'emblem_deco' ? String(e.emblem_deco) : ''
+    };
+  }
 
   // ===================== CLAN WAR (Phase 4) =====================
   const WAR_REWARDS = Object.freeze([
@@ -525,6 +731,9 @@ window.CLAN_DATA = (function () {
       equippedProfileBorder: '',
       equippedCharEffect: '',
       equippedEmblemDeco: '',
+      equippedNameColor: '',
+      equippedClanBg: '',
+      totalDonatedGold: 0,
       dailyDonatedGold: 0,
       dailyDonatedDate: '',
       claimedMissionKeys: {},
@@ -614,9 +823,31 @@ window.CLAN_DATA = (function () {
     applyWeeklyContribution,
     buildMissionsView,
     SHOP_CATEGORIES,
+    EQUIP_CATEGORIES,
     SHOP_ITEMS,
+    LEVEL_ITEMS,
+    ALL_ITEMS,
+    getItem,
+    BORDER_STYLES,
+    CLAN_BG_STYLES,
+    TITLE_STYLES,
+    getTitleLabel,
+    getNameColorItem,
+    buildShopView,
+    buildCosmetics,
     DONATION_DAILY_CAP_GOLD,
     DONATION_TIERS,
+    DONATION_TIER_MAP,
+    DONATION_LOG_MAX,
+    DONATE_REQ_RE,
+    DONATE_RECEIPT_TTL_MS,
+    donationXpBonusPct,
+    donationXpFor,
+    getKstDateKey,
+    createDonateRequestId,
+    applyDonation,
+    listDonations,
+    buildDonationView,
     WAR_REWARDS,
     createDefaultClanSave,
     formatAgo,

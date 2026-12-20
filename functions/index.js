@@ -343,6 +343,7 @@ exports.deleteUserAccountData = onRequest({ region: REGION, cors: false }, async
     updates[`clan_run_receipts/${uid}`] = null;
     updates[`clan_reward_claims/${uid}`] = null;
     updates[`clan_wallets/${uid}`] = null;
+    updates[`clan_donate_receipts/${uid}`] = null;
     updates[`run_sessions/${uid}`] = null;
     updates[`friends_dir/${uid}`] = null;
     updates[`weekly_boards/${weekKey}/${uid}`] = null;
@@ -543,6 +544,8 @@ function clanPublicView(clan, viewerUid) {
     requests,
     requestCount: Object.keys(clan.requests || {}).length,
     warEmblems: clan.warEmblems || {},
+    totalDonatedGold: Math.max(0, Math.floor(Number(clan.totalDonatedGold) || 0)),
+    unlockedDecos: Object.keys(clan.unlockedDecos || {}),
     myRole
   };
 }
@@ -877,6 +880,229 @@ async function clanBuildWeeklyFor(uid, clan, nowMs) {
   const weekKey = getKstWeekKey(nowMs);
   const { claims, points } = await clanReadClaimsAndWallet(uid, weekKey);
   return clanMissionsView(clan, weekKey, uid, claims, nowMs, points);
+}
+
+/* =========================================================================
+ * 5c. CLAN SYSTEM (Phase 3) - Clan points, gold donation, clan shop & equip
+ * RTDB paths (client writes blocked):
+ *   /clan_wallets/$uid/{points, owned/$itemId, equipped/$category}
+ *   /clan_donate_receipts/$uid/{$requestId, _daily:{date, gold}}  idempotency + KST daily cap
+ *   /clans/$clanId/{totalDonatedGold, donations/$id, unlockedDecos/$decoId, emblemDeco}
+ *   /clans/$clanId/members/$uid/{donatedGold, cosmetics}
+ * Rules MUST stay identical to js/clan-data.js + js/clan-service.js (local backend).
+ * ========================================================================= */
+const CLAN_SHOP_ITEMS = Object.freeze([
+  { id: 'cs_skin_storm_knight', cat: 'skin', cost: 480, minClanLevel: 3 },
+  { id: 'cs_skin_aurora_guard', cat: 'skin', cost: 900, minClanLevel: 12 },
+  { id: 'cs_border_sky', cat: 'profile_border', cost: 180, minClanLevel: 1 },
+  { id: 'cs_border_gold', cat: 'profile_border', cost: 380, minClanLevel: 10 },
+  { id: 'cs_border_aurora', cat: 'profile_border', cost: 650, minClanLevel: 20 },
+  { id: 'cs_color_cyan', cat: 'name_color', cost: 120, minClanLevel: 1 },
+  { id: 'cs_color_gold', cat: 'name_color', cost: 200, minClanLevel: 5 },
+  { id: 'cs_color_crimson', cat: 'name_color', cost: 200, minClanLevel: 5 },
+  { id: 'cs_color_aurora', cat: 'name_color', cost: 520, minClanLevel: 18 },
+  { id: 'cs_fx_petal', cat: 'char_effect', cost: 300, minClanLevel: 5 },
+  { id: 'cs_fx_spark', cat: 'char_effect', cost: 520, minClanLevel: 14 },
+  { id: 'cs_fx_aurora', cat: 'char_effect', cost: 780, minClanLevel: 22 },
+  { id: 'cs_title_rain', cat: 'title', cost: 120, minClanLevel: 1 },
+  { id: 'cs_title_sun', cat: 'title', cost: 220, minClanLevel: 5 },
+  { id: 'cs_title_storm', cat: 'title', cost: 420, minClanLevel: 16 },
+  { id: 'ring_gold', cat: 'emblem_deco', cost: 260, minClanLevel: 5 },
+  { id: 'ring_sapphire', cat: 'emblem_deco', cost: 260, minClanLevel: 5 },
+  { id: 'ring_flame', cat: 'emblem_deco', cost: 420, minClanLevel: 16 },
+  { id: 'ring_rainbow', cat: 'emblem_deco', cost: 700, minClanLevel: 26 }
+]);
+// Free clan-level rewards (same as CLAN_DATA.LEVEL_REWARDS title / border / bg)
+const CLAN_LEVEL_ITEMS = Object.freeze([
+  { id: 'ct_rookie', cat: 'title', minClanLevel: 2 },
+  { id: 'cb_sky', cat: 'profile_border', minClanLevel: 4 },
+  { id: 'cbg_spring', cat: 'clan_bg', minClanLevel: 7 },
+  { id: 'ct_storm', cat: 'title', minClanLevel: 8 },
+  { id: 'cb_emerald', cat: 'profile_border', minClanLevel: 11 },
+  { id: 'cbg_summer', cat: 'clan_bg', minClanLevel: 13 },
+  { id: 'ct_veteran', cat: 'title', minClanLevel: 14 },
+  { id: 'cb_orchid', cat: 'profile_border', minClanLevel: 17 },
+  { id: 'cbg_autumn', cat: 'clan_bg', minClanLevel: 18 },
+  { id: 'ct_guardian', cat: 'title', minClanLevel: 19 },
+  { id: 'cb_crimson', cat: 'profile_border', minClanLevel: 22 },
+  { id: 'cbg_winter', cat: 'clan_bg', minClanLevel: 23 },
+  { id: 'ct_legend', cat: 'title', minClanLevel: 24 },
+  { id: 'cb_gold', cat: 'profile_border', minClanLevel: 27 },
+  { id: 'cbg_aurora', cat: 'clan_bg', minClanLevel: 28 },
+  { id: 'ct_sky_ruler', cat: 'title', minClanLevel: 29 },
+  { id: 'cb_rainbow', cat: 'profile_border', minClanLevel: 30 }
+]);
+const CLAN_ITEM_MAP = (() => {
+  const m = {};
+  CLAN_SHOP_ITEMS.forEach((it) => { m[it.id] = { ...it, source: 'shop' }; });
+  CLAN_LEVEL_ITEMS.forEach((it) => { m[it.id] = { ...it, cost: 0, source: 'level' }; });
+  return m;
+})();
+const CLAN_EQUIP_CATEGORIES = Object.freeze(['skin', 'profile_border', 'name_color', 'char_effect', 'title', 'emblem_deco', 'clan_bg']);
+const CLAN_DONATION_TIERS = Object.freeze({
+  don_s: { id: 'don_s', gold: 500, clanXp: 40, points: 15, contribution: 20 },
+  don_m: { id: 'don_m', gold: 2000, clanXp: 180, points: 65, contribution: 85 },
+  don_l: { id: 'don_l', gold: 5000, clanXp: 480, points: 175, contribution: 220 }
+});
+const CLAN_DONATION_CFG = Object.freeze({ DAILY_CAP: 10000, LOG_MAX: 30, RECEIPT_TTL_MS: 8 * 86400000 });
+const CLAN_DONATE_REQ_RE = /^d[0-9a-z]{10,40}$/;
+
+function clanGetItem(id) {
+  const key = String(id || '');
+  return Object.prototype.hasOwnProperty.call(CLAN_ITEM_MAP, key) ? CLAN_ITEM_MAP[key] : null;
+}
+
+function clanDonationXpBonusPct(level) {
+  if (level >= 21) return 10;
+  if (level >= 10) return 5;
+  return 0;
+}
+
+// Same algorithm as CLAN_DATA.applyDonation (local backend)
+function clanApplyDonation(c, uid, nickname, tier, requestId, nowMs) {
+  const member = c.members && c.members[uid];
+  if (!member) throw clanError('not_clan_member', 403);
+  const levelBefore = clanLevelInfo(c.xp).level;
+  const xpGain = Math.floor((tier.clanXp * (100 + clanDonationXpBonusPct(levelBefore))) / 100);
+  const xpBefore = clanInt(c.xp, CLAN_MAX_TOTAL_XP);
+  c.xp = Math.min(CLAN_MAX_TOTAL_XP, xpBefore + xpGain);
+  const xpGained = c.xp - xpBefore;
+  c.totalDonatedGold = clanInt(c.totalDonatedGold, 1e12) + tier.gold;
+  member.contribution = clanInt(member.contribution, 1e12) + tier.contribution;
+  member.donatedGold = clanInt(member.donatedGold, 1e12) + tier.gold;
+  const weekKey = getKstWeekKey(nowMs);
+  if (member.weeklyKey !== weekKey) { member.weeklyKey = weekKey; member.weeklyContribution = 0; }
+  member.weeklyContribution = clanInt(member.weeklyContribution, 1e12) + tier.contribution;
+  const w = clanEnsureWeekly(c, weekKey);
+  w.activityScore = clanInt(w.activityScore, 1e12) + tier.contribution;
+  const mc = w.memberContrib[uid] && typeof w.memberContrib[uid] === 'object' ? w.memberContrib[uid] : {};
+  mc.activity = clanInt(mc.activity, 1e12) + tier.contribution;
+  mc.donatedGold = clanInt(mc.donatedGold, 1e12) + tier.gold;
+  w.memberContrib[uid] = mc;
+  const logs = c.donations && typeof c.donations === 'object' ? c.donations : {};
+  logs[requestId] = {
+    id: requestId,
+    uid,
+    nickname: sanitizeText(nickname || member.nickname || '날씨러너', 12) || '날씨러너',
+    gold: tier.gold,
+    xpGained,
+    pointsGained: tier.points,
+    at: nowMs
+  };
+  const keys = Object.keys(logs).sort((a, b) => (Number(logs[b] && logs[b].at) || 0) - (Number(logs[a] && logs[a].at) || 0));
+  keys.slice(CLAN_DONATION_CFG.LOG_MAX).forEach((k) => { delete logs[k]; });
+  c.donations = logs;
+  const levelAfter = clanLevelInfo(c.xp).level;
+  return { xpGained, levelBefore, levelAfter, leveledUp: levelAfter > levelBefore };
+}
+
+function clanListDonations(clan) {
+  const logs = clan && clan.donations && typeof clan.donations === 'object' ? clan.donations : {};
+  return Object.keys(logs).map((k) => logs[k]).filter((x) => x && typeof x === 'object')
+    .sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0)).slice(0, CLAN_DONATION_CFG.LOG_MAX)
+    .map((x) => ({
+      id: String(x.id || ''),
+      uid: String(x.uid || ''),
+      nickname: String(x.nickname || '날씨러너'),
+      gold: clanInt(x.gold, 1e9),
+      xpGained: clanInt(x.xpGained, 1e9),
+      pointsGained: clanInt(x.pointsGained, 1e9),
+      at: Number(x.at) || 0
+    }));
+}
+
+// Same payload as CLAN_DATA.buildDonationView
+function clanDonationView(clan, uid, dailyGold, nowMs) {
+  const members = clan.members || {};
+  const me = members[uid] || {};
+  const lv = clanLevelInfo(clan.xp).level;
+  const today = clanInt(dailyGold, 1e9);
+  const ranking = Object.keys(members).map((k) => ({
+    uid: k,
+    nickname: String(members[k].nickname || '날씨러너'),
+    role: members[k].role || 'member',
+    donatedGold: clanInt(members[k].donatedGold, 1e12),
+    contribution: clanInt(members[k].contribution, 1e12)
+  })).filter((m) => m.donatedGold > 0)
+    .sort((a, b) => (b.donatedGold - a.donatedGold) || (b.contribution - a.contribution)).slice(0, 10);
+  return {
+    totalDonatedGold: clanInt(clan.totalDonatedGold, 1e12),
+    myDonatedGold: clanInt(me.donatedGold, 1e12),
+    myContribution: clanInt(me.contribution, 1e12),
+    dailyDate: getKstDateKey(nowMs),
+    dailyDonatedGold: today,
+    dailyCap: CLAN_DONATION_CFG.DAILY_CAP,
+    dailyRemaining: Math.max(0, CLAN_DONATION_CFG.DAILY_CAP - today),
+    level: lv,
+    xpBonusPct: clanDonationXpBonusPct(lv),
+    ranking,
+    donations: clanListDonations(clan)
+  };
+}
+
+async function clanReadDailyDonated(uid, nowMs) {
+  const snap = await clanDb().ref(`clan_donate_receipts/${uid}/_daily`).once('value');
+  const d = snap.val();
+  return d && d.date === getKstDateKey(nowMs) ? clanInt(d.gold, 1e9) : 0;
+}
+
+async function clanReadWallet(uid) {
+  const snap = await clanDb().ref(`clan_wallets/${uid}`).once('value');
+  const w = snap.val();
+  return w && typeof w === 'object' ? w : {};
+}
+
+// Same payload as CLAN_DATA.buildShopView
+function clanShopView(clan, uid, wallet) {
+  const owned = wallet.owned && typeof wallet.owned === 'object' ? wallet.owned : {};
+  const equipped = wallet.equipped && typeof wallet.equipped === 'object' ? wallet.equipped : {};
+  const lv = clanLevelInfo(clan && clan.xp).level;
+  const me = clan && clan.members ? clan.members[uid] : null;
+  const role = me ? me.role : '';
+  const eq = {};
+  CLAN_EQUIP_CATEGORIES.forEach((c) => { eq[c] = typeof equipped[c] === 'string' ? equipped[c] : ''; });
+  return {
+    points: clanInt(wallet.points, 1e9),
+    level: lv,
+    myRole: role,
+    canSetClanDeco: role === 'leader' || role === 'co_leader',
+    clanEmblemDeco: (clan && clan.emblemDeco) || 'none',
+    unlockedDecos: Object.keys((clan && clan.unlockedDecos) || {}),
+    ownedItems: Object.keys(owned).filter((k) => clanGetItem(k)),
+    equipped: eq,
+    items: Object.keys(CLAN_ITEM_MAP).map((k) => {
+      const it = CLAN_ITEM_MAP[k];
+      return {
+        id: it.id,
+        cat: it.cat,
+        cost: it.cost,
+        minClanLevel: it.minClanLevel,
+        source: it.source,
+        owned: it.source === 'level' ? lv >= it.minClanLevel : Boolean(owned[it.id]),
+        unlocked: lv >= it.minClanLevel,
+        equipped: eq[it.cat] === it.id
+      };
+    })
+  };
+}
+
+// Same as CLAN_DATA.buildCosmetics (public member-list snapshot)
+function clanBuildCosmetics(equipped) {
+  const e = equipped && typeof equipped === 'object' ? equipped : {};
+  const pick = (cat) => {
+    const it = clanGetItem(e[cat]);
+    return it && it.cat === cat ? it.id : '';
+  };
+  return { title: pick('title'), border: pick('profile_border'), nameColor: pick('name_color'), fx: pick('char_effect'), deco: pick('emblem_deco') };
+}
+
+async function clanLoadMemberClan(uid) {
+  const clanId = await clanRequireMyClanId(uid);
+  const snap = await clanDb().ref(`clans/${clanId}`).once('value');
+  const clan = snap.val();
+  if (!clan) throw clanError('clan_not_found', 404);
+  clanRequireMember(clan, uid);
+  return { clanId, clan };
 }
 
 const CLAN_ACTIONS = {
@@ -1367,6 +1593,243 @@ const CLAN_ACTIONS = {
     clanRequireMember(clan, uid);
     const weekly = await clanBuildWeeklyFor(uid, clan, Date.now());
     return { clanId, weekly, clan: clanPublicView(clan, uid) };
+  },
+
+  // ----- Phase 3: gold donation (idempotent requestId + KST daily cap + server gold charge) -----
+  async donateGold(uid, body) {
+    const tierId = String(body.tierId || '');
+    const tier = Object.prototype.hasOwnProperty.call(CLAN_DONATION_TIERS, tierId) ? CLAN_DONATION_TIERS[tierId] : null;
+    if (!tier) throw clanError('invalid_donation');
+    const requestId = String(body.requestId || '').trim();
+    if (!CLAN_DONATE_REQ_RE.test(requestId)) throw clanError('invalid_request');
+    const clanId = await clanRequireMyClanId(uid);
+    const profile = await clanReadProfile(uid);
+    const nowMs = Date.now();
+    const dateKey = getKstDateKey(nowMs);
+
+    // 1) Receipt + daily cap reservation (single transaction on the user's receipt bucket)
+    let rFail = '';
+    let duplicate = false;
+    let dailyAfter = 0;
+    const rRef = clanDb().ref(`clan_donate_receipts/${uid}`);
+    const rTx = await rRef.transaction((cur) => {
+      rFail = '';
+      duplicate = false;
+      const next = cur && typeof cur === 'object' ? { ...cur } : {};
+      if (next[requestId]) { duplicate = true; return undefined; }
+      const d = next._daily && next._daily.date === dateKey ? clanInt(next._daily.gold, 1e9) : 0;
+      if (d + tier.gold > CLAN_DONATION_CFG.DAILY_CAP) { rFail = 'donate_daily_cap'; return undefined; }
+      Object.keys(next).forEach((k) => {
+        if (k === '_daily') return;
+        if (nowMs - (Number(next[k] && next[k].at) || 0) > CLAN_DONATION_CFG.RECEIPT_TTL_MS) delete next[k];
+      });
+      next[requestId] = { at: nowMs, clanId, tierId, gold: tier.gold, status: 'pending' };
+      dailyAfter = d + tier.gold;
+      next._daily = { date: dateKey, gold: dailyAfter };
+      return next;
+    });
+    const rollbackReceipt = () => rRef.transaction((cur) => {
+      if (!cur || !cur[requestId]) return cur;
+      const next = { ...cur };
+      delete next[requestId];
+      if (next._daily && next._daily.date === dateKey) {
+        next._daily = { date: dateKey, gold: Math.max(0, clanInt(next._daily.gold, 1e9) - tier.gold) };
+      }
+      return next;
+    }).catch(() => {});
+
+    if (duplicate) {
+      const [snap, wSnap, daily] = await Promise.all([
+        clanDb().ref(`clans/${clanId}`).once('value'),
+        clanDb().ref(`clan_wallets/${uid}/points`).once('value'),
+        clanReadDailyDonated(uid, nowMs)
+      ]);
+      const clan = snap.val();
+      const view = clan ? clanDonationView(clan, uid, daily, nowMs) : null;
+      return {
+        duplicate: true,
+        points: clanInt(wSnap.val(), 1e9),
+        dailyDonatedGold: daily,
+        dailyRemaining: Math.max(0, CLAN_DONATION_CFG.DAILY_CAP - daily),
+        clan: clan ? clanPublicView(clan, uid) : null,
+        donations: view
+      };
+    }
+    if (rFail) throw clanError(rFail, 409);
+    if (!rTx.committed) throw clanError('clan_busy', 409);
+
+    // 2) Server-side gold charge on the cloud save (fails -> nothing granted)
+    let goldFail = '';
+    let goldAfter = 0;
+    const goldRef = clanDb().ref(`user_saves/${uid}/gold`);
+    const goldTx = await goldRef.transaction((cur) => {
+      goldFail = '';
+      if (cur === null) return null;
+      const g = Math.floor(Number(cur) || 0);
+      if (g < tier.gold) { goldFail = 'insufficient_gold_donate'; return undefined; }
+      goldAfter = g - tier.gold;
+      return goldAfter;
+    });
+    if (!goldTx.committed || goldTx.snapshot.val() === null || goldFail) {
+      await rollbackReceipt();
+      throw clanError('insufficient_gold_donate', 402);
+    }
+
+    // 3) Clan transaction: XP (Lv.30 cap) + total + member contribution + weekly activity + donation log
+    let clan = null;
+    let ctx = {};
+    try {
+      const out = await clanMutate(clanId, (c, cx) => {
+        const r = clanApplyDonation(c, uid, profile.nickname, tier, requestId, nowMs);
+        c.members[uid].lastActiveAt = nowMs;
+        c.updatedAt = nowMs;
+        Object.assign(cx, r);
+        return c;
+      });
+      clan = out.clan;
+      ctx = out.ctx;
+    } catch (err) {
+      // Refund the exact gold charge and release the receipt so the user can retry
+      await goldRef.transaction((cur) => (cur === null ? cur : Math.min(50000000, Math.floor(Number(cur) || 0) + tier.gold))).catch(() => {});
+      await rollbackReceipt();
+      throw err;
+    }
+
+    // 4) Server clan point wallet
+    const wTx = await clanDb().ref(`clan_wallets/${uid}/points`).transaction((cur) => Math.min(1e9, clanInt(cur, 1e9) + tier.points));
+    const points = clanInt(wTx.snapshot.val(), 1e9);
+    await rRef.child(requestId).update({ status: 'done', xpGained: ctx.xpGained || 0, points: tier.points }).catch(() => {});
+    if ((ctx.xpGained || 0) > 0) await clanSyncDirectory(clanId, clan).catch(() => {});
+
+    return {
+      duplicate: false,
+      tierId,
+      goldCharged: tier.gold,
+      gold: goldAfter,
+      goldAfter,
+      points,
+      pointsGained: tier.points,
+      xpGained: ctx.xpGained || 0,
+      contributionGained: tier.contribution,
+      dailyDonatedGold: dailyAfter,
+      dailyRemaining: Math.max(0, CLAN_DONATION_CFG.DAILY_CAP - dailyAfter),
+      leveledUp: Boolean(ctx.leveledUp),
+      levelBefore: ctx.levelBefore || 1,
+      levelAfter: ctx.levelAfter || 1,
+      clan: clanPublicView(clan, uid),
+      donations: clanDonationView(clan, uid, dailyAfter, nowMs)
+    };
+  },
+
+  async getClanDonations(uid) {
+    const { clanId, clan } = await clanLoadMemberClan(uid);
+    const nowMs = Date.now();
+    const daily = await clanReadDailyDonated(uid, nowMs);
+    return { clanId, donations: clanDonationView(clan, uid, daily, nowMs) };
+  },
+
+  // ----- Phase 3: clan shop -----
+  async getClanShop(uid) {
+    const { clanId, clan } = await clanLoadMemberClan(uid);
+    const wallet = await clanReadWallet(uid);
+    return { clanId, shop: clanShopView(clan, uid, wallet) };
+  },
+
+  async buyClanShopItem(uid, body) {
+    const item = clanGetItem(body.itemId);
+    if (!item) throw clanError('invalid_item');
+    if (item.source !== 'shop' || !(item.cost > 0)) throw clanError('item_not_for_sale', 409);
+    const { clanId, clan } = await clanLoadMemberClan(uid);
+    const lv = clanLevelInfo(clan.xp).level;
+    if (lv < item.minClanLevel) throw clanError('clan_level_low', 403);
+    const nowMs = Date.now();
+
+    // Atomic: balance check + exact deduction + ownership record (no duplicate purchase)
+    let wFail = '';
+    const wRef = clanDb().ref(`clan_wallets/${uid}`);
+    const wTx = await wRef.transaction((cur) => {
+      wFail = '';
+      const next = cur && typeof cur === 'object' ? { ...cur } : {};
+      const owned = next.owned && typeof next.owned === 'object' ? { ...next.owned } : {};
+      if (owned[item.id]) { wFail = 'already_owned'; return undefined; }
+      const pts = clanInt(next.points, 1e9);
+      if (pts < item.cost) { wFail = 'insufficient_points'; return undefined; }
+      owned[item.id] = nowMs;
+      next.owned = owned;
+      next.points = pts - item.cost;
+      return next;
+    });
+    if (wFail) throw clanError(wFail, 409);
+    if (!wTx.committed) throw clanError('clan_busy', 409);
+    const wallet = wTx.snapshot.val() || {};
+
+    // Leader / co-leader deco purchases also unlock the deco for the clan emblem
+    const me = clan.members[uid];
+    let clanOut = clan;
+    if (item.cat === 'emblem_deco' && (me.role === 'leader' || me.role === 'co_leader')) {
+      try {
+        const out = await clanMutate(clanId, (c) => {
+          const m = clanRequireMember(c, uid);
+          if (m.role !== 'leader' && m.role !== 'co_leader') return c;
+          c.unlockedDecos = c.unlockedDecos && typeof c.unlockedDecos === 'object' ? c.unlockedDecos : {};
+          c.unlockedDecos[item.id] = true;
+          return c;
+        });
+        clanOut = out.clan;
+      } catch (e) { /* personal ownership already recorded */ }
+    }
+    const shop = clanShopView(clanOut, uid, wallet);
+    return { item: { id: item.id, cat: item.cat, cost: item.cost }, points: shop.points, ownedItems: shop.ownedItems, shop, clan: clanPublicView(clanOut, uid) };
+  },
+
+  async equipClanItem(uid, body) {
+    const category = String(body.category || '');
+    if (!CLAN_EQUIP_CATEGORIES.includes(category)) throw clanError('invalid_category');
+    const itemId = String(body.itemId || '');
+    const { clanId, clan } = await clanLoadMemberClan(uid);
+    const lv = clanLevelInfo(clan.xp).level;
+    let item = null;
+    if (itemId) {
+      item = clanGetItem(itemId);
+      if (!item || item.cat !== category) throw clanError('invalid_item');
+    }
+
+    let eFail = '';
+    const wRef = clanDb().ref(`clan_wallets/${uid}`);
+    const wTx = await wRef.transaction((cur) => {
+      eFail = '';
+      const next = cur && typeof cur === 'object' ? { ...cur } : {};
+      const owned = next.owned && typeof next.owned === 'object' ? next.owned : {};
+      if (item) {
+        const has = item.source === 'level' ? lv >= item.minClanLevel : Boolean(owned[item.id]);
+        if (!has) { eFail = item.source === 'level' ? 'clan_level_low' : 'item_not_owned'; return undefined; }
+      }
+      const equipped = next.equipped && typeof next.equipped === 'object' ? { ...next.equipped } : {};
+      if (item) equipped[category] = item.id;
+      else delete equipped[category];
+      next.equipped = equipped;
+      next.points = clanInt(next.points, 1e9);
+      return next;
+    });
+    if (eFail) throw clanError(eFail, 403);
+    if (!wTx.committed) throw clanError('clan_busy', 409);
+    const wallet = wTx.snapshot.val() || {};
+    const cosmetics = clanBuildCosmetics(wallet.equipped);
+
+    const out = await clanMutate(clanId, (c) => {
+      const m = clanRequireMember(c, uid);
+      m.cosmetics = cosmetics;
+      if (category === 'emblem_deco' && (m.role === 'leader' || m.role === 'co_leader')) {
+        c.emblemDeco = item ? item.id : 'none';
+        if (item) {
+          c.unlockedDecos = c.unlockedDecos && typeof c.unlockedDecos === 'object' ? c.unlockedDecos : {};
+          c.unlockedDecos[item.id] = true;
+        }
+      }
+      return c;
+    });
+    if (category === 'emblem_deco') await clanSyncDirectory(clanId, out.clan).catch(() => {});
+    return { category, itemId: item ? item.id : '', cosmetics, shop: clanShopView(out.clan, uid, wallet), clan: clanPublicView(out.clan, uid) };
   },
 
   async heartbeat(uid) {

@@ -410,6 +410,10 @@ window.RUN_DATA = (function () {
     { id: 'flame_gonnyong',   name: '파이어 곤뇽',     rarity: 'rare', charId: 'gonnyong', filter: 'none', customAvatar: 'assets/chars/skin_port_flame_gonnyong.png?v=20261121hd282', outfitColor: { mode: 'gonnyong_dino', h: 6,   s: 0.84, lm: 0.96, spikeH: 48,  spikeS: 0.98, spikeLm: 1.04 }, glow: '#ff5d47', trail: ['#ff5d47', '#ffe04d'] },
     { id: 'aqua_gonnyong',    name: '아쿠아 곤뇽',     rarity: 'rare', charId: 'gonnyong', filter: 'none', customAvatar: 'assets/chars/skin_port_aqua_gonnyong.png?v=20261121hd282',  outfitColor: { mode: 'gonnyong_dino', h: 204, s: 0.84, lm: 1.00, spikeH: 172, spikeS: 0.90, spikeLm: 1.02 }, glow: '#4cd8ff', trail: ['#4cd8ff', '#a8fff0'] },
     { id: 'berry_gonnyong',   name: '베리 곤뇽',       rarity: 'rare', charId: 'gonnyong', filter: 'none', customAvatar: 'assets/chars/skin_port_berry_gonnyong.png?v=20261121hd282', outfitColor: { mode: 'gonnyong_dino', h: 276, s: 0.74, lm: 1.02, spikeH: 334, spikeS: 0.88, spikeLm: 1.06 }, glow: '#c975ff', trail: ['#c975ff', '#ff9cd6'] },
+    // 클랜 전용 스킨 (클랜 상점 클랜 포인트 구매 전용 · 뽑기/상자/마일리지 교환 풀 제외!)
+    // recolorAvatar: 기본 초상화를 outfitColor로 실시간 재색상 (실패 시 customAvatar 폴백)
+    { id: 'cs_skin_storm_knight', name: '폭풍 기사단 우비 소년', rarity: 'rare', charId: 'umbrella_master', clanExclusive: true, recolorAvatar: true, filter: 'none', customAvatar: 'assets/chars/skin_port_thunder_rain.png?v=20261121hd192', outfitColor: { mode: 'yellow', h: 236, s: 0.70, lm: 0.82 }, glow: '#7c8cff', trail: ['#7c8cff', '#4ef2ff'], desc: '클랜 상점 전용! 폭풍 기사단의 짙은 남색 우비.' },
+    { id: 'cs_skin_aurora_guard', name: '오로라 수호자', rarity: 'rare', charId: 'iced_americano', clanExclusive: true, recolorAvatar: true, filter: 'none', customAvatar: 'assets/chars/skin_port_aurora_skier.png?v=20261121hd193', outfitColor: { mode: 'blue', h: 176, s: 0.84, lm: 1.10 }, glow: '#5ef7c8', trail: ['#5ef7c8', '#9d8cff'], desc: '클랜 상점 전용! 극지의 오로라를 두른 수호자 스키복.' },
     // 전설 스페셜 스킨 (스킨 뽑기 5% · 다이아 상자 5% · 마일리지 70 교환!)
     {
       id: 'thunder_legendary',

@@ -3,6 +3,9 @@
    Phase 2: reportRun (idempotent runId, 15s gap, caps), claimMissionReward
    (one claim per week/mission, wallet -> save.clan.clanPoints mirror),
    getClanMissions + 12-15s mission polling while the clan tab is open.
+   Phase 3: donateGold (idempotent requestId, KST 10,000G daily cap, exact gold
+   charge), getClanDonations, getClanShop / buyClanShopItem / equipClanItem
+   (wallet points + owned + equipped), mirrored into save via ClanGameBridge.
    - Google/Apple accounts: server-verified Cloud Function `clanAction`
      (RTDB transactions, server gold check, one-clan-per-user, 30 cap).
    - Guest mode, or Functions not deployed / unreachable before the server
@@ -41,7 +44,7 @@ window.ClanService = (function () {
   let runQueueTimer = null;
   const runQueue = [];
   let inited = false;
-  const cache = { myClan: null, pending: [], list: [], fetchedAt: 0, weekly: null, weeklyAt: 0 };
+  const cache = { myClan: null, pending: [], list: [], fetchedAt: 0, weekly: null, weeklyAt: 0, shop: null, shopAt: 0, donations: null, donationsAt: 0 };
 
   const ERROR_MESSAGES = Object.freeze({
     already_in_clan: '이미 클랜에 가입되어 있어요.',
@@ -70,6 +73,17 @@ window.ClanService = (function () {
     invalid_mission: '잘못된 미션 정보예요.',
     mission_not_completed: '아직 달성하지 않은 미션이에요.',
     already_claimed: '이미 보상을 받은 미션이에요.',
+    invalid_donation: '잘못된 기부 단계예요.',
+    invalid_request: '요청 정보가 올바르지 않아요. 다시 시도해 주세요.',
+    donate_daily_cap: '오늘 기부 한도(10,000G)를 초과해요. 내일 다시 기부해 주세요.',
+    insufficient_gold_donate: '기부할 골드가 부족해요.',
+    invalid_item: '잘못된 상점 아이템이에요.',
+    item_not_for_sale: '구매할 수 없는 아이템이에요. (레벨 보상은 무료로 장착돼요)',
+    clan_level_low: '클랜 레벨이 부족해요.',
+    already_owned: '이미 보유한 아이템이에요.',
+    insufficient_points: '클랜 포인트가 부족해요.',
+    item_not_owned: '보유하지 않은 아이템이에요.',
+    invalid_category: '잘못된 장착 슬롯이에요.',
     offline: '클랜 서버에 연결할 수 없어요. 네트워크를 확인해 주세요.',
     unknown: '알 수 없는 오류가 발생했어요.'
   });
@@ -172,7 +186,7 @@ window.ClanService = (function () {
 
   // ===================== LOCAL PERSISTENT STORE =====================
   function emptyStore() {
-    return { v: 1, seeded: false, clans: {}, memberships: {}, names: {}, npcTick: {}, runReceipts: {}, claims: {}, wallets: {} };
+    return { v: 1, seeded: false, clans: {}, memberships: {}, names: {}, npcTick: {}, runReceipts: {}, claims: {}, wallets: {}, walletOwned: {}, walletEquipped: {}, donateReceipts: {} };
   }
 
   function loadStore() {
@@ -191,6 +205,9 @@ window.ClanService = (function () {
     store.runReceipts = store.runReceipts && typeof store.runReceipts === 'object' ? store.runReceipts : {};
     store.claims = store.claims && typeof store.claims === 'object' ? store.claims : {};
     store.wallets = store.wallets && typeof store.wallets === 'object' ? store.wallets : {};
+    store.walletOwned = store.walletOwned && typeof store.walletOwned === 'object' ? store.walletOwned : {};
+    store.walletEquipped = store.walletEquipped && typeof store.walletEquipped === 'object' ? store.walletEquipped : {};
+    store.donateReceipts = store.donateReceipts && typeof store.donateReceipts === 'object' ? store.donateReceipts : {};
     if (!store.seeded) {
       seedNpcClans(store);
       store.seeded = true;
@@ -344,6 +361,8 @@ window.ClanService = (function () {
       requests,
       requestCount: Object.keys(clan.requests || {}).length,
       warEmblems: clan.warEmblems || {},
+      totalDonatedGold: Math.max(0, Math.floor(Number(clan.totalDonatedGold) || 0)),
+      unlockedDecos: Object.keys(clan.unlockedDecos || {}),
       myRole
     };
   }
@@ -854,8 +873,168 @@ window.ClanService = (function () {
       const ctx = localMemberCtx(store, ident);
       if (!ctx.ok) return ctx;
       return { ok: true, clanId: ctx.c.id, weekly: localWeeklyView(store, ctx.c, ident.uid, Date.now()), clan: localPublicView(ctx.c, ident.uid) };
+    },
+
+    // ----- Phase 3 (same rules as functions/index.js donateGold) -----
+    donateGold(store, ident, body) {
+      const tierId = String(body.tierId || '');
+      const tier = Object.prototype.hasOwnProperty.call(D.DONATION_TIER_MAP, tierId) ? D.DONATION_TIER_MAP[tierId] : null;
+      if (!tier) return fail('invalid_donation');
+      const requestId = String(body.requestId || '').trim();
+      if (!D.DONATE_REQ_RE.test(requestId)) return fail('invalid_request');
+      const ctx = localMemberCtx(store, ident);
+      if (!ctx.ok) return ctx;
+      const { c } = ctx;
+      const nowMs = Date.now();
+      const dateKey = D.getKstDateKey(nowMs);
+      const rec = store.donateReceipts[ident.uid] && typeof store.donateReceipts[ident.uid] === 'object' ? store.donateReceipts[ident.uid] : {};
+      if (rec[requestId]) {
+        const daily = localDailyDonated(store, ident.uid, nowMs);
+        return {
+          ok: true,
+          duplicate: true,
+          points: getLocalWallet(store, ident.uid),
+          dailyDonatedGold: daily,
+          dailyRemaining: Math.max(0, D.DONATION_DAILY_CAP_GOLD - daily),
+          clan: localPublicView(c, ident.uid),
+          donations: D.buildDonationView(c, ident.uid, daily, nowMs)
+        };
+      }
+      const d = rec._daily && rec._daily.date === dateKey ? Math.max(0, Math.floor(Number(rec._daily.gold) || 0)) : 0;
+      if (d + tier.gold > D.DONATION_DAILY_CAP_GOLD) return fail('donate_daily_cap');
+      // Gold charge on the local save (fails -> nothing granted)
+      const b = bridge();
+      const sv = b && b.getSave ? b.getSave() : null;
+      if (!sv || (Number(sv.gold) || 0) < tier.gold || !b.spendGold(tier.gold)) return fail('insufficient_gold_donate');
+      const r = D.applyDonation(c, ident.uid, ident.nickname, tier, requestId, nowMs);
+      if (!r) {
+        if (b.addGold) b.addGold(tier.gold);
+        return fail('not_clan_member');
+      }
+      c.members[ident.uid].lastActiveAt = nowMs;
+      c.updatedAt = nowMs;
+      Object.keys(rec).forEach((k) => {
+        if (k === '_daily') return;
+        if (nowMs - (Number(rec[k] && rec[k].at) || 0) > D.DONATE_RECEIPT_TTL_MS) delete rec[k];
+      });
+      rec[requestId] = { at: nowMs, clanId: c.id, tierId, gold: tier.gold, status: 'done', xpGained: r.xpGained, points: tier.points };
+      const dailyAfter = d + tier.gold;
+      rec._daily = { date: dateKey, gold: dailyAfter };
+      store.donateReceipts[ident.uid] = rec;
+      const points = Math.min(1e9, getLocalWallet(store, ident.uid) + tier.points);
+      store.wallets[ident.uid] = points;
+      return {
+        ok: true,
+        duplicate: false,
+        tierId,
+        goldCharged: tier.gold,
+        gold: Math.max(0, Math.floor(Number(sv.gold) || 0)),
+        localGoldCharged: true,
+        points,
+        pointsGained: tier.points,
+        xpGained: r.xpGained,
+        contributionGained: tier.contribution,
+        dailyDonatedGold: dailyAfter,
+        dailyRemaining: Math.max(0, D.DONATION_DAILY_CAP_GOLD - dailyAfter),
+        leveledUp: r.leveledUp,
+        levelBefore: r.levelBefore,
+        levelAfter: r.levelAfter,
+        clan: localPublicView(c, ident.uid),
+        donations: D.buildDonationView(c, ident.uid, dailyAfter, nowMs),
+        mutated: true
+      };
+    },
+
+    getClanDonations(store, ident) {
+      const ctx = localMemberCtx(store, ident);
+      if (!ctx.ok) return ctx;
+      const nowMs = Date.now();
+      return { ok: true, clanId: ctx.c.id, donations: D.buildDonationView(ctx.c, ident.uid, localDailyDonated(store, ident.uid, nowMs), nowMs) };
+    },
+
+    // ----- Phase 3 (same rules as functions/index.js getClanShop / buyClanShopItem / equipClanItem) -----
+    getClanShop(store, ident) {
+      const ctx = localMemberCtx(store, ident);
+      if (!ctx.ok) return ctx;
+      return { ok: true, clanId: ctx.c.id, shop: D.buildShopView(ctx.c, ident.uid, localWalletObj(store, ident.uid)) };
+    },
+
+    buyClanShopItem(store, ident, body) {
+      const item = D.getItem(body.itemId);
+      if (!item) return fail('invalid_item');
+      if (item.source !== 'shop' || !(item.cost > 0)) return fail('item_not_for_sale');
+      const ctx = localMemberCtx(store, ident);
+      if (!ctx.ok) return ctx;
+      const { c, me } = ctx;
+      if (D.getLevelInfo(c.xp).level < item.minClanLevel) return fail('clan_level_low');
+      const owned = localOwned(store, ident.uid);
+      if (owned[item.id]) return fail('already_owned');
+      const pts = getLocalWallet(store, ident.uid);
+      if (pts < item.cost) return fail('insufficient_points');
+      const nowMs = Date.now();
+      owned[item.id] = nowMs;
+      store.walletOwned[ident.uid] = owned;
+      store.wallets[ident.uid] = pts - item.cost;
+      if (item.cat === 'emblem_deco' && (me.role === 'leader' || me.role === 'co_leader')) {
+        c.unlockedDecos = c.unlockedDecos && typeof c.unlockedDecos === 'object' ? c.unlockedDecos : {};
+        c.unlockedDecos[item.id] = true;
+      }
+      const shop = D.buildShopView(c, ident.uid, localWalletObj(store, ident.uid));
+      return { ok: true, item: { id: item.id, cat: item.cat, cost: item.cost }, points: shop.points, ownedItems: shop.ownedItems, shop, clan: localPublicView(c, ident.uid), mutated: true };
+    },
+
+    equipClanItem(store, ident, body) {
+      const category = String(body.category || '');
+      if (!D.EQUIP_CATEGORIES.includes(category)) return fail('invalid_category');
+      const itemId = String(body.itemId || '');
+      const ctx = localMemberCtx(store, ident);
+      if (!ctx.ok) return ctx;
+      const { c, me } = ctx;
+      const lv = D.getLevelInfo(c.xp).level;
+      let item = null;
+      if (itemId) {
+        item = D.getItem(itemId);
+        if (!item || item.cat !== category) return fail('invalid_item');
+        const has = item.source === 'level' ? lv >= item.minClanLevel : Boolean(localOwned(store, ident.uid)[item.id]);
+        if (!has) return fail(item.source === 'level' ? 'clan_level_low' : 'item_not_owned');
+      }
+      const equipped = localEquipped(store, ident.uid);
+      if (item) equipped[category] = item.id;
+      else delete equipped[category];
+      store.walletEquipped[ident.uid] = equipped;
+      const cosmetics = D.buildCosmetics(equipped);
+      me.cosmetics = cosmetics;
+      if (category === 'emblem_deco' && (me.role === 'leader' || me.role === 'co_leader')) {
+        c.emblemDeco = item ? item.id : 'none';
+        if (item) {
+          c.unlockedDecos = c.unlockedDecos && typeof c.unlockedDecos === 'object' ? c.unlockedDecos : {};
+          c.unlockedDecos[item.id] = true;
+        }
+      }
+      return { ok: true, category, itemId: item ? item.id : '', cosmetics, shop: D.buildShopView(c, ident.uid, localWalletObj(store, ident.uid)), clan: localPublicView(c, ident.uid), mutated: true };
     }
   };
+
+  // ----- Phase 3 local wallet helpers (mirror /clan_wallets/$uid/{owned, equipped} + /clan_donate_receipts) -----
+  function localOwned(store, uid) {
+    const o = store.walletOwned[uid];
+    return o && typeof o === 'object' ? o : {};
+  }
+
+  function localEquipped(store, uid) {
+    const e = store.walletEquipped[uid];
+    return e && typeof e === 'object' ? { ...e } : {};
+  }
+
+  function localWalletObj(store, uid) {
+    return { points: getLocalWallet(store, uid), owned: localOwned(store, uid), equipped: localEquipped(store, uid) };
+  }
+
+  function localDailyDonated(store, uid, nowMs) {
+    const rec = store.donateReceipts[uid];
+    const d = rec && rec._daily;
+    return d && d.date === D.getKstDateKey(nowMs) ? Math.max(0, Math.floor(Number(d.gold) || 0)) : 0;
+  }
 
   function localActorCtx(store, ident, body) {
     const targetUid = String(body.targetUid || '');
@@ -1134,6 +1313,163 @@ window.ClanService = (function () {
     return cache.weekly;
   }
 
+  // ===================== PHASE 3: DONATION / CLAN SHOP / EQUIP =====================
+  let pendingDonate = null; // { tierId, requestId } kept only while a response was lost (safe retry, no double charge)
+
+  function getSaveClan() {
+    const b = bridge();
+    const sv = b && b.getSave ? b.getSave() : null;
+    if (!sv) return null;
+    if (!sv.clan || typeof sv.clan !== 'object') sv.clan = D.createDefaultClanSave();
+    return sv.clan;
+  }
+
+  function mirrorDonationState(res) {
+    const sc = getSaveClan();
+    if (!sc) return;
+    const view = res && res.donations;
+    if (res && Number.isFinite(Number(res.points))) sc.clanPoints = Math.max(0, Math.min(1e9, Math.floor(Number(res.points))));
+    if (res && Number.isFinite(Number(res.dailyDonatedGold))) {
+      sc.dailyDonatedGold = Math.max(0, Math.floor(Number(res.dailyDonatedGold)));
+      sc.dailyDonatedDate = D.getKstDateKey(Date.now());
+    }
+    if (view) {
+      sc.totalDonatedGold = Math.max(0, Math.floor(Number(view.myDonatedGold) || 0));
+      sc.dailyDonatedGold = Math.max(0, Math.floor(Number(view.dailyDonatedGold) || 0));
+      sc.dailyDonatedDate = view.dailyDate || D.getKstDateKey(Date.now());
+    }
+    const b = bridge();
+    try { b.persistSave(); } catch {}
+  }
+
+  function applyShopToGame(shop) {
+    if (!shop) return;
+    cache.shop = shop;
+    cache.shopAt = Date.now();
+    const b = bridge();
+    if (b && b.applyClanShopState) {
+      try { b.applyClanShopState(shop); } catch {}
+    } else {
+      mirrorWallet(shop.points);
+    }
+  }
+
+  async function donateGold(tierId) {
+    const tier = D.DONATION_TIER_MAP[String(tierId || '')];
+    if (!tier) return fail('invalid_donation');
+    const b = bridge();
+    const sv = b && b.getSave ? b.getSave() : null;
+    if (!sv || (Number(sv.gold) || 0) < tier.gold) return fail('insufficient_gold_donate');
+    const view = cache.donations;
+    if (view && view.dailyDate === D.getKstDateKey(Date.now()) && view.dailyDonatedGold + tier.gold > D.DONATION_DAILY_CAP_GOLD) {
+      return fail('donate_daily_cap');
+    }
+    const reuse = pendingDonate && pendingDonate.tierId === tier.id;
+    const requestId = reuse ? pendingDonate.requestId : D.createDonateRequestId();
+    pendingDonate = { tierId: tier.id, requestId };
+    const ident = getIdentity();
+    if (isServerEligible(ident) && b.persistSave) {
+      try { b.persistSave(true); } catch {}
+    }
+    let res = null;
+    try {
+      res = await request('donateGold', { tierId: tier.id, requestId });
+    } catch {
+      res = fail('offline');
+    }
+    if (!res || !res.ok) {
+      // Keep the requestId only when the outcome is unknown (offline); definite failures start fresh
+      if (!res || res.error !== 'offline') pendingDonate = null;
+      return res || fail('unknown');
+    }
+    const lostFirstResponse = reuse && res.duplicate;
+    pendingDonate = null;
+    if (lastBackend === 'server' && !res.localGoldCharged && (!res.duplicate || lostFirstResponse) && b.spendGold) {
+      // Mirror the exact server-side cloud gold charge in the local save
+      b.spendGold(Number(res.goldCharged) || tier.gold);
+    }
+    if (res.clan) {
+      cache.myClan = res.clan;
+      if (cache.weekly && Number.isFinite(Number(res.clan.xp))) {
+        cache.weekly = { ...cache.weekly, xp: res.clan.xp, level: res.clan.level, points: Number(res.points) || cache.weekly.points };
+      }
+    }
+    if (res.donations) { cache.donations = res.donations; cache.donationsAt = Date.now(); }
+    mirrorDonationState(res);
+    if (lastBackend === 'server') broadcast('clans_changed');
+    emit({ type: 'donated', result: res });
+    return res;
+  }
+
+  async function getClanDonations(force) {
+    if (!force && cache.donations && Date.now() - (cache.donationsAt || 0) < MISSIONS_CACHE_MS) {
+      return { ok: true, donations: cache.donations, cached: true };
+    }
+    const res = await request('getClanDonations', {});
+    if (res && res.ok && res.donations) {
+      cache.donations = res.donations;
+      cache.donationsAt = Date.now();
+      mirrorDonationState({ donations: res.donations });
+    }
+    return res;
+  }
+
+  async function getClanShop(force) {
+    if (!force && cache.shop && Date.now() - (cache.shopAt || 0) < MISSIONS_CACHE_MS) {
+      return { ok: true, shop: cache.shop, cached: true };
+    }
+    const res = await request('getClanShop', {});
+    if (res && res.ok && res.shop) applyShopToGame(res.shop);
+    return res;
+  }
+
+  async function buyClanShopItem(itemId) {
+    const item = D.getItem(itemId);
+    if (!item) return fail('invalid_item');
+    if (item.source !== 'shop') return fail('item_not_for_sale');
+    const sc = getSaveClan();
+    if (sc && (Number(sc.clanPoints) || 0) < item.cost && cache.shop && cache.shop.points < item.cost) return fail('insufficient_points');
+    const res = await request('buyClanShopItem', { itemId: item.id });
+    if (res && res.ok) {
+      if (res.clan) cache.myClan = res.clan;
+      applyShopToGame(res.shop);
+      const b = bridge();
+      if (b && b.grantClanItem) { try { b.grantClanItem(item.id); } catch {} }
+      if (cache.weekly) cache.weekly = { ...cache.weekly, points: res.points };
+      if (lastBackend === 'server') broadcast('clans_changed');
+      emit({ type: 'shop_bought', result: res });
+    }
+    return res;
+  }
+
+  async function equipClanItem(category, itemId) {
+    const cat = String(category || '');
+    if (!D.EQUIP_CATEGORIES.includes(cat)) return fail('invalid_category');
+    const id = String(itemId || '');
+    if (id) {
+      const item = D.getItem(id);
+      if (!item || item.cat !== cat) return fail('invalid_item');
+    }
+    const res = await request('equipClanItem', { category: cat, itemId: id });
+    if (res && res.ok) {
+      if (res.clan) cache.myClan = res.clan;
+      applyShopToGame(res.shop);
+      const b = bridge();
+      if (b && b.applyClanEquip) { try { b.applyClanEquip(cat, res.itemId || ''); } catch {} }
+      if (lastBackend === 'server') broadcast('clans_changed');
+      emit({ type: 'equipped', result: res });
+    }
+    return res;
+  }
+
+  function getCachedShop() {
+    return cache.shop || null;
+  }
+
+  function getCachedDonations() {
+    return cache.donations || null;
+  }
+
   async function createClan(input) {
     const ident = getIdentity();
     const b = bridge();
@@ -1186,7 +1522,11 @@ window.ClanService = (function () {
       cache.myClan = null;
       cache.weekly = null;
       cache.weeklyAt = 0;
+      cache.shop = null;
+      cache.donations = null;
       syncSaveClanId('');
+      const b = bridge();
+      if (b && b.onClanLeft) { try { b.onClanLeft(); } catch {} }
       emit({ type: 'left', result: res });
     }
     return res;
@@ -1290,6 +1630,13 @@ window.ClanService = (function () {
     getClanMissions,
     getCachedWeekly,
     startMissionPolling,
-    stopMissionPolling
+    stopMissionPolling,
+    donateGold,
+    getClanDonations,
+    getClanShop,
+    buyClanShopItem,
+    equipClanItem,
+    getCachedShop,
+    getCachedDonations
   });
 })();
