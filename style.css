@@ -66368,6 +66368,196 @@ img.ticket-ico.lg {
   background: linear-gradient(180deg, rgba(6, 36, 112, 0.56) 0%, rgba(8, 52, 146, 0.24) 72%, rgba(8, 52, 146, 0) 100%) !important;
 }
 
+/* =========================================================================
+   Section 41: Real-Time Clan Chat Panel (Desktop & Mobile Landscape Fit)
+   ========================================================================= */
+#mobile-app #view-clan .clan-chat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+#mobile-app #view-clan .clan-chat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 11px;
+  border: 2.4px solid #000116;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(22, 54, 134, 0.92) 0%, rgba(12, 32, 92, 0.94) 100%);
+  box-shadow: 0 3px 0 #000116, inset 0 2px 0 rgba(142, 198, 255, 0.36), inset 0 -3px 0 rgba(4, 14, 56, 0.85);
+}
+
+#mobile-app #view-clan .clan-chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 220px;
+  max-height: 310px;
+  padding: 10px 9px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: 2px solid #040e38;
+  border-radius: 14px;
+  background: rgba(5, 16, 52, 0.72);
+  box-shadow: inset 0 2px 8px rgba(0, 1, 22, 0.55);
+}
+
+#mobile-app #view-clan .clan-chat-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 88%;
+}
+
+#mobile-app #view-clan .clan-chat-row.is-me {
+  align-self: flex-end;
+  justify-content: flex-end;
+}
+
+#mobile-app #view-clan .clan-chat-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+#mobile-app #view-clan .clan-chat-row.is-me .clan-chat-col {
+  align-items: flex-end;
+}
+
+#mobile-app #view-clan .clan-chat-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 11px;
+}
+
+#mobile-app #view-clan .clan-chat-nick {
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1.4px 0 #040e38;
+}
+
+#mobile-app #view-clan .clan-chat-time {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #8fb4e8;
+}
+
+#mobile-app #view-clan .clan-chat-bubble {
+  display: inline-block;
+  max-width: 100%;
+  padding: 7px 11px;
+  border: 2px solid #000116;
+  border-radius: 14px 14px 14px 4px;
+  background: linear-gradient(180deg, #274da8 0%, #17347d 100%);
+  box-shadow: 0 2px 0 #000116, inset 0 1.5px 0 rgba(164, 212, 255, 0.34);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.38;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 0 rgba(4, 14, 56, 0.85);
+}
+
+#mobile-app #view-clan .clan-chat-row.is-me .clan-chat-bubble {
+  border-radius: 14px 14px 4px 14px;
+  background: linear-gradient(180deg, #32b3fa 0%, #006df3 56%, #004ed4 100%);
+  box-shadow: 0 2px 0 #000116, inset 0 1.6px 0 rgba(176, 246, 255, 0.56);
+}
+
+#mobile-app #view-clan .clan-chat-quick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 1px;
+}
+
+#mobile-app #view-clan .clan-chat-quick::-webkit-scrollbar {
+  display: none;
+}
+
+#mobile-app #view-clan .clan-chat-qbtn {
+  flex: 0 0 auto;
+  height: 26px;
+  padding: 0 10px;
+  border: 1.8px solid #000116;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2d59bd 0%, #193a8c 100%);
+  box-shadow: 0 2px 0 #000116, inset 0 1.4px 0 rgba(154, 208, 255, 0.42);
+  color: #eaf4ff;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#mobile-app #view-clan .clan-chat-qbtn:active {
+  transform: translateY(1.5px);
+}
+
+#mobile-app #view-clan .clan-chat-form {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+#mobile-app #view-clan .clan-chat-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+#mobile-app #view-clan .clan-chat-send-btn {
+  flex: 0 0 auto;
+  min-width: 68px;
+  height: 36px;
+  justify-content: center;
+}
+
+#mobile-app #view-clan .clan-tab-dot.is-chat {
+  background: linear-gradient(180deg, #5ef78d 0%, #0cb844 100%);
+}
+
+@media (max-height: 540px) {
+  #mobile-app #view-clan .clan-chat-card {
+    gap: 5px;
+    padding: 7px 9px 8px;
+  }
+
+  #mobile-app #view-clan .clan-chat-list {
+    min-height: 120px;
+    max-height: 175px;
+    padding: 7px;
+    gap: 6px;
+  }
+
+  #mobile-app #view-clan .clan-chat-bubble {
+    padding: 5px 9px;
+    font-size: 11.5px;
+  }
+
+  #mobile-app #view-clan .clan-chat-qbtn {
+    height: 23px;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+
+  #mobile-app #view-clan .clan-chat-input,
+  #mobile-app #view-clan .clan-chat-send-btn {
+    height: 32px;
+  }
+}
+
 
 
 

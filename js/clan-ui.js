@@ -23,11 +23,19 @@ window.ClanUI = (function () {
 
   const SUB_TABS = [
     { id: 'info', name: '클랜 정보' },
+    { id: 'chat', name: '클랜 채팅' },
     { id: 'members', name: '클랜원' },
     { id: 'missions', name: '주간 미션' },
     { id: 'war', name: '클랜 대항전' },
     { id: 'shop', name: '클랜 상점' },
     { id: 'donate', name: '클랜 기부' }
+  ];
+
+  const CHAT_QUICK_PHRASES = [
+    '안녕하세요!',
+    '같이 달려요!',
+    '미션 화이팅!',
+    '감사합니다!'
   ];
 
   const state = {
@@ -62,7 +70,12 @@ window.ClanUI = (function () {
     donating: '',
     war: null,
     warSig: '',
-    warClaiming: false
+    warClaiming: false,
+    chat: [],
+    chatLoaded: false,
+    chatSig: '',
+    chatSending: false,
+    chatLastSeenAt: 0
   };
 
   // ===================== HELPERS =====================
@@ -301,6 +314,10 @@ window.ClanUI = (function () {
   function rerenderIfChanged(force) {
     if (state.mode !== 'clan' || !state.myClan || !isActive()) return;
     if (state.busy || anyModalOpen()) return;
+    if (state.subTab === 'chat') {
+      const inp = $('clan-chat-input');
+      if (inp && document.activeElement === inp) return;
+    }
     const sig = liveSignature();
     if (!force && sig === state.renderSig) return;
     const scroll = $('clan-scroll-body');
@@ -733,7 +750,10 @@ window.ClanUI = (function () {
         <div class="clan-subtabs dyn-seg-bar" data-seg-key="clan-subtabs">
           <div class="dyn-seg-track" role="tablist" aria-label="클랜 메뉴">
             <span class="dyn-seg-thumb" aria-hidden="true"></span>
-            ${SUB_TABS.map((t) => `<button class="clan-subtab dyn-seg-btn${state.subTab === t.id ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.subTab === t.id}" data-act="subtab" data-sub="${t.id}"><span>${esc(t.name)}</span>${t.id === 'members' && reqCnt ? `<span class="clan-tab-dot">${reqCnt > 9 ? '9+' : reqCnt}</span>` : ''}</button>`).join('')}
+            ${SUB_TABS.map((t) => {
+              const unread = t.id === 'chat' && hasUnreadChat();
+              return `<button class="clan-subtab dyn-seg-btn${state.subTab === t.id ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.subTab === t.id}" data-act="subtab" data-sub="${t.id}"><span>${esc(t.name)}</span>${t.id === 'members' && reqCnt ? `<span class="clan-tab-dot">${reqCnt > 9 ? '9+' : reqCnt}</span>` : ''}${unread ? '<span class="clan-tab-dot is-chat" aria-label="새 메시지">N</span>' : ''}</button>`;
+            }).join('')}
           </div>
         </div>
         <div id="clan-panel" class="clan-panel" role="tabpanel"></div>
@@ -763,8 +783,15 @@ window.ClanUI = (function () {
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     if (window.LiquidSegSwitch) window.LiquidSegSwitch.sync('clan-subtabs', false);
+    if (state.subTab === 'chat') {
+      markChatSeen();
+      S.startChatPolling(4000);
+    } else {
+      S.stopChatPolling();
+    }
     renderPanel();
-    if (state.subTab === 'shop') loadShop(true);
+    if (state.subTab === 'chat') loadChat(true, true);
+    else if (state.subTab === 'shop') loadShop(true);
     else if (state.subTab === 'donate') loadDonations(true);
     else if (state.subTab === 'war') loadWar(true);
   }
@@ -775,7 +802,12 @@ window.ClanUI = (function () {
     const c = state.myClan;
     if (!panel || !c) return;
     if (state.subTab === 'info') panel.innerHTML = renderInfoPanel(c);
-    else if (state.subTab === 'members') panel.innerHTML = renderMembersPanel(c);
+    else if (state.subTab === 'chat') {
+      panel.innerHTML = renderChatPanel(c);
+      bindChatInput();
+      scrollChatToBottom(true);
+      if (!state.chatLoaded) loadChat(true, true);
+    } else if (state.subTab === 'members') panel.innerHTML = renderMembersPanel(c);
     else if (state.subTab === 'missions') {
       panel.innerHTML = renderMissionsPanel(c);
       if (!state.weekly) loadMissions(false);
@@ -947,6 +979,169 @@ window.ClanUI = (function () {
         <div class="clan-section-hdr"><strong>클랜원</strong><span>${fmt(c.memberCount)}/${D.MAX_MEMBERS} · 직책 · 기여도 순</span></div>
         <div class="clan-member-list">${rows}</div>
       </div>`;
+  }
+
+  // ===================== CLAN CHAT =====================
+  function hasUnreadChat() {
+    if (state.subTab === 'chat' || !state.chat || !state.chat.length) return false;
+    const myUid = S.getIdentity().uid;
+    const latestOther = state.chat.slice().reverse().find((m) => m && m.uid !== myUid);
+    return Boolean(latestOther && (Number(latestOther.at) || 0) > (state.chatLastSeenAt || 0));
+  }
+
+  function markChatSeen() {
+    const last = state.chat && state.chat.length ? state.chat[state.chat.length - 1] : null;
+    state.chatLastSeenAt = Math.max(state.chatLastSeenAt || 0, Number(last && last.at) || Date.now());
+    const dot = document.querySelector('#clan-root .clan-subtab[data-sub="chat"] .clan-tab-dot');
+    if (dot) dot.remove();
+  }
+
+  function fmtChatTime(ts) {
+    const t = Number(ts) || 0;
+    if (!t) return '';
+    const diff = Date.now() - t;
+    if (diff < 60000) return '방금 전';
+    const d = new Date(t);
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    if (diff < 86400000 && d.getDate() === new Date().getDate()) return `${hh}:${mm}`;
+    return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`;
+  }
+
+  function renderChatRowsHtml() {
+    const list = state.chat || [];
+    if (!state.chatLoaded && !list.length) {
+      return '<div class="clan-empty sm">채팅을 불러오는 중...</div>';
+    }
+    if (!list.length) {
+      return '<div class="clan-empty sm">아직 클랜 채팅이 없어요. 클랜원들에게 첫 인사를 남겨보세요!</div>';
+    }
+    const ident = S.getIdentity();
+    const mineCos = myCosmetics();
+    return list.map((m) => {
+      const isMe = m.uid === ident.uid;
+      const cos = isMe ? mineCos : (m.cosmetics || {});
+      const vis = getMemberProfileVis(m, isMe);
+      const nc = memberNickAttr(vis, cos, isMe);
+      const nick = (isMe && vis && vis.nickname) || m.nickname || '날씨러너';
+      return `
+        <div class="clan-chat-row${isMe ? ' is-me' : ''}">
+          ${!isMe ? homeAvatarHtml(vis, cos.border, { size: 'sm' }) : ''}
+          <div class="clan-chat-col">
+            <div class="clan-chat-meta">
+              ${!isMe ? roleBadge(m.role) : ''}
+              <span class="clan-chat-nick${nc.cls}"${nc.style}>${esc(nick)}</span>
+              ${isMe ? roleBadge(m.role) : ''}
+              <span class="clan-chat-time">${esc(fmtChatTime(m.at))}</span>
+            </div>
+            <div class="clan-chat-bubble">${esc(m.text)}</div>
+          </div>
+          ${isMe ? homeAvatarHtml(vis, cos.border, { size: 'sm' }) : ''}
+        </div>`;
+    }).join('');
+  }
+
+  function renderChatPanel(c) {
+    const countTxt = `${(state.chat || []).length}개 메시지 · 실시간 공유`;
+    return `
+      <div class="clan-chat">
+        <div class="clan-chat-card">
+          <div class="clan-section-hdr">
+            <strong>${esc(c.name)} 채팅</strong>
+            <span id="clan-chat-count">${esc(countTxt)}</span>
+          </div>
+          <div id="clan-chat-list" class="clan-chat-list" role="log" aria-live="polite">${renderChatRowsHtml()}</div>
+          <div class="clan-chat-quick" aria-label="빠른 인사">
+            ${CHAT_QUICK_PHRASES.map((p) => `<button class="clan-chat-qbtn" type="button" data-act="chat-quick" data-msg="${esc(p)}">${esc(p)}</button>`).join('')}
+          </div>
+          <div class="clan-chat-form">
+            <input id="clan-chat-input" class="clan-input clan-chat-input" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="클랜원에게 메시지를 보내세요... (최대 120자)" />
+            <button id="clan-chat-send" class="clan-btn clan-btn-sm cl-f-sky clan-chat-send-btn" type="button" data-act="chat-send"${state.chatSending ? ' disabled' : ''}>${state.chatSending ? '전송 중' : '전송'}</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function scrollChatToBottom(force) {
+    const list = $('clan-chat-list');
+    if (!list) return;
+    const nearBottom = (list.scrollHeight - list.scrollTop - list.clientHeight) < 80;
+    if (force || nearBottom) {
+      list.scrollTop = list.scrollHeight;
+    }
+  }
+
+  function updateChatListOnly(forceScroll) {
+    const list = $('clan-chat-list');
+    if (!list) return;
+    const nearBottom = (list.scrollHeight - list.scrollTop - list.clientHeight) < 80;
+    list.innerHTML = renderChatRowsHtml();
+    const cnt = $('clan-chat-count');
+    if (cnt) cnt.textContent = `${(state.chat || []).length}개 메시지 · 실시간 공유`;
+    if (forceScroll || nearBottom) list.scrollTop = list.scrollHeight;
+  }
+
+  function bindChatInput() {
+    const inp = $('clan-chat-input');
+    if (!inp || inp.dataset.bound) return;
+    inp.dataset.bound = '1';
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+        e.preventDefault();
+        doSendChat();
+      }
+    });
+  }
+
+  async function loadChat(force, forceScroll) {
+    if (!state.myClan) return;
+    let res = null;
+    try { res = await S.getClanChat(Boolean(force)); } catch { res = null; }
+    state.chatLoaded = true;
+    if (!res || !res.ok) return;
+    const msgs = Array.isArray(res.messages) ? res.messages : [];
+    const sig = JSON.stringify(msgs.map((m) => [m.id, m.at]));
+    const changed = sig !== state.chatSig;
+    state.chat = msgs;
+    state.chatSig = sig;
+    if (state.subTab === 'chat' && state.mode === 'clan' && isActive()) {
+      markChatSeen();
+      if (changed || forceScroll) updateChatListOnly(Boolean(forceScroll));
+    }
+  }
+
+  async function doSendChat(quickText) {
+    if (state.chatSending || !state.myClan) return;
+    const inp = $('clan-chat-input');
+    const raw = quickText !== undefined ? String(quickText) : (inp ? inp.value : '');
+    const text = raw.replace(/[\r\n\t]+/g, ' ').replace(/[<>]/g, '').trim().slice(0, 120);
+    if (!text) {
+      if (inp) inp.focus();
+      return;
+    }
+    state.chatSending = true;
+    const sendBtn = $('clan-chat-send');
+    if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '전송 중'; }
+    if (quickText === undefined && inp) inp.value = '';
+    const res = await S.sendClanChat(text);
+    state.chatSending = false;
+    const sendBtnAfter = $('clan-chat-send');
+    if (sendBtnAfter) { sendBtnAfter.disabled = false; sendBtnAfter.textContent = '전송'; }
+    if (!res || !res.ok) {
+      toast((res && res.message) || S.errorMessage('unknown'));
+      sfx('fail');
+      if (quickText === undefined && inp && !inp.value) inp.value = text;
+      return;
+    }
+    sfx('click');
+    if (Array.isArray(res.messages)) {
+      state.chat = res.messages;
+      state.chatLoaded = true;
+      state.chatSig = JSON.stringify(state.chat.map((m) => [m.id, m.at]));
+    }
+    markChatSeen();
+    updateChatListOnly(true);
+    if (quickText === undefined && inp) inp.focus();
   }
 
   // ===================== PHASE 4: CLAN WAR =====================
@@ -2075,6 +2270,12 @@ window.ClanUI = (function () {
       case 'claim-war':
         doClaimWar(btn.dataset.week);
         break;
+      case 'chat-send':
+        doSendChat();
+        break;
+      case 'chat-quick':
+        doSendChat(btn.dataset.msg || '');
+        break;
       default:
         break;
     }
@@ -2226,6 +2427,22 @@ window.ClanUI = (function () {
       state.donations = null;
       state.war = null;
       state.warSig = '';
+      state.chat = [];
+      state.chatLoaded = false;
+      state.chatSig = '';
+      S.stopChatPolling();
+      return;
+    }
+    if (evt.type === 'chat' && Array.isArray(evt.messages)) {
+      const sig = JSON.stringify(evt.messages.map((m) => [m.id, m.at]));
+      const changed = sig !== state.chatSig;
+      state.chat = evt.messages;
+      state.chatLoaded = true;
+      state.chatSig = sig;
+      if (state.subTab === 'chat' && state.mode === 'clan' && isActive()) {
+        markChatSeen();
+        if (changed) updateChatListOnly(false);
+      }
       return;
     }
     if ((evt.type === 'run_reported' || evt.type === 'donated') && state.myClan && state.subTab === 'war' && isActive()) {
@@ -2251,6 +2468,9 @@ window.ClanUI = (function () {
       state.donations = null;
       state.war = null;
       state.warSig = '';
+      state.chat = [];
+      state.chatLoaded = false;
+      state.chatSig = '';
       const root = $('clan-root');
       if (root) root.innerHTML = '';
     }
@@ -2259,7 +2479,10 @@ window.ClanUI = (function () {
     const scroll = $('clan-scroll-body');
     if (scroll) scroll.scrollTop = 0;
     refresh({ silent: state.mode === 'clan' || state.mode === 'browse' });
-    if (state.myClan && state.subTab === 'shop') loadShop(true);
+    if (state.myClan && state.subTab === 'chat') {
+      loadChat(true, true);
+      S.startChatPolling(4000);
+    } else if (state.myClan && state.subTab === 'shop') loadShop(true);
     else if (state.myClan && state.subTab === 'donate') loadDonations(true);
     else if (state.myClan && state.subTab === 'war') loadWar(true);
     S.heartbeat().catch(() => {});
@@ -2270,6 +2493,7 @@ window.ClanUI = (function () {
   function onTabLeave() {
     if (!state.inited) return;
     S.stopMissionPolling();
+    S.stopChatPolling();
     stopCountdown();
   }
 

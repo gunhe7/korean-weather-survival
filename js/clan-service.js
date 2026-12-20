@@ -27,6 +27,11 @@ window.ClanService = (function () {
   const CHANNEL_NAME = 'kr_weather_clans_v1';
   const RTDB_CLAN_BUCKET = 'comp_clans_v1';
   const RTDB_CACHE_TTL_MS = 2200;
+  const CHAT_POLL_MS = 4000;
+  const CHAT_MAX_LEN = 120;
+  const CHAT_HISTORY_MAX = 60;
+  const CHAT_USER_KEEP = 30;
+  const CHAT_COOLDOWN_MS = 1200;
   const SERVER_RETRY_MS = 3 * 60 * 1000;
   const MISSION_POLL_MS = 13000;
   const MISSIONS_CACHE_MS = 4000;
@@ -39,10 +44,12 @@ window.ClanService = (function () {
   let lastBackend = 'rtdb';
   let heartbeatTimer = null;
   let missionPollTimer = null;
+  let chatPollTimer = null;
+  let lastChatSentAt = 0;
   let runQueueTimer = null;
   const runQueue = [];
   let inited = false;
-  const cache = { myClan: null, pending: [], list: [], fetchedAt: 0, weekly: null, weeklyAt: 0, shop: null, shopAt: 0, donations: null, donationsAt: 0, war: null, warAt: 0 };
+  const cache = { myClan: null, pending: [], list: [], fetchedAt: 0, weekly: null, weeklyAt: 0, shop: null, shopAt: 0, donations: null, donationsAt: 0, war: null, warAt: 0, chat: [], chatAt: 0 };
   const rtdbCache = { at: 0, online: false, nodes: {}, serverNow: 0 };
   let claimingWar = false;
 
@@ -89,6 +96,8 @@ window.ClanService = (function () {
     war_claim_expired: '보상 수령 기간(4주)이 지난 대항전이에요.',
     war_not_participated: '해당 주차 대항전에 우리 클랜의 참가 기록이 없어요.',
     war_already_claimed: '이미 받은 대항전 보상이에요.',
+    invalid_chat: '메시지를 입력해 주세요. (최대 120자)',
+    chat_rate_limited: '잠시 후 다시 메시지를 보내 주세요.',
     login_required: '클랜 생성 및 가입은 Google 또는 Apple 계정 로그인 후 이용할 수 있어요.',
     offline: '클랜 서버에 연결할 수 없어요. 로그인 상태와 네트워크를 확인해 주세요.',
     unknown: '알 수 없는 오류가 발생했어요.'
@@ -1032,8 +1041,51 @@ window.ClanService = (function () {
         clan: localPublicView(c, ident.uid),
         mutated: true
       };
+    },
+
+    getClanChat(store, ident) {
+      const ctx = localMemberCtx(store, ident);
+      if (!ctx.ok) return ctx;
+      const list = Array.isArray(ctx.c.chats) ? ctx.c.chats.slice(-CHAT_HISTORY_MAX) : [];
+      return { ok: true, clanId: ctx.c.id, messages: list };
+    },
+
+    sendClanChat(store, ident, body) {
+      const ctx = localMemberCtx(store, ident);
+      if (!ctx.ok) return ctx;
+      const text = sanitizeChatText(body && body.text);
+      if (!text) return fail('invalid_chat');
+      const nowMs = Date.now();
+      if (lastChatSentAt && nowMs - lastChatSentAt < CHAT_COOLDOWN_MS) return fail('chat_rate_limited');
+      lastChatSentAt = nowMs;
+      const { c, me } = ctx;
+      c.chats = Array.isArray(c.chats) ? c.chats : [];
+      const msg = {
+        id: `m${nowMs.toString(36)}_${randomHex(4)}`,
+        uid: ident.uid,
+        nickname: ident.nickname,
+        role: me.role || 'member',
+        charId: ident.charId || 'umbrella_master',
+        skinId: ident.skinId || '',
+        cosmetics: D.buildCosmetics(localEquipped(store, ident.uid)),
+        text,
+        at: nowMs
+      };
+      c.chats.push(msg);
+      if (c.chats.length > CHAT_HISTORY_MAX) c.chats = c.chats.slice(-CHAT_HISTORY_MAX);
+      me.lastActiveAt = nowMs;
+      return { ok: true, clanId: c.id, message: msg, messages: c.chats.slice(), mutated: true };
     }
   };
+
+  function sanitizeChatText(raw) {
+    return String(raw == null ? '' : raw)
+      .replace(/[\r\n\t]+/g, ' ')
+      .replace(/[<>]/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim()
+      .slice(0, CHAT_MAX_LEN);
+  }
 
   // ----- Phase 3 local wallet helpers (mirror /clan_wallets/$uid/{owned, equipped} + /clan_donate_receipts) -----
   function localOwned(store, uid) {
@@ -1144,6 +1196,7 @@ window.ClanService = (function () {
       dons: {},
       pastDons: {},
       donLogs: {},
+      chats: {},
       wallet: {
         points: 0,
         owned: {},
@@ -1197,6 +1250,7 @@ window.ClanService = (function () {
       dons: clone(raw.dons),
       pastDons: clone(raw.pastDons),
       donLogs: clone(raw.donLogs),
+      chats: clone(raw.chats),
       wallet: {
         points: Math.max(0, Math.min(1e9, Math.floor(Number(w.points) || 0))),
         owned: clone(w.owned),
@@ -1252,6 +1306,12 @@ window.ClanService = (function () {
     const dKeys = Object.keys(cd.donLogs || {});
     dKeys.sort((a, b) => (Number(cd.donLogs[b] && cd.donLogs[b].at) || 0) - (Number(cd.donLogs[a] && cd.donLogs[a].at) || 0));
     dKeys.slice(20).forEach((k) => { delete cd.donLogs[k]; });
+    // Prune user chats to latest CHAT_USER_KEEP
+    const cKeys = Object.keys(cd.chats || {});
+    if (cKeys.length > CHAT_USER_KEEP) {
+      cKeys.sort((a, b) => (Number(cd.chats[b] && cd.chats[b].t) || 0) - (Number(cd.chats[a] && cd.chats[a].t) || 0));
+      cKeys.slice(CHAT_USER_KEEP).forEach((k) => { delete cd.chats[k]; });
+    }
     // Prune mission claims older than CLAIM_KEEP_MS
     Object.keys(cd.wallet.claims || {}).forEach((k) => {
       if (nowMs - (Number(cd.wallet.claims[k]) || 0) > CLAIM_KEEP_MS) delete cd.wallet.claims[k];
@@ -1708,11 +1768,39 @@ window.ClanService = (function () {
           at: Number(lg.at) || 0
         };
       });
+
+      // Clan chat messages
+      Object.keys(cd.chats || {}).forEach((msgId) => {
+        const ch = cd.chats[msgId];
+        if (!ch || !ch.cid || !store.clans[ch.cid]) return;
+        const text = sanitizeChatText(ch.m);
+        if (!text) return;
+        const c = store.clans[ch.cid];
+        const mInfo = c.members && c.members[u];
+        c.chats = Array.isArray(c.chats) ? c.chats : [];
+        c.chats.push({
+          id: msgId,
+          uid: u,
+          nickname: p.nickname || '날씨러너',
+          role: (mInfo && mInfo.role) || 'member',
+          charId: p.charId || 'umbrella_master',
+          skinId: p.skinId || '',
+          cosmetics: D.buildCosmetics(store.walletEquipped[u] || {}),
+          text,
+          at: Math.max(0, Math.floor(Number(ch.t) || 0))
+        });
+      });
     });
 
     // 3) Deterministic mission completion bonus XP + global war boards per week
     Object.keys(store.clans).forEach((cid) => {
       const c = store.clans[cid];
+      if (Array.isArray(c.chats) && c.chats.length) {
+        c.chats.sort((a, b) => (a.at - b.at) || (a.id < b.id ? -1 : (a.id > b.id ? 1 : 0)));
+        if (c.chats.length > CHAT_HISTORY_MAX) c.chats = c.chats.slice(-CHAT_HISTORY_MAX);
+      } else {
+        c.chats = [];
+      }
       // Trim donation logs to newest DONATION_LOG_MAX
       const dKeys = Object.keys(c.donations || {}).sort((a, b) => (Number(c.donations[b].at) || 0) - (Number(c.donations[a].at) || 0));
       dKeys.slice(D.DONATION_LOG_MAX).forEach((k) => { delete c.donations[k]; });
@@ -1783,7 +1871,7 @@ window.ClanService = (function () {
     return wRes || { ok: false, status: 0 };
   }
 
-  const RTDB_READ_ACTIONS = new Set(['listClans', 'getMyClan', 'getClanMissions', 'getClanDonations', 'getClanShop', 'getClanWar']);
+  const RTDB_READ_ACTIONS = new Set(['listClans', 'getMyClan', 'getClanMissions', 'getClanDonations', 'getClanShop', 'getClanWar', 'getClanChat']);
 
   async function runRtdbAction(action, ident, body) {
     const isRead = RTDB_READ_ACTIONS.has(action);
@@ -2257,6 +2345,27 @@ window.ClanService = (function () {
       };
     }
 
+    if (action === 'sendClanChat') {
+      const ctx = localMemberCtx(store, ident);
+      if (!ctx.ok) return ctx;
+      const { c } = ctx;
+      const text = sanitizeChatText(body && body.text);
+      if (!text) return fail('invalid_chat');
+      if (lastChatSentAt && nowMs - lastChatSentAt < CHAT_COOLDOWN_MS) return fail('chat_rate_limited');
+      lastChatSentAt = nowMs;
+      const msgId = `m${opTs.toString(36)}_${randomHex(4)}`;
+      myCd.chats = myCd.chats && typeof myCd.chats === 'object' ? myCd.chats : {};
+      myCd.chats[msgId] = { cid: c.id, t: opTs, m: text };
+      const wRes = await writeMyRtdbNode(ident, myCd, prevScore, nowMs);
+      if (!wRes.ok) return fail('offline');
+      lastBackend = 'rtdb';
+      const next = reduceRtdbToStore(rtdbCache.nodes, nowMs, ident).store;
+      const nc = next.clans[c.id];
+      const messages = Array.isArray(nc && nc.chats) ? nc.chats.slice(-CHAT_HISTORY_MAX) : [];
+      const sent = messages.find((m) => m.id === msgId) || null;
+      return { ok: true, clanId: c.id, message: sent, messages };
+    }
+
     return fail('unknown');
   }
 
@@ -2310,6 +2419,8 @@ window.ClanService = (function () {
     cache.donationsAt = 0;
     cache.war = null;
     cache.warAt = 0;
+    cache.chat = [];
+    cache.chatAt = 0;
     const ident = getIdentity();
     if (ident.provider !== 'guest' && canUseRtdbRead()) {
       try { await getMyClan(); } catch {}
@@ -2737,6 +2848,57 @@ window.ClanService = (function () {
     return cache.war || null;
   }
 
+  async function getClanChat(force) {
+    if (!force && cache.chat && cache.chat.length && Date.now() - (cache.chatAt || 0) < 1800) {
+      return { ok: true, messages: cache.chat.slice(), cached: true };
+    }
+    const res = await request('getClanChat', { _force: Boolean(force) });
+    if (res && res.ok) {
+      cache.chat = Array.isArray(res.messages) ? res.messages.slice() : [];
+      cache.chatAt = Date.now();
+      emit({ type: 'chat', messages: cache.chat.slice() });
+    } else if (res && (res.error === 'not_in_clan' || res.error === 'not_clan_member' || res.error === 'clan_not_found')) {
+      cache.chat = [];
+      cache.chatAt = 0;
+      emit({ type: 'clan_lost', result: res });
+    }
+    return res;
+  }
+
+  async function sendClanChat(text) {
+    const clean = sanitizeChatText(text);
+    if (!clean) return fail('invalid_chat');
+    const res = await request('sendClanChat', { text: clean });
+    if (res && res.ok) {
+      cache.chat = Array.isArray(res.messages) ? res.messages.slice() : cache.chat;
+      cache.chatAt = Date.now();
+      emit({ type: 'chat', messages: cache.chat.slice(), sent: res.message || null });
+    }
+    return res;
+  }
+
+  function getCachedChat() {
+    return Array.isArray(cache.chat) ? cache.chat.slice() : [];
+  }
+
+  function startChatPolling(intervalMs) {
+    stopChatPolling();
+    const ms = Math.max(3000, Math.min(8000, Number(intervalMs) || CHAT_POLL_MS));
+    chatPollTimer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      const b = bridge();
+      if (b && b.isRunActive && b.isRunActive()) return;
+      const sv = b && b.getSave ? b.getSave() : null;
+      if (sv && sv.clan && !sv.clan.clanId && !cache.myClan) return;
+      getClanChat(true).catch(() => {});
+    }, ms);
+  }
+
+  function stopChatPolling() {
+    if (chatPollTimer) clearInterval(chatPollTimer);
+    chatPollTimer = null;
+  }
+
   function getCachedDonations() {
     return cache.donations || null;
   }
@@ -2797,6 +2959,8 @@ window.ClanService = (function () {
       cache.donations = null;
       cache.war = null;
       cache.warAt = 0;
+      cache.chat = [];
+      cache.chatAt = 0;
       syncSaveClanId('');
       const b = bridge();
       if (b && b.onClanLeft) { try { b.onClanLeft(); } catch {} }
@@ -2917,6 +3081,11 @@ window.ClanService = (function () {
     getCachedDonations,
     getClanWar,
     claimWarReward,
-    getCachedWar
+    getCachedWar,
+    getClanChat,
+    sendClanChat,
+    getCachedChat,
+    startChatPolling,
+    stopChatPolling
   });
 })();
