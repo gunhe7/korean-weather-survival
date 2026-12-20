@@ -5,8 +5,8 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd334` (`index.html` + `sw.js`)
-- **Last Verified Commit**: Add holographic prism glow effects across Clan Shop & profile borders, replace clumsy hand-drawn Clan SVGs with AI-generated effect PNGs & high-res game icons, add Profile Border tab to Profile Customizer, unify Clan profiles with Home profile, and add Character Effect picker beside Skin button (`v20261121hd334`)
+- **Latest Cache Version**: `v20261121hd335` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Redesign Clan Weekly Missions panel to match the Mission tab (.bsq-view royal-purple clipboard stage, skewed sky-blue Brawl Stars quest cards, tap-to-claim cards, and batch claim-all button) (`v20261121hd335`)
 - **Last Active Agent**: Antigravity (2026-12-20 KST)
 
 ## Recently Completed UI & Feature Upgrades
@@ -25,6 +25,12 @@ Keep this file concise and up to date at the end of every work session so either
 ---
 
 ## Session Handoff Template (Prepend new entries below)
+
+### [2026-12-20 17:55 KST] Agent: Antigravity
+- **Commit / Cache**: `v20261121hd335` (Clan Weekly Missions -> Mission Tab `.bsq-view` Design Match)
+- **Changes**:
+  - Rebuilt `renderMissionsPanel` in `js/clan-ui.js` and added Section `38-18` in `style.css` so Clan Weekly Missions use the exact Mission Tab layout and styling: royal-purple clipboard-watermark stage (`.bsq-view`), skewed sky-blue Brawl Stars quest cards (`.bsq-card.has-ribbon`) with protruding personal-contribution comic ribbon, 52px floating mission emblem, docked dark progress bar, angled white `XP` + custom Clan Point coin reward badges, tap-anywhere-on-card claiming (`ready` glow + pulsing `받기!` / `완료` chips), and a `모두 받기` batch-claim CTA when 2+ missions are ready.
+- **Verification**: `npm run verify` + Stages 1-4 Clan integration tests PASSED (`v20261121hd335`).
 
 ### [2026-12-20 17:50 KST] Agent: Antigravity
 - **Commit / Cache**: `v20261121hd334` (Prism Glow Visuals, High-Res Effect PNGs, Profile Border Tab, Home-Unified Clan Profiles & Character Effect Picker)

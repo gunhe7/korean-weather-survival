@@ -130,13 +130,20 @@ window.ClanUI = (function () {
     cpoint: '<img src="assets/clan/ico_clan_point.png?v=20261121hd334" alt="" class="clan-pt-ico" aria-hidden="true" draggable="false" />'
   };
 
-  // Weekly mission icons (high-res game PNG icons)
+  // Weekly mission icons (high-res game PNG icons matching Mission tab .bsq-emblem-img)
+  const MISSION_ICON_URL = Object.freeze({
+    dist: 'assets/icons/ico_quest_dist.png?v=20261121hd156',
+    coins: 'assets/design/item_coin.png?v=20261121hd41',
+    jumps: 'assets/icons/ico_quest_jump.png?v=20261121hd156',
+    weather: 'assets/weather/w_hero_storm.png?v=20261121hd290',
+    comp: 'assets/ui/mode_ico_comp.png?v=20261121hd290'
+  });
   const MISSION_ICON = {
-    dist: '<img src="assets/icons/ico_quest_dist.png?v=20261121hd156" alt="" class="clan-wm-art-img" aria-hidden="true" draggable="false" />',
-    coins: '<img src="assets/design/item_coin.png?v=20261121hd41" alt="" class="clan-wm-art-img" aria-hidden="true" draggable="false" />',
-    jumps: '<img src="assets/icons/ico_quest_jump.png?v=20261121hd156" alt="" class="clan-wm-art-img" aria-hidden="true" draggable="false" />',
-    weather: '<img src="assets/weather/w_hero_storm.png?v=20261121hd290" alt="" class="clan-wm-art-img" aria-hidden="true" draggable="false" />',
-    comp: '<img src="assets/ui/mode_ico_comp.png?v=20261121hd290" alt="" class="clan-wm-art-img" aria-hidden="true" draggable="false" />'
+    dist: `<img src="${MISSION_ICON_URL.dist}" alt="" class="clan-wm-art-img" aria-hidden="true" draggable="false" />`,
+    coins: `<img src="${MISSION_ICON_URL.coins}" alt="" class="clan-wm-art-img" aria-hidden="true" draggable="false" />`,
+    jumps: `<img src="${MISSION_ICON_URL.jumps}" alt="" class="clan-wm-art-img" aria-hidden="true" draggable="false" />`,
+    weather: `<img src="${MISSION_ICON_URL.weather}" alt="" class="clan-wm-art-img" aria-hidden="true" draggable="false" />`,
+    comp: `<img src="${MISSION_ICON_URL.comp}" alt="" class="clan-wm-art-img" aria-hidden="true" draggable="false" />`
   };
 
   // Home-matched profile visual helpers (keeps Clan profiles identical to Home profile widget)
@@ -381,66 +388,115 @@ window.ClanUI = (function () {
     const lv = D.getLevelInfo(w.xp != null ? w.xp : c.xp);
     const missions = w.missions || [];
     const doneCnt = missions.filter((m) => m.completed).length;
-    const cards = missions.map((m) => {
+    const claimableMissions = missions.filter((m) => m.claimable);
+    const ordered = missions.map((m, idx) => ({
+      m,
+      idx,
+      rank: m.claimed ? 2 : (m.completed ? 0 : 1)
+    })).sort((a, b) => (a.rank - b.rank) || (a.idx - b.idx));
+
+    const cards = ordered.map(({ m }) => {
       const pct = Math.max(0, Math.min(100, Number(m.pct) || 0));
-      let btn = '';
-      if (m.claimed) {
-        btn = `<button class="clan-btn clan-btn-sm cl-f-teal clan-wm-btn is-claimed" type="button" disabled>${ICON.check}<span>수령 완료</span></button>`;
-      } else if (m.completed) {
-        const busy = state.claiming === m.id;
-        btn = `<button class="clan-btn clan-btn-sm cl-f-gold clan-wm-btn is-claimable" type="button" data-act="claim-mission" data-mission="${esc(m.id)}"${busy ? ' disabled' : ''}>${ICON.gift}<span>${busy ? '수령 중...' : '보상 받기'}</span></button>`;
-      } else {
-        btn = '<button class="clan-btn clan-btn-sm cl-f-navy clan-wm-btn" type="button" disabled><span>진행 중</span></button>';
-      }
-      const st = m.claimed ? ' is-claimed' : (m.completed ? ' is-done' : '');
+      const isClaimed = Boolean(m.claimed);
+      const isDone = Boolean(m.completed);
+      const isReady = isDone && !isClaimed;
+      const busy = state.claiming === m.id || state.claiming === '__all__';
+      const icoUrl = MISSION_ICON_URL[m.icon] || MISSION_ICON_URL.dist;
+      const ribbonTone = isClaimed ? 'normal' : (isDone ? 'hard' : 'normal');
+      const statusHtml = isClaimed
+        ? `<span class="bsq-state-chip done">${ICON.check}<span>완료</span></span>`
+        : (isReady
+          ? `<span class="bsq-state-chip claim">${busy ? '수령 중' : '받기!'}</span>`
+          : '');
+      const cardAttr = isReady && !busy
+        ? ` role="button" tabindex="0" data-act="claim-mission" data-mission="${esc(m.id)}"`
+        : '';
       return `
-        <div class="clan-wm-card${st}" data-mission-card="${esc(m.id)}">
-          <span class="clan-wm-ico ico-${esc(m.icon || m.metric)}">${MISSION_ICON[m.icon] || MISSION_ICON.dist}</span>
-          <div class="clan-wm-main">
-            <div class="clan-wm-top">
-              <strong class="clan-wm-name">${esc(m.name)}</strong>
-              <span class="clan-wm-desc">${esc(m.desc)}</span>
+        <div class="bs-quest-card bsq-card has-ribbon clan-wm-qcard${isClaimed ? ' claimed' : (isReady ? ' ready' : '')}" data-mission-card="${esc(m.id)}"${cardAttr}>
+          <div class="bsq-ribbon tier-${ribbonTone}">
+            <span class="bsq-ribbon-txt">내 기여 ${esc(fmtMetric(m.myContrib, m.unit))}</span>
+          </div>
+          <div class="bsq-surface">
+            <div class="bsq-top">
+              <div class="bsq-emblem" aria-hidden="true">
+                <img src="${icoUrl}" alt="" class="bsq-emblem-img" draggable="false" />
+              </div>
+              <div class="bsq-copy">
+                <div class="bsq-title">${esc(m.name)}</div>
+                <div class="bsq-sub">${esc(m.desc)}</div>
+              </div>
+              <div class="bsq-top-actions">${statusHtml}</div>
             </div>
-            <div class="clan-wm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct.toFixed(0)}">
-              <span class="clan-wm-fill" style="width:${pct.toFixed(1)}%"></span>
-              <span class="clan-wm-num">${fmtMetric(Math.min(m.progress, m.target), m.unit)} / ${fmtMetric(m.target, m.unit)}</span>
-            </div>
-            <div class="clan-wm-meta">
-              <span class="clan-wm-mine">내 기여 <b>${fmtMetric(m.myContrib, m.unit)}</b></span>
-              <span class="clan-chip">+${fmt(m.clanXp)} XP</span>
-              <span class="clan-chip is-gold">${ICON.cpoint}<span>+${fmt(m.points)} 클랜 포인트</span></span>
+            <div class="bsq-foot">
+              <div class="bsq-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct.toFixed(0)}">
+                <div class="bsq-bar-fill${isDone ? ' is-full' : ''}" style="width:${pct.toFixed(1)}%"></div>
+                <span class="bsq-bar-txt">${esc(fmtMetric(Math.min(m.progress, m.target), m.unit))} / ${esc(fmtMetric(m.target, m.unit))}</span>
+              </div>
+              <div class="bsq-reward-clan">
+                <span class="bsq-reward-xp"><span class="bsq-xp-tag">XP</span><span class="bsq-xp-val">${fmt(m.clanXp)}</span></span>
+                <span class="bsq-reward-cpoint">${ICON.cpoint}<span class="bsq-rw-val">${fmt(m.points)}</span></span>
+              </div>
             </div>
           </div>
-          <div class="clan-wm-act">${btn}</div>
         </div>`;
     }).join('');
+
+    const claimAllBtn = claimableMissions.length >= 2
+      ? `<button class="bsq-gold-cta clan-wm-claim-all" type="button" data-act="claim-all-missions"${state.claiming ? ' disabled' : ''}><span class="bsq-cta-txt">${state.claiming === '__all__' ? '수령 중...' : `모두 받기 (${claimableMissions.length})`}</span></button>`
+      : '';
+
     return `
-      <div class="clan-wm">
-        <div class="clan-wm-head">
-          <div class="clan-wm-week">
-            <strong>${esc(w.weekLabel || '')}</strong>
-            <span class="clan-wm-reset-row">${ICON.clock}<span>초기화까지</span><b id="clan-wm-reset">${esc(resetLeftText(w))}</b></span>
-            <span class="clan-wm-done">달성 ${doneCnt}/${missions.length}</span>
+      <div class="clan-wm bsq-view clan-wm-bsq">
+        <div class="bsq-toolbar clan-wm-toolbar">
+          <div class="bsq-tabs clan-wm-tabs">
+            <img src="assets/nav/nav_ico_mission.png?v=20261121hd314" alt="" class="clan-wm-nav-ico" aria-hidden="true" draggable="false" />
+            <span class="clan-wm-tab-pill"><span>클랜 주간 미션</span></span>
+            <span class="clan-wm-week-chip">${esc(w.weekLabel || '')}</span>
+            <span class="clan-wm-done-pill${doneCnt >= missions.length && missions.length ? ' is-all' : ''}">달성 ${doneCnt}/${missions.length}</span>
           </div>
-          <div class="clan-wm-level">
-            <div class="clan-wm-level-row"><span class="clan-lv-badge is-lg">Lv.${lv.level}</span><span>${lv.isMax ? '최고 레벨 달성' : `다음 레벨까지 ${fmt(lv.needXp - lv.curXp)} XP`}</span></div>
-            <div class="clan-xp-bar"><span class="clan-xp-fill" style="width:${lv.pct.toFixed(1)}%"></span><span class="clan-xp-txt">${lv.isMax ? 'MAX' : `${fmt(lv.curXp)} / ${fmt(lv.needXp)} XP`}</span></div>
-          </div>
-          <div class="clan-wm-points">
-            ${ICON.cpoint}
-            <div><strong>${fmt(w.points)}</strong><span>보유 클랜 포인트</span></div>
+          <div class="clan-wm-toolbar-right">
+            ${claimAllBtn}
+            <span class="clan-wm-lv-pill">Lv.${lv.level}${lv.isMax ? ' MAX' : ` · ${Math.round(lv.pct)}%`}</span>
           </div>
         </div>
-        <div class="clan-wm-stats">
-          <span>이번 주 클랜 활동 <b>${fmt(w.activityScore)}</b></span>
-          <span class="clan-sep"></span>
-          <span>내 활동 <b>${fmt(w.myActivity)}</b></span>
-          <span class="clan-sep"></span>
-          <span>내 플레이 <b>${fmt(w.myRuns)}회</b></span>
+        <div class="bsq-status-strip clan-wm-strip">
+          <span class="bsq-cd-pill">초기화까지 <b id="clan-wm-reset">${esc(resetLeftText(w))}</b></span>
+          <span class="bsq-banner-copy">클랜 활동 <b>${fmt(w.activityScore)}</b> · 내 활동 <b>${fmt(w.myActivity)}</b> · 내 플레이 <b>${fmt(w.myRuns)}회</b> · 달성된 카드를 눌러 보상을 받으세요</span>
         </div>
-        <div class="clan-wm-list">${cards}</div>
-        <p class="clan-section-note">일반/오늘의 날씨/경쟁전 플레이 기록이 클랜 전체 진행도에 합산돼요. 미션을 달성하면 클랜 경험치가 1회 지급되고, 클랜원마다 클랜 포인트 보상을 1회 받을 수 있어요. 매주 월요일 00:00(KST)에 초기화돼요.</p>
+        <div class="bsq-board clan-wm-board">${cards}</div>
+        <p class="clan-section-note clan-wm-note">일반/오늘의 날씨/경쟁전 플레이 기록이 클랜 전체 진행도에 실시간 합산돼요. 미션 달성 시 클랜 XP가 1회 적립되고, 클랜원마다 클랜 포인트 보상을 1회 받을 수 있어요. (매주 월요일 00:00 KST 초기화)</p>
       </div>`;
+  }
+
+  async function doClaimAllMissions() {
+    if (state.busy || state.claiming) return;
+    const list = (state.weekly && state.weekly.missions ? state.weekly.missions : []).filter((m) => m.claimable);
+    if (!list.length) return;
+    state.claiming = '__all__';
+    renderPanel();
+    let count = 0;
+    let totalPts = 0;
+    for (const m of list) {
+      let res = null;
+      try { res = await S.claimMissionReward(m.id); } catch { res = null; }
+      if (res && res.ok) {
+        if (res.weekly) state.weekly = res.weekly;
+        count += 1;
+        totalPts += Math.max(0, Math.floor(Number(res.pointsGained) || 0));
+      }
+    }
+    state.claiming = '';
+    syncXpFromWeekly();
+    if (count > 0) {
+      sfx('reward');
+      toast(`클랜 주간 미션 ${count}개 일괄 수령! 클랜 포인트 +${fmt(totalPts)}`);
+    } else {
+      sfx('fail');
+      toast('수령할 수 있는 보상이 없어요.');
+      loadMissions(true);
+    }
+    rerenderIfChanged(true);
+    refreshGameMenus();
   }
 
   async function doClaimMission(missionId) {
@@ -1985,6 +2041,9 @@ window.ClanUI = (function () {
       case 'claim-mission':
         doClaimMission(btn.dataset.mission);
         break;
+      case 'claim-all-missions':
+        doClaimAllMissions();
+        break;
       case 'shop-cat':
         if (state.shopCat === btn.dataset.cat) return;
         sfx('click');
@@ -2014,7 +2073,16 @@ window.ClanUI = (function () {
   // ===================== LIFECYCLE =====================
   function bindStatic() {
     const root = $('clan-root');
-    if (root) root.addEventListener('click', onRootClick);
+    if (root) {
+      root.addEventListener('click', onRootClick);
+      root.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const card = e.target && e.target.closest ? e.target.closest('.clan-wm-qcard[data-act="claim-mission"]') : null;
+        if (!card) return;
+        e.preventDefault();
+        doClaimMission(card.dataset.mission);
+      });
+    }
 
     document.querySelectorAll('[data-clan-close]').forEach((btn) => {
       btn.addEventListener('click', () => {
