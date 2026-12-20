@@ -8293,7 +8293,25 @@
           ? ONLINE.mergeFriendLinks(c.friends && c.friends.links, l.friends && l.friends.links)
           : { ...((c.friends && c.friends.links) || {}), ...((l.friends && l.friends.links) || {}) },
         rev: Math.max((c.friends && c.friends.rev) || 0, (l.friends && l.friends.rev) || 0)
-      }
+      },
+      clan: (() => {
+        const pc = normalizeClanSave(primary.clan);
+        const sc = normalizeClanSave(secondary.clan);
+        return {
+          ...pc,
+          clanId: pc.clanId || sc.clanId || '',
+          clanPoints: Math.max(pc.clanPoints || 0, sc.clanPoints || 0),
+          ownedShopItems: Array.from(new Set([...(pc.ownedShopItems || []), ...(sc.ownedShopItems || [])])),
+          equippedProfileBorder: pc.equippedProfileBorder || sc.equippedProfileBorder || '',
+          equippedEmblemDeco: pc.equippedEmblemDeco || sc.equippedEmblemDeco || '',
+          equippedNameColor: pc.equippedNameColor || sc.equippedNameColor || '',
+          equippedClanBg: pc.equippedClanBg || sc.equippedClanBg || '',
+          totalDonatedGold: Math.max(pc.totalDonatedGold || 0, sc.totalDonatedGold || 0),
+          claimedMissionKeys: { ...(sc.claimedMissionKeys || {}), ...(pc.claimedMissionKeys || {}) },
+          claimedWarWeeks: { ...(sc.claimedWarWeeks || {}), ...(pc.claimedWarWeeks || {}) },
+          processedRunIds: { ...(sc.processedRunIds || {}), ...(pc.processedRunIds || {}) }
+        };
+      })()
     };
   }
 
@@ -9053,6 +9071,7 @@
         try { syncMyTrophyProfile({ skipFriendSync: true }); } catch {}
         try { syncMyFriendProfile({ silent: true }); } catch {}
         try { refreshFriendsDirectory({ silent: true }); } catch {}
+        try { if (window.ClanService && typeof window.ClanService.syncAccountNow === 'function') window.ClanService.syncAccountNow(); } catch {}
 
         if (opts.manual) {
           showToast('클라우드 최신 데이터 동기화 완료!');
@@ -9153,6 +9172,7 @@
       try { await syncMyFriendProfile({ silent: true, pullBeforeWrite: true }); } catch {}
       try { await refreshFriendsDirectory({ silent: true }); } catch {}
       try { pollCompDuoUpdates(); } catch {}
+      try { if (window.ClanService && typeof window.ClanService.syncAccountNow === 'function') window.ClanService.syncAccountNow(); } catch {}
     } else {
       updateHomeFriendsButton();
     }

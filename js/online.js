@@ -2423,7 +2423,9 @@ window.OnlineService = (function () {
         `${RTDB_BOARD_ROOT}/${RTDB_TROPHY_BUCKET}/${encUid}.json`,
         `/weekly_boards_v2/${RTDB_TROPHY_BUCKET}/${encUid}.json`,
         `${RTDB_BOARD_ROOT}/${RTDB_FRIENDS_BUCKET}/${encUid}.json`,
-        `/weekly_boards_v2/${RTDB_FRIENDS_BUCKET}/${encUid}.json`
+        `/weekly_boards_v2/${RTDB_FRIENDS_BUCKET}/${encUid}.json`,
+        `${RTDB_BOARD_ROOT}/comp_clans_v1/${encUid}.json`,
+        `/weekly_boards_v2/comp_clans_v1/${encUid}.json`
       ];
       for (const p of paths) {
         try {
@@ -2455,6 +2457,46 @@ window.OnlineService = (function () {
 
     await signOutOAuth();
     return { ok: true, usedServerFunction: false, cloudWiped, deletedUid: targetUid };
+  }
+
+  async function fetchSharedBucket(bucket) {
+    if (!bucket || !hasRemoteDb()) return { ok: false, online: false, nodes: {}, serverNow: getCompServerNow() };
+    const roots = [RTDB_BOARD_ROOT, '/weekly_boards_v2'];
+    let online = false;
+    const byUid = {};
+    let maxServerTs = 0;
+    for (const root of roots) {
+      try {
+        const res = await fetch(`${getDbUrl()}${root}/${encodeURIComponent(bucket)}.json`, { cache: 'no-store' });
+        if (res && res.ok) {
+          online = true;
+          const data = await res.json();
+          if (data && typeof data === 'object') {
+            Object.keys(data).forEach((k) => {
+              const p = data[k];
+              if (!p || typeof p !== 'object' || !p.uid || !isRankedProvider(p.provider) || isLegacyUnverifiedUid(p.uid)) return;
+              const u = String(p.uid);
+              const ts = Number(p.updatedAt) || 0;
+              if (ts > maxServerTs) maxServerTs = ts;
+              const prev = byUid[u];
+              if (
+                !prev ||
+                (Number(p.score) || 0) > (Number(prev.score) || 0) ||
+                ((Number(p.score) || 0) === (Number(prev.score) || 0) && ts >= (Number(prev.updatedAt) || 0))
+              ) {
+                byUid[u] = p;
+              }
+            });
+          }
+        }
+      } catch {}
+    }
+    if (maxServerTs > 1700000000000 && !compServerClockSynced) calibrateServerClock(maxServerTs);
+    return { ok: online, online, nodes: byUid, serverNow: getCompServerNow() };
+  }
+
+  function writeSharedBucketNode(bucket, uid, payloadBuilder, opts = {}) {
+    return writeCompBoardNode(bucket, uid, payloadBuilder, opts);
   }
 
   return Object.freeze({
@@ -2522,6 +2564,8 @@ window.OnlineService = (function () {
     publishFriendProfile,
     findUserInFriendsDir,
     computeFriendLists,
+    fetchSharedBucket,
+    writeSharedBucketNode,
     onBoardUpdate
   });
 })();

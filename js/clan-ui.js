@@ -19,7 +19,7 @@ window.ClanUI = (function () {
 
   const D = window.CLAN_DATA;
   const S = window.ClanService;
-  const POLL_MS = 20000;
+  const POLL_MS = 10000;
 
   const SUB_TABS = [
     { id: 'info', name: '클랜 정보' },
@@ -161,9 +161,7 @@ window.ClanUI = (function () {
       nameColor: '#ffffff',
       isAuroraName: false,
       nameFrame: 'none',
-      nameFrameImg: '',
-      tierImg: 'assets/tiers/tier_bronze.png?v=20261121hd156',
-      tierName: '브론즈'
+      nameFrameImg: ''
     };
   }
 
@@ -177,9 +175,7 @@ window.ClanUI = (function () {
     return {
       avatarSrc: 'assets/chars/port_yellow.png?v=20261121hd192',
       avatarFilter: '',
-      nickname: (member && member.nickname) || '날씨러너',
-      tierImg: 'assets/tiers/tier_bronze.png?v=20261121hd156',
-      tierName: '브론즈'
+      nickname: (member && member.nickname) || '날씨러너'
     };
   }
 
@@ -195,11 +191,6 @@ window.ClanUI = (function () {
       `${hasB ? ringHtml(borderId) : ''}` +
       `${decoHtml}` +
       '</span>';
-  }
-
-  function homeTierImgHtml(vis) {
-    if (!vis || !vis.tierImg) return '';
-    return `<img class="clan-prof-tier-ico" src="${esc(vis.tierImg)}" alt="${esc(vis.tierName || '')}" title="${esc(vis.tierName || '')}" draggable="false" />`;
   }
 
   function memberNickAttr(vis, cos, isMe) {
@@ -259,7 +250,7 @@ window.ClanUI = (function () {
     if (!opts.silent) renderLoadingIfEmpty();
     let res = null;
     try {
-      res = await S.getMyClan();
+      res = await S.getMyClan(true);
     } catch {
       res = { ok: false, error: 'offline', message: S.errorMessage('offline') };
     }
@@ -277,7 +268,7 @@ window.ClanUI = (function () {
       state.loading = false;
       renderClanMode();
     } else {
-      await loadList(seq);
+      await loadList(seq, false);
     }
     updateTopbar();
   }
@@ -527,11 +518,11 @@ window.ClanUI = (function () {
     refreshGameMenus();
   }
 
-  async function loadList(seqIn) {
+  async function loadList(seqIn, forceFetch) {
     const seq = seqIn || ++state.refreshSeq;
     let res = null;
     try {
-      res = await S.listClans({ query: state.query, joinType: state.filter });
+      res = await S.listClans({ query: state.query, joinType: state.filter, force: forceFetch !== false });
     } catch {
       res = { ok: false, error: 'offline', message: S.errorMessage('offline') };
     }
@@ -560,8 +551,9 @@ window.ClanUI = (function () {
     const pill = $('clan-backend-pill');
     if (pill) {
       const be = S.getBackend();
-      pill.textContent = be === 'server' ? '서버 동기화' : '기기 저장';
-      pill.classList.toggle('is-server', be === 'server');
+      const online = be === 'rtdb' || be === 'server';
+      pill.textContent = online ? '실시간 동기화' : '로그인 필요';
+      pill.classList.toggle('is-server', online);
     }
   }
 
@@ -587,7 +579,7 @@ window.ClanUI = (function () {
     state.mode = 'browse';
     const ident = S.getIdentity();
     const guestNote = ident.provider === 'guest'
-      ? `<div class="clan-guest-note"><span>게스트 모드에서는 클랜 데이터가 이 기기에 저장돼요. Google/Apple 로그인 시 서버 클랜을 이용할 수 있어요.</span><button class="clan-btn clan-btn-sm cl-f-sky" type="button" data-act="login">로그인</button></div>`
+      ? `<div class="clan-guest-note"><span>클랜 생성과 가입은 Google/Apple 계정 로그인 후 이용할 수 있어요. 로그인하면 모든 유저·기기와 실시간 공유돼요.</span><button class="clan-btn clan-btn-sm cl-f-sky" type="button" data-act="login">로그인</button></div>`
       : '';
     root.innerHTML = `
       <div class="clan-browse">
@@ -711,7 +703,6 @@ window.ClanUI = (function () {
         ${homeAvatarHtml(myVis, mine.border, { size: 'sm' })}
         <span class="clan-banner-myprof-txt">
           <span class="clan-banner-myprof-row">
-            ${homeTierImgHtml(myVis)}
             <strong class="clan-banner-myprof-name${myNc.cls}"${myNc.style}>${esc(myVis.nickname || '날씨러너')}</strong>
           </span>
           <span class="clan-banner-myprof-sub">${esc(D.getRoleName(c.myRole))}</span>
@@ -910,7 +901,6 @@ window.ClanUI = (function () {
             <div class="clan-req-row">
               <div class="clan-req-who">
                 ${homeAvatarHtml(rVis, '', { size: 'sm' })}
-                ${homeTierImgHtml(rVis)}
                 <span class="clan-req-name">${esc(r.nickname || '날씨러너')}</span>
                 <span class="clan-req-meta">${ICON.trophy}<span>${fmt(r.trophies)}</span><span class="clan-sep"></span><span>${esc(D.formatAgo(r.requestedAt, nowMs) === '접속 중' ? '방금 신청' : `${D.formatAgo(r.requestedAt, nowMs)} 신청`)}</span></span>
               </div>
@@ -938,7 +928,6 @@ window.ClanUI = (function () {
           <div class="clan-member-main">
             <div class="clan-member-top">
               ${roleBadge(m.role)}
-              ${homeTierImgHtml(vis)}
               <span class="clan-member-name${nc.cls}"${nc.style}>${esc((isMe && vis.nickname) || m.nickname || '날씨러너')}</span>
               ${isMe ? '<span class="clan-chip is-me sm">나</span>' : ''}
             </div>
@@ -962,9 +951,9 @@ window.ClanUI = (function () {
 
   // ===================== PHASE 4: CLAN WAR =====================
   const MEDAL_IMG = Object.freeze({
-    1: 'assets/tiers/tier_gold.png?v=20261121hd156',
-    2: 'assets/tiers/tier_silver.png?v=20261121hd156',
-    3: 'assets/tiers/tier_bronze.png?v=20261121hd156'
+    1: 'assets/clan/rank_trophy_1.png?v=20261121hd340',
+    2: 'assets/clan/rank_trophy_2.png?v=20261121hd340',
+    3: 'assets/clan/rank_trophy_3.png?v=20261121hd340'
   });
 
   function medalSvg(rank, size) {
@@ -1584,12 +1573,19 @@ window.ClanUI = (function () {
   function openCreateModal() {
     const ident = S.getIdentity();
     if (state.myClan) return;
+    if (ident.provider === 'guest') {
+      sfx('fail');
+      toast(S.errorMessage('login_required'));
+      const b = bridge();
+      if (b && b.openAccountModal) b.openAccountModal();
+      return;
+    }
     sfx('click');
     state.createJoin = 'open';
     state.createEmblem = D.BASE_EMBLEM_IDS[0];
     $('clan-create-name').value = '';
     $('clan-create-desc').value = '';
-    $('clan-create-name-hint').textContent = ident.provider === 'guest' ? '게스트 모드: 이 기기에 저장되는 클랜이 만들어져요.' : '';
+    $('clan-create-name-hint').textContent = '';
     $('clan-create-name-hint').className = 'clan-field-hint';
     updateCreateCounters();
     renderCreateJoinSeg();
@@ -1820,7 +1816,7 @@ window.ClanUI = (function () {
       <div class="clan-mm-profile">
         ${homeAvatarHtml(mVis, mCos.border, { size: 'lg' })}
         <div class="clan-mm-info">
-          <div class="clan-member-top">${roleBadge(m.role)}${homeTierImgHtml(mVis)}<span class="clan-member-name${mNc.cls}"${mNc.style}>${esc(m.nickname || '날씨러너')}</span></div>
+          <div class="clan-member-top">${roleBadge(m.role)}<span class="clan-member-name${mNc.cls}"${mNc.style}>${esc(m.nickname || '날씨러너')}</span></div>
           <div class="clan-member-meta">
             <span class="clan-presence ${D.isOnline(m.lastActiveAt, nowMs) ? 'on' : ''}">${esc(D.formatAgo(m.lastActiveAt, nowMs))}</span>
             <span class="clan-sep"></span><span class="clan-stat">${ICON.trophy}<span>${fmt(m.trophies)}</span></span>
@@ -1900,6 +1896,11 @@ window.ClanUI = (function () {
     if (!res || !res.ok) {
       toast((res && res.message) || S.errorMessage('unknown'));
       sfx('fail');
+      if (res && res.error === 'login_required') {
+        const b = bridge();
+        if (b && b.openAccountModal) b.openAccountModal();
+        return;
+      }
       loadList();
       return;
     }
@@ -2202,8 +2203,11 @@ window.ClanUI = (function () {
     state.pollTimer = setInterval(() => {
       if (!isActive() || state.busy || document.visibilityState === 'hidden') return;
       if (anyModalOpen()) return;
-      // Joined clans are kept live by the 12-15s mission poll (ClanService.startMissionPolling)
-      if (state.mode !== 'clan' && state.pending.length) refresh({ silent: true });
+      if (state.mode === 'browse') {
+        const inp = $('clan-search-input');
+        if (inp && document.activeElement === inp) return;
+        refresh({ silent: true });
+      }
     }, POLL_MS);
   }
 

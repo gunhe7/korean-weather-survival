@@ -1,4 +1,4 @@
-const CACHE_NAME = 'k-weather-survival-v20261121hd339';
+const CACHE_NAME = 'k-weather-survival-v20261121hd340';
 const ASSET_CACHE_NAME = 'k-weather-survival-assets-v1';
 const CORE_ASSETS = [
   './',
@@ -23,6 +23,7 @@ const CORE_ASSETS = [
   './assets/ui/cl_candy_gloss_left.svg',
   './assets/ui/cl_candy_gloss_right.svg',
   './assets/ui/cl_candy_orb.svg',
+  './assets/ui/menu_bg_blue.jpg',
   './assets/vault/vault_hdr_emblem.png',
   './assets/vault/vault_ico_hanger.png',
   './assets/vault/vault_laurel_green.png',
@@ -38,6 +39,9 @@ const CORE_ASSETS = [
   './assets/nav/nav_ico_rank.png',
   './assets/nav/nav_ico_clan.png',
   './assets/clan/ico_clan_point.png',
+  './assets/clan/rank_trophy_1.png',
+  './assets/clan/rank_trophy_2.png',
+  './assets/clan/rank_trophy_3.png',
   './assets/clan/em_crown.png',
   './assets/clan/em_flag.png',
   './assets/clan/em_swords.png',

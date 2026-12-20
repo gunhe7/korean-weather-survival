@@ -66327,6 +66327,43 @@ img.ticket-ico.lg {
   }
 }
 
+/* =========================================================================
+   Section 40: Unified Blue Icon-Pattern Menu Backdrop (All Non-Home Menus)
+   Applies the custom royal-blue crown/star/lightning/shield backdrop cleanly
+   to Shop, Characters, Missions, Ranking, and Clan while keeping Home intact.
+   ========================================================================= */
+#mobile-app.is-shop-tab,
+#mobile-app.is-chars-tab,
+#mobile-app.is-missions-tab,
+#mobile-app.is-rank-tab,
+#mobile-app.is-clan-tab {
+  background-color: #0b63e8 !important;
+  background-image: url('assets/ui/menu_bg_blue.jpg?v=20261121hd340') !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+
+#mobile-app.is-missions-tab #view-missions.bsq-view {
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+#mobile-app #view-clan .clan-wm.clan-wm-bsq {
+  background-color: rgba(6, 36, 118, 0.34);
+  background-image: none;
+  border-color: rgba(130, 212, 255, 0.42);
+  box-shadow: 0 4px 0 rgba(0, 1, 22, 0.72), 0 8px 20px rgba(4, 14, 48, 0.32), inset 0 1.8px 0 rgba(170, 226, 255, 0.28);
+}
+
+#mobile-app.is-shop-tab #app-header,
+#mobile-app.is-chars-tab #app-header {
+  background: linear-gradient(180deg, rgba(6, 36, 112, 0.56) 0%, rgba(8, 52, 146, 0.24) 72%, rgba(8, 52, 146, 0) 100%) !important;
+}
+
 
 
 
