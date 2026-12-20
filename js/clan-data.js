@@ -156,36 +156,30 @@ window.CLAN_DATA = (function () {
     };
   }
 
-  // Level unlock rewards (emblems / profile borders / backgrounds / titles / perks)
+  // Level unlock rewards (emblems / profile borders / backgrounds / perks)
   const LEVEL_REWARDS = Object.freeze({
-    2: { type: 'title', id: 'ct_rookie', name: '칭호: 새내기 클랜원' },
     3: { type: 'emblem', id: 'em_umbrella', name: '엠블럼: 핑크 발바닥' },
     4: { type: 'border', id: 'cb_sky', name: '프로필 테두리: 하늘빛' },
     5: { type: 'perk', id: 'perk_shop_1', name: '클랜 상점 1단계 개방' },
     6: { type: 'emblem', id: 'em_wind', name: '엠블럼: 보라 드래곤' },
     7: { type: 'bg', id: 'cbg_spring', name: '클랜 배경: 벚꽃길' },
-    8: { type: 'title', id: 'ct_storm', name: '칭호: 폭풍의 동료' },
     9: { type: 'emblem', id: 'em_moon', name: '엠블럼: 황금 초승달' },
     10: { type: 'perk', id: 'perk_donate_1', name: '기부 경험치 +5%' },
     11: { type: 'border', id: 'cb_emerald', name: '프로필 테두리: 에메랄드' },
     12: { type: 'emblem', id: 'em_flame', name: '엠블럼: 화염 드래곤' },
     13: { type: 'bg', id: 'cbg_summer', name: '클랜 배경: 한여름 바다' },
-    14: { type: 'title', id: 'ct_veteran', name: '칭호: 노련한 생존자' },
     15: { type: 'emblem', id: 'em_wave', name: '엠블럼: 빙결 눈꽃' },
     16: { type: 'perk', id: 'perk_shop_2', name: '클랜 상점 2단계 개방' },
     17: { type: 'border', id: 'cb_orchid', name: '프로필 테두리: 오키드' },
     18: { type: 'bg', id: 'cbg_autumn', name: '클랜 배경: 단풍 계곡' },
-    19: { type: 'title', id: 'ct_guardian', name: '칭호: 날씨 수호자' },
     20: { type: 'emblem', id: 'em_rainbow', name: '엠블럼: 만개 벚꽃' },
     21: { type: 'perk', id: 'perk_donate_2', name: '기부 경험치 +10%' },
     22: { type: 'border', id: 'cb_crimson', name: '프로필 테두리: 크림슨' },
     23: { type: 'bg', id: 'cbg_winter', name: '클랜 배경: 설원 오두막' },
-    24: { type: 'title', id: 'ct_legend', name: '칭호: 전설의 클랜' },
     25: { type: 'emblem', id: 'em_mountain', name: '엠블럼: 천둥 폭풍' },
     26: { type: 'perk', id: 'perk_shop_3', name: '클랜 상점 3단계 개방' },
     27: { type: 'border', id: 'cb_gold', name: '프로필 테두리: 황금' },
     28: { type: 'bg', id: 'cbg_aurora', name: '클랜 배경: 오로라' },
-    29: { type: 'title', id: 'ct_sky_ruler', name: '칭호: 하늘의 지배자' },
     30: { type: 'border', id: 'cb_rainbow', name: '프로필 테두리: 무지개 (최고 레벨)' }
   });
 
@@ -421,16 +415,14 @@ window.CLAN_DATA = (function () {
 
   // ===================== CLAN SHOP (Phase 3) =====================
   // Catalog MUST stay identical to CLAN_SHOP_ITEMS / CLAN_LEVEL_ITEMS in functions/index.js.
-  // Equip slots: skin, profile_border, name_color, char_effect, title, emblem_deco, clan_bg
+  // Equip slots: skin, profile_border, name_color, emblem_deco, clan_bg
   const SHOP_CATEGORIES = Object.freeze([
     { id: 'skin', name: '클랜 스킨' },
     { id: 'profile_border', name: '프로필 테두리' },
     { id: 'name_color', name: '닉네임 색상' },
-    { id: 'char_effect', name: '캐릭터 이펙트' },
-    { id: 'title', name: '전용 칭호' },
     { id: 'emblem_deco', name: '클랜 엠블럼' }
   ]);
-  const EQUIP_CATEGORIES = Object.freeze(['skin', 'profile_border', 'name_color', 'char_effect', 'title', 'emblem_deco', 'clan_bg']);
+  const EQUIP_CATEGORIES = Object.freeze(['skin', 'profile_border', 'name_color', 'emblem_deco', 'clan_bg']);
   const SHOP_ITEMS = Object.freeze([
     { id: 'cs_skin_storm_knight', cat: 'skin', name: '폭풍 기사단 우비 소년', cost: 480, minClanLevel: 3, skinId: 'cs_skin_storm_knight', charId: 'umbrella_master' },
     { id: 'cs_skin_aurora_guard', cat: 'skin', name: '오로라 수호자', cost: 900, minClanLevel: 12, skinId: 'cs_skin_aurora_guard', charId: 'iced_americano' },
@@ -441,33 +433,20 @@ window.CLAN_DATA = (function () {
     { id: 'cs_color_gold', cat: 'name_color', name: '클랜 황금', cost: 200, minClanLevel: 5, color: '#ffd84d' },
     { id: 'cs_color_crimson', cat: 'name_color', name: '클랜 크림슨', cost: 200, minClanLevel: 5, color: '#ff5a7a' },
     { id: 'cs_color_aurora', cat: 'name_color', name: '오로라 그라데이션', cost: 520, minClanLevel: 18, color: '#9d8cff', gradient: 'aurora' },
-    { id: 'cs_fx_petal', cat: 'char_effect', name: '벚꽃 잔상', cost: 300, minClanLevel: 5 },
-    { id: 'cs_fx_spark', cat: 'char_effect', name: '번개 스파크', cost: 520, minClanLevel: 14 },
-    { id: 'cs_fx_aurora', cat: 'char_effect', name: '오로라 링', cost: 780, minClanLevel: 22 },
-    { id: 'cs_title_rain', cat: 'title', name: '비를 부르는 자', cost: 120, minClanLevel: 1 },
-    { id: 'cs_title_sun', cat: 'title', name: '태양의 후예', cost: 220, minClanLevel: 5 },
-    { id: 'cs_title_storm', cat: 'title', name: '폭풍 군주', cost: 420, minClanLevel: 16 },
     { id: 'ring_gold', cat: 'emblem_deco', name: '황제 왕관 엠블럼', cost: 260, minClanLevel: 5 },
     { id: 'ring_sapphire', cat: 'emblem_deco', name: '빙결 눈꽃 엠블럼', cost: 260, minClanLevel: 5 },
     { id: 'ring_flame', cat: 'emblem_deco', name: '화염 드래곤 엠블럼', cost: 420, minClanLevel: 16 },
     { id: 'ring_rainbow', cat: 'emblem_deco', name: '천상의 다이아 엠블럼', cost: 700, minClanLevel: 26 }
   ]);
   // Free clan-level rewards that can be equipped once the clan reaches the level (derived from LEVEL_REWARDS)
-  const LEVEL_ITEM_CAT = Object.freeze({ title: 'title', border: 'profile_border', bg: 'clan_bg' });
+  const LEVEL_ITEM_CAT = Object.freeze({ border: 'profile_border', bg: 'clan_bg' });
   const LEVEL_ITEMS = Object.freeze(Object.keys(LEVEL_REWARDS).map((lv) => {
     const rw = LEVEL_REWARDS[lv];
     const cat = LEVEL_ITEM_CAT[rw.type];
     if (!cat) return null;
     return { id: rw.id, cat, name: String(rw.name).replace(/^[^:]+:\s*/, ''), cost: 0, minClanLevel: Number(lv), source: 'level' };
   }).filter(Boolean));
-  // Clan war exclusive titles (Phase 4): never sold, unlocked permanently by claimWarReward.
-  // MUST stay identical to CLAN_WAR_ITEMS in functions/index.js.
-  const WAR_ITEMS = Object.freeze([
-    { id: 'ct_war_1', cat: 'title', name: '대항전 챔피언', cost: 0, minClanLevel: 1, source: 'war', warRank: '1위' },
-    { id: 'ct_war_2', cat: 'title', name: '대항전 준우승', cost: 0, minClanLevel: 1, source: 'war', warRank: '2위' },
-    { id: 'ct_war_3', cat: 'title', name: '대항전 3위', cost: 0, minClanLevel: 1, source: 'war', warRank: '3위' },
-    { id: 'ct_war_top10', cat: 'title', name: '대항전 정예', cost: 0, minClanLevel: 1, source: 'war', warRank: '4~10위' }
-  ]);
+  const WAR_ITEMS = Object.freeze([]);
   const ALL_ITEMS = Object.freeze(SHOP_ITEMS.map((it) => ({ ...it, source: 'shop' })).concat(LEVEL_ITEMS, WAR_ITEMS));
   const ITEM_MAP = ALL_ITEMS.reduce((m, it) => { m[it.id] = it; return m; }, {});
 
@@ -495,15 +474,10 @@ window.CLAN_DATA = (function () {
     cbg_winter: { a: '#eaf4ff', b: '#3d5f99' },
     cbg_aurora: { a: '#5ef7c8', b: '#2a1170' }
   });
-  const TITLE_STYLES = Object.freeze({
-    cs_title_rain: 'sky', cs_title_sun: 'gold', cs_title_storm: 'purple',
-    ct_rookie: 'green', ct_storm: 'teal', ct_veteran: 'navy', ct_guardian: 'sky', ct_legend: 'gold', ct_sky_ruler: 'purple',
-    ct_war_1: 'gold', ct_war_2: 'purple', ct_war_3: 'red', ct_war_top10: 'blaze'
-  });
+  const TITLE_STYLES = Object.freeze({});
 
-  function getTitleLabel(id) {
-    const it = getItem(id);
-    return it && it.cat === 'title' ? it.name : '';
+  function getTitleLabel() {
+    return '';
   }
   function getNameColorItem(id) {
     const it = getItem(id);
@@ -662,10 +636,10 @@ window.CLAN_DATA = (function () {
   function buildCosmetics(equipped) {
     const e = equipped && typeof equipped === 'object' ? equipped : {};
     return {
-      title: getTitleLabel(e.title) ? String(e.title) : '',
+      title: '',
       border: BORDER_STYLES[e.profile_border] ? String(e.profile_border) : '',
       nameColor: getNameColorItem(e.name_color) ? String(e.name_color) : '',
-      fx: getItem(e.char_effect) && getItem(e.char_effect).cat === 'char_effect' ? String(e.char_effect) : '',
+      fx: '',
       deco: getItem(e.emblem_deco) && getItem(e.emblem_deco).cat === 'emblem_deco' ? String(e.emblem_deco) : ''
     };
   }
@@ -674,10 +648,10 @@ window.CLAN_DATA = (function () {
   // Weekly clan war = ranking of the KST-week clan activity score (/clan_wars/$weekKey/$clanId).
   // Rewards per rank tier. MUST stay identical to CLAN_WAR_REWARDS in functions/index.js.
   const WAR_REWARDS = Object.freeze([
-    { id: 'war_1', rankFrom: 1, rankTo: 1, label: '1위', points: 600, gems: 300, emblem: 'em_typhoon', titleId: 'ct_war_1', titleName: '칭호: 대항전 챔피언' },
-    { id: 'war_2', rankFrom: 2, rankTo: 2, label: '2위', points: 450, gems: 200, emblem: 'em_star', titleId: 'ct_war_2', titleName: '칭호: 대항전 준우승' },
-    { id: 'war_3', rankFrom: 3, rankTo: 3, label: '3위', points: 350, gems: 150, emblem: 'em_shield', titleId: 'ct_war_3', titleName: '칭호: 대항전 3위' },
-    { id: 'war_top10', rankFrom: 4, rankTo: 10, label: '4~10위', points: 220, gems: 80, emblem: '', titleId: 'ct_war_top10', titleName: '칭호: 대항전 정예' },
+    { id: 'war_1', rankFrom: 1, rankTo: 1, label: '1위', points: 600, gems: 300, emblem: 'em_typhoon', titleId: '', titleName: '' },
+    { id: 'war_2', rankFrom: 2, rankTo: 2, label: '2위', points: 450, gems: 200, emblem: 'em_star', titleId: '', titleName: '' },
+    { id: 'war_3', rankFrom: 3, rankTo: 3, label: '3위', points: 350, gems: 150, emblem: 'em_shield', titleId: '', titleName: '' },
+    { id: 'war_top10', rankFrom: 4, rankTo: 10, label: '4~10위', points: 220, gems: 80, emblem: '', titleId: '', titleName: '' },
     { id: 'war_top50', rankFrom: 11, rankTo: 50, label: '11~50위', points: 120, gems: 30, emblem: '', titleId: '', titleName: '' },
     { id: 'war_join', rankFrom: 51, rankTo: 999999, label: '참가 보상', points: 50, gems: 0, emblem: '', titleId: '', titleName: '' }
   ]);
@@ -826,9 +800,7 @@ window.CLAN_DATA = (function () {
       clanId: '',
       clanPoints: 0,
       ownedShopItems: [],
-      equippedTitle: '',
       equippedProfileBorder: '',
-      equippedCharEffect: '',
       equippedEmblemDeco: '',
       equippedNameColor: '',
       equippedClanBg: '',

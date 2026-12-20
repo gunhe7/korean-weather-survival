@@ -993,19 +993,14 @@ window.ClanService = (function () {
       // 2) One-time claim lock
       const claims = store.warClaims[ident.uid] && typeof store.warClaims[ident.uid] === 'object' ? store.warClaims[ident.uid] : {};
       if (claims[weekKey]) return { ...fail('war_already_claimed'), mutated: true, quiet: true };
-      claims[weekKey] = { at: nowMs, clanId: c.id, weekKey, rank, points: reward.points, gems: reward.gems, titleId: reward.titleId || '', emblem: reward.emblem || '' };
+      claims[weekKey] = { at: nowMs, clanId: c.id, weekKey, rank, points: reward.points, gems: reward.gems, emblem: reward.emblem || '' };
       Object.keys(claims).filter((k) => !D.WEEK_KEY_RE.test(k)).forEach((k) => { delete claims[k]; });
       Object.keys(claims).sort().reverse().slice(WAR_KEEP_WEEKS).forEach((k) => { delete claims[k]; });
       store.warClaims[ident.uid] = claims;
 
-      // 3) Wallet points + permanent special title
+      // 3) Wallet points
       const points = Math.min(1e9, getLocalWallet(store, ident.uid) + reward.points);
       store.wallets[ident.uid] = points;
-      if (reward.titleId) {
-        const owned = { ...localOwned(store, ident.uid) };
-        if (!owned[reward.titleId]) owned[reward.titleId] = nowMs;
-        store.walletOwned[ident.uid] = owned;
-      }
 
       // 4) Clan: permanent special emblem + war history
       if (reward.emblem) {
@@ -1026,7 +1021,7 @@ window.ClanService = (function () {
         points,
         gems: reward.gems,
         gemsAfter: null,
-        unlockedTitle: reward.titleId || '',
+        unlockedTitle: '',
         unlockedEmblem: reward.emblem || '',
         war: localWarView(store, c, ident.uid, nowMs),
         shop: D.buildShopView(c, ident.uid, localWalletObj(store, ident.uid)),
@@ -1542,7 +1537,6 @@ window.ClanService = (function () {
     // Mirror the exact server/local grants into the game save
     if (Number(res.gems) > 0 && b && b.addGems) { try { b.addGems(Number(res.gems)); } catch {} }
     if (res.shop) applyShopToGame(res.shop);
-    if (res.unlockedTitle && b && b.grantClanItem) { try { b.grantClanItem(res.unlockedTitle); } catch {} }
     const sc = getSaveClan();
     if (sc) {
       if (!sc.claimedWarWeeks || typeof sc.claimedWarWeeks !== 'object') sc.claimedWarWeeks = {};

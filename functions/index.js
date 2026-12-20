@@ -904,44 +904,27 @@ const CLAN_SHOP_ITEMS = Object.freeze([
   { id: 'cs_color_gold', cat: 'name_color', cost: 200, minClanLevel: 5 },
   { id: 'cs_color_crimson', cat: 'name_color', cost: 200, minClanLevel: 5 },
   { id: 'cs_color_aurora', cat: 'name_color', cost: 520, minClanLevel: 18 },
-  { id: 'cs_fx_petal', cat: 'char_effect', cost: 300, minClanLevel: 5 },
-  { id: 'cs_fx_spark', cat: 'char_effect', cost: 520, minClanLevel: 14 },
-  { id: 'cs_fx_aurora', cat: 'char_effect', cost: 780, minClanLevel: 22 },
-  { id: 'cs_title_rain', cat: 'title', cost: 120, minClanLevel: 1 },
-  { id: 'cs_title_sun', cat: 'title', cost: 220, minClanLevel: 5 },
-  { id: 'cs_title_storm', cat: 'title', cost: 420, minClanLevel: 16 },
   { id: 'ring_gold', cat: 'emblem_deco', cost: 260, minClanLevel: 5 },
   { id: 'ring_sapphire', cat: 'emblem_deco', cost: 260, minClanLevel: 5 },
   { id: 'ring_flame', cat: 'emblem_deco', cost: 420, minClanLevel: 16 },
   { id: 'ring_rainbow', cat: 'emblem_deco', cost: 700, minClanLevel: 26 }
 ]);
-// Free clan-level rewards (same as CLAN_DATA.LEVEL_REWARDS title / border / bg)
+// Free clan-level rewards (same as CLAN_DATA.LEVEL_REWARDS border / bg)
 const CLAN_LEVEL_ITEMS = Object.freeze([
-  { id: 'ct_rookie', cat: 'title', minClanLevel: 2 },
   { id: 'cb_sky', cat: 'profile_border', minClanLevel: 4 },
   { id: 'cbg_spring', cat: 'clan_bg', minClanLevel: 7 },
-  { id: 'ct_storm', cat: 'title', minClanLevel: 8 },
   { id: 'cb_emerald', cat: 'profile_border', minClanLevel: 11 },
   { id: 'cbg_summer', cat: 'clan_bg', minClanLevel: 13 },
-  { id: 'ct_veteran', cat: 'title', minClanLevel: 14 },
   { id: 'cb_orchid', cat: 'profile_border', minClanLevel: 17 },
   { id: 'cbg_autumn', cat: 'clan_bg', minClanLevel: 18 },
-  { id: 'ct_guardian', cat: 'title', minClanLevel: 19 },
   { id: 'cb_crimson', cat: 'profile_border', minClanLevel: 22 },
   { id: 'cbg_winter', cat: 'clan_bg', minClanLevel: 23 },
-  { id: 'ct_legend', cat: 'title', minClanLevel: 24 },
   { id: 'cb_gold', cat: 'profile_border', minClanLevel: 27 },
   { id: 'cbg_aurora', cat: 'clan_bg', minClanLevel: 28 },
-  { id: 'ct_sky_ruler', cat: 'title', minClanLevel: 29 },
   { id: 'cb_rainbow', cat: 'profile_border', minClanLevel: 30 }
 ]);
-// Phase 4: clan war exclusive titles (never sold; unlocked by claimWarReward). Same as CLAN_DATA.WAR_ITEMS
-const CLAN_WAR_ITEMS = Object.freeze([
-  { id: 'ct_war_1', cat: 'title', minClanLevel: 1 },
-  { id: 'ct_war_2', cat: 'title', minClanLevel: 1 },
-  { id: 'ct_war_3', cat: 'title', minClanLevel: 1 },
-  { id: 'ct_war_top10', cat: 'title', minClanLevel: 1 }
-]);
+// Phase 4: clan war exclusive catalog items (reserved)
+const CLAN_WAR_ITEMS = Object.freeze([]);
 const CLAN_ITEM_MAP = (() => {
   const m = {};
   CLAN_SHOP_ITEMS.forEach((it) => { m[it.id] = { ...it, source: 'shop' }; });
@@ -949,7 +932,7 @@ const CLAN_ITEM_MAP = (() => {
   CLAN_WAR_ITEMS.forEach((it) => { m[it.id] = { ...it, cost: 0, source: 'war' }; });
   return m;
 })();
-const CLAN_EQUIP_CATEGORIES = Object.freeze(['skin', 'profile_border', 'name_color', 'char_effect', 'title', 'emblem_deco', 'clan_bg']);
+const CLAN_EQUIP_CATEGORIES = Object.freeze(['skin', 'profile_border', 'name_color', 'emblem_deco', 'clan_bg']);
 const CLAN_DONATION_TIERS = Object.freeze({
   don_s: { id: 'don_s', gold: 500, clanXp: 40, points: 15, contribution: 20 },
   don_m: { id: 'don_m', gold: 2000, clanXp: 180, points: 65, contribution: 85 },
@@ -1104,7 +1087,7 @@ function clanBuildCosmetics(equipped) {
     const it = clanGetItem(e[cat]);
     return it && it.cat === cat ? it.id : '';
   };
-  return { title: pick('title'), border: pick('profile_border'), nameColor: pick('name_color'), fx: pick('char_effect'), deco: pick('emblem_deco') };
+  return { title: '', border: pick('profile_border'), nameColor: pick('name_color'), fx: '', deco: pick('emblem_deco') };
 }
 
 /* =========================================================================
@@ -1121,10 +1104,10 @@ function clanBuildCosmetics(equipped) {
  * and js/clan-service.js (local backend getClanWar / claimWarReward).
  * ========================================================================= */
 const CLAN_WAR_REWARDS = Object.freeze([
-  { id: 'war_1', rankFrom: 1, rankTo: 1, label: '1위', points: 600, gems: 300, emblem: 'em_typhoon', titleId: 'ct_war_1', titleName: '칭호: 대항전 챔피언' },
-  { id: 'war_2', rankFrom: 2, rankTo: 2, label: '2위', points: 450, gems: 200, emblem: 'em_star', titleId: 'ct_war_2', titleName: '칭호: 대항전 준우승' },
-  { id: 'war_3', rankFrom: 3, rankTo: 3, label: '3위', points: 350, gems: 150, emblem: 'em_shield', titleId: 'ct_war_3', titleName: '칭호: 대항전 3위' },
-  { id: 'war_top10', rankFrom: 4, rankTo: 10, label: '4~10위', points: 220, gems: 80, emblem: '', titleId: 'ct_war_top10', titleName: '칭호: 대항전 정예' },
+  { id: 'war_1', rankFrom: 1, rankTo: 1, label: '1위', points: 600, gems: 300, emblem: 'em_typhoon', titleId: '', titleName: '' },
+  { id: 'war_2', rankFrom: 2, rankTo: 2, label: '2위', points: 450, gems: 200, emblem: 'em_star', titleId: '', titleName: '' },
+  { id: 'war_3', rankFrom: 3, rankTo: 3, label: '3위', points: 350, gems: 150, emblem: 'em_shield', titleId: '', titleName: '' },
+  { id: 'war_top10', rankFrom: 4, rankTo: 10, label: '4~10위', points: 220, gems: 80, emblem: '', titleId: '', titleName: '' },
   { id: 'war_top50', rankFrom: 11, rankTo: 50, label: '11~50위', points: 120, gems: 30, emblem: '', titleId: '', titleName: '' },
   { id: 'war_join', rankFrom: 51, rankTo: 999999, label: '참가 보상', points: 50, gems: 0, emblem: '', titleId: '', titleName: '' }
 ]);
@@ -2074,22 +2057,17 @@ const CLAN_ACTIONS = {
     const cTx = await cRef.transaction((cur) => {
       already = false;
       if (cur) { already = true; return undefined; }
-      return { at: nowMs, clanId, weekKey, rank, points: reward.points, gems: reward.gems, titleId: reward.titleId || '', emblem: reward.emblem || '' };
+      return { at: nowMs, clanId, weekKey, rank, points: reward.points, gems: reward.gems, emblem: reward.emblem || '' };
     });
     if (already) throw clanError('war_already_claimed', 409);
     if (!cTx.committed) throw clanError('clan_busy', 409);
 
-    // 3) Clan point wallet + permanent special title ownership (atomic)
+    // 3) Clan point wallet (atomic)
     let wallet = {};
     try {
       const wTx = await clanDb().ref(`clan_wallets/${uid}`).transaction((cur) => {
         const next = cur && typeof cur === 'object' ? { ...cur } : {};
         next.points = Math.min(1e9, clanInt(next.points, 1e9) + reward.points);
-        if (reward.titleId) {
-          const owned = next.owned && typeof next.owned === 'object' ? { ...next.owned } : {};
-          if (!owned[reward.titleId]) owned[reward.titleId] = nowMs;
-          next.owned = owned;
-        }
         return next;
       });
       if (!wTx.committed) throw clanError('clan_busy', 409);
@@ -2137,7 +2115,7 @@ const CLAN_ACTIONS = {
       points: clanInt(wallet.points, 1e9),
       gems: reward.gems,
       gemsAfter,
-      unlockedTitle: reward.titleId || '',
+      unlockedTitle: '',
       unlockedEmblem: reward.emblem || '',
       war,
       shop: clanShopView(clanOut, uid, wallet),

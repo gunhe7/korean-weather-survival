@@ -63579,64 +63579,6 @@ img.ticket-ico.lg {
   padding: 3.6px;
 }
 
-/* Clan title badge */
-#mobile-app .clan-title-badge {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  max-width: 150px;
-  padding: 0 8px;
-  overflow: hidden;
-  border: 1.8px solid #000116;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #57ddfd 0%, #32b3fa 30%, #006df3 70%, #003eeb 100%);
-  box-shadow: 0 1.6px 0 #000116, inset 0 1.6px 0 #8ef8fc, inset 0 -1.8px 0 #0018b0;
-  color: #ffffff;
-  font-size: 10.5px;
-  font-weight: 900;
-  line-height: 1;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  paint-order: stroke fill;
-  -webkit-text-stroke: 2px #011862;
-  text-shadow: 0 1.2px 0 #011862;
-  flex-shrink: 0;
-}
-
-#mobile-app .clan-title-badge.sm {
-  height: 17px;
-  max-width: 120px;
-  padding: 0 6px;
-  font-size: 9.5px;
-  -webkit-text-stroke-width: 1.8px;
-}
-
-#mobile-app .clan-title-badge.fam-gold { background: linear-gradient(180deg, #ffe54a 0%, #ffc114 30%, #f59000 70%, #de6900 100%); box-shadow: 0 1.6px 0 #000116, inset 0 1.6px 0 #fff79c, inset 0 -1.8px 0 #9c3c00; -webkit-text-stroke-color: #541c00; text-shadow: 0 1.2px 0 #541c00; }
-#mobile-app .clan-title-badge.fam-purple { background: linear-gradient(180deg, #dc82ff 0%, #b24ef7 30%, #8824e6 70%, #630ec4 100%); box-shadow: 0 1.6px 0 #000116, inset 0 1.6px 0 #f0c4ff, inset 0 -1.8px 0 #3d0685; -webkit-text-stroke-color: #28045e; text-shadow: 0 1.2px 0 #28045e; }
-#mobile-app .clan-title-badge.fam-green { background: linear-gradient(180deg, #5ef78d 0%, #26db63 30%, #0cb844 70%, #048f31 100%); box-shadow: 0 1.6px 0 #000116, inset 0 1.6px 0 #a8ffc4, inset 0 -1.8px 0 #025e21; -webkit-text-stroke-color: #023d18; text-shadow: 0 1.2px 0 #023d18; }
-#mobile-app .clan-title-badge.fam-teal { background: linear-gradient(180deg, #54f5df 0%, #1ed1bc 30%, #08a89a 70%, #037f78 100%); box-shadow: 0 1.6px 0 #000116, inset 0 1.6px 0 #b2fff5, inset 0 -1.8px 0 #02524f; -webkit-text-stroke-color: #023838; text-shadow: 0 1.2px 0 #023838; }
-#mobile-app .clan-title-badge.fam-navy { background: linear-gradient(180deg, #4c7be0 0%, #2e58ba 30%, #1b3d91 70%, #10286b 100%); box-shadow: 0 1.6px 0 #000116, inset 0 1.6px 0 #8ab8ff, inset 0 -1.8px 0 #09184a; -webkit-text-stroke-color: #040e38; text-shadow: 0 1.2px 0 #040e38; }
-
-#mobile-app .clan-title-slot.hidden,
-#mobile-app #hdr-clan-title.hidden,
-#mobile-app #prof-clan-title.hidden {
-  display: none !important;
-}
-
-#mobile-app #app-header .clan-title-slot.hdr {
-  position: absolute;
-  left: 0;
-  top: calc(100% + 3px);
-  z-index: 7;
-  display: inline-flex;
-  pointer-events: none;
-}
-
-#mobile-app .clan-title-slot.prof {
-  display: flex;
-  margin: 2px 0 3px;
-}
-
 /* Aurora gradient nickname (clan shop name color) */
 #mobile-app .nick-clan-aurora {
   background: linear-gradient(90deg, #5ef7c8 0%, #57ddfd 28%, #9d8cff 56%, #ff8ec7 80%, #5ef7c8 100%);
@@ -63695,123 +63637,6 @@ img.ticket-ico.lg {
   background:
     radial-gradient(circle at 18% 10%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 46%),
     linear-gradient(135deg, var(--clan-bg-a) 0%, var(--clan-bg-b) 100%) !important;
-}
-
-/* Home hero clan FX overlay (DOM, CSS-only particles) */
-#mobile-app .clan-home-fx {
-  position: absolute;
-  left: 50%;
-  bottom: 4%;
-  z-index: 3;
-  width: 150px;
-  height: 150px;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
-#mobile-app .clan-home-fx i {
-  position: absolute;
-  left: 50%;
-  bottom: 20%;
-  width: 8px;
-  height: 5px;
-  border-radius: 50%;
-  opacity: 0;
-  animation: clanHomePetal 2.6s linear infinite;
-}
-
-#mobile-app .clan-home-fx i:nth-child(1) { animation-delay: 0s; --fx-dx: -70px; --fx-dy: -40px; }
-#mobile-app .clan-home-fx i:nth-child(2) { animation-delay: 0.32s; --fx-dx: -56px; --fx-dy: -78px; }
-#mobile-app .clan-home-fx i:nth-child(3) { animation-delay: 0.65s; --fx-dx: -84px; --fx-dy: -14px; }
-#mobile-app .clan-home-fx i:nth-child(4) { animation-delay: 0.98s; --fx-dx: -40px; --fx-dy: -96px; }
-#mobile-app .clan-home-fx i:nth-child(5) { animation-delay: 1.3s; --fx-dx: -76px; --fx-dy: -62px; }
-#mobile-app .clan-home-fx i:nth-child(6) { animation-delay: 1.62s; --fx-dx: -62px; --fx-dy: -24px; }
-#mobile-app .clan-home-fx i:nth-child(7) { animation-delay: 1.95s; --fx-dx: -90px; --fx-dy: -84px; }
-#mobile-app .clan-home-fx i:nth-child(8) { animation-delay: 2.27s; --fx-dx: -48px; --fx-dy: -54px; }
-
-@keyframes clanHomePetal {
-  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.7); }
-  12% { opacity: 0.95; }
-  100% { opacity: 0; transform: translate(var(--fx-dx, -60px), var(--fx-dy, -50px)) rotate(320deg) scale(1.05); }
-}
-
-#mobile-app .clan-home-fx[data-fx="cs_fx_petal"] i {
-  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #ffc2df 40%, #ff8ec7 100%);
-  box-shadow: 0 0 4px rgba(255, 142, 199, 0.7);
-}
-
-#mobile-app .clan-home-fx[data-fx="cs_fx_spark"] i {
-  width: 3px;
-  height: 12px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, #ffffff 0%, #4ef2ff 100%);
-  box-shadow: 0 0 6px #4ef2ff;
-  animation-name: clanHomeSpark;
-  animation-duration: 1.1s;
-}
-
-@keyframes clanHomeSpark {
-  0% { opacity: 0; transform: translate(0, 0) rotate(20deg) scale(0.6); }
-  20% { opacity: 1; }
-  45% { opacity: 0.2; }
-  60% { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(var(--fx-dx, -60px) * 0.6), calc(var(--fx-dy, -50px) * 0.8)) rotate(-30deg) scale(1); }
-}
-
-#mobile-app .clan-home-fx[data-fx="cs_fx_aurora"] i {
-  width: 5px;
-  height: 5px;
-  background: #b2fff5;
-  box-shadow: 0 0 6px #9d8cff;
-  animation-name: clanHomeMote;
-  animation-duration: 3s;
-}
-
-@keyframes clanHomeMote {
-  0% { opacity: 0; transform: translate(calc(var(--fx-dx, -60px) * -0.4 - 10px), 0) scale(0.6); }
-  20% { opacity: 0.95; }
-  100% { opacity: 0; transform: translate(calc(var(--fx-dx, -60px) * -0.4 - 10px), calc(var(--fx-dy, -50px) * 1.2)) scale(1); }
-}
-
-#mobile-app .clan-home-fx .clan-home-fx-ring {
-  display: none;
-}
-
-#mobile-app .clan-home-fx[data-fx="cs_fx_aurora"] .clan-home-fx-ring {
-  display: block;
-  position: absolute;
-  left: 12%;
-  right: 12%;
-  bottom: 6%;
-  height: 26px;
-  border-radius: 50%;
-  border: 3px solid transparent;
-  background: linear-gradient(90deg, #5ef7c8, #57ddfd, #9d8cff, #ff8ec7) border-box;
-  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
-  filter: drop-shadow(0 0 5px rgba(122, 247, 255, 0.8));
-  animation: clanAuroraHue 5s linear infinite;
-}
-
-#mobile-app .clan-home-fx[data-fx="cs_fx_spark"]::before,
-#mobile-app .clan-home-fx[data-fx="cs_fx_petal"]::before {
-  content: '';
-  position: absolute;
-  inset: 14% 18% 8%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 168, 214, 0.28) 0%, rgba(255, 168, 214, 0) 70%);
-  animation: clanHomeGlow 2.4s ease-in-out infinite;
-}
-
-#mobile-app .clan-home-fx[data-fx="cs_fx_spark"]::before {
-  background: radial-gradient(circle, rgba(120, 196, 255, 0.32) 0%, rgba(78, 242, 255, 0) 70%);
-  animation-duration: 0.9s;
-}
-
-@keyframes clanHomeGlow {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
 }
 
 /* ----- Clan Shop ----- */
@@ -64030,12 +63855,6 @@ img.ticket-ico.lg {
   font-size: 11px;
   font-weight: 900;
   color: #ffffff;
-}
-
-#mobile-app #view-clan .clan-shop-title-prev .clan-title-badge {
-  max-width: 64px;
-  font-size: 9px;
-  padding: 0 5px;
 }
 
 #mobile-app #view-clan .clan-shop-bg-prev {
@@ -64445,28 +64264,11 @@ img.ticket-ico.lg {
     padding: 3px 6px;
     font-size: 10px;
   }
-
-  #mobile-app #app-header .clan-title-slot.hdr {
-    top: calc(100% + 1px);
-  }
-
-  #mobile-app .clan-title-badge {
-    height: 17px;
-    font-size: 9.5px;
-  }
-
-  #mobile-app .clan-home-fx {
-    width: 112px;
-    height: 112px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   #mobile-app .clan-pf-ring.is-aurora,
-  #mobile-app .nick-clan-aurora,
-  #mobile-app .clan-home-fx i,
-  #mobile-app .clan-home-fx .clan-home-fx-ring,
-  #mobile-app .clan-home-fx::before {
+  #mobile-app .nick-clan-aurora {
     animation: none !important;
   }
 }
@@ -64474,11 +64276,8 @@ img.ticket-ico.lg {
 /* =========================================================================
    Section 38-16: Clan Phase 4 - Weekly Clan War tab (hero, last week claim,
    TOP 50 board with medals, member contribution, history, reward guide),
-   war exclusive title badges + shop "대항전" tag. hd332
+   shop "대항전" tag. hd332
    ========================================================================= */
-#mobile-app .clan-title-badge.fam-red { background: linear-gradient(180deg, #ff7086 0%, #f53653 30%, #db1432 70%, #b50721 100%); box-shadow: 0 1.6px 0 #000116, inset 0 1.6px 0 #ffc2cc, inset 0 -1.8px 0 #750415; -webkit-text-stroke-color: #4f0410; text-shadow: 0 1.2px 0 #4f0410; }
-#mobile-app .clan-title-badge.fam-blaze { background: linear-gradient(180deg, #ff9d42 0%, #fa5c22 30%, #e02812 70%, #b81108 100%); box-shadow: 0 1.6px 0 #000116, inset 0 1.6px 0 #ffde9e, inset 0 -1.8px 0 #780904; -webkit-text-stroke-color: #520a04; text-shadow: 0 1.2px 0 #520a04; }
-
 #mobile-app #view-clan .clan-shop-cat em.is-war {
   background: linear-gradient(180deg, #ff9d42 0%, #e02812 100%);
   text-shadow: 0 1px 0 #520a04;
@@ -65053,13 +64852,6 @@ img.ticket-ico.lg {
   align-items: center;
   gap: 4px;
   min-width: 0;
-  font-size: 10px;
-}
-
-#mobile-app #view-clan .clan-war-guide-title {
-  display: inline-flex;
-  align-items: center;
-  margin-left: auto;
   font-size: 10px;
 }
 
@@ -65765,24 +65557,6 @@ img.ticket-ico.lg {
   box-shadow: 0 0 10px rgba(78, 242, 255, 0.25);
 }
 
-/* Character Effect preview inside Clan Shop: AI luminous PNG art */
-#mobile-app #view-clan .clan-shop-fx-prev {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-}
-
-#mobile-app #view-clan .clan-fx-art-img {
-  width: 70px;
-  height: 70px;
-  object-fit: contain;
-  filter: drop-shadow(0 0 9px var(--shop-glow, #7cf8ff)) drop-shadow(0 2px 3px rgba(0, 1, 22, 0.6));
-  animation: clanFxFloat 2.8s ease-in-out infinite;
-}
-
 /* ----- Profile Customizer: 5 Tabs (Non-shrinking Grid) + Profile Borders Grid ----- */
 #mobile-app .bs-profile-modal-body > * {
   flex-shrink: 0;
@@ -65895,91 +65669,6 @@ img.ticket-ico.lg {
   text-align: center;
 }
 
-/* ----- Character Detail Effect Button (Right Beside Skin Button) & Picker Modal ----- */
-#char-effects-overlay.bs-char-effects-overlay {
-  z-index: 95 !important;
-}
-
-#mobile-app .bs-char-hanger-pill.bs-char-effect-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-}
-
-#mobile-app .bs-char-effect-btn .bs-char-fx-btn-ico {
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
-  flex: 0 0 auto;
-  filter: drop-shadow(0 0 6px rgba(130, 245, 255, 0.85)) drop-shadow(0 1.4px 0 rgba(0, 1, 22, 0.7));
-}
-
-#mobile-app .bs-char-effect-btn.has-active-fx {
-  box-shadow: 0 0 14px rgba(126, 245, 255, 0.62), 0 3px 0 #000116;
-}
-
-/* Live Character Effect Aura on Character Detail Showcase Stage */
-#mobile-app .bs-char-hero-wrap .clan-home-fx.is-detail-fx {
-  bottom: 10%;
-  width: 196px;
-  height: 196px;
-  z-index: 2;
-}
-
-/* Effect Picker Modal Cards */
-#mobile-app .bs-fx-card .bs-offer-stage {
-  background:
-    radial-gradient(circle at 50% 45%, rgba(126, 232, 255, 0.22) 0%, rgba(18, 42, 108, 0.85) 54%, #071134 100%);
-  overflow: hidden;
-}
-
-#mobile-app .bs-fx-card .bs-fx-prism-orb {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.16) 0%, rgba(24, 52, 134, 0.74) 55%, #071033 100%);
-  box-shadow: 0 0 20px var(--fx-glow, rgba(122, 247, 255, 0.55)), inset 0 0 16px rgba(255, 255, 255, 0.22);
-}
-
-#mobile-app .bs-fx-card .bs-fx-prism-orb::before {
-  content: '';
-  position: absolute;
-  inset: -3.5px;
-  border-radius: 50%;
-  padding: 2.6px;
-  background: conic-gradient(from 0deg, #ffffff, var(--fx-c1, #7cf8ff), var(--fx-c2, #b46cff), #ffffff);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: clanPrismSpin 6s linear infinite;
-}
-
-#mobile-app .bs-fx-card .bs-fx-stage-img {
-  position: relative;
-  z-index: 2;
-  width: 78px;
-  height: 78px;
-  object-fit: contain;
-  filter: drop-shadow(0 0 10px var(--fx-glow, #7cf8ff));
-  animation: clanFxFloat 2.6s ease-in-out infinite;
-}
-
-#mobile-app .bs-fx-card.unowned .bs-offer-stage {
-  filter: none;
-  opacity: 0.94;
-}
-
-#mobile-app .bs-fx-none-badge {
-  font-size: 13px;
-  font-weight: 900;
-  color: #a8ccf5;
-  text-shadow: 0 1.6px 0 #040e38;
-}
-
 @media (max-width: 680px) {
   #mobile-app #view-clan .clan-banner-myprof {
     display: none;
@@ -65997,16 +65686,6 @@ img.ticket-ico.lg {
     height: 46px;
   }
 
-  #mobile-app #view-clan .clan-shop-fx-prev {
-    width: 56px;
-    height: 56px;
-  }
-
-  #mobile-app #view-clan .clan-fx-art-img {
-    width: 54px;
-    height: 54px;
-  }
-
   #mobile-app #view-clan .clan-wm-art-img {
     width: 26px;
     height: 26px;
@@ -66016,16 +65695,6 @@ img.ticket-ico.lg {
     width: 34px;
     height: 34px;
   }
-
-  #mobile-app .bs-char-effect-btn .bs-char-fx-btn-ico {
-    width: 18px;
-    height: 18px;
-  }
-
-  #mobile-app .bs-char-hero-wrap .clan-home-fx.is-detail-fx {
-    width: 146px;
-    height: 146px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -66033,10 +65702,7 @@ img.ticket-ico.lg {
   #mobile-app #view-clan .clan-shop-card.is-prism::before,
   #mobile-app #view-clan .clan-shop-art.is-prism::before,
   #mobile-app #view-clan .clan-shop-swatch::after,
-  #mobile-app #view-clan .clan-fx-art-img,
-  #mobile-app .prof-border-card::before,
-  #mobile-app .bs-fx-card .bs-fx-prism-orb::before,
-  #mobile-app .bs-fx-card .bs-fx-stage-img {
+  #mobile-app .prof-border-card::before {
     animation: none !important;
   }
 }

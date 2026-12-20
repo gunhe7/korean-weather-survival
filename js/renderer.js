@@ -3145,143 +3145,6 @@ window.RunRenderer = (function () {
     return entry;
   }
 
-  // ===================== CLAN CHARACTER EFFECTS (Phase 3) =====================
-  // Light procedural canvas FX (no sprites, no allocations beyond gradients): back layer behind the
-  // runner + front layer over it. Ids: cs_fx_petal / cs_fx_spark / cs_fx_aurora.
-  const CLAN_FX_IDS = { cs_fx_petal: 1, cs_fx_spark: 1, cs_fx_aurora: 1 };
-  function drawClanEffect(ctx, fx, cx, cy, h, isProne, t, layer, alpha) {
-    if (!CLAN_FX_IDS[fx]) return;
-    const midY = cy - (isProne ? 16 : h * 0.5);
-    const a = Math.max(0, Math.min(1, alpha));
-    ctx.save();
-    if (fx === 'cs_fx_petal') {
-      if (layer === 'back') {
-        const g = ctx.createRadialGradient(cx, midY, 2, cx, midY, h * 0.62);
-        g.addColorStop(0, `rgba(255, 168, 214, ${(0.22 * a).toFixed(3)})`);
-        g.addColorStop(1, 'rgba(255, 168, 214, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(cx, midY, h * 0.62, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        // Drifting cherry petals trailing behind the runner
-        for (let i = 0; i < 7; i++) {
-          const life = ((t * 0.55 + i / 7) % 1);
-          const px = cx - 6 - life * h * 1.25 + Math.sin(t * 2.2 + i * 1.7) * 4;
-          const py = midY - h * 0.32 + (i % 3) * h * 0.22 + Math.sin(t * 3 + i) * 5 + life * h * 0.28;
-          const sz = (2.6 + (i % 3) * 0.9) * (h / 52);
-          const rot = t * 2.4 + i * 1.3;
-          ctx.globalAlpha = a * (1 - life) * 0.92;
-          ctx.fillStyle = i % 2 ? '#ffc2df' : '#ff8ec7';
-          ctx.beginPath();
-          ctx.ellipse(px, py, sz * 1.25, sz * 0.72, rot, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-          ctx.beginPath();
-          ctx.ellipse(px - Math.cos(rot) * sz * 0.3, py - Math.sin(rot) * sz * 0.3, sz * 0.42, sz * 0.22, rot, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-    } else if (fx === 'cs_fx_spark') {
-      if (layer === 'back') {
-        const flick = 0.75 + Math.sin(t * 23) * 0.12 + Math.sin(t * 37) * 0.08;
-        const g = ctx.createRadialGradient(cx, midY, 2, cx, midY, h * 0.66);
-        g.addColorStop(0, `rgba(120, 196, 255, ${(0.26 * a * flick).toFixed(3)})`);
-        g.addColorStop(1, 'rgba(78, 242, 255, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(cx, midY, h * 0.66, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        // Short flickering zig-zag bolts orbiting the body (re-seeded ~12x per second)
-        const seed = Math.floor(t * 12);
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        for (let i = 0; i < 3; i++) {
-          const rnd = (k) => {
-            const v = Math.sin((seed + i * 17 + k * 7.13) * 12.9898) * 43758.5453;
-            return v - Math.floor(v);
-          };
-          if (rnd(9) < 0.28) continue;
-          const ang = rnd(1) * Math.PI * 2;
-          const r0 = h * 0.34;
-          const sx = cx + Math.cos(ang) * r0;
-          const sy = midY + Math.sin(ang) * r0 * 0.9;
-          ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          let px = sx;
-          let py = sy;
-          for (let s = 0; s < 3; s++) {
-            px += Math.cos(ang) * h * 0.09 + (rnd(2 + s) - 0.5) * h * 0.16;
-            py += Math.sin(ang) * h * 0.09 + (rnd(5 + s) - 0.5) * h * 0.16;
-            ctx.lineTo(px, py);
-          }
-          ctx.globalAlpha = a * 0.55;
-          ctx.strokeStyle = '#4ef2ff';
-          ctx.lineWidth = 3.4 * (h / 52);
-          ctx.stroke();
-          ctx.globalAlpha = a * 0.95;
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1.3 * (h / 52);
-          ctx.stroke();
-        }
-        // Tiny spark dots
-        for (let i = 0; i < 4; i++) {
-          const ph = (t * 1.6 + i * 0.25) % 1;
-          ctx.globalAlpha = a * (1 - ph);
-          ctx.fillStyle = i % 2 ? '#ffe959' : '#bff8ff';
-          ctx.beginPath();
-          ctx.arc(cx - 4 - ph * h * 0.7, midY - h * 0.2 + i * h * 0.14, 1.5 * (h / 52), 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-    } else if (fx === 'cs_fx_aurora') {
-      const footY = cy - 1;
-      const rx = h * 0.62;
-      const ry = h * 0.17;
-      const hue = (t * 70) % 360;
-      const ringStroke = (start, end, ycen, rX, rY, lw, al) => {
-        const g = ctx.createLinearGradient(cx - rX, ycen, cx + rX, ycen);
-        g.addColorStop(0, `hsla(${hue}, 92%, 66%, ${al})`);
-        g.addColorStop(0.5, `hsla(${(hue + 80) % 360}, 92%, 70%, ${al})`);
-        g.addColorStop(1, `hsla(${(hue + 160) % 360}, 92%, 66%, ${al})`);
-        ctx.strokeStyle = g;
-        ctx.lineWidth = lw;
-        ctx.beginPath();
-        ctx.ellipse(cx, ycen, rX, rY, 0, start, end);
-        ctx.stroke();
-      };
-      const pulse = 1 + Math.sin(t * 3.2) * 0.05;
-      const ringY = isProne ? footY - 6 : midY + h * 0.06;
-      if (layer === 'back') {
-        // Back halves (upper arcs) of a foot ring + a mid-body ring
-        ringStroke(Math.PI, Math.PI * 2, footY, rx * pulse, ry * pulse, 3.2 * (h / 52), (0.75 * a).toFixed(3));
-        ringStroke(Math.PI, Math.PI * 2, ringY, rx * 0.86 * pulse, ry * 0.9, 2.2 * (h / 52), (0.5 * a).toFixed(3));
-        const g = ctx.createRadialGradient(cx, footY, 2, cx, footY, rx);
-        g.addColorStop(0, `hsla(${(hue + 80) % 360}, 90%, 70%, ${(0.22 * a).toFixed(3)})`);
-        g.addColorStop(1, 'hsla(0, 0%, 100%, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.ellipse(cx, footY, rx, ry * 1.6, 0, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        // Front halves (lower arcs) + rising light motes
-        ringStroke(0, Math.PI, footY, rx * pulse, ry * pulse, 3.2 * (h / 52), (0.9 * a).toFixed(3));
-        ringStroke(0, Math.PI, ringY, rx * 0.86 * pulse, ry * 0.9, 2.2 * (h / 52), (0.62 * a).toFixed(3));
-        for (let i = 0; i < 5; i++) {
-          const ph = (t * 0.7 + i / 5) % 1;
-          const ang = i * 1.256 + t * 0.9;
-          ctx.globalAlpha = a * (1 - ph) * 0.9;
-          ctx.fillStyle = `hsl(${(hue + i * 40) % 360}, 95%, 78%)`;
-          ctx.beginPath();
-          ctx.arc(cx + Math.cos(ang) * rx * 0.8, footY - ph * h * 0.9, 1.7 * (h / 52), 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-    }
-    ctx.restore();
-  }
-
   function drawCharacter(ctx, charDef, x, y, opts, t) {
     const {
       sliding, inAir, gliding, invulnTimer, shield, feverTimer, running,
@@ -3295,8 +3158,7 @@ window.RunRenderer = (function () {
       gonnyongRampage = false,
       scaleHeight = 52,
       ghostAlpha = 1,
-      teamOutlineColor = '',
-      clanEffect = ''
+      teamOutlineColor = ''
     } = opts;
     const isGhost = ghostAlpha < 0.99;
 
@@ -3354,11 +3216,6 @@ window.RunRenderer = (function () {
         ctx.drawImage(dashSpr, Math.floor(cx - dw - offsetBack), Math.floor(cy - (isProne ? 18 : scaleHeight * 0.48) - dh / 2), dw, dh);
         ctx.restore();
       }
-    }
-
-    // Clan shop character effect (back layer)
-    if (!dead && clanEffect && !isGhost) {
-      drawClanEffect(ctx, clanEffect, cx, cy, scaleHeight, isProne, t, 'back', ghostAlpha);
     }
 
     // Always-on soft glowing aura BEHIND Mythic skins (Hades, Ice Emperor, White Cat Hoodie; intensifies smoothly during FEVER!)
@@ -3846,11 +3703,6 @@ window.RunRenderer = (function () {
         ctx.stroke();
         ctx.restore();
       }
-    }
-
-    // Clan shop character effect (front layer)
-    if (!dead && clanEffect && !isGhost) {
-      drawClanEffect(ctx, clanEffect, cx, cy, scaleHeight, isProne, t, 'front', ghostAlpha);
     }
 
     ctx.globalAlpha = 1;
@@ -4648,7 +4500,6 @@ window.RunRenderer = (function () {
         ? Math.max(0.15, Math.min(0.65, (run.playerX + 60) / 200))
         : 1.0;
       drawCharacter(ctx, charDef, run.playerX, run.playerY, {
-        clanEffect: run.clanEffect || '',
         sliding: run.sliding,
         inAir: run.playerY < (run.currentFloorY || GROUND_Y) - 1,
         floorY: run.currentFloorY || GROUND_Y,
@@ -4939,8 +4790,7 @@ window.RunRenderer = (function () {
       shield: false,
       feverTimer: 0,
       running: true,
-      scaleHeight: 70,
-      clanEffect: (previewOpts && previewOpts.clanEffect) || ''
+      scaleHeight: 70
     }, t);
     drawParticles(ctx, pw, ph, seasonId, prevDt, t, 'clear');
   }
@@ -4963,8 +4813,7 @@ window.RunRenderer = (function () {
       squashX: opts.squashX !== undefined ? opts.squashX : 1,
       squashY: opts.squashY !== undefined ? opts.squashY : 1,
       floorY: opts.floorY !== undefined ? opts.floorY : y,
-      ghostAlpha: opts.alpha !== undefined ? opts.alpha : 1,
-      clanEffect: opts.clanEffect || ''
+      ghostAlpha: opts.alpha !== undefined ? opts.alpha : 1
     }, t);
   }
 

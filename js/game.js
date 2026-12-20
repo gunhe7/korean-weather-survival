@@ -407,9 +407,7 @@
       clanId: safeStr(src.clanId, 40),
       clanPoints: clampSaveInt(src.clanPoints, 0, 10000000, 0),
       ownedShopItems: Array.from(new Set(safeArr(src.ownedShopItems))),
-      equippedTitle: safeStr(src.equippedTitle, 60),
       equippedProfileBorder: safeStr(src.equippedProfileBorder, 60),
-      equippedCharEffect: safeStr(src.equippedCharEffect, 60),
       equippedEmblemDeco: safeStr(src.equippedEmblemDeco, 60),
       equippedNameColor: safeStr(src.equippedNameColor, 60),
       equippedClanBg: safeStr(src.equippedClanBg, 60),
@@ -1395,9 +1393,6 @@
     charDetailOverlay: document.getElementById('char-detail-overlay'),
     btnCloseCharDetail: document.getElementById('btn-close-char-detail'),
     btnDetailSkins: document.getElementById('btn-detail-skins'),
-    btnDetailEffects: document.getElementById('btn-detail-effects'),
-    detailEffectIco: document.getElementById('detail-effect-ico'),
-    detailEffectCount: document.getElementById('detail-effect-count'),
     btnDetailHome: document.getElementById('btn-detail-home'),
     btnDetailPrev: document.getElementById('btn-detail-prev'),
     btnDetailNext: document.getElementById('btn-detail-next'),
@@ -1408,11 +1403,6 @@
     charSkinsTitle: document.getElementById('char-skins-title'),
     charSkinsCountPill: document.getElementById('char-skins-count-pill'),
     charSkinsBody: document.getElementById('char-skins-body'),
-    charEffectsOverlay: document.getElementById('char-effects-overlay'),
-    btnCloseCharEffects: document.getElementById('btn-close-char-effects'),
-    charEffectsTitle: document.getElementById('char-effects-title'),
-    charEffectsCountPill: document.getElementById('char-effects-count-pill'),
-    charEffectsBody: document.getElementById('char-effects-body'),
     detailTopPp: document.getElementById('detail-top-pp'),
     detailTopGold: document.getElementById('detail-top-gold'),
     detailTopGems: document.getElementById('detail-top-gems'),
@@ -7391,24 +7381,18 @@
   function getClanEquipped() {
     const CD = getClanDataSafe();
     const c = save.clan || {};
-    const out = { title: '', border: '', nameColor: '', fx: '', deco: '', bg: '' };
+    const out = { border: '', nameColor: '', deco: '', bg: '' };
     if (!CD) return out;
     const valid = (id, cat) => {
       const it = CD.getItem(id);
       return it && it.cat === cat ? it.id : '';
     };
-    out.title = valid(c.equippedTitle, 'title');
     out.border = valid(c.equippedProfileBorder, 'profile_border');
-    out.fx = valid(c.equippedCharEffect, 'char_effect');
     out.deco = valid(c.equippedEmblemDeco, 'emblem_deco');
     out.bg = valid(c.equippedClanBg, 'clan_bg');
     const nc = CD.getNameColorItem(c.equippedNameColor);
     if (nc && (save.profile || {}).nameColor === nc.color) out.nameColor = nc.id;
     return out;
-  }
-
-  function getEquippedClanFx() {
-    return getClanEquipped().fx;
   }
 
   function isClanAuroraNameActive() {
@@ -7442,76 +7426,20 @@
     ring.classList.toggle('is-aurora', Boolean(st.aurora));
   }
 
-  function clanTitleBadgeHtml(titleId, extraCls = '') {
-    const CD = getClanDataSafe();
-    const label = CD ? CD.getTitleLabel(titleId) : '';
-    if (!label) return '';
-    const fam = (CD.TITLE_STYLES && CD.TITLE_STYLES[titleId]) || 'sky';
-    return `<span class="clan-title-badge fam-${fam}${extraCls ? ` ${extraCls}` : ''}">${escapeNickHtml(label)}</span>`;
-  }
-
-  function ensureClanSlot(parent, id, cls) {
-    if (!parent) return null;
-    let node = document.getElementById(id);
-    if (!node) {
-      node = document.createElement('span');
-      node.id = id;
-      node.className = cls;
-      parent.appendChild(node);
-    }
-    return node;
-  }
-
   function renderClanProfileCosmetics() {
     const eq = getClanEquipped();
-    // Home header avatar box + title badge
+    // Home header avatar box
     applyClanBorderAttr(document.getElementById('btn-header-profile'), eq.border);
-    const widget = document.querySelector('#app-header .bs-profile-widget');
-    const hdrSlot = ensureClanSlot(widget, 'hdr-clan-title', 'clan-title-slot hdr');
-    if (hdrSlot) {
-      hdrSlot.innerHTML = clanTitleBadgeHtml(eq.title, 'sm');
-      hdrSlot.classList.toggle('hidden', !eq.title);
-    }
+    const oldHdrSlot = document.getElementById('hdr-clan-title');
+    if (oldHdrSlot) oldHdrSlot.remove();
     if (el.hdrProfileName) el.hdrProfileName.classList.toggle('nick-clan-aurora', isClanAuroraNameActive());
     // Profile edit modal preview card
     applyClanBorderAttr(document.querySelector('.prof-prev-avatar-box'), eq.border);
-    const info = document.querySelector('.prof-preview-card .prof-prev-info');
-    const stats = document.getElementById('prof-prev-stats');
-    let profSlot = document.getElementById('prof-clan-title');
-    if (!profSlot && info) {
-      profSlot = document.createElement('div');
-      profSlot.id = 'prof-clan-title';
-      profSlot.className = 'clan-title-slot prof';
-      if (stats && stats.parentElement === info) info.insertBefore(profSlot, stats);
-      else info.appendChild(profSlot);
-    }
-    if (profSlot) {
-      profSlot.innerHTML = clanTitleBadgeHtml(eq.title);
-      profSlot.classList.toggle('hidden', !eq.title);
-    }
+    const oldProfSlot = document.getElementById('prof-clan-title');
+    if (oldProfSlot) oldProfSlot.remove();
     if (el.profPrevNameWrap && isClanAuroraNameActive()) {
       el.profPrevNameWrap.querySelectorAll('.np-nick-txt, .rnp-txt-inner').forEach((n) => n.classList.add('nick-clan-aurora'));
     }
-  }
-
-  // Lightweight CSS particle overlay on the DOM home hero (canvas runs use Renderer opts.clanEffect)
-  function renderHomeClanFx() {
-    const stage = (el.homeHeroImg && el.homeHeroImg.parentElement) || el.homeHeroStage;
-    if (!stage) return;
-    const fx = getEquippedClanFx();
-    let layer = stage.querySelector(':scope > .clan-home-fx');
-    if (!fx) {
-      if (layer) layer.remove();
-      return;
-    }
-    if (!layer) {
-      layer = document.createElement('span');
-      layer.className = 'clan-home-fx';
-      layer.setAttribute('aria-hidden', 'true');
-      layer.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b class="clan-home-fx-ring"></b>';
-      stage.appendChild(layer);
-    }
-    layer.dataset.fx = fx;
   }
 
   function applyClanCosmeticsEverywhere() {
@@ -7526,7 +7454,7 @@
     if (!CD) return;
     if (!save.clan || typeof save.clan !== 'object') save.clan = normalizeClanSave(null);
     const c = save.clan;
-    const before = JSON.stringify([c.clanPoints, c.ownedShopItems, c.equippedTitle, c.equippedProfileBorder, c.equippedCharEffect, c.equippedEmblemDeco, c.equippedClanBg, c.equippedNameColor, save.unlockedSkins.length]);
+    const before = JSON.stringify([c.clanPoints, c.ownedShopItems, c.equippedProfileBorder, c.equippedEmblemDeco, c.equippedClanBg, c.equippedNameColor, save.unlockedSkins.length]);
     c.clanPoints = Math.max(0, Math.min(1e9, Math.floor(Number(shop.points) || 0)));
     const owned = Array.isArray(shop.ownedItems) ? shop.ownedItems.filter((id) => CD.getItem(id)) : [];
     c.ownedShopItems = Array.from(new Set(owned));
@@ -7537,14 +7465,12 @@
       }
     });
     const eq = shop.equipped || {};
-    c.equippedTitle = String(eq.title || '');
     c.equippedProfileBorder = String(eq.profile_border || '');
-    c.equippedCharEffect = String(eq.char_effect || '');
     c.equippedEmblemDeco = String(eq.emblem_deco || '');
     c.equippedClanBg = String(eq.clan_bg || '');
     const nc = CD.getNameColorItem(eq.name_color);
     c.equippedNameColor = nc && (save.profile || {}).nameColor === nc.color ? nc.id : '';
-    const after = JSON.stringify([c.clanPoints, c.ownedShopItems, c.equippedTitle, c.equippedProfileBorder, c.equippedCharEffect, c.equippedEmblemDeco, c.equippedClanBg, c.equippedNameColor, save.unlockedSkins.length]);
+    const after = JSON.stringify([c.clanPoints, c.ownedShopItems, c.equippedProfileBorder, c.equippedEmblemDeco, c.equippedClanBg, c.equippedNameColor, save.unlockedSkins.length]);
     if (before !== after) {
       persistSave();
       applyClanCosmeticsEverywhere();
@@ -7597,9 +7523,7 @@
         if (c.equippedNameColor) prof.nameColor = '#ffffff';
         c.equippedNameColor = '';
       }
-    } else if (category === 'title') c.equippedTitle = it ? it.id : '';
-    else if (category === 'profile_border') c.equippedProfileBorder = it ? it.id : '';
-    else if (category === 'char_effect') c.equippedCharEffect = it ? it.id : '';
+    } else if (category === 'profile_border') c.equippedProfileBorder = it ? it.id : '';
     else if (category === 'emblem_deco') c.equippedEmblemDeco = it ? it.id : '';
     else if (category === 'clan_bg') c.equippedClanBg = it ? it.id : '';
     if (category === 'name_color') {
@@ -7620,7 +7544,7 @@
       return Boolean(it && it.source === 'level');
     };
     let changed = false;
-    ['equippedTitle', 'equippedProfileBorder', 'equippedClanBg'].forEach((k) => {
+    ['equippedProfileBorder', 'equippedClanBg'].forEach((k) => {
       if (c[k] && isLevelItem(c[k])) { c[k] = ''; changed = true; }
     });
     if (changed) {
@@ -12197,7 +12121,6 @@
     if (el.modeSelectOverlay && !el.modeSelectOverlay.classList.contains('hidden')) renderModeSelectModal();
     if (el.skinExchangeOverlay && !el.skinExchangeOverlay.classList.contains('hidden')) renderSkinExchangeModal();
     if (el.charSkinsOverlay && !el.charSkinsOverlay.classList.contains('hidden')) renderCharSkinsModal();
-    if (el.charEffectsOverlay && !el.charEffectsOverlay.classList.contains('hidden')) renderCharEffectsModal();
   }
 
   function updateNavMissionDot() {
@@ -14850,7 +14773,6 @@
       el.vaultOverlay,
       el.skinExchangeOverlay,
       el.charSkinsOverlay,
-      el.charEffectsOverlay,
       el.charDetailOverlay,
       el.attendanceOverlay,
       el.achievementsOverlay,
@@ -18346,7 +18268,8 @@
       ? (skin ? `${skin.name}` : ch.tier)
       : `${ch.price.toLocaleString('ko-KR')}G · 보석 ${ch.gemPrice || 300}`;
     el.homeCharName.textContent = ch.name;
-    try { renderHomeClanFx(); } catch {}
+    const staleHomeFx = ((el.homeHeroImg && el.homeHeroImg.parentElement) || el.homeHeroStage)?.querySelector(':scope > .clan-home-fx');
+    if (staleHomeFx) staleHomeFx.remove();
     renderMyHomePartyOverhead();
     invalidateLobbyLayoutCache();
 
@@ -18793,7 +18716,6 @@
     detailCharIdx = null;
     lastDetailHeroSrc = '';
     forceHideOverlayInstant(el.charSkinsOverlay);
-    forceHideOverlayInstant(el.charEffectsOverlay);
     closeOverlayChewy(el.charDetailOverlay);
   }
 
@@ -18807,167 +18729,6 @@
   function closeCharSkinsModal() {
     SFX.click();
     closeOverlayChewy(el.charSkinsOverlay);
-  }
-
-  const CHAR_EFFECT_META = {
-    cs_fx_petal: {
-      img: 'assets/clan/fx_petal.png?v=20261121hd334',
-      desc: '달릴 때 벚꽃 잎과 프리즘 빛가루가 흩날려요',
-      c1: '#ff9ed2',
-      c2: '#ff5ea8',
-      glow: 'rgba(255, 142, 199, 0.78)'
-    },
-    cs_fx_spark: {
-      img: 'assets/clan/fx_spark.png?v=20261121hd334',
-      desc: '캐릭터 주변에 번개 스파크가 번쩍여요',
-      c1: '#ffe96b',
-      c2: '#4ef2ff',
-      glow: 'rgba(78, 242, 255, 0.8)'
-    },
-    cs_fx_aurora: {
-      img: 'assets/clan/fx_aurora.png?v=20261121hd334',
-      desc: '프리즘 오로라 링이 캐릭터를 환하게 감싸요',
-      c1: '#64ffd8',
-      c2: '#a26bff',
-      glow: 'rgba(132, 245, 255, 0.84)'
-    }
-  };
-
-  function openCharEffectsModal() {
-    if (detailCharIdx === null) return;
-    SFX.click();
-    renderCharEffectsModal();
-    openOverlayChewy(el.charEffectsOverlay);
-  }
-
-  function closeCharEffectsModal() {
-    SFX.click();
-    closeOverlayChewy(el.charEffectsOverlay);
-  }
-
-  function renderDetailClanFx() {
-    const wrap = el.detailCharImg ? el.detailCharImg.parentElement : null;
-    if (!wrap) return;
-    const fx = getEquippedClanFx();
-    let layer = wrap.querySelector(':scope > .clan-home-fx.is-detail-fx');
-    if (!fx) {
-      if (layer) layer.remove();
-      return;
-    }
-    if (!layer) {
-      layer = document.createElement('span');
-      layer.className = 'clan-home-fx is-detail-fx';
-      layer.setAttribute('aria-hidden', 'true');
-      layer.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b class="clan-home-fx-ring"></b>';
-      wrap.insertBefore(layer, el.detailCharImg);
-    }
-    layer.dataset.fx = fx;
-  }
-
-  function renderCharEffectsModal() {
-    if (!el.charEffectsBody) return;
-    const CD = getClanDataSafe();
-    const allFx = (CD && Array.isArray(CD.ALL_ITEMS)) ? CD.ALL_ITEMS.filter((it) => it.cat === 'char_effect') : [];
-    const ownedSet = new Set((save.clan && Array.isArray(save.clan.ownedShopItems)) ? save.clan.ownedShopItems : []);
-    const eqFx = getEquippedClanFx();
-    const ownedCount = allFx.filter((it) => ownedSet.has(it.id)).length;
-
-    if (el.charEffectsTitle) el.charEffectsTitle.textContent = '캐릭터 이펙트 선택';
-    if (el.charEffectsCountPill) el.charEffectsCountPill.textContent = `보유 ${ownedCount}/${allFx.length}`;
-
-    el.charEffectsBody.innerHTML = '';
-    const grid = document.createElement('div');
-    grid.className = 'bs-shop-grid skins bs-exchange-grid bs-cskin-grid';
-
-    const equipEffectChoice = (fxId, label) => {
-      applyClanEquipToGame('char_effect', fxId);
-      if (window.ClanService && save.clan && save.clan.clanId) {
-        window.ClanService.equipClanItem('char_effect', fxId).catch(() => {});
-      }
-      renderDetailClanFx();
-      showToast(fxId ? `캐릭터 이펙트 [${label}] 장착 완료!` : '캐릭터 이펙트를 해제했습니다!');
-    };
-
-    // 1) Default (No Effect) Card
-    const defCard = document.createElement('div');
-    defCard.className = `bs-offer-card skin-card bs-fx-card rar-default${!eqFx ? ' selected' : ''}`;
-    defCard.innerHTML = `
-      <div class="bs-offer-ribbon skin-rar-rib rar-default">기본</div>
-      <div class="bs-offer-stage">
-        <div class="bs-offer-rays"></div>
-        <span class="bs-fx-none-badge">이펙트 없음</span>
-      </div>
-      <div class="bs-offer-name">기본 상태</div>
-      <div class="bs-offer-sub">모든 캐릭터 공통</div>
-    `;
-    const defFoot = document.createElement('div');
-    defFoot.className = 'bs-offer-foot';
-    const defBtn = document.createElement('button');
-    defBtn.type = 'button';
-    defBtn.className = !eqFx ? 'bs-buy-btn done' : 'bs-buy-btn equip';
-    defBtn.textContent = !eqFx ? '장착 중' : '해제';
-    defBtn.disabled = !eqFx;
-    defBtn.onclick = () => {
-      SFX.click();
-      equipEffectChoice('', '기본 상태');
-    };
-    defFoot.appendChild(defBtn);
-    defCard.appendChild(defFoot);
-    grid.appendChild(defCard);
-
-    // 2) Luminous Prism Character Effect Cards
-    allFx.forEach((it) => {
-      const owned = ownedSet.has(it.id);
-      const isEq = eqFx === it.id;
-      const meta = CHAR_EFFECT_META[it.id] || CHAR_EFFECT_META.cs_fx_aurora;
-      const rarCls = it.id === 'cs_fx_aurora' ? 'mythic' : (it.id === 'cs_fx_spark' ? 'legendary' : 'epic');
-      const rarLbl = it.id === 'cs_fx_aurora' ? '프리즘' : (it.id === 'cs_fx_spark' ? '전설' : '영웅');
-      const card = document.createElement('div');
-      card.className = `bs-offer-card skin-card bs-fx-card rar-${rarCls}${isEq ? ' selected' : ''}${owned ? '' : ' unowned'}`;
-      card.style.setProperty('--fx-c1', meta.c1);
-      card.style.setProperty('--fx-c2', meta.c2);
-      card.style.setProperty('--fx-glow', meta.glow);
-      card.innerHTML = `
-        <div class="bs-offer-ribbon skin-rar-rib rar-${rarCls}">${rarLbl}</div>
-        <div class="bs-offer-stage">
-          <div class="bs-offer-rays"></div>
-          <span class="bs-fx-prism-orb">
-            <img src="${meta.img}" alt="${escapeNickHtml(it.name)}" class="bs-fx-stage-img" draggable="false" />
-          </span>
-        </div>
-        <div class="bs-offer-name">${escapeNickHtml(it.name)}</div>
-        <div class="bs-offer-sub">${owned ? escapeNickHtml(meta.desc) : `클랜 상점 · ${it.cost}P · Lv.${it.minClanLevel}+`}</div>
-      `;
-      const foot = document.createElement('div');
-      foot.className = 'bs-offer-foot';
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      if (owned) {
-        btn.className = isEq ? 'bs-buy-btn done' : 'bs-buy-btn equip';
-        btn.textContent = isEq ? '장착 중' : '장착';
-        btn.disabled = isEq;
-        btn.onclick = () => {
-          SFX.click();
-          equipEffectChoice(it.id, it.name);
-        };
-      } else {
-        btn.className = 'bs-buy-btn gold';
-        btn.textContent = '클랜 상점';
-        btn.onclick = () => {
-          SFX.click();
-          closeCharEffectsModal();
-          closeCharDetail();
-          switchTab('clan');
-          if (window.ClanUI && window.ClanUI.openSubTab) window.ClanUI.openSubTab('shop', 'char_effect');
-          showToast(`[${it.name}]은 클랜 상점에서 클랜 포인트로 구매할 수 있습니다!`);
-        };
-      }
-      foot.appendChild(btn);
-      card.appendChild(foot);
-      grid.appendChild(card);
-    });
-
-    el.charEffectsBody.appendChild(grid);
   }
 
   function renderCharSkinsModal() {
@@ -19193,19 +18954,6 @@
 
     el.detailHeroStage.className = `bs-char-arena ${tierCls} ${skinRarCls}${unlocked ? '' : ' locked'}`;
     if (el.detailSkinCount) el.detailSkinCount.textContent = `스킨 ${ownedCharSkins}/${charSkins.length}`;
-    if (el.detailEffectCount) {
-      const CDfx = getClanDataSafe();
-      const allFx = (CDfx && Array.isArray(CDfx.ALL_ITEMS)) ? CDfx.ALL_ITEMS.filter((it) => it.cat === 'char_effect') : [];
-      const ownedFxSet = new Set((save.clan && Array.isArray(save.clan.ownedShopItems)) ? save.clan.ownedShopItems : []);
-      const ownedFxCnt = allFx.filter((it) => ownedFxSet.has(it.id)).length;
-      const eqFx = getEquippedClanFx();
-      el.detailEffectCount.textContent = `이펙트 ${ownedFxCnt}/${allFx.length || 3}`;
-      if (el.detailEffectIco) {
-        el.detailEffectIco.src = (eqFx && CHAR_EFFECT_META[eqFx]) ? CHAR_EFFECT_META[eqFx].img : 'assets/clan/fx_aurora.png?v=20261121hd334';
-      }
-      if (el.btnDetailEffects) el.btnDetailEffects.classList.toggle('has-active-fx', Boolean(eqFx));
-    }
-    try { renderDetailClanFx(); } catch {}
     if (el.detailTopPp) el.detailTopPp.textContent = (save.pp || 0).toLocaleString('ko-KR');
     if (el.detailTopGold) el.detailTopGold.textContent = (save.gold || 0).toLocaleString('ko-KR');
     if (el.detailTopGems) el.detailTopGems.textContent = (save.gems || 0).toLocaleString('ko-KR');
@@ -21488,7 +21236,6 @@
     try {
       const initT = (opts && Number.isFinite(opts.handoffT)) ? opts.handoffT : (performance.now() / 1000);
       if (runCtx && Renderer && typeof Renderer.renderRunFrame === 'function') {
-        run.clanEffect = getEquippedClanFx();
         Renderer.renderRunFrame(runCtx, run, ch, 0, initT);
       }
     } catch {}
@@ -25367,7 +25114,6 @@
         if (run) {
           const animDt = paused || tutFrozen || (!run.active && !run.dying) ? 0 : dt;
           try {
-            if (run.clanEffect === undefined) run.clanEffect = getEquippedClanFx();
             Renderer.renderRunFrame(runCtx, run, getCharDef(run.charId), animDt, t);
           } catch (err) {
             if (!run._renderErrShown) {
@@ -26675,17 +26421,6 @@
     if (el.charSkinsOverlay) {
       el.charSkinsOverlay.addEventListener('click', (e) => {
         if (e.target === el.charSkinsOverlay) closeCharSkinsModal();
-      });
-    }
-    if (el.btnDetailEffects) {
-      el.btnDetailEffects.addEventListener('click', openCharEffectsModal);
-    }
-    if (el.btnCloseCharEffects) {
-      el.btnCloseCharEffects.addEventListener('click', closeCharEffectsModal);
-    }
-    if (el.charEffectsOverlay) {
-      el.charEffectsOverlay.addEventListener('click', (e) => {
-        if (e.target === el.charEffectsOverlay) closeCharEffectsModal();
       });
     }
     if (el.btnDetailHome) {

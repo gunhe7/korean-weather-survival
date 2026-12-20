@@ -714,7 +714,7 @@ window.ClanUI = (function () {
             ${homeTierImgHtml(myVis)}
             <strong class="clan-banner-myprof-name${myNc.cls}"${myNc.style}>${esc(myVis.nickname || '날씨러너')}</strong>
           </span>
-          <span class="clan-banner-myprof-sub">${esc(D.getRoleName(c.myRole))}${mine.title ? ` · ${esc(D.getTitleLabel(mine.title))}` : ''}</span>
+          <span class="clan-banner-myprof-sub">${esc(D.getRoleName(c.myRole))}</span>
         </span>
       </button>`;
     root.innerHTML = `
@@ -726,7 +726,6 @@ window.ClanUI = (function () {
               <span class="clan-banner-name">${esc(c.name)}</span>
               <span class="clan-lv-badge is-lg">Lv.${lv.level}</span>
               ${roleBadge(c.myRole)}
-              ${titleBadge(mine.title)}
             </div>
             <div class="clan-banner-meta">
               <span class="clan-chip">${ICON.people}<span>${fmt(c.memberCount)}/${D.MAX_MEMBERS}</span></span>
@@ -872,7 +871,7 @@ window.ClanUI = (function () {
         <div class="clan-info-card clan-reward-card">
           <div class="clan-section-hdr"><strong>레벨 해금 보상</strong><span>Lv.1 ~ Lv.${D.MAX_LEVEL}</span></div>
           <div class="clan-reward-track">${track.join('')}</div>
-          <p class="clan-section-note">클랜 경험치는 클랜원의 플레이 기록, 주간 미션 달성, 클랜 기부로 실시간 적립돼요. 해금된 칭호·테두리·배경은 클랜 상점에서 무료로 장착할 수 있어요. 주간 클랜 대항전 1~3위 클랜은 특별 엠블럼을 영구 해금해요.</p>
+          <p class="clan-section-note">클랜 경험치는 클랜원의 플레이 기록, 주간 미션 달성, 클랜 기부로 실시간 적립돼요. 해금된 테두리·배경은 클랜 상점에서 무료로 장착할 수 있어요. 주간 클랜 대항전 1~3위 클랜은 특별 엠블럼을 영구 해금해요.</p>
         </div>
       </div>`;
   }
@@ -941,7 +940,6 @@ window.ClanUI = (function () {
               ${roleBadge(m.role)}
               ${homeTierImgHtml(vis)}
               <span class="clan-member-name${nc.cls}"${nc.style}>${esc((isMe && vis.nickname) || m.nickname || '날씨러너')}</span>
-              ${titleBadge(cos.title, 'sm')}
               ${isMe ? '<span class="clan-chip is-me sm">나</span>' : ''}
             </div>
             <div class="clan-member-meta">
@@ -1012,8 +1010,7 @@ window.ClanUI = (function () {
     return `
       <span class="clan-chip is-gold">${ICON.cpoint}<span>+${fmt(rw.points)}P</span></span>
       ${rw.gems ? `<span class="clan-chip is-gem">${GEM_SVG}<span>보석 +${fmt(rw.gems)}</span></span>` : ''}
-      ${em ? `<span class="clan-war-emb-chip" title="${esc(em.name)}">${D.renderEmblemSvg(em.id, 'none', o.emblemSize || 26)}<span>${esc(em.name)}</span></span>` : ''}
-      ${rw.titleId ? titleBadge(rw.titleId, 'sm') : ''}`;
+      ${em ? `<span class="clan-war-emb-chip" title="${esc(em.name)}">${D.renderEmblemSvg(em.id, 'none', o.emblemSize || 26)}<span>${esc(em.name)}</span></span>` : ''}`;
   }
 
   function renderWarPanel(c) {
@@ -1131,7 +1128,6 @@ window.ClanUI = (function () {
           <span class="clan-chip is-gold">${ICON.cpoint}<span>+${fmt(rw.points)}P</span></span>
           <span class="clan-chip is-gem${rw.gems ? '' : ' is-zero'}">${rw.gems ? `보석 +${fmt(rw.gems)}` : '보석 없음'}</span>
           <span class="clan-war-guide-emb">${em ? `${D.renderEmblemSvg(em.id, 'none', 26)}<span>${esc(em.name)}</span>` : '<span class="is-dim">특별 엠블럼 없음</span>'}</span>
-          <span class="clan-war-guide-title">${rw.titleId ? titleBadge(rw.titleId, 'sm') : '<span class="is-dim">특별 칭호 없음</span>'}</span>
         </div>`;
     }).join('');
 
@@ -1159,7 +1155,7 @@ window.ClanUI = (function () {
             <div class="clan-war-guide">${guide}</div>
           </div>
         </div>
-        <p class="clan-section-note">클랜원의 플레이 기록과 클랜 기부로 쌓인 주간 활동 점수로 모든 클랜이 경쟁해요. 동점이면 먼저 도달한 클랜이 앞서요. 매주 월요일 00:00(KST)에 순위가 확정되고, 지난 주 순위 보상은 클랜원마다 1회(최대 4주 이내) 받을 수 있어요. 특별 칭호는 클랜 상점 전용 칭호 탭에서, 특별 엠블럼은 클랜 설정에서 장착할 수 있어요.</p>
+        <p class="clan-section-note">클랜원의 플레이 기록과 클랜 기부로 쌓인 주간 활동 점수로 모든 클랜이 경쟁해요. 동점이면 먼저 도달한 클랜이 앞서요. 매주 월요일 00:00(KST)에 순위가 확정되고, 지난 주 순위 보상은 클랜원마다 1회(최대 4주 이내) 받을 수 있어요. 특별 엠블럼은 클랜 설정에서 장착할 수 있어요.</p>
       </div>`;
   }
 
@@ -1193,7 +1189,6 @@ window.ClanUI = (function () {
     if (res.gems) parts.push(`보석 +${fmt(res.gems)}`);
     toast(`${D.weekLabel(res.weekKey)} 대항전 ${fmt(res.rank)}위 보상 수령! ${parts.join(' · ')}`);
     const extra = [];
-    if (res.unlockedTitle) extra.push(`특별 칭호 '${D.getTitleLabel(res.unlockedTitle)}' 해금 (클랜 상점에서 장착)`);
     if (res.unlockedEmblem && D.EMBLEM_MAP[res.unlockedEmblem]) extra.push(`특별 엠블럼 '${D.EMBLEM_MAP[res.unlockedEmblem].name}' 해금 (클랜 설정에서 장착)`);
     if (extra.length) setTimeout(() => toast(extra.join(' · ')), 2400);
     renderClanMode();
@@ -1201,12 +1196,6 @@ window.ClanUI = (function () {
   }
 
   // ===================== PHASE 3: COSMETIC HELPERS =====================
-  const FX_ICON = {
-    cs_fx_petal: '<img src="assets/clan/fx_petal.png?v=20261121hd334" alt="벚꽃 잔상" class="clan-fx-art-img" draggable="false" />',
-    cs_fx_spark: '<img src="assets/clan/fx_spark.png?v=20261121hd334" alt="번개 스파크" class="clan-fx-art-img" draggable="false" />',
-    cs_fx_aurora: '<img src="assets/clan/fx_aurora.png?v=20261121hd334" alt="오로라 링" class="clan-fx-art-img" draggable="false" />'
-  };
-
   function equippedNow() {
     const b = bridge();
     return (b && b.getClanEquipped) ? (b.getClanEquipped() || {}) : {};
@@ -1222,13 +1211,6 @@ window.ClanUI = (function () {
     const st = D.BORDER_STYLES[borderId];
     if (!st) return '';
     return `<span class="clan-pf-ring${st.rainbow ? ' is-rainbow' : ''}${st.aurora ? ' is-aurora' : ''}" aria-hidden="true"></span>`;
-  }
-
-  function titleBadge(titleId, extra) {
-    const label = D.getTitleLabel(titleId);
-    if (!label) return '';
-    const fam = D.TITLE_STYLES[titleId] || 'sky';
-    return `<span class="clan-title-badge fam-${esc(fam)}${extra ? ` ${extra}` : ''}">${esc(label)}</span>`;
   }
 
   function nameColorAttr(colorId) {
@@ -1252,7 +1234,7 @@ window.ClanUI = (function () {
 
   function myCosmetics() {
     const eq = equippedNow();
-    return { title: eq.title || '', border: eq.border || '', nameColor: eq.nameColor || '', fx: eq.fx || '', deco: eq.deco || '' };
+    return { border: eq.border || '', nameColor: eq.nameColor || '', deco: eq.deco || '' };
   }
 
   function myPoints() {
@@ -1304,10 +1286,6 @@ window.ClanUI = (function () {
           `<span class="clan-shop-nick${nc.cls}"${nc.style}>${esc(sampleNick)}</span>` +
           '</span>';
       }
-      case 'char_effect':
-        return `<span class="clan-shop-fx-prev fx-${esc(it.id)}">${FX_ICON[it.id] || ''}</span>`;
-      case 'title':
-        return `<span class="clan-shop-title-prev">${titleBadge(it.id)}</span>`;
       case 'emblem_deco':
         return D.renderEmblemSvg(c.emblemId, it.id, 66);
       case 'clan_bg': {
@@ -1328,14 +1306,6 @@ window.ClanUI = (function () {
       const col = it.gradient === 'aurora' ? '#86f7ff' : (it.color || '#4ef2ff');
       return ` style="--shop-glow:${col};--shop-c1:${col};--shop-c2:#6d4aff;"`;
     }
-    if (it.cat === 'char_effect') {
-      const fxPal = {
-        cs_fx_petal: ['#ff9ed2', '#ff5ea8', '#ff85c8'],
-        cs_fx_spark: ['#ffe96b', '#4ef2ff', '#4ef2ff'],
-        cs_fx_aurora: ['#64ffd8', '#a26bff', '#7cf8ff']
-      }[it.id] || ['#7cf8ff', '#a26bff', '#7cf8ff'];
-      return ` style="--shop-c1:${fxPal[0]};--shop-c2:${fxPal[1]};--shop-glow:${fxPal[2]};"`;
-    }
     if (it.cat === 'emblem_deco') {
       const dc = D.EMBLEM_DECOS && D.EMBLEM_DECOS[it.id];
       if (dc) return ` style="--shop-c1:${dc.c1 || '#fff79c'};--shop-c2:${dc.c2 || '#f59000'};--shop-glow:${dc.glow || '#ffc114'};"`;
@@ -1353,7 +1323,7 @@ window.ClanUI = (function () {
       const sv = b && b.getSave ? b.getSave() : null;
       return Boolean(sv && sv.equippedSkins && sv.equippedSkins[it.charId] === it.skinId);
     }
-    const key = { profile_border: 'border', name_color: 'nameColor', char_effect: 'fx', title: 'title', emblem_deco: 'deco', clan_bg: 'bg' }[it.cat];
+    const key = { profile_border: 'border', name_color: 'nameColor', emblem_deco: 'deco', clan_bg: 'bg' }[it.cat];
     return Boolean(key && eq[key] === it.id);
   }
 
@@ -1391,14 +1361,13 @@ window.ClanUI = (function () {
       }
       const catName = (D.SHOP_CATEGORIES.find((x) => x.id === it.cat) || { name: it.cat === 'clan_bg' ? '클랜 배경' : '' }).name;
       let sub = isLevel ? `클랜 Lv.${it.minClanLevel} 보상 · 무료` : `${fmt(it.cost)} 포인트 · Lv.${it.minClanLevel}+`;
-      if (isWar) sub = has ? `클랜 대항전 ${it.warRank} 특별 칭호 · 영구 보유` : `클랜 대항전 ${it.warRank} 달성 시 영구 해금 · 판매 불가`;
       if (it.cat === 'skin') {
         const b = bridge();
         const charName = b && b.getCharName ? b.getCharName(it.charId) : '';
         if (charName) sub = `${charName} 전용 · ${sub}`;
       }
       if (it.cat === 'emblem_deco' && canSetDeco) sub += ' · 클랜 대표 엠블럼 적용';
-      const isPrismCard = it.cat === 'profile_border' || it.cat === 'name_color' || it.cat === 'char_effect' || it.cat === 'emblem_deco';
+      const isPrismCard = it.cat === 'profile_border' || it.cat === 'name_color' || it.cat === 'emblem_deco';
       return `
         <div class="clan-shop-card cat-${esc(it.cat)}${isPrismCard ? ' is-prism' : ''}${has ? ' is-owned' : ''}${isEq ? ' is-equipped' : ''}${unlocked && !(isWar && !has) ? '' : ' is-locked'}${isWar ? ' is-war' : ''}"${shopCardGlowStyle(it)}>
           <span class="clan-shop-cat">${esc(catName)}${isLevel ? '<em>레벨 보상</em>' : ''}${isWar ? '<em class="is-war">대항전</em>' : ''}</span>
@@ -1851,7 +1820,7 @@ window.ClanUI = (function () {
       <div class="clan-mm-profile">
         ${homeAvatarHtml(mVis, mCos.border, { size: 'lg' })}
         <div class="clan-mm-info">
-          <div class="clan-member-top">${roleBadge(m.role)}${homeTierImgHtml(mVis)}<span class="clan-member-name${mNc.cls}"${mNc.style}>${esc(m.nickname || '날씨러너')}</span>${titleBadge(mCos.title, 'sm')}</div>
+          <div class="clan-member-top">${roleBadge(m.role)}${homeTierImgHtml(mVis)}<span class="clan-member-name${mNc.cls}"${mNc.style}>${esc(m.nickname || '날씨러너')}</span></div>
           <div class="clan-member-meta">
             <span class="clan-presence ${D.isOnline(m.lastActiveAt, nowMs) ? 'on' : ''}">${esc(D.formatAgo(m.lastActiveAt, nowMs))}</span>
             <span class="clan-sep"></span><span class="clan-stat">${ICON.trophy}<span>${fmt(m.trophies)}</span></span>

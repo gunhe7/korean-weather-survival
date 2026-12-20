@@ -5,8 +5,8 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd338` (`index.html` + `sw.js`)
-- **Last Verified Commit**: Convert Shop, Mission, Clan subtab, and Clan Shop category bars into dynamic liquid-jelly segmented switchers matching the bottom menu bar & 1v1/2v2 toggle (`v20261121hd338`)
+- **Latest Cache Version**: `v20261121hd339` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Remove Character Effects (`char_effect`) and Exclusive Titles (`title`) completely across Character Detail, Clan Shop, Level/War rewards, Profile/Header, Renderer & Functions (`v20261121hd339`)
 - **Last Active Agent**: Antigravity (2026-12-20 KST)
 
 ## Recently Completed UI & Feature Upgrades
@@ -25,6 +25,14 @@ Keep this file concise and up to date at the end of every work session so either
 ---
 
 ## Session Handoff Template (Prepend new entries below)
+
+### [2026-12-20 22:05 KST] Agent: Antigravity
+- **Commit / Cache**: `v20261121hd339` (Remove Character Effects & Exclusive Titles across Character Selection, Clan Shop, Profile & In-Game Renderer)
+- **Changes**:
+  - Removed Character Effect picker button (`#btn-detail-effects`) and modal (`#char-effects-overlay`) from `index.html` and `js/game.js`, removed DOM home/detail FX overlays (`.clan-home-fx`), and removed `drawClanEffect` / `CLAN_FX_IDS` from `js/renderer.js`.
+  - Removed `char_effect` and `title` categories/items from `js/clan-data.js`, `js/clan-ui.js`, `js/clan-service.js`, and `functions/index.js` (Clan Shop now cleanly features 4 categories: `클랜 스킨`, `프로필 테두리`, `닉네임 색상`, `클랜 엠블럼`; Clan Level rewards and Clan War rewards preserve borders, backgrounds, points, gems, and special luxury emblems without titles).
+  - Actively strips any stale `#hdr-clan-title`, `#prof-clan-title`, and `.clan-home-fx` nodes in `js/game.js` so existing saves immediately stop showing removed badges/effects, deleted unused `assets/clan/fx_{petal,spark,aurora}.png`, and cleaned dead CSS rules from `style.css`.
+- **Verification**: `npm run verify` + `node --check functions/index.js` + Stages 1-4 Clan integration tests PASSED (`v20261121hd339`).
 
 ### [2026-12-20 21:45 KST] Agent: Antigravity
 - **Commit / Cache**: `v20261121hd338` (Dynamic Liquid-Jelly Segmented Switchers for Shop, Missions, Clan Subtabs & Clan Shop Categories)
