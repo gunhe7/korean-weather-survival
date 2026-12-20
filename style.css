@@ -62779,6 +62779,8 @@ img.ticket-ico.lg {
 #mobile-app .clan-emblem-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
+  justify-items: center;
+  align-items: center;
   gap: 8px;
 }
 
@@ -62792,9 +62794,13 @@ img.ticket-ico.lg {
   align-items: center;
   justify-content: center;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  max-width: 56px;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 1 / 1 !important;
   min-width: 0;
-  padding: 3px;
+  padding: 3px !important;
+  box-sizing: border-box;
   border: 2.4px solid transparent !important;
   border-radius: 50% !important;
   background: rgba(7, 18, 51, 0.6) !important;
@@ -62802,10 +62808,12 @@ img.ticket-ico.lg {
   cursor: pointer;
 }
 
-#mobile-app .clan-emblem-choice .clan-emblem-svg {
-  width: 100%;
-  height: auto;
-  max-width: 52px;
+#mobile-app .clan-emblem-choice .clan-emblem-svg,
+#mobile-app .clan-emblem-choice .clan-emblem-medallion {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100%;
+  max-height: 100%;
 }
 
 #mobile-app .clan-emblem-choice.is-selected {
@@ -64652,7 +64660,7 @@ img.ticket-ico.lg {
 #mobile-app #view-clan .clan-war-board {
   max-height: 420px;
   overflow-y: auto;
-  padding-right: 2px;
+  padding: 6px 6px 7px 6px;
 }
 
 #mobile-app #view-clan .clan-war-board > *,
@@ -66070,7 +66078,8 @@ img.ticket-ico.lg {
   gap: 0 !important;
   min-width: 0 !important;
   max-width: 100% !important;
-  padding: 2px 2px 5px !important;
+  padding: 5px 10px 11px !important;
+  margin: -3px -8px -6px !important;
   overflow-x: auto !important;
   overflow-y: visible !important;
   background: transparent !important;
