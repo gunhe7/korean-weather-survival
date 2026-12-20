@@ -22715,7 +22715,6 @@ body.is-pc-client .ctrl-key-badge {
   max-height: 122px;
   overflow-y: auto;
   padding-bottom: 2px;
-  scrollbar-width: thin;
 }
 
 .comp-skin-chip {
@@ -61516,7 +61515,6 @@ img.ticket-ico.lg {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   padding: 2px 2px calc(var(--safe-bottom) + 96px);
-  scrollbar-width: thin;
 }
 
 #mobile-app #view-clan .clan-root {
@@ -62286,7 +62284,6 @@ img.ticket-ico.lg {
   overflow-y: hidden;
   padding: 4px 2px 8px;
   scroll-snap-type: x proximity;
-  scrollbar-width: thin;
 }
 
 #mobile-app #view-clan .clan-reward-node {
@@ -66222,6 +66219,103 @@ img.ticket-ico.lg {
     font-size: 12px;
   }
 }
+
+/* =========================================================================
+   Section 38-19: Unified Sleek Custom Scrollbars Across Entire Game (hd336)
+   Replaces default bright-white Windows Chrome scrollbars & arrow buttons
+   with slim 6px translucent dark-navy/sky-blue capsule thumbs everywhere.
+   ========================================================================= */
+@supports selector(::-webkit-scrollbar) {
+  #mobile-app .score-road-track,
+  #mobile-app .vault-modal-grid,
+  #mobile-app .sp-track,
+  #mobile-app .sp-sc-info-col,
+  #mobile-app #view-clan .clan-scroll-body,
+  #mobile-app #view-clan .clan-reward-track,
+  #mobile-app #view-clan .clan-don-rank,
+  #mobile-app #view-clan .clan-don-log,
+  #mobile-app #view-clan .clan-war-board,
+  #mobile-app #view-clan .clan-war-contrib,
+  #mobile-app .clan-modal-body {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+}
+
+#mobile-app *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+#mobile-app *::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+#mobile-app *::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+#mobile-app *::-webkit-scrollbar-track {
+  background: rgba(6, 15, 42, 0.34);
+  border-radius: 999px;
+  margin: 2px;
+}
+
+#mobile-app *::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(114, 214, 255, 0.72) 0%, rgba(46, 138, 240, 0.78) 100%);
+  border-radius: 999px;
+  border: 1px solid rgba(5, 13, 38, 0.45);
+}
+
+#mobile-app *::-webkit-scrollbar-thumb:horizontal {
+  background: linear-gradient(90deg, rgba(114, 214, 255, 0.76) 0%, rgba(68, 168, 252, 0.82) 55%, rgba(154, 126, 255, 0.76) 100%);
+}
+
+#mobile-app *::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(156, 232, 255, 0.92) 0%, rgba(78, 178, 255, 0.95) 100%);
+}
+
+#mobile-app *::-webkit-scrollbar-thumb:horizontal:hover {
+  background: linear-gradient(90deg, rgba(156, 232, 255, 0.92) 0%, rgba(92, 192, 255, 0.96) 55%, rgba(182, 152, 255, 0.92) 100%);
+}
+
+#mobile-app *::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg, #ffe54a 0%, #f59000 100%);
+}
+
+/* Preserve intentionally hidden scrollbar strips */
+#mobile-app .bs-shop-tabs::-webkit-scrollbar,
+#mobile-app .weather-city-pills::-webkit-scrollbar,
+#mobile-app #char-detail-overlay .detail-skins-row::-webkit-scrollbar,
+#mobile-app .comp-chat-quick-row::-webkit-scrollbar,
+#mobile-app #view-clan .clan-subtabs::-webkit-scrollbar,
+#mobile-app #view-clan .clan-shop-chips::-webkit-scrollbar,
+#mobile-app .prof-custom-tabs::-webkit-scrollbar,
+#mobile-app #season-pass-overlay.sp-v3-fullscreen .sp-v3-track::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Firefox fallback: slim dark-navy + sky-blue scrollbar */
+@supports not selector(::-webkit-scrollbar) {
+  #mobile-app #view-clan .clan-scroll-body,
+  #mobile-app #view-clan .clan-reward-track,
+  #mobile-app #view-clan .clan-don-rank,
+  #mobile-app #view-clan .clan-don-log,
+  #mobile-app #view-clan .clan-war-board,
+  #mobile-app #view-clan .clan-war-contrib,
+  #mobile-app .clan-modal-body,
+  #mobile-app #bsq-scroll-body,
+  #mobile-app #rank-scroll-body,
+  #mobile-app .modal-scroll-body {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(102, 198, 255, 0.65) rgba(6, 15, 42, 0.34);
+  }
+}
+
 
 
 

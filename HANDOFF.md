@@ -5,8 +5,8 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd335` (`index.html` + `sw.js`)
-- **Last Verified Commit**: Redesign Clan Weekly Missions panel to match the Mission tab (.bsq-view royal-purple clipboard stage, skewed sky-blue Brawl Stars quest cards, tap-to-claim cards, and batch claim-all button) (`v20261121hd335`)
+- **Latest Cache Version**: `v20261121hd336` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Replace default white OS scrollbars with unified sleek translucent dark-navy/sky-blue capsule scrollbars across the entire game (`v20261121hd336`)
 - **Last Active Agent**: Antigravity (2026-12-20 KST)
 
 ## Recently Completed UI & Feature Upgrades
@@ -25,6 +25,13 @@ Keep this file concise and up to date at the end of every work session so either
 ---
 
 ## Session Handoff Template (Prepend new entries below)
+
+### [2026-12-20 18:00 KST] Agent: Antigravity
+- **Commit / Cache**: `v20261121hd336` (Unified Sleek Custom Scrollbars)
+- **Changes**:
+  - Removed bare `scrollbar-width: thin` overrides that caused Chrome 121+ on Windows to fall back to default bright-white arrow scrollbars on `.clan-scroll-body`, `.clan-reward-track`, and `.comp-skin-chips`.
+  - Added Section `38-19` in `style.css` styling all WebKit/Blink scrollbars inside `#mobile-app` as slim 6px rounded translucent dark-navy tracks with sky-blue/indigo capsule thumbs (zero arrow buttons, zero white bars, preserving hidden-scrollbar strips), with a clean `@supports not selector(::-webkit-scrollbar)` Firefox fallback.
+- **Verification**: `npm run verify` PASSED (`v20261121hd336`).
 
 ### [2026-12-20 17:55 KST] Agent: Antigravity
 - **Commit / Cache**: `v20261121hd335` (Clan Weekly Missions -> Mission Tab `.bsq-view` Design Match)
