@@ -126,7 +126,7 @@ window.ClanUI = (function () {
     door: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M13 4H6v16h7" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/><path d="M11 12h9M16.6 8.4L20.2 12l-3.6 3.6" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     gift: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.6" y="9" width="16.8" height="11.4" rx="2" fill="#dc82ff" stroke="#000116" stroke-width="1.8"/><rect x="2.6" y="6.4" width="18.8" height="4" rx="1.4" fill="#f0c4ff" stroke="#000116" stroke-width="1.8"/><path d="M12 6.4v14" stroke="#ffe54a" stroke-width="2.6"/><path d="M12 6.2c-1.6-3.4-5.4-3.4-5.4-1.2 0 1.4 2.6 1.4 5.4 1.2zM12 6.2c1.6-3.4 5.4-3.4 5.4-1.2 0 1.4-2.6 1.4-5.4 1.2z" fill="#ffe54a" stroke="#000116" stroke-width="1.4"/></svg>',
     clock: '<svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true"><circle cx="10" cy="10" r="7.4" fill="#eaf4ff" stroke="#000116" stroke-width="1.8"/><path d="M10 5.6V10l3 2" fill="none" stroke="#0a245e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    cpoint: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9.4" fill="#ffc114" stroke="#000116" stroke-width="1.9"/><circle cx="12" cy="12" r="6.4" fill="#ffe54a" stroke="#de6900" stroke-width="1.4"/><path d="M12 7.6l1.4 2.9 3.1.4-2.3 2.1.6 3.1L12 14.6l-2.8 1.5.6-3.1-2.3-2.1 3.1-.4z" fill="#ffffff" stroke="#9c3c00" stroke-width="1.1" stroke-linejoin="round"/></svg>'
+    cpoint: '<img src="assets/clan/ico_clan_point.png?v=20261121hd333" alt="" class="clan-pt-ico" aria-hidden="true" draggable="false" />'
   };
 
   // Weekly mission icons (inline SVG, no Unicode glyphs)
@@ -340,7 +340,7 @@ window.ClanUI = (function () {
             <div class="clan-wm-meta">
               <span class="clan-wm-mine">내 기여 <b>${fmtMetric(m.myContrib, m.unit)}</b></span>
               <span class="clan-chip">+${fmt(m.clanXp)} XP</span>
-              <span class="clan-chip is-gold">+${fmt(m.points)} 클랜 포인트</span>
+              <span class="clan-chip is-gold">${ICON.cpoint}<span>+${fmt(m.points)} 클랜 포인트</span></span>
             </div>
           </div>
           <div class="clan-wm-act">${btn}</div>
@@ -431,8 +431,8 @@ window.ClanUI = (function () {
 
   // ===================== TOP BAR =====================
   function updateTopbar() {
-    const g = $('clan-gold-amt');
-    if (g) g.textContent = fmt(getGold());
+    const pt = $('clan-point-amt');
+    if (pt) pt.textContent = fmt(myPoints());
     const pill = $('clan-backend-pill');
     if (pill) {
       const be = S.getBackend();
@@ -528,7 +528,7 @@ window.ClanUI = (function () {
     const listEl = $('clan-list');
     if (!listEl) return;
     if (!state.list.length) {
-      listEl.innerHTML = `<div class="clan-empty">${state.query ? '검색 결과가 없어요. 다른 이름으로 찾아보세요.' : '아직 등록된 클랜이 없어요. 첫 번째 클랜을 만들어 보세요!'}</div>`;
+      listEl.innerHTML = `<div class="clan-empty">${state.query ? '검색 결과가 없어요. 다른 이름으로 찾아보세요.' : '아직 생성된 클랜이 없습니다. 첫 번째 클랜을 직접 만들어 보세요!'}</div>`;
       return;
     }
     listEl.innerHTML = state.list.map((c) => renderClanCard(c)).join('');
@@ -558,7 +558,6 @@ window.ClanUI = (function () {
           <div class="clan-card-meta">
             <span class="clan-chip">${ICON.people}<span>${fmt(c.memberCount)}/${D.MAX_MEMBERS}</span></span>
             <span class="clan-chip join-${c.joinType === 'approval' ? 'approval' : 'open'}">${esc(D.JOIN_TYPE_LABELS[c.joinType] || D.JOIN_TYPE_LABELS.open)}</span>
-            ${c.npc ? '<span class="clan-chip is-ai">AI 클랜</span>' : ''}
             ${isPending ? '<span class="clan-chip is-wait">승인 대기</span>' : ''}
           </div>
           <p class="clan-card-desc">${esc(c.desc || '소개글이 없어요.')}</p>
@@ -613,6 +612,7 @@ window.ClanUI = (function () {
   }
 
   function renderPanel() {
+    updateTopbar();
     const panel = $('clan-panel');
     const c = state.myClan;
     if (!panel || !c) return;
@@ -726,7 +726,7 @@ window.ClanUI = (function () {
             <div class="clan-req-row">
               <div class="clan-req-who">
                 <span class="clan-avatar" aria-hidden="true">${esc(String(r.nickname || '?').slice(0, 1))}</span>
-                <span class="clan-req-name">${esc(r.nickname || '날씨러너')}${r.npc ? '<span class="clan-chip is-ai sm">AI</span>' : ''}</span>
+                <span class="clan-req-name">${esc(r.nickname || '날씨러너')}</span>
                 <span class="clan-req-meta">${ICON.trophy}<span>${fmt(r.trophies)}</span><span class="clan-sep"></span><span>${esc(D.formatAgo(r.requestedAt, nowMs) === '접속 중' ? '방금 신청' : `${D.formatAgo(r.requestedAt, nowMs)} 신청`)}</span></span>
               </div>
               <div class="clan-req-acts">
@@ -917,7 +917,6 @@ window.ClanUI = (function () {
           ${roleBadge(m.role)}
           <span class="clan-don-rank-name">${esc(m.nickname)}</span>
           ${isMe ? '<span class="clan-chip is-me sm">나</span>' : ''}
-          ${m.npc ? '<span class="clan-chip is-ai sm">AI</span>' : ''}
           <span class="clan-don-rank-gold">${fmt(m.activity)}</span>
           <span class="clan-don-rank-contrib">플레이 ${fmt(m.runs)}회</span>
         </div>`;
@@ -937,7 +936,7 @@ window.ClanUI = (function () {
       return `
         <div class="clan-war-guide-row${mine ? ' is-current' : ''}">
           <span class="clan-war-guide-rank">${rw.rankTo <= 3 ? medalSvg(rw.rankFrom, 22) : ''}<b>${esc(rw.label)}</b></span>
-          <span class="clan-chip is-gold">+${fmt(rw.points)}P</span>
+          <span class="clan-chip is-gold">${ICON.cpoint}<span>+${fmt(rw.points)}P</span></span>
           <span class="clan-chip is-gem${rw.gems ? '' : ' is-zero'}">${rw.gems ? `보석 +${fmt(rw.gems)}` : '보석 없음'}</span>
           <span class="clan-war-guide-emb">${em ? `${D.renderEmblemSvg(em.id, 'none', 26)}<span>${esc(em.name)}</span>` : '<span class="is-dim">특별 엠블럼 없음</span>'}</span>
           <span class="clan-war-guide-title">${rw.titleId ? titleBadge(rw.titleId, 'sm') : '<span class="is-dim">특별 칭호 없음</span>'}</span>
@@ -1280,7 +1279,7 @@ window.ClanUI = (function () {
           <span class="clan-don-gold">${fmt(t.gold)}G</span>
           <div class="clan-don-rewards">
             <span class="clan-chip">+${fmt(xp)} XP${bonus ? ` <em>(+${bonus}%)</em>` : ''}</span>
-            <span class="clan-chip is-gold">+${fmt(t.points)}P</span>
+            <span class="clan-chip is-gold">${ICON.cpoint}<span>+${fmt(t.points)}P</span></span>
             <span class="clan-chip is-contrib">기여도 +${fmt(t.contribution)}</span>
           </div>
           <button class="clan-btn ${i === 2 ? 'cl-f-blaze' : 'cl-f-gold'} clan-don-btn" type="button" data-act="donate" data-tier="${esc(t.id)}"${busy || noGold || capped || state.donating ? ' disabled' : ''}><span>${label}</span></button>
@@ -1602,7 +1601,7 @@ window.ClanUI = (function () {
       <div class="clan-mm-profile">
         <span class="clan-avatar lg" aria-hidden="true">${esc(String(m.nickname || '?').slice(0, 1))}</span>
         <div class="clan-mm-info">
-          <div class="clan-member-top">${roleBadge(m.role)}<span class="clan-member-name">${esc(m.nickname || '날씨러너')}</span>${m.npc ? '<span class="clan-chip is-ai sm">AI</span>' : ''}</div>
+          <div class="clan-member-top">${roleBadge(m.role)}<span class="clan-member-name">${esc(m.nickname || '날씨러너')}</span></div>
           <div class="clan-member-meta">
             <span class="clan-presence ${D.isOnline(m.lastActiveAt, nowMs) ? 'on' : ''}">${esc(D.formatAgo(m.lastActiveAt, nowMs))}</span>
             <span class="clan-sep"></span><span class="clan-stat">${ICON.trophy}<span>${fmt(m.trophies)}</span></span>

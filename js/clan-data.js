@@ -77,25 +77,25 @@ window.CLAN_DATA = (function () {
     return String(raw == null ? '' : raw).replace(/[<>]/g, '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, MAX_DESC_LEN);
   }
 
-  // ===================== EMBLEMS (16 inline SVG) =====================
+  // ===================== EMBLEMS (16 existing game icons) =====================
   // unlock: base (6) / level (7) / war (3)
   const EMBLEMS = Object.freeze([
-    { id: 'em_sun', name: '한여름 태양', unlock: 'base', c1: '#ffe54a', c2: '#f59000', rim: '#9c3c00', icon: 'sun' },
-    { id: 'em_cloud', name: '뭉게구름', unlock: 'base', c1: '#57ddfd', c2: '#006df3', rim: '#0018b0', icon: 'cloud' },
-    { id: 'em_rain', name: '장맛비', unlock: 'base', c1: '#54f5df', c2: '#08a89a', rim: '#02524f', icon: 'drop' },
-    { id: 'em_snow', name: '함박눈', unlock: 'base', c1: '#eaf4ff', c2: '#8fb4e8', rim: '#3d5f99', icon: 'snow' },
-    { id: 'em_bolt', name: '천둥번개', unlock: 'base', c1: '#dc82ff', c2: '#8824e6', rim: '#3d0685', icon: 'bolt' },
-    { id: 'em_leaf', name: '봄바람 새싹', unlock: 'base', c1: '#5ef78d', c2: '#0cb844', rim: '#025e21', icon: 'leaf' },
-    { id: 'em_umbrella', name: '우산 기사단', unlock: 'level', level: 3, c1: '#ff7086', c2: '#db1432', rim: '#750415', icon: 'umbrella' },
-    { id: 'em_wind', name: '돌풍', unlock: 'level', level: 6, c1: '#b2fff5', c2: '#1ed1bc', rim: '#02524f', icon: 'wind' },
-    { id: 'em_moon', name: '열대야 달빛', unlock: 'level', level: 9, c1: '#4c7be0', c2: '#10286b', rim: '#09184a', icon: 'moon' },
-    { id: 'em_flame', name: '폭염 불꽃', unlock: 'level', level: 12, c1: '#ff9d42', c2: '#e02812', rim: '#780904', icon: 'flame' },
-    { id: 'em_wave', name: '태풍 파도', unlock: 'level', level: 15, c1: '#57ddfd', c2: '#003eeb', rim: '#000c6e', icon: 'wave' },
-    { id: 'em_rainbow', name: '쌍무지개', unlock: 'level', level: 20, c1: '#ffffff', c2: '#cce2fc', rim: '#6c94c7', icon: 'rainbow' },
-    { id: 'em_mountain', name: '설악 봉우리', unlock: 'level', level: 25, c1: '#a8ffc4', c2: '#048f31', rim: '#023d18', icon: 'mountain' },
-    { id: 'em_typhoon', name: '대항전 태풍의 눈', unlock: 'war', rank: 1, c1: '#ffe54a', c2: '#de6900', rim: '#541c00', icon: 'typhoon' },
-    { id: 'em_star', name: '대항전 은하수', unlock: 'war', rank: 2, c1: '#f0c4ff', c2: '#630ec4', rim: '#28045e', icon: 'star' },
-    { id: 'em_shield', name: '대항전 철벽 방패', unlock: 'war', rank: 3, c1: '#ffc2cc', c2: '#b50721', rim: '#4f0410', icon: 'shield' }
+    { id: 'em_sun', name: '한여름 태양', unlock: 'base', c1: '#ffe54a', c2: '#f59000', rim: '#9c3c00', img: 'assets/weather/w_hero_sun.png' },
+    { id: 'em_cloud', name: '뭉게구름', unlock: 'base', c1: '#57ddfd', c2: '#006df3', rim: '#0018b0', img: 'assets/weather/w_hero_cloud.png' },
+    { id: 'em_rain', name: '장맛비', unlock: 'base', c1: '#54f5df', c2: '#08a89a', rim: '#02524f', img: 'assets/weather/w_hero_rain.png' },
+    { id: 'em_snow', name: '함박눈', unlock: 'base', c1: '#eaf4ff', c2: '#8fb4e8', rim: '#3d5f99', img: 'assets/weather/w_hero_snow.png' },
+    { id: 'em_bolt', name: '천둥번개', unlock: 'base', c1: '#dc82ff', c2: '#8824e6', rim: '#3d0685', img: 'assets/weather/w_hero_storm.png' },
+    { id: 'em_leaf', name: '봄바람 벚꽃', unlock: 'base', c1: '#5ef78d', c2: '#0cb844', rim: '#025e21', img: 'assets/weather/w_spring.png' },
+    { id: 'em_umbrella', name: '우산 기사단', unlock: 'level', level: 3, c1: '#ff7086', c2: '#db1432', rim: '#750415', img: 'assets/abilities/ability_umbrella_master.png' },
+    { id: 'em_wind', name: '돌풍', unlock: 'level', level: 6, c1: '#b2fff5', c2: '#1ed1bc', rim: '#02524f', img: 'assets/weather/w_wind_swirl.png' },
+    { id: 'em_moon', name: '열대야 달빛', unlock: 'level', level: 9, c1: '#4c7be0', c2: '#10286b', rim: '#09184a', img: 'assets/weather/w_hero_moon.png' },
+    { id: 'em_flame', name: '폭염 태양', unlock: 'level', level: 12, c1: '#ff9d42', c2: '#e02812', rim: '#780904', img: 'assets/weather/w_summer.png' },
+    { id: 'em_wave', name: '태풍 소용돌이', unlock: 'level', level: 15, c1: '#57ddfd', c2: '#003eeb', rim: '#000c6e', img: 'assets/weather/typhoon_vortex_0.png' },
+    { id: 'em_rainbow', name: '구름 햇살', unlock: 'level', level: 20, c1: '#ffffff', c2: '#92c5ff', rim: '#3c6eb5', img: 'assets/weather/w_hero_partly.png' },
+    { id: 'em_mountain', name: '가을 단풍', unlock: 'level', level: 25, c1: '#ffc478', c2: '#c9430a', rim: '#5e1a02', img: 'assets/weather/w_autumn.png' },
+    { id: 'em_typhoon', name: '대항전 챔피언', unlock: 'war', rank: 1, c1: '#ffe54a', c2: '#de6900', rim: '#541c00', img: 'assets/tiers/tier_champion.png' },
+    { id: 'em_star', name: '대항전 그랜드', unlock: 'war', rank: 2, c1: '#f0c4ff', c2: '#630ec4', rim: '#28045e', img: 'assets/tiers/tier_grandmaster.png' },
+    { id: 'em_shield', name: '대항전 철벽 방패', unlock: 'war', rank: 3, c1: '#ffc2cc', c2: '#b50721', rim: '#4f0410', img: 'assets/weather/w_shield.png' }
   ]);
   const BASE_EMBLEM_IDS = EMBLEMS.filter((e) => e.unlock === 'base').map((e) => e.id);
   const EMBLEM_MAP = EMBLEMS.reduce((m, e) => { m[e.id] = e; return m; }, {});
@@ -109,69 +109,15 @@ window.CLAN_DATA = (function () {
     ring_flame: { id: 'ring_flame', name: '불꽃 테두리', c1: '#ffde9e', c2: '#e02812' }
   });
 
-  const INK = '#000116';
-  const ICONS = {
-    sun: '<circle cx="50" cy="50" r="15" fill="#fff79c" stroke="' + INK + '" stroke-width="3.4"/>' +
-      '<g stroke="#fff79c" stroke-width="5" stroke-linecap="round"><path d="M50 21v7M50 72v7M21 50h7M72 50h7M29.5 29.5l5 5M65.5 65.5l5 5M29.5 70.5l5-5M65.5 34.5l5-5"/></g>',
-    cloud: '<path d="M33 66h36a12 12 0 0 0 1.8-23.9A16 16 0 0 0 40 38a13 13 0 0 0-7 28z" fill="#ffffff" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>',
-    drop: '<path d="M50 24C42 37 34 47 34 57a16 16 0 0 0 32 0c0-10-8-20-16-33z" fill="#b2fff5" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
-      '<path d="M43 56a7 7 0 0 0 5 8" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>',
-    snow: '<g stroke="#ffffff" stroke-width="5.4" stroke-linecap="round"><path d="M50 25v50M28.4 37.5l43.2 25M28.4 62.5l43.2-25"/></g>' +
-      '<g stroke="#3d5f99" stroke-width="2.4" stroke-linecap="round"><path d="M50 25v50M28.4 37.5l43.2 25M28.4 62.5l43.2-25"/></g>' +
-      '<circle cx="50" cy="50" r="6" fill="#ffffff" stroke="' + INK + '" stroke-width="3"/>',
-    bolt: '<path d="M55 22L33 54h14l-5 24 23-34H51z" fill="#ffe54a" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>',
-    leaf: '<path d="M30 68c0-24 16-38 42-40-2 26-16 42-40 42" fill="#a8ffc4" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
-      '<path d="M32 68c10-12 20-22 32-30" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>',
-    umbrella: '<path d="M24 50a26 22 0 0 1 52 0c-4-3-8-3-13 0-4-3-9-3-13 0-4-3-9-3-13 0-5-3-9-3-13 0z" fill="#ffffff" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
-      '<path d="M50 50v18a6 6 0 0 1-12 0" fill="none" stroke="' + INK + '" stroke-width="3.6" stroke-linecap="round"/>',
-    wind: '<g fill="none" stroke="#ffffff" stroke-width="5.4" stroke-linecap="round"><path d="M24 40h34a8 8 0 1 0-8-8"/><path d="M24 52h44a8 8 0 1 1-8 8"/><path d="M24 64h22"/></g>' +
-      '<g fill="none" stroke="' + INK + '" stroke-width="2" stroke-linecap="round" opacity="0.55"><path d="M24 40h34a8 8 0 1 0-8-8"/><path d="M24 52h44a8 8 0 1 1-8 8"/></g>',
-    moon: '<path d="M60 26a24 24 0 1 0 14 40A20 20 0 0 1 60 26z" fill="#fff79c" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
-      '<circle cx="68" cy="34" r="3" fill="#ffffff"/>',
-    flame: '<path d="M50 22c4 12 18 18 18 34a18 18 0 0 1-36 0c0-9 5-14 9-18 0 6 3 9 6 10-1-10 0-18 3-26z" fill="#ffde9e" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
-      '<path d="M50 50c3 5 8 7 8 13a8 8 0 0 1-16 0c0-5 5-8 8-13z" fill="#ff7a3b"/>',
-    wave: '<path d="M22 62c8-16 22-30 40-30 8 0 14 4 14 10-6-4-14-2-16 4 6-2 12 2 12 8-8-4-16 0-20 8H22z" fill="#ffffff" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>' +
-      '<path d="M22 70c6 4 12 4 18 0s12-4 18 0 12 4 18 0" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"/>',
-    rainbow: '<path d="M22 64a28 28 0 0 1 56 0" fill="none" stroke="#ff5972" stroke-width="6"/>' +
-      '<path d="M29 64a21 21 0 0 1 42 0" fill="none" stroke="#ffc114" stroke-width="6"/>' +
-      '<path d="M36 64a14 14 0 0 1 28 0" fill="none" stroke="#26db63" stroke-width="6"/>' +
-      '<path d="M43 64a7 7 0 0 1 14 0" fill="none" stroke="#32b3fa" stroke-width="6"/>' +
-      '<path d="M18 64h64" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>',
-    mountain: '<path d="M20 70l20-32 10 14 8-12 22 30z" fill="#ffffff" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
-      '<path d="M34 48l6-10 6 8-6 2z" fill="#a8ffc4"/>',
-    typhoon: '<path d="M50 50m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0" fill="#ffffff" stroke="' + INK + '" stroke-width="3"/>' +
-      '<path d="M50 24c-16 0-26 12-24 24 4-8 12-12 20-10M76 50c0-16-12-26-24-24 8 4 12 12 10 20M50 76c16 0 26-12 24-24-4 8-12 12-20 10M24 50c0 16 12 26 24 24-8-4-12-12-10-20" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>',
-    star: '<path d="M50 22l8.2 17.6 19.3 2.3-14.2 13.2 3.8 19-17.1-9.6-17.1 9.6 3.8-19-14.2-13.2 19.3-2.3z" fill="#fff79c" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/>',
-    shield: '<path d="M50 22l24 8v18c0 16-10 26-24 32-14-6-24-16-24-32V30z" fill="#ffffff" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round"/>' +
-      '<path d="M50 32v38M36 46h28" stroke="#db1432" stroke-width="5" stroke-linecap="round"/>'
-  };
-
-  let emblemUid = 0;
   function renderEmblemSvg(emblemId, decoId, size) {
     const em = EMBLEM_MAP[emblemId] || EMBLEM_MAP[BASE_EMBLEM_IDS[0]];
     const deco = EMBLEM_DECOS[decoId] || EMBLEM_DECOS.none;
     const px = Math.max(16, Math.min(256, Number(size) || 56));
-    emblemUid += 1;
-    const gid = `clem${emblemUid}`;
-    let decoMarkup = '';
-    let defs = `<linearGradient id="${gid}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${em.c1}"/><stop offset="1" stop-color="${em.c2}"/></linearGradient>`;
-    if (deco.id !== 'none') {
-      if (deco.rainbow) {
-        defs += `<linearGradient id="${gid}d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5972"/><stop offset="0.3" stop-color="#ffc114"/><stop offset="0.6" stop-color="#26db63"/><stop offset="1" stop-color="#32b3fa"/></linearGradient>`;
-      } else {
-        defs += `<linearGradient id="${gid}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${deco.c1}"/><stop offset="1" stop-color="${deco.c2}"/></linearGradient>`;
-      }
-      decoMarkup = `<circle cx="50" cy="50" r="46" fill="none" stroke="${INK}" stroke-width="9"/><circle cx="50" cy="50" r="46" fill="none" stroke="url(#${gid}d)" stroke-width="5.4"/>`;
-    }
-    const r = deco.id !== 'none' ? 39 : 44;
-    return `<svg class="clan-emblem-svg" viewBox="0 0 100 100" width="${px}" height="${px}" aria-hidden="true" focusable="false">` +
-      `<defs>${defs}</defs>` +
-      decoMarkup +
-      `<circle cx="50" cy="50" r="${r}" fill="url(#${gid}b)" stroke="${INK}" stroke-width="4"/>` +
-      `<circle cx="50" cy="50" r="${r - 5}" fill="none" stroke="${em.rim}" stroke-width="2.6" opacity="0.75"/>` +
-      `<ellipse cx="38" cy="30" rx="${(r * 0.32).toFixed(1)}" ry="${(r * 0.16).toFixed(1)}" fill="#ffffff" opacity="0.42" transform="rotate(-24 38 30)"/>` +
-      `<g transform="translate(50 50) scale(${(r / 44).toFixed(3)}) translate(-50 -50)">${ICONS[em.icon] || ''}</g>` +
-      '</svg>';
+    const decoCls = deco.id !== 'none' ? ` has-deco deco-${deco.id}` : '';
+    const style = `--em-c1:${em.c1};--em-c2:${em.c2};--em-rim:${em.rim};width:${px}px;height:${px}px;`;
+    return `<span class="clan-emblem-svg clan-emblem-medallion${decoCls}" style="${style}" aria-hidden="true">` +
+      `<span class="clan-emblem-disc"><img src="${em.img}" alt="" class="clan-emblem-img" draggable="false" /></span>` +
+      '</span>';
   }
 
   // ===================== LEVEL CURVE (1-30) =====================

@@ -8,8 +8,8 @@
    (wallet points + owned + equipped), mirrored into save via ClanGameBridge.
    Phase 4: getClanWar (weekly clan war board, last week result, member
    contribution, war history) + claimWarReward (one claim per user per finished
-   week: points, gems, permanent special title / clan emblem). The local backend
-   keeps /clan_wars and /clan_war_claims mirrors plus AI rival clans.
+   week: points, gems, permanent special title / clan emblem). Only real user
+   clans exist — zero pre-seeded AI clans or NPC members.
    - Google/Apple accounts: server-verified Cloud Function `clanAction`
      (RTDB transactions, server gold check, one-clan-per-user, 30 cap).
    - Guest mode, or Functions not deployed / unreachable before the server
@@ -26,14 +26,6 @@ window.ClanService = (function () {
   const BACKEND_PREF_PREFIX = 'kr_weather_clan_backend_';
   const CHANNEL_NAME = 'kr_weather_clans_v1';
   const SERVER_RETRY_MS = 3 * 60 * 1000;
-  const NPC_APPROVE_DELAY_MS = 12 * 1000;
-  const NPC_EVENT_GAP_MS = 90 * 1000;
-  const NPC_FILL_CAP = 12;
-  // Phase 2: AI members' natural weekly contribution (per AI member per hour, before jitter)
-  const NPC_WEEKLY_RATE_PER_HOUR = Object.freeze({ dist: 80, coins: 16, jumps: 1.6, weatherSurvived: 0.08, compPlay: 0.03 });
-  const NPC_WEEKLY_SLICE_MS = 10 * 60 * 1000;
-  const NPC_WEEKLY_REF_MEMBERS = 12;
-  const NPC_WEEKLY_BACKFILL_MS = 6 * 60 * 60 * 1000;
   const MISSION_POLL_MS = 13000;
   const MISSIONS_CACHE_MS = 4000;
   const CLAIM_KEEP_MS = 16 * 86400000;
@@ -196,7 +188,89 @@ window.ClanService = (function () {
 
   // ===================== LOCAL PERSISTENT STORE =====================
   function emptyStore() {
-    return { v: 1, seeded: false, clans: {}, memberships: {}, names: {}, npcTick: {}, runReceipts: {}, claims: {}, wallets: {}, walletOwned: {}, walletEquipped: {}, donateReceipts: {}, wars: {}, warClaims: {}, warSeeded: {} };
+    return { v: 1, seeded: true, clans: {}, memberships: {}, names: {}, runReceipts: {}, claims: {}, wallets: {}, walletOwned: {}, walletEquipped: {}, donateReceipts: {}, wars: {}, warClaims: {} };
+  }
+
+  // Purge any legacy pre-seeded AI clans / NPC members / AI war rivals so ONLY real player clans exist.
+  function purgeLegacyNpcData(store) {
+    let dirty = false;
+    const removedClanIds = new Set();
+    Object.keys(store.clans).forEach((id) => {
+      const c = store.clans[id];
+      if (!c || c.npc || c.rival || String(c.createdBy || '').startsWith('npc_') || String(c.leaderUid || '').startsWith('npc_')) {
+        removedClanIds.add(id);
+        delete store.clans[id];
+        dirty = true;
+        return;
+      }
+      if (c.members && typeof c.members === 'object') {
+        Object.keys(c.members).forEach((uid) => {
+          const m = c.members[uid];
+          if (!m || m.npc || String(uid).startsWith('npc_')) {
+            delete c.members[uid];
+            dirty = true;
+          }
+        });
+        const rem = Object.keys(c.members);
+        if (rem.length === 0) {
+          removedClanIds.add(id);
+          delete store.clans[id];
+          dirty = true;
+          return;
+        }
+        if (c.memberCount !== rem.length) { c.memberCount = rem.length; dirty = true; }
+      }
+      if (c.requests && typeof c.requests === 'object') {
+        Object.keys(c.requests).forEach((uid) => {
+          const r = c.requests[uid];
+          if (!r || r.npc || String(uid).startsWith('npc_')) {
+            delete c.requests[uid];
+            dirty = true;
+          }
+        });
+      }
+    });
+    if (removedClanIds.size > 0) {
+      Object.keys(store.names).forEach((k) => {
+        if (removedClanIds.has(store.names[k]) || !store.clans[store.names[k]]) {
+          delete store.names[k];
+          dirty = true;
+        }
+      });
+      Object.keys(store.memberships).forEach((uid) => {
+        const ms = store.memberships[uid];
+        if (!ms || typeof ms !== 'object') { delete store.memberships[uid]; dirty = true; return; }
+        if (ms.clanId && (removedClanIds.has(ms.clanId) || !store.clans[ms.clanId])) {
+          delete ms.clanId;
+          delete ms.role;
+          delete ms.joinedAt;
+          dirty = true;
+        }
+        if (ms.pending && typeof ms.pending === 'object') {
+          Object.keys(ms.pending).forEach((cid) => {
+            if (removedClanIds.has(cid) || !store.clans[cid]) {
+              delete ms.pending[cid];
+              dirty = true;
+            }
+          });
+        }
+        setLocalMembership(store, uid, ms);
+      });
+    }
+    Object.keys(store.wars).forEach((wk) => {
+      const map = store.wars[wk];
+      if (!map || typeof map !== 'object') return;
+      Object.keys(map).forEach((cid) => {
+        const e = map[cid];
+        if (!e || e.npc || e.rival || removedClanIds.has(cid)) {
+          delete map[cid];
+          dirty = true;
+        }
+      });
+    });
+    if (store.npcTick) { delete store.npcTick; dirty = true; }
+    if (store.warSeeded) { delete store.warSeeded; dirty = true; }
+    return dirty;
   }
 
   function loadStore() {
@@ -211,7 +285,6 @@ window.ClanService = (function () {
     store.clans = store.clans && typeof store.clans === 'object' ? store.clans : {};
     store.memberships = store.memberships && typeof store.memberships === 'object' ? store.memberships : {};
     store.names = store.names && typeof store.names === 'object' ? store.names : {};
-    store.npcTick = store.npcTick && typeof store.npcTick === 'object' ? store.npcTick : {};
     store.runReceipts = store.runReceipts && typeof store.runReceipts === 'object' ? store.runReceipts : {};
     store.claims = store.claims && typeof store.claims === 'object' ? store.claims : {};
     store.wallets = store.wallets && typeof store.wallets === 'object' ? store.wallets : {};
@@ -220,10 +293,8 @@ window.ClanService = (function () {
     store.donateReceipts = store.donateReceipts && typeof store.donateReceipts === 'object' ? store.donateReceipts : {};
     store.wars = store.wars && typeof store.wars === 'object' ? store.wars : {};
     store.warClaims = store.warClaims && typeof store.warClaims === 'object' ? store.warClaims : {};
-    store.warSeeded = store.warSeeded && typeof store.warSeeded === 'object' ? store.warSeeded : {};
-    if (!store.seeded) {
-      seedNpcClans(store);
-      store.seeded = true;
+    store.seeded = true;
+    if (purgeLegacyNpcData(store)) {
       writeStore(store, false);
     }
     return store;
@@ -240,86 +311,6 @@ window.ClanService = (function () {
     let id = '';
     do { id = `c${randomHex(6)}`; } while (store.clans[id]);
     return id;
-  }
-
-  // ----- AI (NPC) clans so the browse / join / approval flows work offline -----
-  const NPC_NAMES = ['비구름', '소나기', '햇살가득', '우산요정', '눈송이', '바람개비', '천둥이', '무지개빛', '서리꽃', '이슬방울',
-    '해바라기', '장마왕', '태풍소년', '봄비', '단풍잎', '첫눈', '안개숲', '노을빛', '별빛러너', '구름빵',
-    '빗방울', '한파생존', '폭염질주', '미세먼지X', '황사돌파', '번개발', '파도타기', '설원여우', '새벽이슬', '여우비'];
-  const NPC_CHARS = ['umbrella_master', 'raincoat_kid', 'office_worker', 'student', 'delivery_rider'];
-
-  function hashStr(s) {
-    let h = 2166136261;
-    const str = String(s);
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return h >>> 0;
-  }
-
-  function makeNpcMember(uid, idx, role, nowMs) {
-    const h = hashStr(uid);
-    return {
-      uid,
-      nickname: NPC_NAMES[(h + idx) % NPC_NAMES.length] + ((h % 89) + 10),
-      role,
-      joinedAt: nowMs - (h % (40 * 86400000)) - idx * 3600000,
-      contribution: (h % 900) + 40,
-      weeklyContribution: h % 160,
-      lastActiveAt: 0,
-      charId: NPC_CHARS[h % NPC_CHARS.length],
-      trophies: (h % 1800) + 60,
-      npc: true
-    };
-  }
-
-  function seedNpcClans(store) {
-    const nowMs = Date.now();
-    const seeds = [
-      { name: '장마전선', desc: '비 오는 날 더 강해지는 클랜! 매일 접속 환영', joinType: 'open', emblemId: 'em_rain', xp: 5200, size: 18 },
-      { name: '폭염탈출', desc: '여름 맵 고득점 노리는 경쟁전 위주 클랜', joinType: 'approval', emblemId: 'em_sun', xp: 14800, size: 24 },
-      { name: '눈사람연합', desc: '겨울 시즌 함께 달려요. 초보 환영', joinType: 'open', emblemId: 'em_snow', xp: 1900, size: 9 },
-      { name: '천둥번개단', desc: '주간 미션 100% 달성 목표, 기부 활발', joinType: 'approval', emblemId: 'em_bolt', xp: 8600, size: 21 },
-      { name: '봄바람산책', desc: '느긋하게 즐기는 힐링 클랜', joinType: 'open', emblemId: 'em_leaf', xp: 600, size: 5 },
-      { name: '구름위러너', desc: '랭킹 상위권 목표! 경쟁전 트로피 500+ 우대', joinType: 'approval', emblemId: 'em_cloud', xp: 21500, size: 29 }
-    ];
-    seeds.forEach((s, ci) => {
-      const id = `c${(hashStr(s.name) >>> 0).toString(16).padStart(8, '0')}${String(ci).padStart(4, '0')}`.slice(0, 13);
-      const members = {};
-      for (let i = 0; i < s.size; i++) {
-        const uid = `npc_${id}_${i}`;
-        const role = i === 0 ? 'leader' : (i === 1 ? 'co_leader' : (i < 4 ? 'officer' : 'member'));
-        members[uid] = makeNpcMember(uid, i, role, nowMs);
-      }
-      store.clans[id] = {
-        id,
-        name: s.name,
-        desc: s.desc,
-        joinType: s.joinType,
-        emblemId: s.emblemId,
-        emblemDeco: 'none',
-        xp: s.xp,
-        createdAt: nowMs - (ci + 3) * 86400000 * 7,
-        createdBy: `npc_${id}_0`,
-        leaderUid: `npc_${id}_0`,
-        memberCount: s.size,
-        updatedAt: nowMs,
-        npc: true,
-        members,
-        requests: {}
-      };
-      store.names[D.normalizeNameKey(s.name)] = id;
-    });
-  }
-
-  function npcPresence(member, nowMs) {
-    if (!member.npc) return member.lastActiveAt || 0;
-    // Deterministic rotating presence per 10-minute bucket (some online, some away)
-    const bucket = Math.floor(nowMs / 600000);
-    const h = hashStr(`${member.uid}:${bucket}`);
-    const minsAgo = h % 9 === 0 ? (h % 2) : (h % 720) + 4;
-    return nowMs - minsAgo * 60000;
   }
 
   function localMembership(store, uid) {
@@ -353,17 +344,15 @@ window.ClanService = (function () {
       level: lvInfo.level,
       memberCount: memberCountOf(clan),
       leaderName: leader.nickname || '',
-      createdAt: clan.createdAt || 0,
-      npc: Boolean(clan.npc)
+      createdAt: clan.createdAt || 0
     };
   }
 
   function localPublicView(clan, viewerUid) {
-    const nowMs = Date.now();
     const members = clan.members || {};
     const me = members[viewerUid];
     const myRole = me ? me.role : '';
-    const list = Object.keys(members).map((k) => ({ ...members[k], uid: k, lastActiveAt: npcPresence(members[k], nowMs) }));
+    const list = Object.keys(members).map((k) => ({ ...members[k], uid: k, lastActiveAt: members[k].lastActiveAt || 0 }));
     const requests = D.canApproveJoin(myRole)
       ? Object.keys(clan.requests || {}).map((k) => ({ ...clan.requests[k], uid: k })).sort((a, b) => (a.requestedAt || 0) - (b.requestedAt || 0))
       : [];
@@ -411,111 +400,6 @@ window.ClanService = (function () {
     };
   }
 
-  // AI clans review requests after a short delay; AI players occasionally
-  // apply to / join player-led clans so management flows can be exercised.
-  function runNpcSimulation(store, ident) {
-    const nowMs = Date.now();
-    let changed = false;
-    const ms = localMembership(store, ident.uid);
-
-    if (ms && ms.pending && !ms.clanId) {
-      Object.keys(ms.pending).forEach((cid) => {
-        const c = store.clans[cid];
-        if (!c) { delete ms.pending[cid]; changed = true; return; }
-        if (!c.npc) return;
-        if (nowMs - (Number(ms.pending[cid]) || 0) < NPC_APPROVE_DELAY_MS) return;
-        if (ms.clanId) return;
-        const req = c.requests && c.requests[ident.uid];
-        if (!req) { delete ms.pending[cid]; changed = true; return; }
-        delete c.requests[ident.uid];
-        if (memberCountOf(c) < D.MAX_MEMBERS) {
-          c.members[ident.uid] = newMemberRecord(ident, 'member', nowMs);
-          c.memberCount = memberCountOf(c);
-          const others = Object.keys(ms.pending).filter((k) => k !== cid);
-          removeRequestsFor(store, ident.uid, others, cid);
-          ms.clanId = cid;
-          ms.role = 'member';
-          ms.joinedAt = nowMs;
-          ms.pending = {};
-          ms.npcApprovedAt = nowMs;
-        } else {
-          delete ms.pending[cid];
-        }
-        changed = true;
-      });
-      setLocalMembership(store, ident.uid, ms);
-    }
-
-    if (ms && ms.clanId) {
-      const c = store.clans[ms.clanId];
-      if (c && !c.npc) {
-        const last = Number(store.npcTick[c.id]) || Number(c.createdAt) || 0;
-        if (nowMs - last >= NPC_EVENT_GAP_MS && memberCountOf(c) < NPC_FILL_CAP) {
-          const seq = Math.floor(nowMs / NPC_EVENT_GAP_MS);
-          const uid = `npc_${c.id}_a${seq % 100000}`;
-          if (!c.members[uid] && !(c.requests && c.requests[uid])) {
-            const npc = makeNpcMember(uid, seq % 30, 'member', nowMs);
-            npc.joinedAt = nowMs;
-            npc.contribution = 0;
-            npc.weeklyContribution = 0;
-            if (c.joinType === 'approval') {
-              c.requests = c.requests || {};
-              if (Object.keys(c.requests).length < 6) {
-                c.requests[uid] = { uid, nickname: npc.nickname, trophies: npc.trophies, charId: npc.charId, requestedAt: nowMs, npc: true };
-              }
-            } else {
-              c.members[uid] = npc;
-              c.memberCount = memberCountOf(c);
-            }
-          }
-          store.npcTick[c.id] = nowMs;
-          changed = true;
-        }
-      }
-      if (c && simulateNpcWeekly(c, nowMs)) changed = true;
-    }
-    return changed;
-  }
-
-  // Phase 2: AI members contribute a small, natural amount to the weekly missions as time
-  // passes (10-minute slices, deterministic jitter, scaled so AI alone covers ~30% of targets).
-  function simulateNpcWeekly(c, nowMs) {
-    const weekKey = D.getKstWeekKey(nowMs);
-    const weekStart = D.getKstWeekStartMs(nowMs);
-    let last = Number(c.npcWeeklyAt) || 0;
-    // Seeded AI clans backfill the whole week (natural clan war score); player clans only 6h
-    if (!last) last = c.npc ? weekStart : Math.max(weekStart, nowMs - NPC_WEEKLY_BACKFILL_MS);
-    if (last < weekStart) last = weekStart;
-    if (last > nowMs) last = nowMs;
-    const slices = Math.floor((nowMs - last) / NPC_WEEKLY_SLICE_MS);
-    if (slices <= 0) {
-      if (c.npcWeeklyAt !== last) { c.npcWeeklyAt = last; return true; }
-      return false;
-    }
-    c.npcWeeklyAt = last + slices * NPC_WEEKLY_SLICE_MS;
-    const npcs = Object.keys(c.members || {}).filter((k) => c.members[k] && c.members[k].npc);
-    if (!npcs.length) return true;
-    const scale = Math.min(1, NPC_WEEKLY_REF_MEMBERS / npcs.length);
-    const hours = (slices * NPC_WEEKLY_SLICE_MS) / 3600000;
-    const R = NPC_WEEKLY_RATE_PER_HOUR;
-    npcs.forEach((uid) => {
-      const jitter = 0.4 + ((hashStr(`${uid}:${weekKey}`) % 1000) / 1000) * 1.2;
-      const seed = hashStr(`${uid}:${c.npcWeeklyAt}`);
-      // floor(x + u) with u in [0,1) keeps the expected value exact for fractional amounts
-      const amt = (rate, salt) => Math.max(0, Math.floor(rate * hours * jitter * scale + (((seed >>> salt) % 1000) / 1000)));
-      const m = {
-        dist: amt(R.dist, 0),
-        coins: amt(R.coins, 3),
-        jumps: amt(R.jumps, 6),
-        weatherSurvived: amt(R.weatherSurvived, 9),
-        compPlay: amt(R.compPlay, 12)
-      };
-      if (!m.dist && !m.coins && !m.jumps && !m.weatherSurvived && !m.compPlay) return;
-      D.applyWeeklyContribution(c, weekKey, uid, m, 0, nowMs);
-    });
-    return true;
-  }
-
   // ----- Phase 2 local wallet / claims (mirrors /clan_wallets and /clan_reward_claims) -----
   function getLocalWallet(store, uid) {
     if (store.wallets[uid] === undefined) {
@@ -542,73 +426,9 @@ window.ClanService = (function () {
     return { ok: true, c, me };
   }
 
-  // ===================== PHASE 4: LOCAL CLAN WAR =====================
+  // ===================== PHASE 4: LOCAL CLAN WAR (REAL CLANS ONLY) =====================
   // store.wars[weekKey][clanId] mirrors /clan_wars, store.warClaims[uid][weekKey] mirrors /clan_war_claims.
-  // AI rival clans (board-only competitors) climb naturally through the week in 10-minute steps.
   const WAR_KEEP_WEEKS = 10;
-  const WAR_SLICE_MS = 10 * 60 * 1000;
-  const WEEK_MS = 7 * 86400000;
-  const WAR_RIVALS = Object.freeze([
-    { name: '태풍의눈', emblemId: 'em_bolt', deco: 'ring_gold', base: 42000, members: 30 },
-    { name: '하늘정복', emblemId: 'em_cloud', deco: 'ring_sapphire', base: 36000, members: 29 },
-    { name: '번개특공대', emblemId: 'em_bolt', deco: 'ring_flame', base: 31000, members: 28 },
-    { name: '무지개다리', emblemId: 'em_leaf', deco: 'ring_rainbow', base: 27000, members: 27 },
-    { name: '한파돌격대', emblemId: 'em_snow', deco: 'none', base: 23500, members: 26 },
-    { name: '소나기질주', emblemId: 'em_rain', deco: 'ring_sapphire', base: 20500, members: 25 },
-    { name: '폭염전사', emblemId: 'em_sun', deco: 'none', base: 18000, members: 24 },
-    { name: '은하수러너', emblemId: 'em_cloud', deco: 'none', base: 15500, members: 22 },
-    { name: '새벽안개', emblemId: 'em_rain', deco: 'none', base: 13500, members: 21 },
-    { name: '바람의아이', emblemId: 'em_leaf', deco: 'ring_gold', base: 11500, members: 19 },
-    { name: '서리발자국', emblemId: 'em_snow', deco: 'none', base: 9800, members: 18 },
-    { name: '햇살산책단', emblemId: 'em_sun', deco: 'none', base: 8200, members: 16 },
-    { name: '우비친구들', emblemId: 'em_rain', deco: 'none', base: 6800, members: 14 },
-    { name: '구름사냥꾼', emblemId: 'em_cloud', deco: 'none', base: 5400, members: 12 },
-    { name: '꽃샘추위', emblemId: 'em_snow', deco: 'none', base: 4200, members: 10 },
-    { name: '여름밤별', emblemId: 'em_bolt', deco: 'none', base: 3100, members: 8 },
-    { name: '봄비마중', emblemId: 'em_leaf', deco: 'none', base: 2100, members: 6 },
-    { name: '처음처럼', emblemId: 'em_sun', deco: 'none', base: 1200, members: 4 }
-  ]);
-  // Expected AI member activity per hour (same rates as simulateNpcWeekly, weighted like computeActivityScore)
-  const NPC_ACT_PER_HOUR = (function () {
-    const R = NPC_WEEKLY_RATE_PER_HOUR;
-    const W = D.ACTIVITY_WEIGHTS;
-    return R.dist / W.distDiv + R.coins / W.coinsDiv + R.jumps * W.jumps + R.weatherSurvived * W.weatherSurvived + R.compPlay * W.compPlay;
-  })();
-
-  function rivalId(idx) {
-    return `c${hashStr(`war_rival:${WAR_RIVALS[idx].name}`).toString(16).padStart(8, '0')}${(0xa000 + idx).toString(16)}`;
-  }
-
-  function rivalEntry(idx, weekKey, frac, updatedAt) {
-    const r = WAR_RIVALS[idx];
-    const h = hashStr(`${r.name}:${weekKey}`);
-    const strength = 0.8 + ((h % 1000) / 1000) * 0.4;
-    return {
-      clanId: rivalId(idx),
-      name: r.name,
-      emblemId: r.emblemId,
-      emblemDeco: r.deco,
-      level: Math.max(1, Math.min(D.MAX_LEVEL, Math.round(4 + (r.base / 42000) * 22 + (h % 3)))),
-      memberCount: r.members,
-      activityScore: Math.max(0, Math.floor(r.base * strength * Math.max(0, Math.min(1, frac)))),
-      updatedAt,
-      npc: true,
-      rival: true
-    };
-  }
-
-  // Full-week synthetic score for a seeded AI clan in a finished week (prev-week seed only)
-  function npcClanWeekScore(c, weekKey) {
-    const npcs = Object.keys(c.members || {}).filter((k) => c.members[k] && c.members[k].npc);
-    if (!npcs.length) return 0;
-    const scale = Math.min(1, NPC_WEEKLY_REF_MEMBERS / npcs.length);
-    let sum = 0;
-    npcs.forEach((uid) => {
-      const jitter = 0.4 + ((hashStr(`${uid}:${weekKey}`) % 1000) / 1000) * 1.2;
-      sum += NPC_ACT_PER_HOUR * 168 * scale * jitter;
-    });
-    return Math.floor(sum);
-  }
 
   function upsertWar(store, weekKey, entry) {
     if (!entry) return false;
@@ -619,7 +439,7 @@ window.ClanService = (function () {
     return true;
   }
 
-  // Same as server clanSyncWarEntry, for every clan in the local store (current week)
+  // Same as server clanSyncWarEntry, for every real clan in the local store (current week)
   function localSyncWars(store, nowMs) {
     const weekKey = D.getKstWeekKey(nowMs);
     let changed = false;
@@ -628,49 +448,16 @@ window.ClanService = (function () {
       if (!c) return;
       const cur = store.wars[weekKey] && store.wars[weekKey][id];
       const next = D.buildWarEntry(cur, { ...c, id: c.id || id }, weekKey, nowMs);
-      if (next && c.npc) next.npc = true;
       if (upsertWar(store, weekKey, next)) changed = true;
     });
     return changed;
   }
 
-  // AI activity for the current week + rival board + one-time natural seed of last week's board
+  // Backfill finished-week real clan entries + prune old weeks beyond WAR_KEEP_WEEKS
   function localWarTick(store, nowMs) {
-    const weekKey = D.getKstWeekKey(nowMs);
     const prevKey = D.getPrevWeekKey(nowMs);
     const weekStart = D.getKstWeekStartMs(nowMs);
     let changed = false;
-    Object.keys(store.clans).forEach((id) => {
-      const c = store.clans[id];
-      if (c && c.npc && simulateNpcWeekly(c, nowMs)) changed = true;
-    });
-    const bucket = Math.floor(nowMs / WAR_SLICE_MS) * WAR_SLICE_MS;
-    const frac = (bucket - weekStart) / WEEK_MS;
-    WAR_RIVALS.forEach((r, i) => {
-      const at = Math.max(weekStart, bucket - (hashStr(`${r.name}:${bucket}`) % WAR_SLICE_MS));
-      const e = rivalEntry(i, weekKey, frac, at);
-      if (e.activityScore > 0 && upsertWar(store, weekKey, e)) changed = true;
-    });
-    if (!store.warSeeded[prevKey]) {
-      const prevEnd = weekStart - 1;
-      store.wars[prevKey] = store.wars[prevKey] && typeof store.wars[prevKey] === 'object' ? store.wars[prevKey] : {};
-      const map = store.wars[prevKey];
-      Object.keys(store.clans).forEach((id) => {
-        const c = store.clans[id];
-        if (!c || !c.npc) return;
-        const score = npcClanWeekScore(c, prevKey);
-        if (score <= 0) return;
-        // Partial live entries (tab visited mid-week) are completed to the full-week AI score (never lowered)
-        const e = D.buildWarEntry(map[id] || null, { ...c, id, weekly: { [prevKey]: { activityScore: score } } }, prevKey, prevEnd - (hashStr(`${id}:${prevKey}`) % 3600000));
-        if (e) { e.npc = true; map[id] = e; }
-      });
-      WAR_RIVALS.forEach((r, i) => {
-        map[rivalId(i)] = rivalEntry(i, prevKey, 1, prevEnd - (hashStr(`${r.name}:${prevKey}`) % 3600000));
-      });
-      store.warSeeded[prevKey] = true;
-      changed = true;
-    }
-    // Same migration backfill as server clanBackfillPrevWar (finished week activity without an entry)
     Object.keys(store.clans).forEach((id) => {
       const c = store.clans[id];
       const wk = c && c.weekly && c.weekly[prevKey];
@@ -681,7 +468,6 @@ window.ClanService = (function () {
     const keys = Object.keys(store.wars).filter((k) => D.WEEK_KEY_RE.test(k)).sort();
     Object.keys(store.wars).forEach((k) => { if (!D.WEEK_KEY_RE.test(k)) delete store.wars[k]; });
     while (keys.length > WAR_KEEP_WEEKS) { delete store.wars[keys.shift()]; changed = true; }
-    Object.keys(store.warSeeded).forEach((k) => { if (!store.wars[k]) delete store.warSeeded[k]; });
     return changed;
   }
 
@@ -748,7 +534,6 @@ window.ClanService = (function () {
         requests: {}
       };
       store.names[key] = id;
-      store.npcTick[id] = nowMs;
       removeRequestsFor(store, ident.uid, Object.keys((ms && ms.pending) || {}), '');
       setLocalMembership(store, ident.uid, { clanId: id, role: 'leader', joinedAt: nowMs });
       return { ok: true, clan: localPublicView(store.clans[id], ident.uid), goldCharged: D.CREATE_COST_GOLD, localGoldCharged: true, mutated: true };
@@ -825,18 +610,15 @@ window.ClanService = (function () {
         joinedAt: nowMs,
         contribution: 0,
         weeklyContribution: 0,
-        lastActiveAt: req.npc ? 0 : nowMs,
+        lastActiveAt: nowMs,
         charId: req.charId || 'umbrella_master',
-        trophies: Math.max(0, Math.floor(Number(req.trophies) || 0)),
-        npc: Boolean(req.npc)
+        trophies: Math.max(0, Math.floor(Number(req.trophies) || 0))
       };
       delete c.requests[targetUid];
       c.memberCount = memberCountOf(c);
       c.updatedAt = nowMs;
-      if (!req.npc) {
-        removeRequestsFor(store, targetUid, Object.keys((tMs && tMs.pending) || {}), c.id);
-        setLocalMembership(store, targetUid, { clanId: c.id, role: 'member', joinedAt: nowMs });
-      }
+      removeRequestsFor(store, targetUid, Object.keys((tMs && tMs.pending) || {}), c.id);
+      setLocalMembership(store, targetUid, { clanId: c.id, role: 'member', joinedAt: nowMs });
       return { ok: true, approved: true, clan: localPublicView(c, ident.uid), mutated: true };
     },
 
@@ -850,9 +632,6 @@ window.ClanService = (function () {
       const me = c.members[ident.uid];
       delete c.members[ident.uid];
       const remaining = Object.keys(c.members);
-      // Only AI members left: the clan keeps running as an AI clan (auto-succession below)
-      const realLeft = remaining.filter((k) => !c.members[k].npc);
-      if (remaining.length > 0 && realLeft.length === 0) c.npc = true;
       if (remaining.length === 0) {
         Object.keys(c.requests || {}).forEach((r) => {
           const rm = localMembership(store, r);
@@ -860,7 +639,6 @@ window.ClanService = (function () {
         });
         delete store.names[D.normalizeNameKey(c.name)];
         delete store.clans[clanId];
-        delete store.npcTick[clanId];
         return { ok: true, dissolved: true, clanId, mutated: true };
       }
       let successor = '';
@@ -1316,11 +1094,10 @@ window.ClanService = (function () {
     const fn = LOCAL_ACTIONS[action];
     if (!fn) return fail('unknown');
     const store = loadStore();
-    const simChanged = runNpcSimulation(store, ident);
     const res = fn(store, ident, body || {}) || fail('unknown');
     // Phase 4: current-week war entries follow every activity / meta change (same as server sync)
     const warChanged = localSyncWars(store, Date.now());
-    if (res.mutated || simChanged || warChanged) writeStore(store, !(res.quiet && !simChanged && !warChanged));
+    if (res.mutated || warChanged) writeStore(store, !(res.quiet && !warChanged));
     delete res.mutated;
     delete res.quiet;
     return res;

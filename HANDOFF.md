@@ -5,8 +5,8 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd332` (`index.html` + `sw.js`)
-- **Last Verified Commit**: Clan System Phases 1-4 complete (create/join/roles, levels/XP/weekly missions, donations/shop/cosmetics, weekly clan war & rewards) (`v20261121hd332`)
+- **Latest Cache Version**: `v20261121hd333` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Remove AI clans/NPCs, swap clan header gold pill to custom clan point coin, and upgrade all 16 clan emblems to existing high-res game PNG icons (`v20261121hd333`)
 - **Last Active Agent**: Claude Code + Antigravity (2026-12-20 KST)
 
 ## Recently Completed UI & Feature Upgrades
@@ -25,6 +25,14 @@ Keep this file concise and up to date at the end of every work session so either
 ---
 
 ## Session Handoff Template (Prepend new entries below)
+
+### [2026-12-20 17:30 KST] Agent: Antigravity
+- **Commit / Cache**: `v20261121hd333` (Clan UI & Real-User Polish: Clan Point Header Pill + Custom Point Coin + Existing PNG Emblems + Zero AI Clans)
+- **Changes**:
+  - Replaced topbar Gold pill in `#view-clan` (`index.html`, `js/clan-ui.js`, `style.css`) with Clan Points pill (`#clan-point-amt`) displaying the user's custom transparent coin icon (`assets/clan/ico_clan_point.png`, 256x256), and updated `ICON.cpoint` across missions, shop, donations, and clan war rewards to use `ico_clan_point.png`.
+  - Removed all pre-seeded AI clans, NPC auto-join/auto-contribution simulation, and fake AI war rivals from `js/clan-service.js`, with automatic legacy cleanup (`purgeLegacyNpcData`) so only real player-created clans exist.
+  - Replaced all 16 hand-drawn SVG clan emblems in `js/clan-data.js` with glossy color-medallion badges framing existing high-res game PNG icons (`assets/weather/w_hero_*.png`, `w_spring/summer/autumn/wind_swirl/shield.png`, `typhoon_vortex_0.png`, `abilities/ability_umbrella_master.png`, `tiers/tier_champion/grandmaster.png`).
+- **Verification**: `npm run verify` + updated Stages 1-4 integration tests PASSED (`v20261121hd333`).
 
 ### [2026-12-20 KST] Agent: Claude Code + Antigravity (Clan Phase 4 Complete & Full Push)
 - **Commit / Cache**: `v20261121hd332` (Clan System Phase 4: Weekly Clan War, Rankings, Rewards, Special Emblems & Titles)

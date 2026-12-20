@@ -61461,23 +61461,51 @@ img.ticket-ico.lg {
   text-shadow: 0 1px 0 #023d18;
 }
 
+#mobile-app #view-clan .clan-point-pill,
 #mobile-app #view-clan .clan-gold-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 12px 0 7px;
+  gap: 6px;
+  height: 32px;
+  padding: 0 13px 0 6px;
   border: 2px solid #000116;
   border-radius: 999px;
-  background: linear-gradient(180deg, #0b1c4d 0%, #071233 100%);
-  box-shadow: inset 0 2px 0 rgba(138, 184, 255, 0.28);
+  background: linear-gradient(180deg, #1b1348 0%, #0b0a2b 100%);
+  box-shadow: inset 0 2px 0 rgba(196, 152, 255, 0.36), 0 2px 6px rgba(0, 1, 22, 0.45);
 }
 
+#mobile-app #view-clan .clan-point-pill .clan-pt-ico {
+  width: 22px;
+  height: 22px;
+}
+
+#mobile-app #view-clan .clan-point-pill strong,
 #mobile-app #view-clan .clan-gold-pill strong {
   font-size: 14px;
   font-weight: 900;
   color: #ffe54a;
   text-shadow: 0 1.6px 0 #000116;
+}
+
+#mobile-app .clan-pt-ico {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  vertical-align: middle;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1.5px 0 rgba(0, 1, 22, 0.48));
+}
+
+#mobile-app #view-clan .clan-chip .clan-pt-ico {
+  width: 14px;
+  height: 14px;
+}
+
+#mobile-app #view-clan .clan-wm-points .clan-pt-ico,
+#mobile-app #view-clan .clan-shop-points .clan-pt-ico {
+  width: 26px;
+  height: 26px;
 }
 
 #mobile-app #view-clan .clan-scroll-body {
@@ -61670,8 +61698,81 @@ img.ticket-ico.lg {
 }
 
 #mobile-app .clan-emblem-svg {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   filter: drop-shadow(0 3px 0 rgba(0, 1, 22, 0.45));
+}
+
+#mobile-app .clan-emblem-medallion {
+  position: relative;
+  border-radius: 50%;
+  box-sizing: border-box;
+  padding: 0;
+}
+
+#mobile-app .clan-emblem-medallion.has-deco {
+  padding: 4px;
+  border: 2.5px solid #000116;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+#mobile-app .clan-emblem-medallion.deco-ring_gold {
+  background: linear-gradient(180deg, #fff79c 0%, #f59000 100%);
+}
+
+#mobile-app .clan-emblem-medallion.deco-ring_sapphire {
+  background: linear-gradient(180deg, #8ef8fc 0%, #003eeb 100%);
+}
+
+#mobile-app .clan-emblem-medallion.deco-ring_flame {
+  background: linear-gradient(180deg, #ffde9e 0%, #e02812 100%);
+}
+
+#mobile-app .clan-emblem-medallion.deco-ring_rainbow {
+  background: conic-gradient(from 0deg, #ff5972, #ffc114, #26db63, #32b3fa, #b24ef7, #ff5972);
+}
+
+#mobile-app .clan-emblem-disc {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-sizing: border-box;
+  padding: 13%;
+  border: 2.5px solid #000116;
+  background: linear-gradient(180deg, var(--em-c1, #57ddfd) 0%, var(--em-c2, #006df3) 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -3px 0 var(--em-rim, #0018b0);
+  overflow: hidden;
+}
+
+#mobile-app .clan-emblem-disc::before {
+  content: '';
+  position: absolute;
+  top: 6%;
+  left: 16%;
+  width: 44%;
+  height: 22%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.36);
+  transform: rotate(-22deg);
+  pointer-events: none;
+}
+
+#mobile-app .clan-emblem-img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 1.5px 1px rgba(0, 1, 22, 0.42));
 }
 
 #mobile-app #view-clan .clan-empty {
