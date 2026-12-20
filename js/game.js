@@ -1395,6 +1395,9 @@
     charDetailOverlay: document.getElementById('char-detail-overlay'),
     btnCloseCharDetail: document.getElementById('btn-close-char-detail'),
     btnDetailSkins: document.getElementById('btn-detail-skins'),
+    btnDetailEffects: document.getElementById('btn-detail-effects'),
+    detailEffectIco: document.getElementById('detail-effect-ico'),
+    detailEffectCount: document.getElementById('detail-effect-count'),
     btnDetailHome: document.getElementById('btn-detail-home'),
     btnDetailPrev: document.getElementById('btn-detail-prev'),
     btnDetailNext: document.getElementById('btn-detail-next'),
@@ -1405,6 +1408,11 @@
     charSkinsTitle: document.getElementById('char-skins-title'),
     charSkinsCountPill: document.getElementById('char-skins-count-pill'),
     charSkinsBody: document.getElementById('char-skins-body'),
+    charEffectsOverlay: document.getElementById('char-effects-overlay'),
+    btnCloseCharEffects: document.getElementById('btn-close-char-effects'),
+    charEffectsTitle: document.getElementById('char-effects-title'),
+    charEffectsCountPill: document.getElementById('char-effects-count-pill'),
+    charEffectsBody: document.getElementById('char-effects-body'),
     detailTopPp: document.getElementById('detail-top-pp'),
     detailTopGold: document.getElementById('detail-top-gold'),
     detailTopGems: document.getElementById('detail-top-gems'),
@@ -7765,7 +7773,11 @@
     el.profCustomGrid.innerHTML = '';
     const profGridMode = currentProfileTab === 'colors'
       ? 'colors-mode'
-      : (currentProfileTab === 'frames' ? 'frames-mode' : (currentProfileTab === 'bgs' ? 'bgs-mode' : ''));
+      : (currentProfileTab === 'frames'
+        ? 'frames-mode'
+        : (currentProfileTab === 'bgs'
+          ? 'bgs-mode'
+          : (currentProfileTab === 'borders' ? 'borders-mode' : '')));
     el.profCustomGrid.className = `prof-custom-grid ${profGridMode}`;
 
     if (currentProfileTab === 'icons') {
@@ -7878,6 +7890,95 @@
               window.ClanService.equipClanItem('name_color', it.id).catch(() => {});
             }
             showToast(`닉네임 색상 [${it.name}] 적용!`);
+          };
+          el.profCustomGrid.appendChild(card);
+        });
+      }
+    } else if (currentProfileTab === 'borders') {
+      const CDb = getClanDataSafe();
+      const eqBorder = getClanEquipped().border;
+      const ownedClan = (save.clan && Array.isArray(save.clan.ownedShopItems)) ? save.clan.ownedShopItems : [];
+      const clanCached = (window.ClanService && typeof window.ClanService.getCached === 'function')
+        ? window.ClanService.getCached()
+        : null;
+      const activeClan = clanCached && clanCached.myClan ? clanCached.myClan : null;
+      const curClanLv = activeClan
+        ? (CDb ? CDb.getLevelInfo(activeClan.xp).level : (Number(activeClan.level) || 1))
+        : 0;
+      if (!activeClan && window.ClanService && typeof window.ClanService.getMyClan === 'function' && !renderProfileEditModal._clanFetched) {
+        renderProfileEditModal._clanFetched = true;
+        window.ClanService.getMyClan().then((r) => {
+          renderProfileEditModal._clanFetched = false;
+          if (r && r.ok && r.clan && currentProfileTab === 'borders' && el.profileEditOverlay && !el.profileEditOverlay.classList.contains('hidden')) {
+            renderProfileEditModal();
+          }
+        }).catch(() => { renderProfileEditModal._clanFetched = false; });
+      }
+      const avFltStyle = avInfo.filter ? `style="filter:${avInfo.filter};"` : '';
+
+      const equipBorderChoice = (borderId, label) => {
+        applyClanEquipToGame('profile_border', borderId);
+        if (window.ClanService && (activeClan || (save.clan && save.clan.clanId))) {
+          window.ClanService.equipClanItem('profile_border', borderId).catch(() => {});
+        }
+        showToast(borderId ? `프로필 테두리 [${label}] 장착 완료!` : '기본 프로필 테두리로 변경했습니다!');
+      };
+
+      // 1) Default (None) Card
+      const defCard = document.createElement('button');
+      defCard.type = 'button';
+      defCard.className = `prof-item-card prof-border-card${!eqBorder ? ' equipped' : ''}`;
+      defCard.innerHTML = `
+        ${!eqBorder ? '<span class="prof-eq-tag">장착</span>' : ''}
+        <span class="prof-border-preview">
+          <img src="${avInfo.src}" alt="기본 테두리" ${avFltStyle} draggable="false" />
+        </span>
+        <span class="prof-card-label">기본 테두리</span>
+        <span class="prof-border-sub">효과 없음</span>
+      `;
+      defCard.onclick = () => {
+        SFX.click();
+        equipBorderChoice('', '기본 테두리');
+      };
+      el.profCustomGrid.appendChild(defCard);
+
+      // 2) All Clan Shop + Clan Level Profile Borders
+      if (CDb && Array.isArray(CDb.ALL_ITEMS)) {
+        CDb.ALL_ITEMS.filter((it) => it.cat === 'profile_border').forEach((it) => {
+          const isLevel = it.source === 'level';
+          const st = (CDb.BORDER_STYLES && CDb.BORDER_STYLES[it.id]) || {};
+          const isEq = eqBorder === it.id;
+          const unlocked = isLevel
+            ? (isEq || (Boolean(activeClan) && curClanLv >= it.minClanLevel))
+            : ownedClan.includes(it.id);
+          const subTxt = isLevel
+            ? (unlocked ? `클랜 Lv.${it.minClanLevel} 무료` : `클랜 Lv.${it.minClanLevel} 해금`)
+            : (unlocked ? '보유 중' : `클랜 상점 · ${it.cost}P`);
+          const tagHtml = isEq
+            ? '<span class="prof-eq-tag">장착</span>'
+            : (unlocked ? '' : `<span class="prof-eq-tag clan-tag">${isLevel ? `Lv.${it.minClanLevel}` : '클랜'}</span>`);
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `prof-item-card prof-border-card${isEq ? ' equipped' : ''}${unlocked ? '' : ' locked'}`;
+          card.innerHTML = `
+            ${tagHtml}
+            <span class="prof-border-preview" data-clan-border="${escapeNickHtml(it.id)}" style="--clan-b1:${st.c1 || '#8ef8fc'};--clan-b2:${st.c2 || '#006df3'};--clan-glow:${st.glow || '#57ddfd'};">
+              <img src="${avInfo.src}" alt="${escapeNickHtml(it.name)}" ${avFltStyle} draggable="false" />
+              <span class="clan-pf-ring${st.rainbow ? ' is-rainbow' : ''}${st.aurora ? ' is-aurora' : ''}" aria-hidden="true"></span>
+            </span>
+            <span class="prof-card-label">${escapeNickHtml(it.name)}</span>
+            <span class="prof-border-sub">${escapeNickHtml(subTxt)}</span>
+          `;
+          card.onclick = () => {
+            if (!unlocked) {
+              SFX.error();
+              showToast(isLevel
+                ? `[${it.name}]은 클랜 Lv.${it.minClanLevel} 달성 시 무료로 장착할 수 있습니다!`
+                : `[${it.name}]은 클랜 상점에서 ${it.cost} 클랜 포인트로 구매할 수 있습니다!`);
+              return;
+            }
+            SFX.click();
+            equipBorderChoice(it.id, it.name);
           };
           el.profCustomGrid.appendChild(card);
         });
@@ -12096,6 +12197,7 @@
     if (el.modeSelectOverlay && !el.modeSelectOverlay.classList.contains('hidden')) renderModeSelectModal();
     if (el.skinExchangeOverlay && !el.skinExchangeOverlay.classList.contains('hidden')) renderSkinExchangeModal();
     if (el.charSkinsOverlay && !el.charSkinsOverlay.classList.contains('hidden')) renderCharSkinsModal();
+    if (el.charEffectsOverlay && !el.charEffectsOverlay.classList.contains('hidden')) renderCharEffectsModal();
   }
 
   function updateNavMissionDot() {
@@ -14748,6 +14850,7 @@
       el.vaultOverlay,
       el.skinExchangeOverlay,
       el.charSkinsOverlay,
+      el.charEffectsOverlay,
       el.charDetailOverlay,
       el.attendanceOverlay,
       el.achievementsOverlay,
@@ -18689,6 +18792,7 @@
     detailCharIdx = null;
     lastDetailHeroSrc = '';
     forceHideOverlayInstant(el.charSkinsOverlay);
+    forceHideOverlayInstant(el.charEffectsOverlay);
     closeOverlayChewy(el.charDetailOverlay);
   }
 
@@ -18702,6 +18806,167 @@
   function closeCharSkinsModal() {
     SFX.click();
     closeOverlayChewy(el.charSkinsOverlay);
+  }
+
+  const CHAR_EFFECT_META = {
+    cs_fx_petal: {
+      img: 'assets/clan/fx_petal.png?v=20261121hd334',
+      desc: '달릴 때 벚꽃 잎과 프리즘 빛가루가 흩날려요',
+      c1: '#ff9ed2',
+      c2: '#ff5ea8',
+      glow: 'rgba(255, 142, 199, 0.78)'
+    },
+    cs_fx_spark: {
+      img: 'assets/clan/fx_spark.png?v=20261121hd334',
+      desc: '캐릭터 주변에 번개 스파크가 번쩍여요',
+      c1: '#ffe96b',
+      c2: '#4ef2ff',
+      glow: 'rgba(78, 242, 255, 0.8)'
+    },
+    cs_fx_aurora: {
+      img: 'assets/clan/fx_aurora.png?v=20261121hd334',
+      desc: '프리즘 오로라 링이 캐릭터를 환하게 감싸요',
+      c1: '#64ffd8',
+      c2: '#a26bff',
+      glow: 'rgba(132, 245, 255, 0.84)'
+    }
+  };
+
+  function openCharEffectsModal() {
+    if (detailCharIdx === null) return;
+    SFX.click();
+    renderCharEffectsModal();
+    openOverlayChewy(el.charEffectsOverlay);
+  }
+
+  function closeCharEffectsModal() {
+    SFX.click();
+    closeOverlayChewy(el.charEffectsOverlay);
+  }
+
+  function renderDetailClanFx() {
+    const wrap = el.detailCharImg ? el.detailCharImg.parentElement : null;
+    if (!wrap) return;
+    const fx = getEquippedClanFx();
+    let layer = wrap.querySelector(':scope > .clan-home-fx.is-detail-fx');
+    if (!fx) {
+      if (layer) layer.remove();
+      return;
+    }
+    if (!layer) {
+      layer = document.createElement('span');
+      layer.className = 'clan-home-fx is-detail-fx';
+      layer.setAttribute('aria-hidden', 'true');
+      layer.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b class="clan-home-fx-ring"></b>';
+      wrap.insertBefore(layer, el.detailCharImg);
+    }
+    layer.dataset.fx = fx;
+  }
+
+  function renderCharEffectsModal() {
+    if (!el.charEffectsBody) return;
+    const CD = getClanDataSafe();
+    const allFx = (CD && Array.isArray(CD.ALL_ITEMS)) ? CD.ALL_ITEMS.filter((it) => it.cat === 'char_effect') : [];
+    const ownedSet = new Set((save.clan && Array.isArray(save.clan.ownedShopItems)) ? save.clan.ownedShopItems : []);
+    const eqFx = getEquippedClanFx();
+    const ownedCount = allFx.filter((it) => ownedSet.has(it.id)).length;
+
+    if (el.charEffectsTitle) el.charEffectsTitle.textContent = '캐릭터 이펙트 선택';
+    if (el.charEffectsCountPill) el.charEffectsCountPill.textContent = `보유 ${ownedCount}/${allFx.length}`;
+
+    el.charEffectsBody.innerHTML = '';
+    const grid = document.createElement('div');
+    grid.className = 'bs-shop-grid skins bs-exchange-grid bs-cskin-grid';
+
+    const equipEffectChoice = (fxId, label) => {
+      applyClanEquipToGame('char_effect', fxId);
+      if (window.ClanService && save.clan && save.clan.clanId) {
+        window.ClanService.equipClanItem('char_effect', fxId).catch(() => {});
+      }
+      renderDetailClanFx();
+      showToast(fxId ? `캐릭터 이펙트 [${label}] 장착 완료!` : '캐릭터 이펙트를 해제했습니다!');
+    };
+
+    // 1) Default (No Effect) Card
+    const defCard = document.createElement('div');
+    defCard.className = `bs-offer-card skin-card bs-fx-card rar-default${!eqFx ? ' selected' : ''}`;
+    defCard.innerHTML = `
+      <div class="bs-offer-ribbon skin-rar-rib rar-default">기본</div>
+      <div class="bs-offer-stage">
+        <div class="bs-offer-rays"></div>
+        <span class="bs-fx-none-badge">이펙트 없음</span>
+      </div>
+      <div class="bs-offer-name">기본 상태</div>
+      <div class="bs-offer-sub">모든 캐릭터 공통</div>
+    `;
+    const defFoot = document.createElement('div');
+    defFoot.className = 'bs-offer-foot';
+    const defBtn = document.createElement('button');
+    defBtn.type = 'button';
+    defBtn.className = !eqFx ? 'bs-buy-btn done' : 'bs-buy-btn equip';
+    defBtn.textContent = !eqFx ? '장착 중' : '해제';
+    defBtn.disabled = !eqFx;
+    defBtn.onclick = () => {
+      SFX.click();
+      equipEffectChoice('', '기본 상태');
+    };
+    defFoot.appendChild(defBtn);
+    defCard.appendChild(defFoot);
+    grid.appendChild(defCard);
+
+    // 2) Luminous Prism Character Effect Cards
+    allFx.forEach((it) => {
+      const owned = ownedSet.has(it.id);
+      const isEq = eqFx === it.id;
+      const meta = CHAR_EFFECT_META[it.id] || CHAR_EFFECT_META.cs_fx_aurora;
+      const rarCls = it.id === 'cs_fx_aurora' ? 'mythic' : (it.id === 'cs_fx_spark' ? 'legendary' : 'epic');
+      const rarLbl = it.id === 'cs_fx_aurora' ? '프리즘' : (it.id === 'cs_fx_spark' ? '전설' : '영웅');
+      const card = document.createElement('div');
+      card.className = `bs-offer-card skin-card bs-fx-card rar-${rarCls}${isEq ? ' selected' : ''}${owned ? '' : ' unowned'}`;
+      card.style.setProperty('--fx-c1', meta.c1);
+      card.style.setProperty('--fx-c2', meta.c2);
+      card.style.setProperty('--fx-glow', meta.glow);
+      card.innerHTML = `
+        <div class="bs-offer-ribbon skin-rar-rib rar-${rarCls}">${rarLbl}</div>
+        <div class="bs-offer-stage">
+          <div class="bs-offer-rays"></div>
+          <span class="bs-fx-prism-orb">
+            <img src="${meta.img}" alt="${escapeNickHtml(it.name)}" class="bs-fx-stage-img" draggable="false" />
+          </span>
+        </div>
+        <div class="bs-offer-name">${escapeNickHtml(it.name)}</div>
+        <div class="bs-offer-sub">${owned ? escapeNickHtml(meta.desc) : `클랜 상점 · ${it.cost}P · Lv.${it.minClanLevel}+`}</div>
+      `;
+      const foot = document.createElement('div');
+      foot.className = 'bs-offer-foot';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      if (owned) {
+        btn.className = isEq ? 'bs-buy-btn done' : 'bs-buy-btn equip';
+        btn.textContent = isEq ? '장착 중' : '장착';
+        btn.disabled = isEq;
+        btn.onclick = () => {
+          SFX.click();
+          equipEffectChoice(it.id, it.name);
+        };
+      } else {
+        btn.className = 'bs-buy-btn gold';
+        btn.textContent = '클랜 상점';
+        btn.onclick = () => {
+          SFX.click();
+          closeCharEffectsModal();
+          closeCharDetail();
+          switchTab('clan');
+          if (window.ClanUI && window.ClanUI.openSubTab) window.ClanUI.openSubTab('shop', 'char_effect');
+          showToast(`[${it.name}]은 클랜 상점에서 클랜 포인트로 구매할 수 있습니다!`);
+        };
+      }
+      foot.appendChild(btn);
+      card.appendChild(foot);
+      grid.appendChild(card);
+    });
+
+    el.charEffectsBody.appendChild(grid);
   }
 
   function renderCharSkinsModal() {
@@ -18927,6 +19192,19 @@
 
     el.detailHeroStage.className = `bs-char-arena ${tierCls} ${skinRarCls}${unlocked ? '' : ' locked'}`;
     if (el.detailSkinCount) el.detailSkinCount.textContent = `스킨 ${ownedCharSkins}/${charSkins.length}`;
+    if (el.detailEffectCount) {
+      const CDfx = getClanDataSafe();
+      const allFx = (CDfx && Array.isArray(CDfx.ALL_ITEMS)) ? CDfx.ALL_ITEMS.filter((it) => it.cat === 'char_effect') : [];
+      const ownedFxSet = new Set((save.clan && Array.isArray(save.clan.ownedShopItems)) ? save.clan.ownedShopItems : []);
+      const ownedFxCnt = allFx.filter((it) => ownedFxSet.has(it.id)).length;
+      const eqFx = getEquippedClanFx();
+      el.detailEffectCount.textContent = `이펙트 ${ownedFxCnt}/${allFx.length || 3}`;
+      if (el.detailEffectIco) {
+        el.detailEffectIco.src = (eqFx && CHAR_EFFECT_META[eqFx]) ? CHAR_EFFECT_META[eqFx].img : 'assets/clan/fx_aurora.png?v=20261121hd334';
+      }
+      if (el.btnDetailEffects) el.btnDetailEffects.classList.toggle('has-active-fx', Boolean(eqFx));
+    }
+    try { renderDetailClanFx(); } catch {}
     if (el.detailTopPp) el.detailTopPp.textContent = (save.pp || 0).toLocaleString('ko-KR');
     if (el.detailTopGold) el.detailTopGold.textContent = (save.gold || 0).toLocaleString('ko-KR');
     if (el.detailTopGems) el.detailTopGems.textContent = (save.gems || 0).toLocaleString('ko-KR');
@@ -26391,6 +26669,17 @@
         if (e.target === el.charSkinsOverlay) closeCharSkinsModal();
       });
     }
+    if (el.btnDetailEffects) {
+      el.btnDetailEffects.addEventListener('click', openCharEffectsModal);
+    }
+    if (el.btnCloseCharEffects) {
+      el.btnCloseCharEffects.addEventListener('click', closeCharEffectsModal);
+    }
+    if (el.charEffectsOverlay) {
+      el.charEffectsOverlay.addEventListener('click', (e) => {
+        if (e.target === el.charEffectsOverlay) closeCharEffectsModal();
+      });
+    }
     if (el.btnDetailHome) {
       el.btnDetailHome.addEventListener('click', () => {
         closeCharDetail();
@@ -27598,6 +27887,43 @@
       } catch {}
     },
     openAccountModal: () => { try { openLoginOverlay(); } catch {} },
+    openProfileModal: () => { try { openProfileEditModal(); } catch {} },
+    getMyProfileVisual: () => {
+      const auth = save.auth || { nickname: '날씨러너' };
+      const prof = ensureSaveProfile();
+      const selCh = DATA.CHARACTERS.find((c) => c.id === save.selectedChar) || DATA.CHARACTERS[0];
+      const selSkin = getEquippedSkin(selCh.id);
+      const avInfo = getProfileAvatarInfo(prof, selCh.id, selSkin ? selSkin.id : null, true);
+      const tier = DATA.getCompTier(save.trophies || 0);
+      const activeFrame = (prof.unlockedFrames.includes(prof.nameFrame) && getNameFrameMeta(prof.nameFrame)) ? getNameFrameMeta(prof.nameFrame) : null;
+      return {
+        avatarSrc: avInfo.src,
+        avatarFilter: avInfo.filter || '',
+        nickname: auth.nickname || '날씨러너',
+        nameColor: prof.nameColor || '#ffffff',
+        isAuroraName: isClanAuroraNameActive(),
+        nameFrame: activeFrame ? activeFrame.id : 'none',
+        nameFrameImg: activeFrame && activeFrame.img ? `${activeFrame.img}?v=${RANK_ART_VER}` : '',
+        tierImg: getTierImgUrl(tier),
+        tierName: tier ? tier.name : '브론즈',
+        trophies: Number(save.trophies) || 0,
+        bestScore: Number(save.bestScore) || 0
+      };
+    },
+    getMemberProfileVisual: (member) => {
+      const m = member && typeof member === 'object' ? member : {};
+      const ch = DATA.CHARACTERS.find((c) => c.id === m.charId) || DATA.CHARACTERS[0];
+      const sk = m.skinId ? DATA.getSkinById(String(m.skinId)) : null;
+      const validSk = sk && sk.charId === ch.id ? sk : null;
+      const tier = DATA.getCompTier(Number(m.trophies) || 0);
+      return {
+        avatarSrc: getSkinAvatar(ch, validSk),
+        avatarFilter: getSkinFilter(validSk) || '',
+        nickname: m.nickname || '날씨러너',
+        tierImg: getTierImgUrl(tier),
+        tierName: tier ? tier.name : '브론즈'
+      };
+    },
     // ----- Phase 3: clan shop / equip -> real game state -----
     applyClanShopState: (shop) => { try { applyClanShopStateToSave(shop); } catch (err) { console.warn('clan shop sync failed', err); } },
     grantClanItem: (itemId) => { try { grantClanItemToSave(String(itemId || '')); } catch (err) { console.warn('clan grant failed', err); } },

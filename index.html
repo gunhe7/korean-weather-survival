@@ -29,8 +29,8 @@
   <link rel="preload" as="image" href="assets/nav/nav_ico_char.png?v=20261121hd314" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_rank.png?v=20261121hd314" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_clan.png?v=20261121hd329" />
-  <link rel="preload" as="image" href="assets/clan/ico_clan_point.png?v=20261121hd333" />
-  <link rel="stylesheet" href="style.css?v=20261121hd333" />
+  <link rel="preload" as="image" href="assets/clan/ico_clan_point.png?v=20261121hd334" />
+  <link rel="stylesheet" href="style.css?v=20261121hd334" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -217,9 +217,10 @@
             <button id="btn-prof-buy-nick-ticket" class="prof-nt-buy-btn hidden" type="button">상점 구매</button>
           </div>
 
-          <!-- 4 Brawl Stars Profile Tabs -->
+          <!-- 5 Brawl Stars Profile Tabs -->
           <div class="prof-custom-tabs" role="tablist" aria-label="프로필 꾸미기 분류">
             <button class="prof-tab-btn active" data-proftab="icons" type="button">아이콘</button>
+            <button class="prof-tab-btn" data-proftab="borders" type="button">프로필 테두리</button>
             <button class="prof-tab-btn" data-proftab="colors" type="button">닉네임 색상</button>
             <button class="prof-tab-btn" data-proftab="frames" type="button">닉네임 장식</button>
             <button class="prof-tab-btn" data-proftab="bgs" type="button">게임 배경</button>
@@ -981,7 +982,7 @@
           </div>
           <div class="clan-topbar-right">
             <span class="clan-point-pill" aria-label="보유 클랜 포인트" title="보유 클랜 포인트">
-              <img src="assets/clan/ico_clan_point.png?v=20261121hd333" alt="" class="clan-pt-ico" aria-hidden="true" draggable="false" />
+              <img src="assets/clan/ico_clan_point.png?v=20261121hd334" alt="" class="clan-pt-ico" aria-hidden="true" draggable="false" />
               <strong id="clan-point-amt">0</strong>
             </span>
           </div>
@@ -1974,6 +1975,10 @@
               <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 6a2 2 0 1 1 2 2c0 1-2 1.2-2 2.4L4 16.5a1.2 1.2 0 0 0 .7 2.2h14.6a1.2 1.2 0 0 0 .7-2.2L12 10.4" fill="none" stroke="#ffe45e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span id="detail-skin-count">스킨 0/0</span>
             </button>
+            <button id="btn-detail-effects" class="bs-char-hanger-pill bs-char-effect-btn" type="button" aria-label="캐릭터 이펙트 선택 열기">
+              <img id="detail-effect-ico" src="assets/clan/fx_aurora.png?v=20261121hd334" alt="" class="bs-char-fx-btn-ico" aria-hidden="true" draggable="false" />
+              <span id="detail-effect-count">이펙트 0/3</span>
+            </button>
           </div>
 
           <div class="bs-char-top-right">
@@ -2145,6 +2150,22 @@
           </button>
         </div>
         <div id="char-skins-body" class="modal-body modal-scroll-body bs-exchange-body bs-cskin-body"></div>
+      </div>
+    </div>
+
+    <!-- ================= CHARACTER EFFECT PICKER POPUP ================= -->
+    <div id="char-effects-overlay" class="modal-overlay bs-exchange-overlay bs-char-skins-overlay bs-char-effects-overlay hidden" role="dialog" aria-modal="true" aria-label="캐릭터 이펙트 선택">
+      <div class="cr-modal bs-exchange-modal bs-char-skins-modal bs-char-effects-modal">
+        <div class="cr-modal-bar bs-exchange-bar bs-cskin-bar">
+          <div class="bs-ex-bar-left">
+            <span id="char-effects-title" class="bs-ex-title">캐릭터 이펙트 선택</span>
+            <span id="char-effects-count-pill" class="bs-ex-mil-pill">보유 0/3</span>
+          </div>
+          <button id="btn-close-char-effects" class="modal-x-btn settings-x-btn bs-ex-close" type="button" aria-label="닫기">
+            <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div id="char-effects-body" class="modal-body modal-scroll-body bs-exchange-body bs-cskin-body"></div>
       </div>
     </div>
 
@@ -3638,26 +3659,26 @@
   <!-- Official Firebase Auth SDK (Google Real OAuth) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="js/data.js?v=20261121hd333"></script>
+  <script src="js/data.js?v=20261121hd334"></script>
   <script src="js/ui-icons.js?v=20261121hd309"></script>
   <script src="js/weather-live.js?v=20261121hd290"></script>
   <script src="js/audio.js?v=20261121hd328"></script>
   <script src="js/studio-intro.js?v=20261121hd305"></script>
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd329"></script>
-  <script src="js/renderer.js?v=20261121hd333"></script>
-  <script src="js/clan-data.js?v=20261121hd333"></script>
-  <script src="js/clan-service.js?v=20261121hd333"></script>
-  <script src="js/clan-ui.js?v=20261121hd333"></script>
-  <script src="js/game.js?v=20261121hd333"></script>
+  <script src="js/renderer.js?v=20261121hd334"></script>
+  <script src="js/clan-data.js?v=20261121hd334"></script>
+  <script src="js/clan-service.js?v=20261121hd334"></script>
+  <script src="js/clan-ui.js?v=20261121hd334"></script>
+  <script src="js/game.js?v=20261121hd334"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd333') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd333');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd334') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd334');
         } catch {}
         swReloading = true;
         location.reload();

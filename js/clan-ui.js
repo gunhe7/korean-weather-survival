@@ -117,26 +117,94 @@ window.ClanUI = (function () {
     search: '<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.6" fill="none" stroke="#ffffff" stroke-width="2.6"/><path d="M13 13l4.4 4.4" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/></svg>',
     refresh: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.35-5.65L20 8.7" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 4.2v4.6h-4.6" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     plus: '<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/></svg>',
-    people: '<svg viewBox="0 0 24 20" width="15" height="13" aria-hidden="true"><circle cx="8.4" cy="6.4" r="3.6" fill="#eaf4ff" stroke="#000116" stroke-width="1.8"/><path d="M2.4 18c.5-3.6 2.8-5.6 6-5.6s5.5 2 6 5.6z" fill="#57ddfd" stroke="#000116" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16.4" cy="7.2" r="2.9" fill="#ffe54a" stroke="#000116" stroke-width="1.6"/><path d="M13.6 17.6c.4-2.8 1.8-4.4 3.8-4.4 2.4 0 3.8 1.6 4.2 4.4z" fill="#ffc114" stroke="#000116" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    people: '<img src="assets/nav/nav_ico_clan.png?v=20261121hd329" alt="" class="clan-ui-img-ico" aria-hidden="true" draggable="false" />',
     lock: '<svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2.2" fill="#b0cef5" stroke="#000116" stroke-width="1.8"/><path d="M6.8 9V6.6a3.2 3.2 0 0 1 6.4 0V9" fill="none" stroke="#000116" stroke-width="1.8"/></svg>',
     check: '<svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M4.4 10.4l3.6 3.6 7.6-8" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    trophy: '<svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M5.6 2.6h8.8v4.4a4.4 4.4 0 0 1-8.8 0z" fill="#ffc114" stroke="#000116" stroke-width="1.6"/><path d="M8.6 11.2h2.8v3H8.6zM6 17.4c0-1.6 1.2-2.8 2.8-2.8h2.4c1.6 0 2.8 1.2 2.8 2.8z" fill="#f59000" stroke="#000116" stroke-width="1.5" stroke-linejoin="round"/></svg>',
-    star: '<svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M10 2.4l2.3 4.9 5.3.6-3.9 3.6 1 5.3L10 14.2l-4.7 2.6 1-5.3-3.9-3.6 5.3-.6z" fill="#ffe54a" stroke="#000116" stroke-width="1.5" stroke-linejoin="round"/></svg>',
-    gear: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 8.4a3.6 3.6 0 1 1 0 7.2 3.6 3.6 0 0 1 0-7.2z" fill="none" stroke="#ffffff" stroke-width="2.6"/><path d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3M5.4 5.4l2.1 2.1M16.5 16.5l2.1 2.1M5.4 18.6l2.1-2.1M16.5 7.5l2.1-2.1" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    trophy: '<img src="assets/icons/ico_trophy.png?v=20261121hd156" alt="" class="clan-ui-img-ico" aria-hidden="true" draggable="false" />',
+    star: '<img src="assets/design/item_star.png?v=20261121hd41" alt="" class="clan-ui-img-ico" aria-hidden="true" draggable="false" />',
+    crown: '<img src="assets/ui/cd_ai_crown.png?v=20261121hd313" alt="" class="clan-ui-img-ico lg" aria-hidden="true" draggable="false" />',
+    gear: '<img src="assets/ui/btn_settings_gear.png?v=20261121hd290" alt="" class="clan-ui-img-ico" aria-hidden="true" draggable="false" />',
     door: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M13 4H6v16h7" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/><path d="M11 12h9M16.6 8.4L20.2 12l-3.6 3.6" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    gift: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.6" y="9" width="16.8" height="11.4" rx="2" fill="#dc82ff" stroke="#000116" stroke-width="1.8"/><rect x="2.6" y="6.4" width="18.8" height="4" rx="1.4" fill="#f0c4ff" stroke="#000116" stroke-width="1.8"/><path d="M12 6.4v14" stroke="#ffe54a" stroke-width="2.6"/><path d="M12 6.2c-1.6-3.4-5.4-3.4-5.4-1.2 0 1.4 2.6 1.4 5.4 1.2zM12 6.2c1.6-3.4 5.4-3.4 5.4-1.2 0 1.4-2.6 1.4-5.4 1.2z" fill="#ffe54a" stroke="#000116" stroke-width="1.4"/></svg>',
+    gift: '<img src="assets/icons/ico_chest.png?v=20261121hd156" alt="" class="clan-ui-img-ico lg" aria-hidden="true" draggable="false" />',
     clock: '<svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true"><circle cx="10" cy="10" r="7.4" fill="#eaf4ff" stroke="#000116" stroke-width="1.8"/><path d="M10 5.6V10l3 2" fill="none" stroke="#0a245e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    cpoint: '<img src="assets/clan/ico_clan_point.png?v=20261121hd333" alt="" class="clan-pt-ico" aria-hidden="true" draggable="false" />'
+    cpoint: '<img src="assets/clan/ico_clan_point.png?v=20261121hd334" alt="" class="clan-pt-ico" aria-hidden="true" draggable="false" />'
   };
 
-  // Weekly mission icons (inline SVG, no Unicode glyphs)
+  // Weekly mission icons (high-res game PNG icons)
   const MISSION_ICON = {
-    dist: '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M4 25c4-1 6-5 10-5s5 4 9 4 4-3 5-3" fill="none" stroke="#000116" stroke-width="5" stroke-linecap="round"/><path d="M4 25c4-1 6-5 10-5s5 4 9 4 4-3 5-3" fill="none" stroke="#5ef78d" stroke-width="2.6" stroke-linecap="round"/><path d="M18 4.6v11.2" stroke="#000116" stroke-width="2.2" stroke-linecap="round"/><path d="M18.6 5.2h8l-2.2 3 2.2 3h-8z" fill="#ff7086" stroke="#000116" stroke-width="1.8" stroke-linejoin="round"/></svg>',
-    coins: '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><ellipse cx="13" cy="21" rx="9" ry="4.4" fill="#de6900" stroke="#000116" stroke-width="1.8"/><ellipse cx="13" cy="18.4" rx="9" ry="4.4" fill="#ffc114" stroke="#000116" stroke-width="1.8"/><circle cx="20.6" cy="12" r="7.4" fill="#ffe54a" stroke="#000116" stroke-width="1.9"/><circle cx="20.6" cy="12" r="4.4" fill="none" stroke="#de6900" stroke-width="1.6"/><path d="M18 8.6a4 4 0 0 1 3-1.4" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>',
-    jumps: '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M5 27h22" stroke="#000116" stroke-width="2.4" stroke-linecap="round"/><path d="M8 23c2-9 6-14 8-14s6 5 8 14" fill="none" stroke="#000116" stroke-width="4.6" stroke-linecap="round" stroke-dasharray="0.1 5.6"/><path d="M8 23c2-9 6-14 8-14s6 5 8 14" fill="none" stroke="#57ddfd" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 5.6"/><path d="M16 3.4l3.6 4.6h-2.2v4.2h-2.8V8h-2.2z" fill="#57ddfd" stroke="#000116" stroke-width="1.7" stroke-linejoin="round"/></svg>',
-    weather: '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M8.6 19.4a5.4 5.4 0 0 1 .8-10.7 7 7 0 0 1 13.2 1.6 4.6 4.6 0 0 1 .4 9.1z" fill="#cce2fc" stroke="#000116" stroke-width="1.9" stroke-linejoin="round"/><path d="M17 17.6l-4 6.2h3.6l-2.4 5.6 6.8-8h-3.8l2.6-3.8z" fill="#ffe54a" stroke="#000116" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 22.6l-1.2 3M24 22.4l-1.2 3" stroke="#32b3fa" stroke-width="2.2" stroke-linecap="round"/></svg>',
-    comp: '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M5 5l11 11M27 5L16 16" stroke="#000116" stroke-width="4.6" stroke-linecap="round"/><path d="M5 5l11 11M27 5L16 16" stroke="#eaf4ff" stroke-width="2.2" stroke-linecap="round"/><path d="M9.4 18.6l4 4M22.6 18.6l-4 4" stroke="#000116" stroke-width="4" stroke-linecap="round"/><path d="M9.4 18.6l4 4M22.6 18.6l-4 4" stroke="#b24ef7" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="25" r="3.2" fill="#ffc114" stroke="#000116" stroke-width="1.7"/><circle cx="24" cy="25" r="3.2" fill="#ffc114" stroke="#000116" stroke-width="1.7"/></svg>'
+    dist: '<img src="assets/icons/ico_quest_dist.png?v=20261121hd156" alt="" class="clan-wm-art-img" aria-hidden="true" draggable="false" />',
+    coins: '<img src="assets/design/item_coin.png?v=20261121hd41" alt="" class="clan-wm-art-img" aria-hidden="true" draggable="false" />',
+    jumps: '<img src="assets/icons/ico_quest_jump.png?v=20261121hd156" alt="" class="clan-wm-art-img" aria-hidden="true" draggable="false" />',
+    weather: '<img src="assets/weather/w_hero_storm.png?v=20261121hd290" alt="" class="clan-wm-art-img" aria-hidden="true" draggable="false" />',
+    comp: '<img src="assets/ui/mode_ico_comp.png?v=20261121hd290" alt="" class="clan-wm-art-img" aria-hidden="true" draggable="false" />'
   };
+
+  // Home-matched profile visual helpers (keeps Clan profiles identical to Home profile widget)
+  function getMyProfileVis() {
+    const b = bridge();
+    if (b && typeof b.getMyProfileVisual === 'function') {
+      const v = b.getMyProfileVisual();
+      if (v) return v;
+    }
+    const ident = S.getIdentity();
+    return {
+      avatarSrc: 'assets/chars/port_yellow.png?v=20261121hd192',
+      avatarFilter: '',
+      nickname: ident.nickname || '날씨러너',
+      nameColor: '#ffffff',
+      isAuroraName: false,
+      nameFrame: 'none',
+      nameFrameImg: '',
+      tierImg: 'assets/tiers/tier_bronze.png?v=20261121hd156',
+      tierName: '브론즈'
+    };
+  }
+
+  function getMemberProfileVis(member, isMe) {
+    if (isMe) return getMyProfileVis();
+    const b = bridge();
+    if (b && typeof b.getMemberProfileVisual === 'function') {
+      const v = b.getMemberProfileVisual(member);
+      if (v) return v;
+    }
+    return {
+      avatarSrc: 'assets/chars/port_yellow.png?v=20261121hd192',
+      avatarFilter: '',
+      nickname: (member && member.nickname) || '날씨러너',
+      tierImg: 'assets/tiers/tier_bronze.png?v=20261121hd156',
+      tierName: '브론즈'
+    };
+  }
+
+  function homeAvatarHtml(vis, borderId, opts) {
+    const o = opts || {};
+    const sizeCls = o.size ? ` is-${o.size}` : '';
+    const src = (vis && vis.avatarSrc) || 'assets/chars/port_yellow.png?v=20261121hd192';
+    const flt = (vis && vis.avatarFilter) ? ` style="filter:${esc(vis.avatarFilter)};"` : '';
+    const hasB = Boolean(borderId && D.BORDER_STYLES[borderId]);
+    const decoHtml = o.decoHtml || '';
+    return `<span class="clan-home-avatar-orb${sizeCls}${hasB ? ' has-clan-border' : ''}"${hasB ? borderStyleAttr(borderId) : ''} aria-hidden="true">` +
+      `<img class="clan-home-avatar-img" src="${esc(src)}" alt=""${flt} draggable="false" />` +
+      `${hasB ? ringHtml(borderId) : ''}` +
+      `${decoHtml}` +
+      '</span>';
+  }
+
+  function homeTierImgHtml(vis) {
+    if (!vis || !vis.tierImg) return '';
+    return `<img class="clan-prof-tier-ico" src="${esc(vis.tierImg)}" alt="${esc(vis.tierName || '')}" title="${esc(vis.tierName || '')}" draggable="false" />`;
+  }
+
+  function memberNickAttr(vis, cos, isMe) {
+    if (isMe && vis) {
+      if (vis.isAuroraName) return { cls: ' nick-clan-aurora', style: '' };
+      if (vis.nameColor === 'rainbow') return { cls: ' nick-rainbow-text', style: '' };
+      if (vis.nameColor && vis.nameColor !== '#ffffff') {
+        return { cls: ' has-clan-color', style: ` style="color:${esc(vis.nameColor)};"` };
+      }
+    }
+    return nameColorAttr(cos && cos.nameColor);
+  }
 
   // ===================== MODAL HELPERS =====================
   function openModal(id) {
@@ -580,6 +648,19 @@ window.ClanUI = (function () {
     const mine = myCosmetics();
     const myBg = D.CLAN_BG_STYLES[equippedNow().bg || ''];
     const bannerBg = myBg ? ` has-clan-bg" style="--clan-bg-a:${myBg.a};--clan-bg-b:${myBg.b};` : '';
+    const myVis = getMyProfileVis();
+    const myNc = memberNickAttr(myVis, mine, true);
+    const myBannerProfile = `
+      <button class="clan-banner-myprof" type="button" data-act="open-profile" title="프로필 꾸미기 열기">
+        ${homeAvatarHtml(myVis, mine.border, { size: 'sm' })}
+        <span class="clan-banner-myprof-txt">
+          <span class="clan-banner-myprof-row">
+            ${homeTierImgHtml(myVis)}
+            <strong class="clan-banner-myprof-name${myNc.cls}"${myNc.style}>${esc(myVis.nickname || '날씨러너')}</strong>
+          </span>
+          <span class="clan-banner-myprof-sub">${esc(D.getRoleName(c.myRole))}${mine.title ? ` · ${esc(D.getTitleLabel(mine.title))}` : ''}</span>
+        </span>
+      </button>`;
     root.innerHTML = `
       <div class="clan-joined">
         <div class="clan-banner${bannerBg}">
@@ -601,6 +682,7 @@ window.ClanUI = (function () {
               <span class="clan-xp-txt">${lv.isMax ? 'MAX LEVEL' : `${fmt(lv.curXp)} / ${fmt(lv.needXp)} XP`}</span>
             </div>
           </div>
+          ${myBannerProfile}
         </div>
         <div class="clan-subtabs" role="tablist" aria-label="클랜 메뉴">
           ${SUB_TABS.map((t) => `<button class="clan-btn clan-btn-sm clan-subtab ${state.subTab === t.id ? 'cl-f-sky is-active' : 'cl-f-navy'}" type="button" role="tab" aria-selected="${state.subTab === t.id}" data-act="subtab" data-sub="${t.id}">${esc(t.name)}${t.id === 'members' && reqCnt ? `<span class="clan-tab-dot">${reqCnt > 9 ? '9+' : reqCnt}</span>` : ''}</button>`).join('')}
@@ -651,8 +733,12 @@ window.ClanUI = (function () {
       const cls = `${unlocked ? 'is-unlocked' : 'is-locked'}${lv.level === i ? ' is-current' : ''}`;
       let art = '';
       if (rw && rw.type === 'emblem') art = D.renderEmblemSvg(rw.id, 'none', 34);
-      else if (rw) art = `<span class="clan-rw-ico type-${esc(rw.type)}" aria-hidden="true">${rw.type === 'title' ? ICON.star : (rw.type === 'perk' ? ICON.check : ICON.gift)}</span>`;
-      else art = '<span class="clan-rw-ico type-start" aria-hidden="true"></span>';
+      else if (rw && rw.type === 'border') art = `<span class="clan-rw-border-mini"${borderStyleAttr(rw.id)} aria-hidden="true">${ringHtml(rw.id)}</span>`;
+      else if (rw && rw.type === 'bg') {
+        const bgSt = D.CLAN_BG_STYLES[rw.id] || {};
+        art = `<span class="clan-rw-bg-mini" style="--clan-bg-a:${bgSt.a || '#57ddfd'};--clan-bg-b:${bgSt.b || '#003eeb'};" aria-hidden="true"></span>`;
+      } else if (rw) art = `<span class="clan-rw-ico type-${esc(rw.type)}" aria-hidden="true">${rw.type === 'title' ? ICON.star : (rw.type === 'perk' ? ICON.crown : ICON.gift)}</span>`;
+      else art = `<span class="clan-rw-ico type-start" aria-hidden="true">${ICON.people}</span>`;
       track.push(`
         <div class="clan-reward-node ${cls}">
           <span class="clan-rw-lv">Lv.${i}</span>
@@ -722,10 +808,13 @@ window.ClanUI = (function () {
       reqHtml = `
         <div class="clan-req-card">
           <div class="clan-section-hdr"><strong>가입 승인 대기</strong><span>${reqs.length}명</span></div>
-          ${reqs.length ? reqs.map((r) => `
+          ${reqs.length ? reqs.map((r) => {
+            const rVis = getMemberProfileVis(r, r.uid === ident.uid);
+            return `
             <div class="clan-req-row">
               <div class="clan-req-who">
-                <span class="clan-avatar" aria-hidden="true">${esc(String(r.nickname || '?').slice(0, 1))}</span>
+                ${homeAvatarHtml(rVis, '', { size: 'sm' })}
+                ${homeTierImgHtml(rVis)}
                 <span class="clan-req-name">${esc(r.nickname || '날씨러너')}</span>
                 <span class="clan-req-meta">${ICON.trophy}<span>${fmt(r.trophies)}</span><span class="clan-sep"></span><span>${esc(D.formatAgo(r.requestedAt, nowMs) === '접속 중' ? '방금 신청' : `${D.formatAgo(r.requestedAt, nowMs)} 신청`)}</span></span>
               </div>
@@ -733,28 +822,30 @@ window.ClanUI = (function () {
                 <button class="clan-btn clan-btn-sm cl-f-green" type="button" data-act="approve" data-uid="${esc(r.uid)}">승인</button>
                 <button class="clan-btn clan-btn-sm cl-f-red" type="button" data-act="reject" data-uid="${esc(r.uid)}">거절</button>
               </div>
-            </div>`).join('') : '<div class="clan-empty sm">대기 중인 가입 신청이 없어요.</div>'}
+            </div>`;
+          }).join('') : '<div class="clan-empty sm">대기 중인 가입 신청이 없어요.</div>'}
         </div>`;
     }
     const rows = sortedMembers(c).map((m) => {
       const online = D.isOnline(m.lastActiveAt, nowMs);
       const isMe = m.uid === ident.uid;
       const acts = memberActions(c.myRole, m, ident.uid);
-      // My own row uses the live local equip state; others use the server cosmetics snapshot
+      // My own row uses the live Home profile + local equip state; others use member snapshot
       const cos = isMe ? myCosmetics() : (m.cosmetics || {});
-      const nc = nameColorAttr(cos.nameColor);
+      const vis = getMemberProfileVis(m, isMe);
+      const nc = memberNickAttr(vis, cos, isMe);
       const decoMini = cos.deco ? `<span class="clan-member-deco" aria-hidden="true">${D.renderEmblemSvg(c.emblemId, cos.deco, 18)}</span>` : '';
       return `
         <div class="clan-member-row${isMe ? ' is-me' : ''}">
           <span class="clan-dot ${online ? 'on' : 'off'}" title="${online ? '접속 중' : '오프라인'}" aria-hidden="true"></span>
-          <span class="clan-avatar${cos.border ? ' has-clan-border' : ''}"${borderStyleAttr(cos.border)} aria-hidden="true">${esc(String(m.nickname || '?').slice(0, 1))}${ringHtml(cos.border)}${decoMini}</span>
+          ${homeAvatarHtml(vis, cos.border, { size: 'md', decoHtml: decoMini })}
           <div class="clan-member-main">
             <div class="clan-member-top">
               ${roleBadge(m.role)}
-              <span class="clan-member-name${nc.cls}"${nc.style}>${esc(m.nickname || '날씨러너')}</span>
+              ${homeTierImgHtml(vis)}
+              <span class="clan-member-name${nc.cls}"${nc.style}>${esc((isMe && vis.nickname) || m.nickname || '날씨러너')}</span>
               ${titleBadge(cos.title, 'sm')}
               ${isMe ? '<span class="clan-chip is-me sm">나</span>' : ''}
-              ${m.npc ? '<span class="clan-chip is-ai sm">AI</span>' : ''}
             </div>
             <div class="clan-member-meta">
               <span class="clan-presence ${online ? 'on' : ''}">${esc(D.formatAgo(m.lastActiveAt, nowMs))}</span>
@@ -775,26 +866,23 @@ window.ClanUI = (function () {
   }
 
   // ===================== PHASE 4: CLAN WAR =====================
-  const MEDAL_PAL = Object.freeze({
-    1: ['#fff79c', '#ffc114', '#9c3c00'],
-    2: ['#ffffff', '#b0cef5', '#3d5f99'],
-    3: ['#ffde9e', '#e0782a', '#780904']
+  const MEDAL_IMG = Object.freeze({
+    1: 'assets/tiers/tier_gold.png?v=20261121hd156',
+    2: 'assets/tiers/tier_silver.png?v=20261121hd156',
+    3: 'assets/tiers/tier_bronze.png?v=20261121hd156'
   });
 
   function medalSvg(rank, size) {
-    const pal = MEDAL_PAL[rank];
-    if (!pal) return '';
+    const src = MEDAL_IMG[rank];
+    if (!src) return '';
     const s = Number(size) || 30;
-    return `<svg viewBox="0 0 32 36" width="${s}" height="${Math.round(s * 1.125)}" aria-hidden="true" focusable="false">` +
-      '<path d="M8 1h6.4l3.4 10H11.4zM24 1h-6.4l-3.4 10h6.4z" fill="#f53653" stroke="#000116" stroke-width="1.6" stroke-linejoin="round"/>' +
-      `<circle cx="16" cy="22.4" r="11.4" fill="${pal[1]}" stroke="#000116" stroke-width="2.2"/>` +
-      `<circle cx="16" cy="22.4" r="8" fill="none" stroke="${pal[0]}" stroke-width="1.8"/>` +
-      '<ellipse cx="11.6" cy="17.4" rx="3.4" ry="1.8" fill="#ffffff" opacity="0.7" transform="rotate(-28 11.6 17.4)"/>' +
-      `<text x="16" y="27" text-anchor="middle" font-size="12.5" font-weight="900" fill="#ffffff" stroke="${pal[2]}" stroke-width="2.8" paint-order="stroke" font-family="inherit">${rank}</text>` +
-      '</svg>';
+    return `<span class="clan-medal-badge rank-${rank}" style="width:${s}px;height:${s}px;" aria-hidden="true">` +
+      `<img src="${src}" alt="" class="clan-medal-img" draggable="false" />` +
+      `<em class="clan-medal-num">${rank}</em>` +
+      '</span>';
   }
 
-  const GEM_SVG = '<svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true"><path d="M5 3h10l3.6 4.6L10 17.6 1.4 7.6z" fill="#54f5df" stroke="#000116" stroke-width="1.6" stroke-linejoin="round"/><path d="M1.4 7.6h17.2M7 3l3 14.6L13 3" fill="none" stroke="#02524f" stroke-width="1.1" stroke-linejoin="round"/><path d="M5.6 4.6l-1.6 2.4" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/></svg>';
+  const GEM_SVG = '<img src="assets/gacha/ico_gacha_gem.png?v=20261121hd307" alt="" class="clan-ui-img-ico" aria-hidden="true" draggable="false" />';
 
   async function loadWar(force) {
     if (!state.myClan) return;
@@ -909,13 +997,20 @@ window.ClanUI = (function () {
     }
 
     // ----- Member contribution -----
+    const memberByUid = {};
+    (c.members || []).forEach((x) => { memberByUid[x.uid] = x; });
     const contrib = (w.contributors || []).map((m) => {
       const isMe = m.uid === ident.uid;
+      const fullM = memberByUid[m.uid] || m;
+      const cos = isMe ? myCosmetics() : (fullM.cosmetics || {});
+      const vis = getMemberProfileVis(fullM, isMe);
+      const nc = memberNickAttr(vis, cos, isMe);
       return `
         <div class="clan-don-rank-row clan-war-contrib-row${m.rank <= 3 ? ` top-${m.rank}` : ''}${isMe ? ' is-me' : ''}">
           <span class="clan-don-rank-no">${m.rank}</span>
+          ${homeAvatarHtml(vis, cos.border, { size: 'xs' })}
           ${roleBadge(m.role)}
-          <span class="clan-don-rank-name">${esc(m.nickname)}</span>
+          <span class="clan-don-rank-name${nc.cls}"${nc.style}>${esc((isMe && vis.nickname) || m.nickname)}</span>
           ${isMe ? '<span class="clan-chip is-me sm">나</span>' : ''}
           <span class="clan-don-rank-gold">${fmt(m.activity)}</span>
           <span class="clan-don-rank-contrib">플레이 ${fmt(m.runs)}회</span>
@@ -1010,11 +1105,10 @@ window.ClanUI = (function () {
 
   // ===================== PHASE 3: COSMETIC HELPERS =====================
   const FX_ICON = {
-    cs_fx_petal: '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><g stroke="#000116" stroke-width="2" stroke-linejoin="round"><path d="M24 8c5 4 7 9 5 14-1.6 4-5 6-5 6s-3.4-2-5-6c-2-5 0-10 5-14z" fill="#ff8ec7"/><path d="M40 22c-2 6-6 9-11 9-4 0-7-3-7-3s1-4 4-6.6c4-3.4 9-3 14 .6z" fill="#ffc2df"/><path d="M33 40c-6 1-10-1-12-5.6-1.6-3.6-.6-7.4-.6-7.4s4 .2 7 2.6c4 3 5.8 6.6 5.6 10.4z" fill="#ff8ec7"/><path d="M13 39c-3-5-2.6-9.6.8-13 2.8-2.8 6.6-3.2 6.6-3.2s1.2 3.8 0 7.4C18.8 35 16.4 37.8 13 39z" fill="#ffc2df"/><path d="M8 20c6-1.6 10.4.2 12.8 4.4 2 3.4 1.4 7.2 1.4 7.2s-4 .2-7.2-2C11.4 27 9 24 8 20z" fill="#ff8ec7"/></g><circle cx="24" cy="26" r="3.6" fill="#ffe54a" stroke="#000116" stroke-width="1.8"/></svg>',
-    cs_fx_spark: '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="#57ddfd" opacity="0.28"/><path d="M27 5L13 27h9l-4 16 17-24h-10z" fill="#ffe54a" stroke="#000116" stroke-width="2.4" stroke-linejoin="round"/><path d="M7 14l5 3M41 30l-5-2M38 9l-3 4M9 36l4-3" stroke="#4ef2ff" stroke-width="2.6" stroke-linecap="round"/></svg>',
-    cs_fx_aurora: '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><defs><linearGradient id="clfxau" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5ef7c8"/><stop offset="0.5" stop-color="#57ddfd"/><stop offset="1" stop-color="#b24ef7"/></linearGradient></defs><ellipse cx="24" cy="34" rx="18" ry="6" fill="none" stroke="#000116" stroke-width="6"/><ellipse cx="24" cy="34" rx="18" ry="6" fill="none" stroke="url(#clfxau)" stroke-width="3.4"/><ellipse cx="24" cy="21" rx="14" ry="4.6" fill="none" stroke="#000116" stroke-width="5"/><ellipse cx="24" cy="21" rx="14" ry="4.6" fill="none" stroke="url(#clfxau)" stroke-width="2.6"/><circle cx="14" cy="11" r="2.2" fill="#b2fff5"/><circle cx="33" cy="8" r="1.8" fill="#f0c4ff"/><circle cx="24" cy="5" r="1.4" fill="#ffffff"/></svg>'
+    cs_fx_petal: '<img src="assets/clan/fx_petal.png?v=20261121hd334" alt="벚꽃 잔상" class="clan-fx-art-img" draggable="false" />',
+    cs_fx_spark: '<img src="assets/clan/fx_spark.png?v=20261121hd334" alt="번개 스파크" class="clan-fx-art-img" draggable="false" />',
+    cs_fx_aurora: '<img src="assets/clan/fx_aurora.png?v=20261121hd334" alt="오로라 링" class="clan-fx-art-img" draggable="false" />'
   };
-  const PERSON_SVG = '<svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><circle cx="20" cy="15" r="7" fill="#eaf4ff" stroke="#000116" stroke-width="2.2"/><path d="M7 36c1-8 6-12 13-12s12 4 13 12z" fill="#57ddfd" stroke="#000116" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 
   function equippedNow() {
     const b = bridge();
@@ -1089,16 +1183,29 @@ window.ClanUI = (function () {
 
   function shopItemArt(it, c) {
     const b = bridge();
+    const myVis = getMyProfileVis();
     switch (it.cat) {
       case 'skin': {
         const src = b && b.getSkinAvatarUrl ? b.getSkinAvatarUrl(it.skinId) : '';
-        return src ? `<img class="clan-shop-skin-img" src="${esc(src)}" alt="" />` : PERSON_SVG;
+        return `<img class="clan-shop-skin-img" src="${esc(src || myVis.avatarSrc)}" alt="" draggable="false" />`;
       }
-      case 'profile_border':
-        return `<span class="clan-shop-border-prev"${borderStyleAttr(it.id)}>${PERSON_SVG}${ringHtml(it.id)}</span>`;
+      case 'profile_border': {
+        const st = D.BORDER_STYLES[it.id] || {};
+        const flt = myVis.avatarFilter ? ` style="filter:${esc(myVis.avatarFilter)};"` : '';
+        return `<span class="clan-shop-border-prev${st.rainbow ? ' is-rainbow' : ''}${st.aurora ? ' is-aurora' : ''}"${borderStyleAttr(it.id)}>` +
+          `<img class="clan-home-avatar-img" src="${esc(myVis.avatarSrc)}" alt=""${flt} draggable="false" />` +
+          `${ringHtml(it.id)}` +
+          '</span>';
+      }
       case 'name_color': {
         const nc = nameColorAttr(it.id);
-        return `<span class="clan-shop-color-prev"><span class="clan-shop-swatch${it.gradient === 'aurora' ? ' is-aurora' : ''}"${it.gradient === 'aurora' ? '' : ` style="background:${it.color};"`}></span><span class="clan-shop-nick${nc.cls}"${nc.style}>닉네임</span></span>`;
+        const isAur = it.gradient === 'aurora';
+        const glowCol = isAur ? '#7af7ff' : (it.color || '#4ef2ff');
+        const sampleNick = String(myVis.nickname || '닉네임').slice(0, 8);
+        return `<span class="clan-shop-color-prev${isAur ? ' is-aurora' : ''}" style="--prism-col:${esc(glowCol)};">` +
+          `<span class="clan-shop-swatch${isAur ? ' is-aurora' : ''}"${isAur ? '' : ` style="background:radial-gradient(circle at 32% 28%, #ffffff 0%, ${esc(it.color)} 48%, ${esc(it.color)} 100%);"`}></span>` +
+          `<span class="clan-shop-nick${nc.cls}"${nc.style}>${esc(sampleNick)}</span>` +
+          '</span>';
       }
       case 'char_effect':
         return `<span class="clan-shop-fx-prev fx-${esc(it.id)}">${FX_ICON[it.id] || ''}</span>`;
@@ -1113,6 +1220,30 @@ window.ClanUI = (function () {
       default:
         return '';
     }
+  }
+
+  function shopCardGlowStyle(it) {
+    if (it.cat === 'profile_border') {
+      const st = D.BORDER_STYLES[it.id];
+      if (st) return ` style="--shop-glow:${st.glow};--shop-c1:${st.c1};--shop-c2:${st.c2};"`;
+    }
+    if (it.cat === 'name_color') {
+      const col = it.gradient === 'aurora' ? '#86f7ff' : (it.color || '#4ef2ff');
+      return ` style="--shop-glow:${col};--shop-c1:${col};--shop-c2:#6d4aff;"`;
+    }
+    if (it.cat === 'char_effect') {
+      const fxPal = {
+        cs_fx_petal: ['#ff9ed2', '#ff5ea8', '#ff85c8'],
+        cs_fx_spark: ['#ffe96b', '#4ef2ff', '#4ef2ff'],
+        cs_fx_aurora: ['#64ffd8', '#a26bff', '#7cf8ff']
+      }[it.id] || ['#7cf8ff', '#a26bff', '#7cf8ff'];
+      return ` style="--shop-c1:${fxPal[0]};--shop-c2:${fxPal[1]};--shop-glow:${fxPal[2]};"`;
+    }
+    if (it.cat === 'clan_bg') {
+      const bg = D.CLAN_BG_STYLES[it.id];
+      if (bg) return ` style="--shop-c1:${bg.a};--shop-c2:${bg.b};--shop-glow:${bg.a};"`;
+    }
+    return '';
   }
 
   function isItemEquipped(it, eq) {
@@ -1166,10 +1297,11 @@ window.ClanUI = (function () {
         if (charName) sub = `${charName} 전용 · ${sub}`;
       }
       if (it.cat === 'emblem_deco' && canSetDeco) sub += ' · 클랜 대표 엠블럼 적용';
+      const isPrismCard = it.cat === 'profile_border' || it.cat === 'name_color' || it.cat === 'char_effect';
       return `
-        <div class="clan-shop-card cat-${esc(it.cat)}${has ? ' is-owned' : ''}${isEq ? ' is-equipped' : ''}${unlocked && !(isWar && !has) ? '' : ' is-locked'}${isWar ? ' is-war' : ''}">
+        <div class="clan-shop-card cat-${esc(it.cat)}${isPrismCard ? ' is-prism' : ''}${has ? ' is-owned' : ''}${isEq ? ' is-equipped' : ''}${unlocked && !(isWar && !has) ? '' : ' is-locked'}${isWar ? ' is-war' : ''}"${shopCardGlowStyle(it)}>
           <span class="clan-shop-cat">${esc(catName)}${isLevel ? '<em>레벨 보상</em>' : ''}${isWar ? '<em class="is-war">대항전</em>' : ''}</span>
-          <div class="clan-shop-art">${shopItemArt(it, c)}${unlocked && !(isWar && !has) ? '' : `<span class="clan-shop-lock">${ICON.lock}</span>`}</div>
+          <div class="clan-shop-art${isPrismCard ? ' is-prism' : ''}">${shopItemArt(it, c)}${unlocked && !(isWar && !has) ? '' : `<span class="clan-shop-lock">${ICON.lock}</span>`}</div>
           <strong class="clan-shop-name">${esc(it.name)}</strong>
           <span class="clan-shop-sub">${esc(sub)}</span>
           <div class="clan-shop-act">${btn}</div>
@@ -1285,14 +1417,25 @@ window.ClanUI = (function () {
           <button class="clan-btn ${i === 2 ? 'cl-f-blaze' : 'cl-f-gold'} clan-don-btn" type="button" data-act="donate" data-tier="${esc(t.id)}"${busy || noGold || capped || state.donating ? ' disabled' : ''}><span>${label}</span></button>
         </div>`;
     }).join('');
-    const ranking = (v.ranking || []).map((m, i) => `
-      <div class="clan-don-rank-row${i < 3 ? ` top-${i + 1}` : ''}">
+    const donIdent = S.getIdentity();
+    const donMemberMap = {};
+    (c.members || []).forEach((x) => { donMemberMap[x.uid] = x; });
+    const ranking = (v.ranking || []).map((m, i) => {
+      const isMe = m.uid === donIdent.uid;
+      const fullM = donMemberMap[m.uid] || m;
+      const cos = isMe ? myCosmetics() : (fullM.cosmetics || {});
+      const vis = getMemberProfileVis(fullM, isMe);
+      const nc = memberNickAttr(vis, cos, isMe);
+      return `
+      <div class="clan-don-rank-row${i < 3 ? ` top-${i + 1}` : ''}${isMe ? ' is-me' : ''}">
         <span class="clan-don-rank-no">${i + 1}</span>
+        ${homeAvatarHtml(vis, cos.border, { size: 'xs' })}
         ${roleBadge(m.role)}
-        <span class="clan-don-rank-name">${esc(m.nickname)}</span>
+        <span class="clan-don-rank-name${nc.cls}"${nc.style}>${esc((isMe && vis.nickname) || m.nickname)}</span>
         <span class="clan-don-rank-gold">${fmt(m.donatedGold)}G</span>
         <span class="clan-don-rank-contrib">기여도 ${fmt(m.contribution)}</span>
-      </div>`).join('');
+      </div>`;
+    }).join('');
     const logs = (v.donations || []).map((d) => `
       <div class="clan-don-log-row">
         <span class="clan-don-log-name">${esc(d.nickname)}</span>
@@ -1596,12 +1739,15 @@ window.ClanUI = (function () {
     if (acts.includes('demote')) btns.push(`<button class="clan-btn cl-f-navy" type="button" data-mact="demote">강등 (${esc(D.getRoleName(D.ROLE_DOWN[m.role]))})</button>`);
     if (acts.includes('transfer')) btns.push('<button class="clan-btn cl-f-gold" type="button" data-mact="transfer">클랜장 위임</button>');
     if (acts.includes('kick')) btns.push('<button class="clan-btn cl-f-red" type="button" data-mact="kick">추방</button>');
+    const mCos = m.cosmetics || {};
+    const mVis = getMemberProfileVis(m, false);
+    const mNc = memberNickAttr(mVis, mCos, false);
     $('clan-member-title').textContent = `${m.nickname || '날씨러너'} 관리`;
     $('clan-member-body').innerHTML = `
       <div class="clan-mm-profile">
-        <span class="clan-avatar lg" aria-hidden="true">${esc(String(m.nickname || '?').slice(0, 1))}</span>
+        ${homeAvatarHtml(mVis, mCos.border, { size: 'lg' })}
         <div class="clan-mm-info">
-          <div class="clan-member-top">${roleBadge(m.role)}<span class="clan-member-name">${esc(m.nickname || '날씨러너')}</span></div>
+          <div class="clan-member-top">${roleBadge(m.role)}${homeTierImgHtml(mVis)}<span class="clan-member-name${mNc.cls}"${mNc.style}>${esc(m.nickname || '날씨러너')}</span>${titleBadge(mCos.title, 'sm')}</div>
           <div class="clan-member-meta">
             <span class="clan-presence ${D.isOnline(m.lastActiveAt, nowMs) ? 'on' : ''}">${esc(D.formatAgo(m.lastActiveAt, nowMs))}</span>
             <span class="clan-sep"></span><span class="clan-stat">${ICON.trophy}<span>${fmt(m.trophies)}</span></span>
@@ -1815,6 +1961,12 @@ window.ClanUI = (function () {
         else if (state.subTab === 'donate') loadDonations(true);
         else if (state.subTab === 'war') loadWar(true);
         break;
+      case 'open-profile': {
+        sfx('click');
+        const b = bridge();
+        if (b && typeof b.openProfileModal === 'function') b.openProfileModal();
+        break;
+      }
       case 'open-settings':
         openSettingsModal();
         break;
@@ -2043,7 +2195,16 @@ window.ClanUI = (function () {
   function onMenusRefresh() {
     updateTopbar();
     const ident = S.getIdentity();
-    if (state.lastUid && state.lastUid !== ident.uid && isActive()) onTabEnter();
+    if (state.lastUid && state.lastUid !== ident.uid && isActive()) {
+      onTabEnter();
+      return;
+    }
+    if (state.mode === 'clan' && state.myClan && isActive() && !state.busy && !anyModalOpen()) {
+      const scroll = $('clan-scroll-body');
+      const top = scroll ? scroll.scrollTop : 0;
+      renderClanMode();
+      if (scroll) scroll.scrollTop = top;
+    }
     const ov = $('clan-create-overlay');
     if (ov && !ov.classList.contains('hidden')) updateCreateGold();
   }

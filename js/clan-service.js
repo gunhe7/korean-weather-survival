@@ -396,6 +396,7 @@ window.ClanService = (function () {
       weeklyContribution: 0,
       lastActiveAt: nowMs,
       charId: ident.charId,
+      skinId: ident.skinId || '',
       trophies: ident.trophies
     };
   }
@@ -562,7 +563,7 @@ window.ClanService = (function () {
       if (Object.keys(pending).length >= D.MAX_PENDING_REQUESTS) return fail('too_many_requests');
       c.requests = c.requests || {};
       if (Object.keys(c.requests).length >= 50) return fail('requests_full');
-      c.requests[ident.uid] = { uid: ident.uid, nickname: ident.nickname, trophies: ident.trophies, charId: ident.charId, requestedAt: nowMs };
+      c.requests[ident.uid] = { uid: ident.uid, nickname: ident.nickname, trophies: ident.trophies, charId: ident.charId, skinId: ident.skinId || '', requestedAt: nowMs };
       pending[clanId] = nowMs;
       setLocalMembership(store, ident.uid, { ...ms, pending });
       return { ok: true, joined: false, requested: true, clanId, mutated: true };
@@ -612,6 +613,7 @@ window.ClanService = (function () {
         weeklyContribution: 0,
         lastActiveAt: nowMs,
         charId: req.charId || 'umbrella_master',
+        skinId: req.skinId || '',
         trophies: Math.max(0, Math.floor(Number(req.trophies) || 0))
       };
       delete c.requests[targetUid];
@@ -721,6 +723,7 @@ window.ClanService = (function () {
       me.nickname = ident.nickname;
       me.trophies = ident.trophies;
       me.charId = ident.charId;
+      me.skinId = ident.skinId || '';
       return { ok: true, inClan: true, clanId: ms.clanId, lastActiveAt: nowMs, mutated: true, quiet: true };
     },
 

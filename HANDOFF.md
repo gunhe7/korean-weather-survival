@@ -5,9 +5,9 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd333` (`index.html` + `sw.js`)
-- **Last Verified Commit**: Remove AI clans/NPCs, swap clan header gold pill to custom clan point coin, and upgrade all 16 clan emblems to existing high-res game PNG icons (`v20261121hd333`)
-- **Last Active Agent**: Claude Code + Antigravity (2026-12-20 KST)
+- **Latest Cache Version**: `v20261121hd334` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Add holographic prism glow effects across Clan Shop & profile borders, replace clumsy hand-drawn Clan SVGs with AI-generated effect PNGs & high-res game icons, add Profile Border tab to Profile Customizer, unify Clan profiles with Home profile, and add Character Effect picker beside Skin button (`v20261121hd334`)
+- **Last Active Agent**: Antigravity (2026-12-20 KST)
 
 ## Recently Completed UI & Feature Upgrades
 - **Home Mode Dock** (`87b2b35`, `44688e2`): Unified `#home-play-dock-bg` upward-stretching 120fps shell behind `플레이` + `일반 모드`; centered mode pill cleanly.
@@ -25,6 +25,15 @@ Keep this file concise and up to date at the end of every work session so either
 ---
 
 ## Session Handoff Template (Prepend new entries below)
+
+### [2026-12-20 17:50 KST] Agent: Antigravity
+- **Commit / Cache**: `v20261121hd334` (Prism Glow Visuals, High-Res Effect PNGs, Profile Border Tab, Home-Unified Clan Profiles & Character Effect Picker)
+- **Changes**:
+  - Generated 3 transparent luminous AI effect PNGs (`assets/clan/fx_petal.png`, `assets/clan/fx_spark.png`, `assets/clan/fx_aurora.png`) and replaced all remaining hand-drawn Clan decorative SVGs (`FX_ICON`, `PERSON_SVG`, `MISSION_ICON`, `ICON.trophy/star/gift/people/gear`, `GEM_SVG`, `medalSvg`) with high-res PNG assets.
+  - Upgraded Clan Shop cards (`profile_border`, `name_color`, `char_effect`) and global `.clan-pf-ring` with rotating holographic prism sheen, sweeping light glints, vibrant locked previews, and luminous aurora nickname text.
+  - Added `프로필 테두리` tab to `#profile-edit-overlay` (`index.html`, `js/game.js`, `style.css`) for direct border equipping, and unified Clan member/request/donor/war/banner profiles with the exact Home profile avatar orb, tier badge, and nickname color via `ClanGameBridge.getMyProfileVisual` / `getMemberProfileVisual`.
+  - Added `#btn-detail-effects` right beside `#btn-detail-skins` in `#char-detail-overlay` plus `#char-effects-overlay` picker modal and live showcase aura (`renderDetailClanFx`).
+- **Verification**: `npm run verify` + Stages 1-4 integration tests PASSED (`v20261121hd334`).
 
 ### [2026-12-20 17:30 KST] Agent: Antigravity
 - **Commit / Cache**: `v20261121hd333` (Clan UI & Real-User Polish: Clan Point Header Pill + Custom Point Coin + Existing PNG Emblems + Zero AI Clans)
