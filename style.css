@@ -64373,6 +64373,735 @@ img.ticket-ico.lg {
   }
 }
 
+/* =========================================================================
+   Section 38-16: Clan Phase 4 - Weekly Clan War tab (hero, last week claim,
+   TOP 50 board with medals, member contribution, history, reward guide),
+   war exclusive title badges + shop "대항전" tag. hd332
+   ========================================================================= */
+#mobile-app .clan-title-badge.fam-red { background: linear-gradient(180deg, #ff7086 0%, #f53653 30%, #db1432 70%, #b50721 100%); box-shadow: 0 1.6px 0 #000116, inset 0 1.6px 0 #ffc2cc, inset 0 -1.8px 0 #750415; -webkit-text-stroke-color: #4f0410; text-shadow: 0 1.2px 0 #4f0410; }
+#mobile-app .clan-title-badge.fam-blaze { background: linear-gradient(180deg, #ff9d42 0%, #fa5c22 30%, #e02812 70%, #b81108 100%); box-shadow: 0 1.6px 0 #000116, inset 0 1.6px 0 #ffde9e, inset 0 -1.8px 0 #780904; -webkit-text-stroke-color: #520a04; text-shadow: 0 1.2px 0 #520a04; }
+
+#mobile-app #view-clan .clan-shop-cat em.is-war {
+  background: linear-gradient(180deg, #ff9d42 0%, #e02812 100%);
+  text-shadow: 0 1px 0 #520a04;
+}
+
+#mobile-app #view-clan .clan-shop-card.is-war.is-owned {
+  box-shadow: 0 3px 0 #000116, 0 0 0 2px rgba(255, 157, 66, 0.75), inset 0 2.2px 0 rgba(255, 222, 158, 0.4), inset 0 -3px 0 rgba(4, 14, 56, 0.85);
+}
+
+#mobile-app #view-clan .clan-war {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+#mobile-app #view-clan .clan-war > * {
+  flex: 0 0 auto;
+}
+
+#mobile-app #view-clan .clan-war-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #ffde9e;
+  text-shadow: 0 1px 0 #000116;
+}
+
+#mobile-app #view-clan .clan-war-kicker svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+/* ----- Hero ----- */
+#mobile-app #view-clan .clan-war-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) auto minmax(0, 2.2fr);
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 2.8px solid #000116;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255, 157, 66, 0.30) 0%, rgba(255, 157, 66, 0) 55%),
+    linear-gradient(180deg, #3a2a8f 0%, #22207a 44%, #12145a 100%);
+  box-shadow: 0 3px 0 #000116, 0 8px 18px rgba(0, 1, 22, 0.34), inset 0 2.6px 0 rgba(240, 196, 255, 0.5), inset 0 -3.2px 0 #0a0a3d;
+  overflow: hidden;
+}
+
+#mobile-app #view-clan .clan-war-hero-week {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+#mobile-app #view-clan .clan-war-hero-week strong {
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3.2px #28045e;
+  text-shadow: 0 2px 0 #28045e;
+  white-space: nowrap;
+}
+
+#mobile-app #view-clan .clan-war-rank-badge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 118px;
+  padding: 8px 16px;
+  border: 2.8px solid #000116;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #4c7be0 0%, #2e58ba 26%, #1b3d91 54%, #10286b 78%, #163380 100%);
+  box-shadow: 0 3px 0 #000116, inset 0 3.2px 0 #8ab8ff, inset 0 -6.4px 0.8px #3f6fd4, inset 0 -3.2px 0 #09184a;
+  text-align: center;
+}
+
+#mobile-app #view-clan .clan-war-rank-badge.rank-1,
+#mobile-app #view-clan .clan-war-rank-badge.rank-top10 {
+  background: linear-gradient(180deg, #ffe54a 0%, #ffc114 26%, #f59000 54%, #de6900 78%, #eb7a00 100%);
+  box-shadow: 0 3px 0 #000116, inset 0 3.2px 0 #fff79c, inset 0 -6.4px 0.8px #ffba24, inset 0 -3.2px 0 #9c3c00;
+}
+
+#mobile-app #view-clan .clan-war-rank-badge.rank-2 {
+  background: linear-gradient(180deg, #dc82ff 0%, #b24ef7 26%, #8824e6 54%, #630ec4 78%, #7316d6 100%);
+  box-shadow: 0 3px 0 #000116, inset 0 3.2px 0 #f0c4ff, inset 0 -6.4px 0.8px #be66ff, inset 0 -3.2px 0 #3d0685;
+}
+
+#mobile-app #view-clan .clan-war-rank-badge.rank-3 {
+  background: linear-gradient(180deg, #ff9d42 0%, #fa5c22 26%, #e02812 54%, #b81108 78%, #cc190d 100%);
+  box-shadow: 0 3px 0 #000116, inset 0 3.2px 0 #ffde9e, inset 0 -6.4px 0.8px #ff7a3b, inset 0 -3.2px 0 #780904;
+}
+
+#mobile-app #view-clan .clan-war-rank-badge.is-none {
+  filter: saturate(0.55) brightness(0.92);
+}
+
+#mobile-app #view-clan .clan-war-rank-medal {
+  position: absolute;
+  top: -6px;
+  left: -8px;
+  filter: drop-shadow(0 2px 0 rgba(0, 1, 22, 0.6));
+}
+
+#mobile-app #view-clan .clan-war-rank-lbl {
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1px 0 #000116;
+}
+
+#mobile-app #view-clan .clan-war-rank-badge strong {
+  font-size: 22px;
+  line-height: 1.1;
+  font-weight: 900;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4.2px #000116;
+  text-shadow: 0 2.2px 0 #000116;
+  white-space: nowrap;
+}
+
+#mobile-app #view-clan .clan-war-rank-badge em {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 900;
+  color: #eaf4ff;
+  text-shadow: 0 1px 0 #000116;
+  white-space: nowrap;
+}
+
+#mobile-app #view-clan .clan-war-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+#mobile-app #view-clan .clan-war-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 2px solid #000116;
+  border-radius: 16px;
+  background: rgba(7, 10, 46, 0.62);
+  box-shadow: inset 0 1.8px 0 rgba(220, 130, 255, 0.35);
+  font-size: 10px;
+  font-weight: 800;
+  color: #d9c8ff;
+}
+
+#mobile-app #view-clan .clan-war-stat strong {
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px #040e38;
+  text-shadow: 0 1.6px 0 #040e38;
+  white-space: nowrap;
+}
+
+#mobile-app #view-clan .clan-war-stat.is-score strong {
+  color: #ffe54a;
+  -webkit-text-stroke-color: #541c00;
+  text-shadow: 0 1.6px 0 #541c00;
+}
+
+#mobile-app #view-clan .clan-war-stat em {
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #a8ffc4;
+}
+
+#mobile-app #view-clan .clan-war-stat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+}
+
+#mobile-app #view-clan .clan-war-emb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 7px 0 1px;
+  border: 1.8px solid #000116;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2e58ba 0%, #10286b 100%);
+  font-size: 10px;
+  font-weight: 900;
+  color: #ffffff;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 #000116;
+}
+
+#mobile-app .clan-chip svg {
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+}
+
+#mobile-app .clan-chip.is-gem.is-zero {
+  background: #0b1c4d;
+  color: #8fa8d6;
+  text-shadow: none;
+}
+
+/* ----- Last week result + claim ----- */
+#mobile-app #view-clan .clan-war-prev {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 2.6px solid #000116;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #2e58ba 0%, #1b3d91 52%, #10286b 100%);
+  box-shadow: 0 3px 0 #000116, 0 8px 16px rgba(0, 1, 22, 0.30), inset 0 2.4px 0 rgba(138, 184, 255, 0.55), inset 0 -3px 0 #09184a;
+}
+
+#mobile-app #view-clan .clan-war-prev.is-claimable {
+  background:
+    radial-gradient(90% 160% at 100% 50%, rgba(255, 193, 20, 0.32) 0%, rgba(255, 193, 20, 0) 60%),
+    linear-gradient(180deg, #2e58ba 0%, #1b3d91 52%, #10286b 100%);
+  box-shadow: 0 3px 0 #000116, 0 0 0 2px rgba(255, 193, 20, 0.85), 0 8px 18px rgba(255, 157, 0, 0.22), inset 0 2.4px 0 rgba(255, 247, 156, 0.5), inset 0 -3px 0 #09184a;
+}
+
+#mobile-app #view-clan .clan-war-prev.is-empty {
+  filter: saturate(0.75);
+}
+
+#mobile-app #view-clan .clan-war-prev-info,
+#mobile-app #view-clan .clan-war-prev-reward {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+#mobile-app #view-clan .clan-war-prev-rank {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#mobile-app #view-clan .clan-war-prev-rank > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+#mobile-app #view-clan .clan-war-prev-rank strong {
+  font-size: 20px;
+  font-weight: 900;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3.4px #040e38;
+  text-shadow: 0 1.8px 0 #040e38;
+}
+
+#mobile-app #view-clan .clan-war-prev-rank span {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #cce2fc;
+}
+
+#mobile-app #view-clan .clan-war-prev-no {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border: 2.2px solid #000116;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #4c7be0 0%, #1b3d91 100%);
+  box-shadow: inset 0 2px 0 #8ab8ff, inset 0 -2px 0 #09184a;
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff !important;
+  text-shadow: 0 1px 0 #000116;
+}
+
+#mobile-app #view-clan .clan-war-prev-none {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: #cce2fc;
+}
+
+#mobile-app #view-clan .clan-war-prev-tier {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #ffe54a;
+  text-shadow: 0 1.2px 0 #000116;
+}
+
+#mobile-app #view-clan .clan-war-prev-tier.is-dim,
+#mobile-app #view-clan .clan-war .is-dim {
+  color: #8fa8d6;
+  font-weight: 800;
+}
+
+#mobile-app #view-clan .clan-war-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+#mobile-app #view-clan .clan-war-prev-act {
+  display: flex;
+  justify-content: flex-end;
+}
+
+#mobile-app #view-clan .clan-war-claim-btn {
+  min-width: 140px;
+  justify-content: center;
+}
+
+#mobile-app #view-clan .clan-war-claim-btn.is-claimable {
+  animation: clanWarClaimPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes clanWarClaimPulse {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-1px) scale(1.035); }
+}
+
+/* ----- Board / contribution / history / guide cards ----- */
+#mobile-app #view-clan .clan-war-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+#mobile-app #view-clan .clan-war-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px;
+  border: 2.4px solid #000116;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #1b3d91 0%, #10286b 100%);
+  box-shadow: 0 3px 0 #000116, inset 0 2px 0 rgba(138, 184, 255, 0.4), inset 0 -3px 0 #09184a;
+}
+
+#mobile-app #view-clan .clan-war-board,
+#mobile-app #view-clan .clan-war-hist,
+#mobile-app #view-clan .clan-war-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#mobile-app #view-clan .clan-war-board {
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+#mobile-app #view-clan .clan-war-board > *,
+#mobile-app #view-clan .clan-war-hist > *,
+#mobile-app #view-clan .clan-war-guide > *,
+#mobile-app #view-clan .clan-war-contrib > * {
+  flex: 0 0 auto;
+}
+
+#mobile-app #view-clan .clan-war-contrib {
+  max-height: 420px;
+}
+
+#mobile-app #view-clan .clan-war-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 10px 5px 6px;
+  border: 2px solid #000116;
+  border-radius: 999px;
+  background: rgba(7, 18, 51, 0.74);
+  box-shadow: inset 0 1.6px 0 rgba(138, 184, 255, 0.22);
+}
+
+#mobile-app #view-clan .clan-war-row.medal-1 {
+  background: linear-gradient(90deg, rgba(255, 193, 20, 0.42) 0%, rgba(7, 18, 51, 0.78) 62%);
+  box-shadow: inset 0 1.6px 0 rgba(255, 247, 156, 0.5);
+}
+
+#mobile-app #view-clan .clan-war-row.medal-2 {
+  background: linear-gradient(90deg, rgba(204, 226, 252, 0.36) 0%, rgba(7, 18, 51, 0.78) 62%);
+  box-shadow: inset 0 1.6px 0 rgba(255, 255, 255, 0.45);
+}
+
+#mobile-app #view-clan .clan-war-row.medal-3 {
+  background: linear-gradient(90deg, rgba(224, 120, 42, 0.40) 0%, rgba(7, 18, 51, 0.78) 62%);
+  box-shadow: inset 0 1.6px 0 rgba(255, 222, 158, 0.45);
+}
+
+#mobile-app #view-clan .clan-war-row.is-mine {
+  border-color: #000116;
+  box-shadow: 0 0 0 2.4px #57ddfd, 0 0 12px rgba(87, 221, 253, 0.45), inset 0 1.6px 0 rgba(142, 248, 252, 0.5);
+}
+
+#mobile-app #view-clan .clan-war-gap {
+  height: 6px;
+  margin: 0 30%;
+  border-top: 2px dotted rgba(176, 206, 245, 0.55);
+}
+
+#mobile-app #view-clan .clan-war-medal {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+}
+
+#mobile-app #view-clan .clan-war-no {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.8px solid #000116;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #4c7be0 0%, #1b3d91 100%);
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1px 0 #000116;
+}
+
+#mobile-app #view-clan .clan-war-emb {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+#mobile-app #view-clan .clan-war-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#mobile-app #view-clan .clan-war-row-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+#mobile-app #view-clan .clan-war-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.4px #040e38;
+  text-shadow: 0 1.4px 0 #040e38;
+}
+
+#mobile-app #view-clan .clan-war-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #b0cef5;
+}
+
+#mobile-app #view-clan .clan-war-row-meta .clan-lv-badge {
+  height: 17px;
+  padding: 0 6px;
+  font-size: 9.5px;
+}
+
+#mobile-app #view-clan .clan-war-score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: 0 0 auto;
+}
+
+#mobile-app #view-clan .clan-war-score b {
+  font-size: 15px;
+  font-weight: 900;
+  color: #ffe54a;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.6px #541c00;
+  text-shadow: 0 1.4px 0 #541c00;
+}
+
+#mobile-app #view-clan .clan-war-score em {
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 900;
+  color: #b0cef5;
+}
+
+#mobile-app #view-clan .clan-war-contrib-row.is-me {
+  border-color: #000116;
+  box-shadow: 0 0 0 2px #57ddfd, inset 0 1.4px 0 rgba(142, 248, 252, 0.45);
+}
+
+#mobile-app #view-clan .clan-war-hist-row,
+#mobile-app #view-clan .clan-war-guide-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 5px 9px;
+  border: 1.8px solid #000116;
+  border-radius: 14px;
+  background: rgba(7, 18, 51, 0.72);
+  font-size: 11px;
+  font-weight: 800;
+  color: #eaf4ff;
+}
+
+#mobile-app #view-clan .clan-war-guide-row.is-current {
+  box-shadow: 0 0 0 2px #ffc114, inset 0 1.4px 0 rgba(255, 247, 156, 0.35);
+}
+
+#mobile-app #view-clan .clan-war-hist-week {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 900;
+}
+
+#mobile-app #view-clan .clan-war-hist-rank,
+#mobile-app #view-clan .clan-war-guide-rank {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+#mobile-app #view-clan .clan-war-guide-rank {
+  min-width: 82px;
+}
+
+#mobile-app #view-clan .clan-war-hist-score {
+  font-weight: 900;
+  color: #ffe54a;
+  text-shadow: 0 1px 0 #000116;
+}
+
+#mobile-app #view-clan .clan-war-guide-emb {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 10px;
+}
+
+#mobile-app #view-clan .clan-war-guide-title {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  font-size: 10px;
+}
+
+@media (max-width: 900px) {
+  #mobile-app #view-clan .clan-war-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  #mobile-app #view-clan .clan-war-hero-stats {
+    grid-column: 1 / -1;
+  }
+
+  #mobile-app #view-clan .clan-war-prev {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  #mobile-app #view-clan .clan-war-prev-reward {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 760px) {
+  #mobile-app #view-clan .clan-war-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #mobile-app #view-clan .clan-war-hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #mobile-app #view-clan .clan-war-stat.is-reward {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-height: 540px) {
+  #mobile-app #view-clan .clan-war {
+    gap: 7px;
+  }
+
+  #mobile-app #view-clan .clan-war-hero {
+    grid-template-columns: minmax(120px, 0.9fr) auto minmax(0, 2.4fr);
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 18px;
+  }
+
+  #mobile-app #view-clan .clan-war-hero-week strong {
+    font-size: 14px;
+    -webkit-text-stroke-width: 2.6px;
+  }
+
+  #mobile-app #view-clan .clan-war-rank-badge {
+    min-width: 96px;
+    padding: 5px 12px;
+  }
+
+  #mobile-app #view-clan .clan-war-rank-badge strong {
+    font-size: 17px;
+    -webkit-text-stroke-width: 3.4px;
+  }
+
+  #mobile-app #view-clan .clan-war-rank-medal svg {
+    width: 22px;
+    height: 25px;
+  }
+
+  #mobile-app #view-clan .clan-war-stat {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 9px;
+  }
+
+  #mobile-app #view-clan .clan-war-stat strong {
+    font-size: 14px;
+    -webkit-text-stroke-width: 2.4px;
+  }
+
+  #mobile-app #view-clan .clan-war-prev {
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 16px;
+  }
+
+  #mobile-app #view-clan .clan-war-prev-rank strong {
+    font-size: 16px;
+  }
+
+  #mobile-app #view-clan .clan-war-claim-btn {
+    min-width: 112px;
+  }
+
+  #mobile-app #view-clan .clan-war-card {
+    padding: 7px;
+    border-radius: 15px;
+  }
+
+  #mobile-app #view-clan .clan-war-board,
+  #mobile-app #view-clan .clan-war-contrib {
+    max-height: 210px;
+  }
+
+  #mobile-app #view-clan .clan-war-row {
+    gap: 6px;
+    padding: 3px 8px 3px 4px;
+  }
+
+  #mobile-app #view-clan .clan-war-emb svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  #mobile-app #view-clan .clan-war-name {
+    font-size: 11.5px;
+  }
+
+  #mobile-app #view-clan .clan-war-score b {
+    font-size: 12.5px;
+  }
+
+  #mobile-app #view-clan .clan-war-hist-row,
+  #mobile-app #view-clan .clan-war-guide-row {
+    padding: 3px 7px;
+    font-size: 10px;
+  }
+}
+
+@media (max-height: 540px) and (max-width: 760px) {
+  #mobile-app #view-clan .clan-war-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #mobile-app #view-clan .clan-war-claim-btn.is-claimable {
+    animation: none !important;
+  }
+}
+
 
 
 

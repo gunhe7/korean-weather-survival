@@ -1,13 +1,17 @@
 /* =========================================================================
-   CLAN UI (Phase 1 + 2 + 3) - window.ClanUI
+   CLAN UI (Phase 1 + 2 + 3 + 4) - window.ClanUI
+   Phase 4: live clan war tab (week hero + countdown + my clan rank badge,
+   last week result + one-time reward claim, TOP 50 board with gold/silver/
+   bronze medals, member contribution, war history, reward guide) and war
+   exclusive titles in the clan shop.
    Phase 3: live clan shop (6 categories + free level rewards, buy / equip /
    unequip) and clan donation tab (3 tiers, daily cap bar, TOP donors, log).
    Phase 2: live weekly missions tab (level / XP / points / 5 mission cards /
    one-time claim), live info + member contribution, 13s polling on tab enter.
    Unjoined: search / filter / refresh / create (2,000G) / clan cards.
    Joined: summary banner + 6 sub tabs (info, members, missions, war, shop,
-   donate). Phase 1 fully implements info + members (approve / reject /
-   promote / demote / transfer / kick). Tabs 3-6 are clean mount containers.
+   donate). Phase 1 implements info + members (approve / reject /
+   promote / demote / transfer / kick); Phases 2-4 complete the other 4 tabs.
    No Unicode emojis: all glyphs are inline SVG.
    ========================================================================= */
 window.ClanUI = (function () {
@@ -55,7 +59,10 @@ window.ClanUI = (function () {
     shopCat: 'all',
     shopBusy: '',
     donations: null,
-    donating: ''
+    donating: '',
+    war: null,
+    warSig: '',
+    warClaiming: false
   };
 
   // ===================== HELPERS =====================
@@ -274,6 +281,17 @@ window.ClanUI = (function () {
       if (state.weekly && state.weekly.resetAt && Date.now() >= Number(state.weekly.resetAt)) {
         state.weekly = null;
         loadMissions(true);
+      }
+      // Phase 4: clan war countdown + live board refresh while the war tab is open
+      const wr = $('clan-war-reset');
+      if (wr && state.war) wr.textContent = resetLeftText(state.war);
+      if (state.war && state.war.resetAt && Date.now() >= Number(state.war.resetAt)) {
+        state.war = null;
+        state.warSig = '';
+        if (state.subTab === 'war' && state.mode === 'clan') renderPanel();
+      } else if (state.subTab === 'war' && state.mode === 'clan' && document.visibilityState !== 'hidden') {
+        const b = bridge();
+        if (!(b && b.isRunActive && b.isRunActive())) loadWar(true);
       }
     }, 30000);
   }
@@ -609,8 +627,10 @@ window.ClanUI = (function () {
     } else if (state.subTab === 'donate') {
       panel.innerHTML = renderDonatePanel(c);
       if (!state.donations) loadDonations(false);
+    } else if (state.subTab === 'war') {
+      panel.innerHTML = renderWarPanel(c);
+      if (!state.war) loadWar(false);
     }
-    else panel.innerHTML = renderMountPanel(state.subTab, c);
     if (state.subTab === 'info') {
       const cur = panel.querySelector('.clan-reward-node.is-current');
       const track = panel.querySelector('.clan-reward-track');
@@ -669,7 +689,7 @@ window.ClanUI = (function () {
         <div class="clan-info-card clan-reward-card">
           <div class="clan-section-hdr"><strong>레벨 해금 보상</strong><span>Lv.1 ~ Lv.${D.MAX_LEVEL}</span></div>
           <div class="clan-reward-track">${track.join('')}</div>
-          <p class="clan-section-note">클랜 경험치는 클랜원의 플레이 기록, 주간 미션 달성, 클랜 기부로 실시간 적립돼요. 해금된 칭호·테두리·배경은 클랜 상점에서 무료로 장착할 수 있어요. 클랜 대항전은 4단계에서 오픈돼요.</p>
+          <p class="clan-section-note">클랜 경험치는 클랜원의 플레이 기록, 주간 미션 달성, 클랜 기부로 실시간 적립돼요. 해금된 칭호·테두리·배경은 클랜 상점에서 무료로 장착할 수 있어요. 주간 클랜 대항전 1~3위 클랜은 특별 엠블럼을 영구 해금해요.</p>
         </div>
       </div>`;
   }
@@ -754,25 +774,239 @@ window.ClanUI = (function () {
       </div>`;
   }
 
-  function renderMountPanel(tabId, c) {
-    const lv = D.getLevelInfo(c.xp).level;
-    const title = '클랜 대항전';
-    const phase = 4;
-    const preview = D.WAR_REWARDS.map((w) => `
-        <div class="clan-preview-row">
-          <span class="clan-preview-name">${esc(w.label)}</span>
-          <span class="clan-preview-desc">${w.emblem ? `한정 엠블럼 ${esc((D.EMBLEM_MAP[w.emblem] || {}).name || '')}` : '주간 순위 보상'}</span>
-          <span class="clan-chip is-gold">+${fmt(w.points)} 클랜 포인트</span>
-          ${w.gems ? `<span class="clan-chip is-gem">+${fmt(w.gems)} 젬</span>` : ''}
-        </div>`).join('');
+  // ===================== PHASE 4: CLAN WAR =====================
+  const MEDAL_PAL = Object.freeze({
+    1: ['#fff79c', '#ffc114', '#9c3c00'],
+    2: ['#ffffff', '#b0cef5', '#3d5f99'],
+    3: ['#ffde9e', '#e0782a', '#780904']
+  });
+
+  function medalSvg(rank, size) {
+    const pal = MEDAL_PAL[rank];
+    if (!pal) return '';
+    const s = Number(size) || 30;
+    return `<svg viewBox="0 0 32 36" width="${s}" height="${Math.round(s * 1.125)}" aria-hidden="true" focusable="false">` +
+      '<path d="M8 1h6.4l3.4 10H11.4zM24 1h-6.4l-3.4 10h6.4z" fill="#f53653" stroke="#000116" stroke-width="1.6" stroke-linejoin="round"/>' +
+      `<circle cx="16" cy="22.4" r="11.4" fill="${pal[1]}" stroke="#000116" stroke-width="2.2"/>` +
+      `<circle cx="16" cy="22.4" r="8" fill="none" stroke="${pal[0]}" stroke-width="1.8"/>` +
+      '<ellipse cx="11.6" cy="17.4" rx="3.4" ry="1.8" fill="#ffffff" opacity="0.7" transform="rotate(-28 11.6 17.4)"/>' +
+      `<text x="16" y="27" text-anchor="middle" font-size="12.5" font-weight="900" fill="#ffffff" stroke="${pal[2]}" stroke-width="2.8" paint-order="stroke" font-family="inherit">${rank}</text>` +
+      '</svg>';
+  }
+
+  const GEM_SVG = '<svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true"><path d="M5 3h10l3.6 4.6L10 17.6 1.4 7.6z" fill="#54f5df" stroke="#000116" stroke-width="1.6" stroke-linejoin="round"/><path d="M1.4 7.6h17.2M7 3l3 14.6L13 3" fill="none" stroke="#02524f" stroke-width="1.1" stroke-linejoin="round"/><path d="M5.6 4.6l-1.6 2.4" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/></svg>';
+
+  async function loadWar(force) {
+    if (!state.myClan) return;
+    let res = null;
+    try { res = await S.getClanWar(Boolean(force)); } catch { res = null; }
+    if (!res || !res.ok || !res.war) {
+      if (res && !res.ok && state.subTab === 'war' && !state.war) {
+        const panel = $('clan-panel');
+        if (panel) panel.innerHTML = `<div class="clan-empty">${esc(res.message || S.errorMessage('offline'))}</div>`;
+      }
+      return;
+    }
+    const { msLeft, ...rest } = res.war;
+    const sig = JSON.stringify(rest);
+    const changed = sig !== state.warSig;
+    state.war = res.war;
+    state.warSig = sig;
+    if (changed && state.subTab === 'war' && state.mode === 'clan' && !state.busy && !anyModalOpen() && isActive()) {
+      const scroll = $('clan-scroll-body');
+      const top = scroll ? scroll.scrollTop : 0;
+      renderPanel();
+      if (scroll) scroll.scrollTop = top;
+    }
+  }
+
+  function warRewardChips(rw, opts) {
+    if (!rw) return '';
+    const o = opts || {};
+    const em = rw.emblem && D.EMBLEM_MAP[rw.emblem];
     return `
-      <div id="clan-mount-${esc(tabId)}" class="clan-mount" data-phase="${phase}" data-clan-level="${lv}">
-        <div class="clan-mount-hdr">
-          <strong>${esc(title)}</strong>
-          <span class="clan-chip is-soon">${phase}단계 오픈 예정</span>
+      <span class="clan-chip is-gold">${ICON.cpoint}<span>+${fmt(rw.points)}P</span></span>
+      ${rw.gems ? `<span class="clan-chip is-gem">${GEM_SVG}<span>보석 +${fmt(rw.gems)}</span></span>` : ''}
+      ${em ? `<span class="clan-war-emb-chip" title="${esc(em.name)}">${D.renderEmblemSvg(em.id, 'none', o.emblemSize || 26)}<span>${esc(em.name)}</span></span>` : ''}
+      ${rw.titleId ? titleBadge(rw.titleId, 'sm') : ''}`;
+  }
+
+  function renderWarPanel(c) {
+    const w = state.war;
+    if (!w) {
+      return '<div class="clan-loading"><span class="clan-spinner" aria-hidden="true"></span><span>클랜 대항전 순위를 불러오는 중...</span></div>';
+    }
+    const ident = S.getIdentity();
+    const p = w.prev || {};
+    const curRw = w.myRank ? D.getWarRewardForRank(w.myRank) : null;
+    const rankCls = w.myRank ? (w.myRank <= 3 ? ` rank-${w.myRank}` : (w.myRank <= 10 ? ' rank-top10' : ' rank-ranked')) : ' is-none';
+
+    // ----- Hero -----
+    const hero = `
+      <div class="clan-war-hero">
+        <div class="clan-war-hero-week">
+          <span class="clan-war-kicker">${MISSION_ICON.comp}<span>주간 클랜 대항전</span></span>
+          <strong>${esc(w.weekLabel || '')}</strong>
+          <span class="clan-wm-reset-row">${ICON.clock}<span>종료까지</span><b id="clan-war-reset">${esc(resetLeftText(w))}</b></span>
         </div>
-        <div class="clan-preview-list">${preview}</div>
+        <div class="clan-war-rank-badge${rankCls}">
+          ${w.myRank && w.myRank <= 3 ? `<span class="clan-war-rank-medal">${medalSvg(w.myRank, 30)}</span>` : ''}
+          <span class="clan-war-rank-lbl">우리 클랜 순위</span>
+          <strong>${w.myRank ? `#${fmt(w.myRank)}위` : '미집계'}</strong>
+          <em>${fmt(w.totalClans)}개 클랜 경쟁 중</em>
+        </div>
+        <div class="clan-war-hero-stats">
+          <div class="clan-war-stat is-score"><span>주간 활동 점수</span><strong>${fmt(w.myScore)}</strong></div>
+          <div class="clan-war-stat"><span>내 주간 활동 점수</span><strong>${fmt(w.myActivity)}</strong><em>이번 주 플레이 ${fmt(w.myRuns)}회</em></div>
+          <div class="clan-war-stat is-reward"><span>현재 순위 예상 보상</span><div class="clan-war-stat-chips">${curRw ? warRewardChips(curRw, { emblemSize: 22 }) : '<em>플레이하면 순위에 집계돼요</em>'}</div></div>
+        </div>
       </div>`;
+
+    // ----- Last week result + claim -----
+    let btn = '';
+    if (p.claimed) {
+      btn = `<button class="clan-btn cl-f-teal clan-war-claim-btn is-claimed" type="button" disabled>${ICON.check}<span>수령 완료</span></button>`;
+    } else if (p.claimable) {
+      btn = `<button class="clan-btn cl-f-gold clan-war-claim-btn is-claimable" type="button" data-act="claim-war" data-week="${esc(p.weekKey)}"${state.warClaiming ? ' disabled' : ''}>${ICON.gift}<span>${state.warClaiming ? '수령 중...' : '보상 받기'}</span></button>`;
+    } else {
+      btn = `<button class="clan-btn cl-f-navy clan-war-claim-btn" type="button" disabled><span>지난 주 기록 없음</span></button>`;
+    }
+    const prevState = p.claimed ? ' is-claimed' : (p.claimable ? ' is-claimable' : (p.participated ? '' : ' is-empty'));
+    const prevCard = `
+      <div class="clan-war-prev${prevState}">
+        <div class="clan-war-prev-info">
+          <span class="clan-war-kicker">지난 주 결과 · ${esc(p.weekLabel || '')}</span>
+          ${p.participated ? `
+            <div class="clan-war-prev-rank">
+              ${p.rank <= 3 ? medalSvg(p.rank, 34) : `<span class="clan-war-prev-no">${fmt(p.rank)}</span>`}
+              <div><strong>${fmt(p.rank)}위</strong><span>${fmt(p.totalClans)}개 클랜 중 · 활동 점수 ${fmt(p.activityScore)}</span></div>
+            </div>` : '<p class="clan-war-prev-none">지난 주에는 우리 클랜의 대항전 참가 기록이 없어요. 이번 주에 플레이하고 기부해서 순위에 도전해 보세요!</p>'}
+        </div>
+        <div class="clan-war-prev-reward">
+          ${p.reward ? `<span class="clan-war-prev-tier">${esc(p.reward.label)} 보상</span><div class="clan-war-chip-row">${warRewardChips(p.reward, { emblemSize: 26 })}</div>` : '<span class="clan-war-prev-tier is-dim">받을 보상이 없어요</span>'}
+        </div>
+        <div class="clan-war-prev-act">${btn}</div>
+      </div>`;
+
+    // ----- Weekly board -----
+    const board = w.board || [];
+    const rowHtml = (e) => `
+      <div class="clan-war-row${e.isMine ? ' is-mine' : ''}${e.rank <= 3 ? ` medal-${e.rank}` : ''}">
+        <span class="clan-war-medal">${e.rank <= 3 ? medalSvg(e.rank, 26) : `<span class="clan-war-no">${fmt(e.rank)}</span>`}</span>
+        <span class="clan-war-emb">${D.renderEmblemSvg(e.emblemId, e.emblemDeco, 34)}</span>
+        <div class="clan-war-row-main">
+          <div class="clan-war-row-top"><strong class="clan-war-name">${esc(e.name)}</strong>${e.isMine ? '<span class="clan-chip is-me sm">우리 클랜</span>' : ''}</div>
+          <div class="clan-war-row-meta"><span class="clan-lv-badge">Lv.${fmt(e.level)}</span><span class="clan-stat">${ICON.people}<span>${fmt(e.memberCount)}명</span></span></div>
+        </div>
+        <span class="clan-war-score"><b>${fmt(e.activityScore)}</b><em>활동 점수</em></span>
+      </div>`;
+    let boardHtml = board.map(rowHtml).join('');
+    if (w.myRank && !board.some((e) => e.isMine)) {
+      boardHtml += `<div class="clan-war-gap" aria-hidden="true"></div>${rowHtml({
+        rank: w.myRank, isMine: true, name: c.name, emblemId: c.emblemId, emblemDeco: c.emblemDeco,
+        level: D.getLevelInfo(c.xp).level, memberCount: c.memberCount, activityScore: w.myScore
+      })}`;
+    }
+
+    // ----- Member contribution -----
+    const contrib = (w.contributors || []).map((m) => {
+      const isMe = m.uid === ident.uid;
+      return `
+        <div class="clan-don-rank-row clan-war-contrib-row${m.rank <= 3 ? ` top-${m.rank}` : ''}${isMe ? ' is-me' : ''}">
+          <span class="clan-don-rank-no">${m.rank}</span>
+          ${roleBadge(m.role)}
+          <span class="clan-don-rank-name">${esc(m.nickname)}</span>
+          ${isMe ? '<span class="clan-chip is-me sm">나</span>' : ''}
+          ${m.npc ? '<span class="clan-chip is-ai sm">AI</span>' : ''}
+          <span class="clan-don-rank-gold">${fmt(m.activity)}</span>
+          <span class="clan-don-rank-contrib">플레이 ${fmt(m.runs)}회</span>
+        </div>`;
+    }).join('');
+
+    // ----- History + reward guide -----
+    const hist = (w.history || []).map((h) => `
+      <div class="clan-war-hist-row">
+        <span class="clan-war-hist-week">${esc(h.weekLabel)}</span>
+        <span class="clan-war-hist-rank">${h.rank <= 3 ? medalSvg(h.rank, 20) : ''}<b>${fmt(h.rank)}위</b></span>
+        <span class="clan-chip sm">${esc(h.tier || '-')}</span>
+        <span class="clan-war-hist-score">${fmt(h.activityScore)}점</span>
+      </div>`).join('');
+    const guide = D.WAR_REWARDS.map((rw) => {
+      const em = rw.emblem && D.EMBLEM_MAP[rw.emblem];
+      const mine = curRw && curRw.id === rw.id;
+      return `
+        <div class="clan-war-guide-row${mine ? ' is-current' : ''}">
+          <span class="clan-war-guide-rank">${rw.rankTo <= 3 ? medalSvg(rw.rankFrom, 22) : ''}<b>${esc(rw.label)}</b></span>
+          <span class="clan-chip is-gold">+${fmt(rw.points)}P</span>
+          <span class="clan-chip is-gem${rw.gems ? '' : ' is-zero'}">${rw.gems ? `보석 +${fmt(rw.gems)}` : '보석 없음'}</span>
+          <span class="clan-war-guide-emb">${em ? `${D.renderEmblemSvg(em.id, 'none', 26)}<span>${esc(em.name)}</span>` : '<span class="is-dim">특별 엠블럼 없음</span>'}</span>
+          <span class="clan-war-guide-title">${rw.titleId ? titleBadge(rw.titleId, 'sm') : '<span class="is-dim">특별 칭호 없음</span>'}</span>
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="clan-war">
+        ${hero}
+        ${prevCard}
+        <div class="clan-war-grid">
+          <div class="clan-war-card clan-war-board-card">
+            <div class="clan-section-hdr"><strong>주간 클랜 대항전 순위</strong><span>활동 점수 순 · TOP ${D.WAR_BOARD_LIMIT}</span></div>
+            <div class="clan-war-board">${boardHtml || '<div class="clan-empty sm">아직 이번 주 대항전에 집계된 클랜이 없어요. 첫 번째로 순위에 올라 보세요!</div>'}</div>
+          </div>
+          <div class="clan-war-card">
+            <div class="clan-section-hdr"><strong>우리 클랜원 활동 기여</strong><span>이번 주 활동 점수 순</span></div>
+            <div class="clan-don-rank clan-war-contrib">${contrib || '<div class="clan-empty sm">클랜원 정보가 없어요.</div>'}</div>
+          </div>
+        </div>
+        <div class="clan-war-grid">
+          <div class="clan-war-card">
+            <div class="clan-section-hdr"><strong>최근 대항전 기록</strong><span>최근 6주</span></div>
+            <div class="clan-war-hist">${hist || '<div class="clan-empty sm">아직 완료된 대항전 기록이 없어요.</div>'}</div>
+          </div>
+          <div class="clan-war-card clan-war-guide-card">
+            <div class="clan-section-hdr"><strong>순위별 보상 안내</strong><span>주간 종료 후 1회 수령</span></div>
+            <div class="clan-war-guide">${guide}</div>
+          </div>
+        </div>
+        <p class="clan-section-note">클랜원의 플레이 기록과 클랜 기부로 쌓인 주간 활동 점수로 모든 클랜이 경쟁해요. 동점이면 먼저 도달한 클랜이 앞서요. 매주 월요일 00:00(KST)에 순위가 확정되고, 지난 주 순위 보상은 클랜원마다 1회(최대 4주 이내) 받을 수 있어요. 특별 칭호는 클랜 상점 전용 칭호 탭에서, 특별 엠블럼은 클랜 설정에서 장착할 수 있어요.</p>
+      </div>`;
+  }
+
+  async function doClaimWar(weekKey) {
+    if (state.busy || state.warClaiming) return;
+    const p = state.war && state.war.prev;
+    if (!p || !p.claimable) return;
+    state.warClaiming = true;
+    renderPanel();
+    let res = null;
+    try { res = await S.claimWarReward(weekKey || p.weekKey); } catch { res = null; }
+    state.warClaiming = false;
+    if (!res || !res.ok) {
+      toast((res && res.message) || S.errorMessage('unknown'));
+      sfx('fail');
+      await loadWar(true);
+      renderPanel();
+      return;
+    }
+    if (res.war) {
+      state.war = res.war;
+      const { msLeft, ...rest } = res.war;
+      state.warSig = JSON.stringify(rest);
+    }
+    if (res.clan) state.myClan = res.clan;
+    if (res.shop) state.shop = res.shop;
+    if (state.weekly) state.weekly = { ...state.weekly, points: res.points };
+    syncXpFromWeekly();
+    sfx('levelUp');
+    const parts = [`클랜 포인트 +${fmt(res.reward && res.reward.points)}`];
+    if (res.gems) parts.push(`보석 +${fmt(res.gems)}`);
+    toast(`${D.weekLabel(res.weekKey)} 대항전 ${fmt(res.rank)}위 보상 수령! ${parts.join(' · ')}`);
+    const extra = [];
+    if (res.unlockedTitle) extra.push(`특별 칭호 '${D.getTitleLabel(res.unlockedTitle)}' 해금 (클랜 상점에서 장착)`);
+    if (res.unlockedEmblem && D.EMBLEM_MAP[res.unlockedEmblem]) extra.push(`특별 엠블럼 '${D.EMBLEM_MAP[res.unlockedEmblem].name}' 해금 (클랜 설정에서 장착)`);
+    if (extra.length) setTimeout(() => toast(extra.join(' · ')), 2400);
+    renderClanMode();
+    refreshGameMenus();
   }
 
   // ===================== PHASE 3: COSMETIC HELPERS =====================
@@ -906,12 +1140,15 @@ window.ClanUI = (function () {
     const canSetDeco = c.myRole === 'leader' || c.myRole === 'co_leader';
     const cards = items.map((it) => {
       const isLevel = it.source === 'level';
+      const isWar = it.source === 'war';
       const unlocked = lv >= it.minClanLevel;
       const has = isLevel ? unlocked : owned.has(it.id);
       const isEq = has && isItemEquipped(it, eq);
       const busy = state.shopBusy === it.id;
       let btn = '';
-      if (!unlocked && !(has && !isLevel)) {
+      if (isWar && !has) {
+        btn = `<button class="clan-btn clan-btn-sm cl-f-navy clan-shop-btn" type="button" disabled>${ICON.lock}<span>대항전 ${esc(it.warRank || '')} 보상</span></button>`;
+      } else if (!unlocked && !(has && !isLevel)) {
         btn = `<button class="clan-btn clan-btn-sm cl-f-navy clan-shop-btn" type="button" disabled>${ICON.lock}<span>Lv.${it.minClanLevel} 필요</span></button>`;
       } else if (!has) {
         const short = pts < it.cost;
@@ -923,6 +1160,7 @@ window.ClanUI = (function () {
       }
       const catName = (D.SHOP_CATEGORIES.find((x) => x.id === it.cat) || { name: it.cat === 'clan_bg' ? '클랜 배경' : '' }).name;
       let sub = isLevel ? `클랜 Lv.${it.minClanLevel} 보상 · 무료` : `${fmt(it.cost)} 포인트 · Lv.${it.minClanLevel}+`;
+      if (isWar) sub = has ? `클랜 대항전 ${it.warRank} 특별 칭호 · 영구 보유` : `클랜 대항전 ${it.warRank} 달성 시 영구 해금 · 판매 불가`;
       if (it.cat === 'skin') {
         const b = bridge();
         const charName = b && b.getCharName ? b.getCharName(it.charId) : '';
@@ -930,9 +1168,9 @@ window.ClanUI = (function () {
       }
       if (it.cat === 'emblem_deco' && canSetDeco) sub += ' · 클랜 대표 엠블럼 적용';
       return `
-        <div class="clan-shop-card cat-${esc(it.cat)}${has ? ' is-owned' : ''}${isEq ? ' is-equipped' : ''}${unlocked ? '' : ' is-locked'}">
-          <span class="clan-shop-cat">${esc(catName)}${isLevel ? '<em>레벨 보상</em>' : ''}</span>
-          <div class="clan-shop-art">${shopItemArt(it, c)}${unlocked ? '' : `<span class="clan-shop-lock">${ICON.lock}</span>`}</div>
+        <div class="clan-shop-card cat-${esc(it.cat)}${has ? ' is-owned' : ''}${isEq ? ' is-equipped' : ''}${unlocked && !(isWar && !has) ? '' : ' is-locked'}${isWar ? ' is-war' : ''}">
+          <span class="clan-shop-cat">${esc(catName)}${isLevel ? '<em>레벨 보상</em>' : ''}${isWar ? '<em class="is-war">대항전</em>' : ''}</span>
+          <div class="clan-shop-art">${shopItemArt(it, c)}${unlocked && !(isWar && !has) ? '' : `<span class="clan-shop-lock">${ICON.lock}</span>`}</div>
           <strong class="clan-shop-name">${esc(it.name)}</strong>
           <span class="clan-shop-sub">${esc(sub)}</span>
           <div class="clan-shop-act">${btn}</div>
@@ -1576,6 +1814,7 @@ window.ClanUI = (function () {
         renderPanel();
         if (state.subTab === 'shop') loadShop(true);
         else if (state.subTab === 'donate') loadDonations(true);
+        else if (state.subTab === 'war') loadWar(true);
         break;
       case 'open-settings':
         openSettingsModal();
@@ -1612,6 +1851,9 @@ window.ClanUI = (function () {
         break;
       case 'donate':
         doDonate(btn.dataset.tier);
+        break;
+      case 'claim-war':
+        doClaimWar(btn.dataset.week);
         break;
       default:
         break;
@@ -1750,7 +1992,12 @@ window.ClanUI = (function () {
     if (evt.type === 'left') {
       state.shop = null;
       state.donations = null;
+      state.war = null;
+      state.warSig = '';
       return;
+    }
+    if ((evt.type === 'run_reported' || evt.type === 'donated') && state.myClan && state.subTab === 'war' && isActive()) {
+      loadWar(true);
     }
     if (evt.type === 'missions' || evt.type === 'run_reported') {
       if (!state.myClan) return;
@@ -1770,6 +2017,8 @@ window.ClanUI = (function () {
       state.mode = '';
       state.shop = null;
       state.donations = null;
+      state.war = null;
+      state.warSig = '';
       const root = $('clan-root');
       if (root) root.innerHTML = '';
     }
@@ -1780,6 +2029,7 @@ window.ClanUI = (function () {
     refresh({ silent: state.mode === 'clan' || state.mode === 'browse' });
     if (state.myClan && state.subTab === 'shop') loadShop(true);
     else if (state.myClan && state.subTab === 'donate') loadDonations(true);
+    else if (state.myClan && state.subTab === 'war') loadWar(true);
     S.heartbeat().catch(() => {});
     S.startMissionPolling(13000);
     startCountdown();
@@ -1820,6 +2070,7 @@ window.ClanUI = (function () {
       renderClanMode();
       if (sub === 'shop') loadShop(true);
       else if (sub === 'donate') loadDonations(true);
+      else if (sub === 'war') loadWar(true);
     }
   }
 

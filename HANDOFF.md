@@ -5,9 +5,9 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd331` (`index.html` + `sw.js`)
-- **Last Verified Commit**: Clan System Phase 3 (uncommitted at handoff; see 2026-12-20 Phase 3 entry) (`v20261121hd331`)
-- **Last Active Agent**: Claude Code (2026-12-20 KST)
+- **Latest Cache Version**: `v20261121hd332` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Clan System Phases 1-4 complete (create/join/roles, levels/XP/weekly missions, donations/shop/cosmetics, weekly clan war & rewards) (`v20261121hd332`)
+- **Last Active Agent**: Claude Code + Antigravity (2026-12-20 KST)
 
 ## Recently Completed UI & Feature Upgrades
 - **Home Mode Dock** (`87b2b35`, `44688e2`): Unified `#home-play-dock-bg` upward-stretching 120fps shell behind `플레이` + `일반 모드`; centered mode pill cleanly.
@@ -25,6 +25,17 @@ Keep this file concise and up to date at the end of every work session so either
 ---
 
 ## Session Handoff Template (Prepend new entries below)
+
+### [2026-12-20 KST] Agent: Claude Code + Antigravity (Clan Phase 4 Complete & Full Push)
+- **Commit / Cache**: `v20261121hd332` (Clan System Phase 4: Weekly Clan War, Rankings, Rewards, Special Emblems & Titles)
+- **Changes**:
+  - `js/clan-data.js`: Extended `WAR_REWARDS` with exclusive war titles (`ct_war_1` 대항전 챔피언, `ct_war_2` 대항전 준우승, `ct_war_3` 대항전 3위, `ct_war_top10` 대항전 정예) and special emblems (`em_typhoon`, `em_star`, `em_shield`), registered war titles in `getItem`, and added `getPrevWeekKey` & `getWarRewardForRank`.
+  - `functions/index.js`: Synced `/clan_wars/$weekKey/$clanId` atomically on `reportRun`, `donateGold`, and clan metadata updates; added `getClanWar` and `claimWarReward` (one-time `/clan_war_claims/$uid/$weekKey` transaction, points + gems + war title + clan `warEmblems` + `warHistory` recording); cleaned `clan_war_claims/$uid` in `deleteUserAccountData`.
+  - `database.rules.json` & `database.rules.strict.json`: Secured `clan_war_claims` and `clan_wars`.
+  - `js/clan-service.js`: Mirrored `getClanWar` and `claimWarReward` in local store fallback with AI rival clans, previous-week claiming, duplicate-claim rejection, and full `ClanGameBridge` gem/item/points sync.
+  - `js/clan-ui.js` & `style.css`: Built full interactive Clan War tab (hero rank card, countdown, previous-week reward claim card, Top 50 clan leaderboard with medals, clan member weekly contribution list, 6-week war history, reward guide).
+- **Verification**: `npm run verify` PASSED (`v20261121hd332`), `node --check functions/index.js` PASSED, and all 4 automated functional integration suites (Stages 1-4) PASSED.
+- **Note**: Deploy server Cloud Functions & RTDB rules via `firebase deploy --only functions:clanAction,functions:deleteUserAccountData,database` to activate server-authoritative mode for Google/Apple logins (until deployed, client seamlessly persists via local store fallback).
 
 ### [2026-12-20 KST] Agent: Claude Code (Clan Phase 3)
 - **Commit / Cache**: not committed yet / `v20261121hd331` (Clan System Phase 3: clan points, gold donations, clan shop + equip)

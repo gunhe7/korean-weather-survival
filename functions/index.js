@@ -344,6 +344,7 @@ exports.deleteUserAccountData = onRequest({ region: REGION, cors: false }, async
     updates[`clan_reward_claims/${uid}`] = null;
     updates[`clan_wallets/${uid}`] = null;
     updates[`clan_donate_receipts/${uid}`] = null;
+    updates[`clan_war_claims/${uid}`] = null;
     updates[`run_sessions/${uid}`] = null;
     updates[`friends_dir/${uid}`] = null;
     updates[`weekly_boards/${weekKey}/${uid}`] = null;
@@ -527,6 +528,8 @@ function clanSummary(clan) {
 
 async function clanSyncDirectory(clanId, clan) {
   await clanDb().ref(`clan_directory/${clanId}`).set(clan ? clanSummary(clan) : null);
+  // Phase 4: keep the current-week clan war entry meta (name / emblem / level / members) in sync
+  if (clan) await clanSyncWarEntry(clanId, clan, getKstWeekKey(Date.now()), Date.now()).catch(() => {});
 }
 
 function clanPublicView(clan, viewerUid) {
@@ -932,10 +935,18 @@ const CLAN_LEVEL_ITEMS = Object.freeze([
   { id: 'ct_sky_ruler', cat: 'title', minClanLevel: 29 },
   { id: 'cb_rainbow', cat: 'profile_border', minClanLevel: 30 }
 ]);
+// Phase 4: clan war exclusive titles (never sold; unlocked by claimWarReward). Same as CLAN_DATA.WAR_ITEMS
+const CLAN_WAR_ITEMS = Object.freeze([
+  { id: 'ct_war_1', cat: 'title', minClanLevel: 1 },
+  { id: 'ct_war_2', cat: 'title', minClanLevel: 1 },
+  { id: 'ct_war_3', cat: 'title', minClanLevel: 1 },
+  { id: 'ct_war_top10', cat: 'title', minClanLevel: 1 }
+]);
 const CLAN_ITEM_MAP = (() => {
   const m = {};
   CLAN_SHOP_ITEMS.forEach((it) => { m[it.id] = { ...it, source: 'shop' }; });
   CLAN_LEVEL_ITEMS.forEach((it) => { m[it.id] = { ...it, cost: 0, source: 'level' }; });
+  CLAN_WAR_ITEMS.forEach((it) => { m[it.id] = { ...it, cost: 0, source: 'war' }; });
   return m;
 })();
 const CLAN_EQUIP_CATEGORIES = Object.freeze(['skin', 'profile_border', 'name_color', 'char_effect', 'title', 'emblem_deco', 'clan_bg']);
@@ -1094,6 +1105,196 @@ function clanBuildCosmetics(equipped) {
     return it && it.cat === cat ? it.id : '';
   };
   return { title: pick('title'), border: pick('profile_border'), nameColor: pick('name_color'), fx: pick('char_effect'), deco: pick('emblem_deco') };
+}
+
+/* =========================================================================
+ * 5d. CLAN SYSTEM (Phase 4) - Weekly clan war (ranking by weekly activity score)
+ * RTDB paths (client writes blocked):
+ *   /clan_wars/$weekKey/$clanId      { clanId, name, emblemId, emblemDeco, level, memberCount, activityScore, updatedAt }
+ *   /clan_war_claims/$uid/$weekKey   one-time war reward claim per user per finished week
+ *   /clans/$clanId/warEmblems/$emblemId = true      permanent special emblems (1st-3rd)
+ *   /clans/$clanId/warHistory/$weekKey = { weekKey, rank, activityScore, at }
+ *   /clan_wallets/$uid/owned/$titleId              permanent special war titles
+ * Designed so a future season / direct-match war can add /clan_wars/$seasonKey or
+ * /clan_matches/$matchId without touching the weekly board.
+ * Rules MUST stay identical to js/clan-data.js (buildWarEntry / rankWarEntries / buildWarView)
+ * and js/clan-service.js (local backend getClanWar / claimWarReward).
+ * ========================================================================= */
+const CLAN_WAR_REWARDS = Object.freeze([
+  { id: 'war_1', rankFrom: 1, rankTo: 1, label: '1위', points: 600, gems: 300, emblem: 'em_typhoon', titleId: 'ct_war_1', titleName: '칭호: 대항전 챔피언' },
+  { id: 'war_2', rankFrom: 2, rankTo: 2, label: '2위', points: 450, gems: 200, emblem: 'em_star', titleId: 'ct_war_2', titleName: '칭호: 대항전 준우승' },
+  { id: 'war_3', rankFrom: 3, rankTo: 3, label: '3위', points: 350, gems: 150, emblem: 'em_shield', titleId: 'ct_war_3', titleName: '칭호: 대항전 3위' },
+  { id: 'war_top10', rankFrom: 4, rankTo: 10, label: '4~10위', points: 220, gems: 80, emblem: '', titleId: 'ct_war_top10', titleName: '칭호: 대항전 정예' },
+  { id: 'war_top50', rankFrom: 11, rankTo: 50, label: '11~50위', points: 120, gems: 30, emblem: '', titleId: '', titleName: '' },
+  { id: 'war_join', rankFrom: 51, rankTo: 999999, label: '참가 보상', points: 50, gems: 0, emblem: '', titleId: '', titleName: '' }
+]);
+const CLAN_WAR_CFG = Object.freeze({ BOARD_LIMIT: 50, HISTORY_VIEW: 6, HISTORY_KEEP: 12, CLAIM_WEEKS: 4, CONTRIB_LIMIT: 30 });
+const CLAN_ALL_EMBLEMS = Object.freeze(CLAN_BASE_EMBLEMS.concat(Object.keys(CLAN_LEVEL_EMBLEMS), CLAN_WAR_EMBLEMS));
+const CLAN_DECO_IDS = Object.freeze(['none', 'ring_gold', 'ring_sapphire', 'ring_rainbow', 'ring_flame']);
+
+function clanWarRewardForRank(rank) {
+  const r = Math.floor(Number(rank) || 0);
+  if (r < 1) return null;
+  return CLAN_WAR_REWARDS.find((w) => r >= w.rankFrom && r <= w.rankTo) || null;
+}
+
+function clanPrevWeekKey(nowMs) {
+  return getKstWeekKey(clanWeekStartMs(nowMs) - 1);
+}
+
+function clanPastWeekKeys(nowMs, count) {
+  const out = [];
+  let t = clanWeekStartMs(nowMs);
+  for (let i = 0; i < count; i++) {
+    t -= 1;
+    out.push(getKstWeekKey(t));
+    t = clanWeekStartMs(t);
+  }
+  return out;
+}
+
+// Same as CLAN_DATA.buildWarEntry
+function clanBuildWarEntry(prev, clan, weekKey, nowMs) {
+  if (!clan || !clan.id) return null;
+  const p = prev && typeof prev === 'object' ? prev : null;
+  const wk = clan.weekly && clan.weekly[weekKey];
+  const score = clanInt(wk && wk.activityScore, 1e12);
+  const prevScore = p ? clanInt(p.activityScore, 1e12) : 0;
+  if (!p && score <= 0) return null;
+  const next = Math.max(score, prevScore);
+  return {
+    clanId: String(clan.id),
+    name: String(clan.name || '').slice(0, CLAN_CFG.MAX_NAME),
+    emblemId: CLAN_ALL_EMBLEMS.includes(clan.emblemId) ? clan.emblemId : CLAN_BASE_EMBLEMS[0],
+    emblemDeco: CLAN_DECO_IDS.includes(clan.emblemDeco) ? clan.emblemDeco : 'none',
+    level: clanLevelInfo(clan.xp).level,
+    memberCount: Object.keys(clan.members || {}).length,
+    activityScore: next,
+    updatedAt: next > prevScore ? nowMs : (Number(p && p.updatedAt) || nowMs)
+  };
+}
+
+// Atomic upsert of /clan_wars/$weekKey/$clanId from the committed clan snapshot (score never decreases)
+async function clanSyncWarEntry(clanId, clan, weekKey, nowMs) {
+  if (!clan || !CLAN_WEEK_KEY_RE.test(weekKey)) return null;
+  const src = { ...clan, id: clan.id || clanId };
+  const tx = await clanDb().ref(`clan_wars/${weekKey}/${clanId}`).transaction((cur) => {
+    const next = clanBuildWarEntry(cur, src, weekKey, nowMs);
+    if (!next) return undefined;
+    if (cur && JSON.stringify(cur) === JSON.stringify(next)) return undefined;
+    return next;
+  });
+  return tx && tx.snapshot ? tx.snapshot.val() : null;
+}
+
+// Migration safety: a finished week with clan activity but no war entry (pre-Phase-4 data) is backfilled once
+async function clanBackfillPrevWar(clanId, clan, prevWeekKey, nowMs) {
+  const wk = clan && clan.weekly && clan.weekly[prevWeekKey];
+  if (!wk || clanInt(wk.activityScore, 1e12) <= 0) return;
+  const src = { ...clan, id: clan.id || clanId };
+  await clanDb().ref(`clan_wars/${prevWeekKey}/${clanId}`).transaction((cur) => {
+    if (cur) return undefined;
+    return clanBuildWarEntry(null, src, prevWeekKey, clanWeekStartMs(nowMs) - 1);
+  });
+}
+
+// Same as CLAN_DATA.rankWarEntries
+function clanRankWar(map) {
+  const src = map && typeof map === 'object' ? map : {};
+  return Object.keys(src).map((k) => src[k]).filter((e) => e && typeof e === 'object' && clanInt(e.activityScore, 1e12) > 0)
+    .map((e) => ({
+      clanId: String(e.clanId || ''),
+      name: String(e.name || ''),
+      emblemId: String(e.emblemId || CLAN_BASE_EMBLEMS[0]),
+      emblemDeco: String(e.emblemDeco || 'none'),
+      level: Math.max(1, Math.min(CLAN_MAX_LEVEL, Math.floor(Number(e.level) || 1))),
+      memberCount: clanInt(e.memberCount, CLAN_CFG.MAX_MEMBERS),
+      activityScore: clanInt(e.activityScore, 1e12),
+      updatedAt: Number(e.updatedAt) || 0
+    }))
+    .sort((a, b) => (b.activityScore - a.activityScore) || (a.updatedAt - b.updatedAt) || (a.clanId < b.clanId ? -1 : (a.clanId > b.clanId ? 1 : 0)))
+    .map((e, i) => ({ ...e, rank: i + 1 }));
+}
+
+function clanWarRewardView(rw) {
+  if (!rw) return null;
+  return { id: rw.id, label: rw.label, points: rw.points, gems: rw.gems, emblem: rw.emblem || '', titleId: rw.titleId || '', titleName: rw.titleName || '' };
+}
+
+// Same payload as CLAN_DATA.buildWarView
+function clanWarView(clan, uid, curMap, prevMap, prevClaimed, nowMs) {
+  const clanId = String((clan && clan.id) || '');
+  const weekKey = getKstWeekKey(nowMs);
+  const prevWeekKey = clanPrevWeekKey(nowMs);
+  const resetAt = clanWeekStartMs(nowMs) + 7 * 86400000;
+  const cur = clanRankWar(curMap);
+  const prev = clanRankWar(prevMap);
+  const mineCur = cur.find((e) => e.clanId === clanId) || null;
+  const minePrev = prev.find((e) => e.clanId === clanId) || null;
+  const wk = (clan && clan.weekly && clan.weekly[weekKey]) || {};
+  const mc = wk.memberContrib || {};
+  const members = (clan && clan.members) || {};
+  const contributors = Object.keys(members).map((k) => {
+    const c = mc[k] || {};
+    return {
+      uid: k,
+      nickname: String(members[k].nickname || '날씨러너'),
+      role: members[k].role || 'member',
+      activity: clanInt(c.activity, 1e12),
+      runs: clanInt(c.runs, 1e9),
+      donatedGold: clanInt(c.donatedGold, 1e12),
+      npc: Boolean(members[k].npc)
+    };
+  }).sort((a, b) => (b.activity - a.activity) || (b.runs - a.runs) || (a.uid < b.uid ? -1 : (a.uid > b.uid ? 1 : 0)))
+    .slice(0, CLAN_WAR_CFG.CONTRIB_LIMIT)
+    .map((m, i) => ({ ...m, rank: i + 1 }));
+  const myMc = mc[uid] || {};
+  const prevReward = minePrev ? clanWarRewardView(clanWarRewardForRank(minePrev.rank)) : null;
+  const claimed = Boolean(prevClaimed);
+  const hist = clan && clan.warHistory && typeof clan.warHistory === 'object' ? { ...clan.warHistory } : {};
+  if (minePrev && !hist[prevWeekKey]) hist[prevWeekKey] = { weekKey: prevWeekKey, rank: minePrev.rank, activityScore: minePrev.activityScore };
+  const history = Object.keys(hist).filter((k) => CLAN_WEEK_KEY_RE.test(k) && k < weekKey).sort().reverse().slice(0, CLAN_WAR_CFG.HISTORY_VIEW).map((k) => {
+    const h = hist[k] || {};
+    const rank = Math.max(0, Math.floor(Number(h.rank) || 0));
+    const rw = clanWarRewardForRank(rank);
+    return { weekKey: k, weekLabel: clanWeekLabel(k), rank, activityScore: clanInt(h.activityScore, 1e12), tier: rw ? rw.label : '' };
+  });
+  return {
+    weekKey,
+    weekLabel: clanWeekLabel(weekKey),
+    resetAt,
+    msLeft: Math.max(0, resetAt - nowMs),
+    totalClans: cur.length,
+    board: cur.slice(0, CLAN_WAR_CFG.BOARD_LIMIT).map((e) => ({ ...e, isMine: e.clanId === clanId })),
+    myRank: mineCur ? mineCur.rank : 0,
+    myScore: Math.max(clanInt(wk.activityScore, 1e12), mineCur ? mineCur.activityScore : 0),
+    myActivity: clanInt(myMc.activity, 1e12),
+    myRuns: clanInt(myMc.runs, 1e9),
+    contributors,
+    prev: {
+      weekKey: prevWeekKey,
+      weekLabel: clanWeekLabel(prevWeekKey),
+      totalClans: prev.length,
+      participated: Boolean(minePrev),
+      rank: minePrev ? minePrev.rank : 0,
+      activityScore: minePrev ? minePrev.activityScore : 0,
+      reward: prevReward,
+      claimed,
+      claimable: Boolean(minePrev && clan && clan.members && clan.members[uid] && !claimed)
+    },
+    history
+  };
+}
+
+async function clanBuildWarFor(uid, clanId, clan, nowMs) {
+  const weekKey = getKstWeekKey(nowMs);
+  const prevWeekKey = clanPrevWeekKey(nowMs);
+  const [curSnap, prevSnap, claimSnap] = await Promise.all([
+    clanDb().ref(`clan_wars/${weekKey}`).once('value'),
+    clanDb().ref(`clan_wars/${prevWeekKey}`).once('value'),
+    clanDb().ref(`clan_war_claims/${uid}/${prevWeekKey}`).once('value')
+  ]);
+  return clanWarView({ ...clan, id: clan.id || clanId }, uid, curSnap.val() || {}, prevSnap.val() || {}, claimSnap.exists(), nowMs);
 }
 
 async function clanLoadMemberClan(uid) {
@@ -1535,7 +1736,9 @@ const CLAN_ACTIONS = {
       await rRef.child(runId).remove().catch(() => {});
       throw err;
     }
+    // Directory (level) + Phase 4 war entry (weekly activity score) from the committed clan snapshot
     if (ctx.xpGained > 0) await clanSyncDirectory(clanId, clan).catch(() => {});
+    else await clanSyncWarEntry(clanId, clan, weekKey, nowMs).catch(() => {});
     const weekly = await clanBuildWeeklyFor(uid, clan, nowMs);
     return {
       duplicate: false,
@@ -1700,6 +1903,7 @@ const CLAN_ACTIONS = {
     const points = clanInt(wTx.snapshot.val(), 1e9);
     await rRef.child(requestId).update({ status: 'done', xpGained: ctx.xpGained || 0, points: tier.points }).catch(() => {});
     if ((ctx.xpGained || 0) > 0) await clanSyncDirectory(clanId, clan).catch(() => {});
+    else await clanSyncWarEntry(clanId, clan, getKstWeekKey(nowMs), nowMs).catch(() => {});
 
     return {
       duplicate: false,
@@ -1830,6 +2034,115 @@ const CLAN_ACTIONS = {
     });
     if (category === 'emblem_deco') await clanSyncDirectory(clanId, out.clan).catch(() => {});
     return { category, itemId: item ? item.id : '', cosmetics, shop: clanShopView(out.clan, uid, wallet), clan: clanPublicView(out.clan, uid) };
+  },
+
+  // ----- Phase 4: weekly clan war board + last week result -----
+  async getClanWar(uid) {
+    const { clanId, clan } = await clanLoadMemberClan(uid);
+    const nowMs = Date.now();
+    const weekKey = getKstWeekKey(nowMs);
+    await clanSyncWarEntry(clanId, clan, weekKey, nowMs).catch(() => {});
+    await clanBackfillPrevWar(clanId, clan, clanPrevWeekKey(nowMs), nowMs).catch(() => {});
+    const war = await clanBuildWarFor(uid, clanId, clan, nowMs);
+    return { clanId, war };
+  },
+
+  // ----- Phase 4: one-time war reward claim for a finished week (default: last week) -----
+  async claimWarReward(uid, body) {
+    const nowMs = Date.now();
+    const curWeek = getKstWeekKey(nowMs);
+    const prevWeek = clanPrevWeekKey(nowMs);
+    const weekKey = body.weekKey ? String(body.weekKey).trim() : prevWeek;
+    if (!CLAN_WEEK_KEY_RE.test(weekKey)) throw clanError('invalid_week');
+    if (weekKey >= curWeek) throw clanError('war_in_progress', 409);
+    if (!clanPastWeekKeys(nowMs, CLAN_WAR_CFG.CLAIM_WEEKS).includes(weekKey)) throw clanError('war_claim_expired', 409);
+    const { clanId, clan } = await clanLoadMemberClan(uid);
+    if (weekKey === prevWeek) await clanBackfillPrevWar(clanId, clan, prevWeek, nowMs).catch(() => {});
+
+    // 1) Real rank of my clan from the finished week's board snapshot
+    const warSnap = await clanDb().ref(`clan_wars/${weekKey}`).once('value');
+    const ranked = clanRankWar(warSnap.val() || {});
+    const entry = ranked.find((e) => e.clanId === clanId);
+    if (!entry) throw clanError('war_not_participated', 409);
+    const rank = entry.rank;
+    const reward = clanWarRewardForRank(rank);
+    if (!reward) throw clanError('war_not_participated', 409);
+
+    // 2) One-time claim lock (no double payout, ever)
+    let already = false;
+    const cRef = clanDb().ref(`clan_war_claims/${uid}/${weekKey}`);
+    const cTx = await cRef.transaction((cur) => {
+      already = false;
+      if (cur) { already = true; return undefined; }
+      return { at: nowMs, clanId, weekKey, rank, points: reward.points, gems: reward.gems, titleId: reward.titleId || '', emblem: reward.emblem || '' };
+    });
+    if (already) throw clanError('war_already_claimed', 409);
+    if (!cTx.committed) throw clanError('clan_busy', 409);
+
+    // 3) Clan point wallet + permanent special title ownership (atomic)
+    let wallet = {};
+    try {
+      const wTx = await clanDb().ref(`clan_wallets/${uid}`).transaction((cur) => {
+        const next = cur && typeof cur === 'object' ? { ...cur } : {};
+        next.points = Math.min(1e9, clanInt(next.points, 1e9) + reward.points);
+        if (reward.titleId) {
+          const owned = next.owned && typeof next.owned === 'object' ? { ...next.owned } : {};
+          if (!owned[reward.titleId]) owned[reward.titleId] = nowMs;
+          next.owned = owned;
+        }
+        return next;
+      });
+      if (!wTx.committed) throw clanError('clan_busy', 409);
+      wallet = wTx.snapshot.val() || {};
+    } catch (err) {
+      await cRef.remove().catch(() => {});
+      throw err;
+    }
+
+    // 4) Gems on the cloud save (client mirrors the same amount locally)
+    let gemsAfter = null;
+    if (reward.gems > 0) {
+      try {
+        const gTx = await clanDb().ref(`user_saves/${uid}/gems`).transaction((cur) => {
+          if (cur === null) return null;
+          return Math.min(5000000, Math.max(0, Math.floor(Number(cur) || 0)) + reward.gems);
+        });
+        if (gTx.committed && gTx.snapshot.val() !== null) gemsAfter = clanInt(gTx.snapshot.val(), 5000000);
+      } catch (e) { /* cloud save missing: client local save still receives the gems */ }
+    }
+
+    // 5) Clan: permanent special emblem (1st-3rd) + war history record
+    let clanOut = clan;
+    try {
+      const out = await clanMutate(clanId, (c) => {
+        if (reward.emblem && CLAN_WAR_EMBLEMS.includes(reward.emblem)) {
+          c.warEmblems = c.warEmblems && typeof c.warEmblems === 'object' ? c.warEmblems : {};
+          c.warEmblems[reward.emblem] = true;
+        }
+        const hist = c.warHistory && typeof c.warHistory === 'object' ? c.warHistory : {};
+        if (!hist[weekKey]) hist[weekKey] = { weekKey, rank, activityScore: entry.activityScore, at: nowMs };
+        Object.keys(hist).filter((k) => !CLAN_WEEK_KEY_RE.test(k)).forEach((k) => { delete hist[k]; });
+        Object.keys(hist).sort().reverse().slice(CLAN_WAR_CFG.HISTORY_KEEP).forEach((k) => { delete hist[k]; });
+        c.warHistory = hist;
+        return c;
+      });
+      clanOut = out.clan;
+    } catch (e) { /* personal rewards already granted */ }
+
+    const war = await clanBuildWarFor(uid, clanId, clanOut, nowMs);
+    return {
+      weekKey,
+      rank,
+      reward: clanWarRewardView(reward),
+      points: clanInt(wallet.points, 1e9),
+      gems: reward.gems,
+      gemsAfter,
+      unlockedTitle: reward.titleId || '',
+      unlockedEmblem: reward.emblem || '',
+      war,
+      shop: clanShopView(clanOut, uid, wallet),
+      clan: clanPublicView(clanOut, uid)
+    };
   },
 
   async heartbeat(uid) {
