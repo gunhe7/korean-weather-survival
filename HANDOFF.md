@@ -5,8 +5,8 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd337` (`index.html` + `sw.js`)
-- **Last Verified Commit**: Fix collapsed Profile Customizer tab bar (.prof-custom-tabs flex-shrink: 0 grid) and replace all 16 Clan emblems plus purchasable Clan Shop emblems with user's custom glossy & golden-laurel medallion PNGs (`v20261121hd337`)
+- **Latest Cache Version**: `v20261121hd338` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Convert Shop, Mission, Clan subtab, and Clan Shop category bars into dynamic liquid-jelly segmented switchers matching the bottom menu bar & 1v1/2v2 toggle (`v20261121hd338`)
 - **Last Active Agent**: Antigravity (2026-12-20 KST)
 
 ## Recently Completed UI & Feature Upgrades
@@ -25,6 +25,13 @@ Keep this file concise and up to date at the end of every work session so either
 ---
 
 ## Session Handoff Template (Prepend new entries below)
+
+### [2026-12-20 21:45 KST] Agent: Antigravity
+- **Commit / Cache**: `v20261121hd338` (Dynamic Liquid-Jelly Segmented Switchers for Shop, Missions, Clan Subtabs & Clan Shop Categories)
+- **Changes**:
+  - Built reusable 120fps `window.LiquidSegSwitch` spring-squish sliding pill controller in `js/game.js` (same spring constants, viscous horizontal stretch, `--lg-sheen-x` specular shift, `--seg-glow-x` real-time cyan track light bleed, finger-drag lens scrubbing, and cross-rerender position continuity as `#bottom-nav` & the 1v1/2v2 toggle).
+  - Upgraded all 4 tab switcher bars (`index.html`, `js/game.js`, `js/clan-ui.js`, `style.css` Section 39) — Shop categories (`.bs-shop-tabs`), Mission tabs (`.bs-quest-tabs`), Clan sub-navigation (`.clan-subtabs`), and Clan Shop categories (`.clan-shop-chips`) — into midnight-sapphire glowing capsule tracks with sliding electric sky-blue Color-Liquid jelly pill thumbs.
+- **Verification**: `npm run verify` + Stages 1-4 Clan integration tests PASSED (`v20261121hd338`).
 
 ### [2026-12-20 18:08 KST] Agent: Antigravity
 - **Commit / Cache**: `v20261121hd337` (Profile Customizer Tabs Fix + 16 Custom Clan Emblem Medallions + Shop Luxury Emblems)

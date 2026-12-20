@@ -29,8 +29,8 @@
   <link rel="preload" as="image" href="assets/nav/nav_ico_char.png?v=20261121hd314" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_rank.png?v=20261121hd314" />
   <link rel="preload" as="image" href="assets/nav/nav_ico_clan.png?v=20261121hd329" />
-  <link rel="preload" as="image" href="assets/clan/ico_clan_point.png?v=20261121hd337" />
-  <link rel="stylesheet" href="style.css?v=20261121hd337" />
+  <link rel="preload" as="image" href="assets/clan/ico_clan_point.png?v=20261121hd338" />
+  <link rel="stylesheet" href="style.css?v=20261121hd338" />
 </head>
 <body>
   <div id="mobile-app" class="is-home-bg">
@@ -330,12 +330,15 @@
 
       <!-- Shop-Only Fixed Top Controls (Shown ONLY on Shop Tab alongside Currencies) -->
       <div class="bs-shop-topbar" aria-label="상점 카테고리 바">
-        <div class="bs-shop-tabs" role="tablist" aria-label="상점 카테고리">
-          <button class="subtab-btn bs-shop-tab gacha-tab active" data-shoptab="gacha" type="button"><span class="bs-stab-in"><img src="assets/ui/gacha_ticket.png?v=20261121hd300" alt="" class="ui-ico ui-ico-sm" /> 뽑기</span></button>
-          <button class="subtab-btn bs-shop-tab chests-tab" data-shoptab="chests" type="button"><span class="bs-stab-in"><img src="assets/icons/ico_chest.png?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 상자</span></button>
-          <button class="subtab-btn bs-shop-tab gold-tab" data-shoptab="gold" type="button"><span class="bs-stab-in"><img src="assets/design/item_coin.png?v=20261121hd41" alt="" class="ui-ico ui-ico-sm" /> 골드</span></button>
-          <button class="subtab-btn bs-shop-tab gems-tab" data-shoptab="gems" type="button"><span class="bs-stab-in"><img src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 보석</span></button>
-          <button class="subtab-btn bs-shop-tab items-tab" data-shoptab="items" type="button"><span class="bs-stab-in"><img src="assets/ui/nick_change_ticket.png?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 아이템</span></button>
+        <div class="bs-shop-tabs dyn-seg-bar" data-seg-key="shop-tabs">
+          <div class="dyn-seg-track" role="tablist" aria-label="상점 카테고리">
+            <span class="dyn-seg-thumb" aria-hidden="true"></span>
+            <button class="subtab-btn bs-shop-tab dyn-seg-btn gacha-tab active" data-shoptab="gacha" type="button"><span class="bs-stab-in"><img src="assets/ui/gacha_ticket.png?v=20261121hd300" alt="" class="ui-ico ui-ico-sm" /> 뽑기</span></button>
+            <button class="subtab-btn bs-shop-tab dyn-seg-btn chests-tab" data-shoptab="chests" type="button"><span class="bs-stab-in"><img src="assets/icons/ico_chest.png?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 상자</span></button>
+            <button class="subtab-btn bs-shop-tab dyn-seg-btn gold-tab" data-shoptab="gold" type="button"><span class="bs-stab-in"><img src="assets/design/item_coin.png?v=20261121hd41" alt="" class="ui-ico ui-ico-sm" /> 골드</span></button>
+            <button class="subtab-btn bs-shop-tab dyn-seg-btn gems-tab" data-shoptab="gems" type="button"><span class="bs-stab-in"><img src="assets/icons/ico_gem.svg?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 보석</span></button>
+            <button class="subtab-btn bs-shop-tab dyn-seg-btn items-tab" data-shoptab="items" type="button"><span class="bs-stab-in"><img src="assets/ui/nick_change_ticket.png?v=20261121hd156" alt="" class="ui-ico ui-ico-sm" /> 아이템</span></button>
+          </div>
         </div>
         <button id="btn-shop-prob" class="bs-prob-btn" type="button"><span class="bs-stab-in">확률</span></button>
       </div>
@@ -833,13 +836,18 @@
       <!-- 4. BRAWL STARS STYLE QUESTS, VAULT & ACHIEVEMENTS TAB -->
       <section id="view-missions" class="tab-view bsq-view">
         <div class="bs-quest-header bsq-toolbar">
-          <div class="bs-quest-tabs bsq-tabs" role="tablist" aria-label="퀘스트 분류">
+          <div class="bsq-tabs-row">
             <span class="bsq-clip-ico" aria-hidden="true">
               <svg viewBox="0 0 28 32" width="22" height="25"><rect x="3" y="5" width="22" height="24" rx="4" fill="#ffffff" stroke="#070e24" stroke-width="2.6"/><rect x="8.5" y="1.5" width="11" height="6" rx="2.5" fill="#e2ebff" stroke="#070e24" stroke-width="2.4"/><path d="M9 17.5l3.6 3.6 6.8-7.4" fill="none" stroke="#0b1838" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
-            <button class="bs-qtab active daily" data-qtab="daily" type="button">일일 <span class="qtab-sub">실버·골드</span><span id="qdot-daily" class="sub-notify-dot hidden" aria-hidden="true"></span></button>
-            <button class="bs-qtab weekly" data-qtab="weekly" type="button">주간 <span class="qtab-sub">골드·다이아</span><span id="qdot-weekly" class="sub-notify-dot hidden" aria-hidden="true"></span></button>
-            <button class="bs-qtab ach" data-qtab="ach" type="button">업적<span id="qdot-ach" class="sub-notify-dot hidden" aria-hidden="true"></span></button>
+            <div class="bs-quest-tabs bsq-tabs dyn-seg-bar" data-seg-key="quest-tabs">
+              <div class="dyn-seg-track" role="tablist" aria-label="퀘스트 분류">
+                <span class="dyn-seg-thumb" aria-hidden="true"></span>
+                <button class="bs-qtab dyn-seg-btn active daily" data-qtab="daily" type="button">일일 <span class="qtab-sub">실버·골드</span><span id="qdot-daily" class="sub-notify-dot hidden" aria-hidden="true"></span></button>
+                <button class="bs-qtab dyn-seg-btn weekly" data-qtab="weekly" type="button">주간 <span class="qtab-sub">골드·다이아</span><span id="qdot-weekly" class="sub-notify-dot hidden" aria-hidden="true"></span></button>
+                <button class="bs-qtab dyn-seg-btn ach" data-qtab="ach" type="button">업적<span id="qdot-ach" class="sub-notify-dot hidden" aria-hidden="true"></span></button>
+              </div>
+            </div>
           </div>
           <div class="bs-quest-head-actions">
             <button id="btn-quest-prob" class="bs-hdr-pill prob" type="button">확률 안내</button>
@@ -982,7 +990,7 @@
           </div>
           <div class="clan-topbar-right">
             <span class="clan-point-pill" aria-label="보유 클랜 포인트" title="보유 클랜 포인트">
-              <img src="assets/clan/ico_clan_point.png?v=20261121hd337" alt="" class="clan-pt-ico" aria-hidden="true" draggable="false" />
+              <img src="assets/clan/ico_clan_point.png?v=20261121hd338" alt="" class="clan-pt-ico" aria-hidden="true" draggable="false" />
               <strong id="clan-point-amt">0</strong>
             </span>
           </div>
@@ -1976,7 +1984,7 @@
               <span id="detail-skin-count">스킨 0/0</span>
             </button>
             <button id="btn-detail-effects" class="bs-char-hanger-pill bs-char-effect-btn" type="button" aria-label="캐릭터 이펙트 선택 열기">
-              <img id="detail-effect-ico" src="assets/clan/fx_aurora.png?v=20261121hd337" alt="" class="bs-char-fx-btn-ico" aria-hidden="true" draggable="false" />
+              <img id="detail-effect-ico" src="assets/clan/fx_aurora.png?v=20261121hd338" alt="" class="bs-char-fx-btn-ico" aria-hidden="true" draggable="false" />
               <span id="detail-effect-count">이펙트 0/3</span>
             </button>
           </div>
@@ -3659,26 +3667,26 @@
   <!-- Official Firebase Auth SDK (Google Real OAuth) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="js/data.js?v=20261121hd337"></script>
+  <script src="js/data.js?v=20261121hd338"></script>
   <script src="js/ui-icons.js?v=20261121hd309"></script>
   <script src="js/weather-live.js?v=20261121hd290"></script>
   <script src="js/audio.js?v=20261121hd328"></script>
   <script src="js/studio-intro.js?v=20261121hd305"></script>
   <script src="js/native-bridge.js?v=20261121hd213"></script>
   <script src="js/online.js?v=20261121hd329"></script>
-  <script src="js/renderer.js?v=20261121hd337"></script>
-  <script src="js/clan-data.js?v=20261121hd337"></script>
-  <script src="js/clan-service.js?v=20261121hd337"></script>
-  <script src="js/clan-ui.js?v=20261121hd337"></script>
-  <script src="js/game.js?v=20261121hd337"></script>
+  <script src="js/renderer.js?v=20261121hd338"></script>
+  <script src="js/clan-data.js?v=20261121hd338"></script>
+  <script src="js/clan-service.js?v=20261121hd338"></script>
+  <script src="js/clan-ui.js?v=20261121hd338"></script>
+  <script src="js/game.js?v=20261121hd338"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       let swReloading = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
         try {
-          if (sessionStorage.getItem('kws_sw_ver') === 'hd337') return;
-          sessionStorage.setItem('kws_sw_ver', 'hd337');
+          if (sessionStorage.getItem('kws_sw_ver') === 'hd338') return;
+          sessionStorage.setItem('kws_sw_ver', 'hd338');
         } catch {}
         swReloading = true;
         location.reload();

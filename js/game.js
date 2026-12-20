@@ -10529,7 +10529,7 @@
     if (!node || typeof node.closest !== 'function') return null;
     const btn = node.closest('button');
     if (!btn || btn.disabled || btn.getAttribute('aria-disabled') === 'true') return null;
-    if (btn.closest('#home-comp-mode-toggle') || btn.closest('#bottom-nav')) return null;
+    if (btn.closest('#home-comp-mode-toggle') || btn.closest('#bottom-nav') || btn.closest('.dyn-seg-bar')) return null;
     if (btn.classList.contains('img-ctrl-btn') || btn.classList.contains('ctrl-ed-node')) return null;
     if (btn.classList.contains('bs-podium-btn') || btn.classList.contains('comp-hero-podium-btn')) return null;
     if (btn.classList.contains('comp-partner-bubble') || btn.classList.contains('comp-me-bubble')) return null;
@@ -18051,6 +18051,7 @@
     document.querySelectorAll('.bs-qtab').forEach((b) => {
       b.classList.toggle('active', b.dataset.qtab === currentQuestSubtab);
     });
+    if (window.LiquidSegSwitch) window.LiquidSegSwitch.sync('quest-tabs', false);
 
     const grid = el.bsQuestGrid;
     if (!grid) return;
@@ -19668,6 +19669,7 @@
     document.querySelectorAll('.subtab-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.shoptab === currentShopSubtab);
     });
+    if (window.LiquidSegSwitch) window.LiquidSegSwitch.sync('shop-tabs', false);
 
     el.shopItemsList.innerHTML = '';
 
@@ -20818,8 +20820,14 @@
     if (tab === 'shop' && el.shopItemsList) {
       el.shopItemsList.scrollTop = 0;
     }
+    if (tab === 'shop' && window.LiquidSegSwitch) {
+      requestAnimationFrame(() => window.LiquidSegSwitch.sync('shop-tabs', true));
+    }
     if (tab === 'missions' && el.bsqScrollBody) {
       el.bsqScrollBody.scrollTop = 0;
+    }
+    if (tab === 'missions' && window.LiquidSegSwitch) {
+      requestAnimationFrame(() => window.LiquidSegSwitch.sync('quest-tabs', true));
     }
     if (tab === 'rank' && el.rankScrollBody) {
       el.rankScrollBody.scrollTop = 0;
@@ -27833,6 +27841,433 @@
       startAuthListeners();
     }
   }
+
+  // ===================== SHARED 120FPS LIQUID-JELLY SEGMENTED SWITCHER (hd338) =====================
+  // Matches #bottom-nav & 1v1/2v2 liquid-paint spring glide, cyan capsule light spill (--seg-glow-x),
+  // viscous stretch, specular sheen shift (--lg-sheen-x), finger-drag scrubbing, and cross-rerender continuity.
+  window.LiquidSegSwitch = (function () {
+    const stores = new Map();
+
+    function getBtns(st) {
+      if (!st.track || !st.track.isConnected) return [];
+      return Array.from(st.track.querySelectorAll(st.btnSelector));
+    }
+
+    function ensureThumb(track) {
+      let th = track.querySelector(':scope > .dyn-seg-thumb');
+      if (!th) {
+        th = document.createElement('span');
+        th.className = 'dyn-seg-thumb';
+        th.setAttribute('aria-hidden', 'true');
+        track.insertBefore(th, track.firstChild);
+      }
+      return th;
+    }
+
+    function measure(st) {
+      const btns = getBtns(st);
+      if (!btns.length || !st.track || st.track.offsetWidth <= 0) {
+        st.measured = false;
+        return false;
+      }
+      st.slots = btns.map((b) => ({
+        x: b.offsetLeft,
+        w: b.offsetWidth
+      }));
+      st.trackW = st.track.scrollWidth || st.track.offsetWidth || 1;
+      st.measured = st.slots.every((s) => s.w > 0);
+      return st.measured;
+    }
+
+    function findActiveIdx(st) {
+      const btns = getBtns(st);
+      const idx = btns.findIndex((b) => b.classList.contains(st.activeClass));
+      return idx >= 0 ? idx : 0;
+    }
+
+    function interpGeom(st, p) {
+      const slots = st.slots;
+      if (!slots || !slots.length) return { x: 0, w: 0 };
+      const maxI = slots.length - 1;
+      if (maxI === 0) return slots[0];
+      if (p <= 0) {
+        const over = p * slots[0].w * 0.24;
+        return { x: slots[0].x + over, w: slots[0].w };
+      }
+      if (p >= maxI) {
+        const over = (p - maxI) * slots[maxI].w * 0.24;
+        return { x: slots[maxI].x + over, w: slots[maxI].w };
+      }
+      const lo = Math.floor(p);
+      const hi = Math.min(maxI, lo + 1);
+      const t = p - lo;
+      return {
+        x: slots[lo].x + (slots[hi].x - slots[lo].x) * t,
+        w: slots[lo].w + (slots[hi].w - slots[lo].w) * t
+      };
+    }
+
+    function paint(st) {
+      if (!st.track || !st.track.isConnected || !st.measured) return;
+      const thumb = ensureThumb(st.track);
+      const geom = interpGeom(st, st.pos);
+      if (geom.w <= 0) return;
+
+      const s = Math.max(0, Math.min(1.25, st.swell));
+      const speed = Math.abs(st.vel);
+      const isGlass = s > 0.045 || st.dragging || speed > 0.45;
+      const stretch = Math.min(0.18, speed * 0.022);
+      const baseSwell = 1 + s * 0.045;
+      const scaleX = baseSwell + stretch;
+      const scaleY = baseSwell - stretch * 0.26;
+
+      thumb.style.width = `${geom.w.toFixed(2)}px`;
+      thumb.style.transform = `translate3d(${geom.x.toFixed(2)}px, 0, 0) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+      thumb.style.opacity = '1';
+      const sheenShift = Math.max(-18, Math.min(18, st.vel * 2.0));
+      thumb.style.setProperty('--lg-sheen-x', `${sheenShift.toFixed(1)}%`);
+      thumb.classList.toggle('is-liquid-glass', isGlass);
+
+      const centerX = geom.x + geom.w * 0.5;
+      const glowPct = st.trackW > 1 ? (centerX / st.trackW) * 100 : 50;
+      st.track.style.setProperty('--seg-glow-x', `${Math.max(4, Math.min(96, glowPct)).toFixed(2)}%`);
+
+      const focusIdx = Math.max(0, Math.min(st.slots.length - 1, Math.round(st.pos)));
+      const btns = getBtns(st);
+      btns.forEach((b, i) => {
+        b.classList.toggle('is-lens-focus', isGlass && i === focusIdx);
+        if (st.dragging) {
+          b.classList.toggle('is-drag-active', i === focusIdx);
+        } else {
+          b.classList.remove('is-drag-active');
+        }
+      });
+      st.track.classList.toggle('is-liquid-active', isGlass);
+    }
+
+    function step(st, ts) {
+      st.rafId = 0;
+      if (!st.track || !st.track.isConnected) {
+        st.lastTs = 0;
+        return;
+      }
+      if (!st.measured && !measure(st)) {
+        st.lastTs = 0;
+        return;
+      }
+      const rawDt = st.lastTs ? (ts - st.lastTs) / 1000 : 1 / 120;
+      st.lastTs = ts;
+      const dt = Math.min(0.032, Math.max(0.001, rawDt));
+      const subSteps = Math.max(1, Math.ceil(dt / 0.008));
+      const h = dt / subSteps;
+
+      if (!st.dragging && st.tapHoldUntil > 0 && ts >= st.tapHoldUntil) {
+        st.tapHoldUntil = 0;
+        st.targetSwell = 0;
+      }
+
+      const posK = st.dragging ? 520 : 285;
+      const posD = st.dragging ? 32 : 20.5;
+      const swK = st.targetSwell > 0.5 ? 420 : 260;
+      const swD = st.targetSwell > 0.5 ? 24 : 20;
+      const maxIdx = Math.max(0, st.slots.length - 1);
+
+      for (let i = 0; i < subSteps; i++) {
+        const posAcc = (st.targetPos - st.pos) * posK - st.vel * posD;
+        st.vel += posAcc * h;
+        st.pos += st.vel * h;
+        if (st.pos < -0.14) {
+          st.pos = -0.14;
+          if (st.vel < 0) st.vel = 0;
+        } else if (st.pos > maxIdx + 0.14) {
+          st.pos = maxIdx + 0.14;
+          if (st.vel > 0) st.vel = 0;
+        }
+
+        const swAcc = (st.targetSwell - st.swell) * swK - st.swellVel * swD;
+        st.swellVel += swAcc * h;
+        st.swell += st.swellVel * h;
+      }
+
+      const settled = !st.dragging
+        && st.tapHoldUntil === 0
+        && Math.abs(st.targetPos - st.pos) < 0.0018
+        && Math.abs(st.vel) < 0.004
+        && Math.abs(st.targetSwell - st.swell) < 0.004
+        && Math.abs(st.swellVel) < 0.006;
+
+      if (settled) {
+        st.pos = st.targetPos;
+        st.vel = 0;
+        st.swell = st.targetSwell;
+        st.swellVel = 0;
+      }
+
+      paint(st);
+
+      if (!settled) {
+        st.rafId = requestAnimationFrame((nextTs) => step(st, nextTs));
+      } else {
+        st.lastTs = 0;
+      }
+    }
+
+    function kick(st) {
+      if (!st.rafId) {
+        st.lastTs = 0;
+        st.rafId = requestAnimationFrame((ts) => step(st, ts));
+      }
+    }
+
+    function posFromClientX(st, clientX) {
+      if (!st.slots || !st.slots.length || !st.track) return st.targetPos;
+      const rect = st.track.getBoundingClientRect();
+      const localX = clientX - rect.left;
+      const firstC = st.slots[0].x + st.slots[0].w * 0.5;
+      const lastSlot = st.slots[st.slots.length - 1];
+      const lastC = lastSlot.x + lastSlot.w * 0.5;
+      if (localX <= firstC) return Math.max(-0.1, (localX - firstC) / Math.max(24, st.slots[0].w));
+      if (localX >= lastC) return Math.min(st.slots.length - 0.9, (st.slots.length - 1) + (localX - lastC) / Math.max(24, lastSlot.w));
+      for (let i = 0; i < st.slots.length - 1; i++) {
+        const c0 = st.slots[i].x + st.slots[i].w * 0.5;
+        const c1 = st.slots[i + 1].x + st.slots[i + 1].w * 0.5;
+        if (localX >= c0 && localX <= c1) {
+          return i + (localX - c0) / Math.max(1, c1 - c0);
+        }
+      }
+      return st.targetPos;
+    }
+
+    function bindDrag(st, track) {
+      if (track._dynSegBound) return;
+      track._dynSegBound = true;
+      let pid = null;
+      let startX = 0;
+      let startY = 0;
+      let moved = false;
+      let canDragThumb = false;
+
+      track.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        const btn = e.target && e.target.closest ? e.target.closest(st.btnSelector) : null;
+        if (!btn || !track.contains(btn)) return;
+        if (!measure(st)) return;
+        const outerBar = track.closest('.dyn-seg-bar');
+        const scrollable = outerBar && (outerBar.scrollWidth - outerBar.clientWidth > 6);
+        const startedOnActive = btn.classList.contains(st.activeClass);
+        // On scrollable mobile strips, drag thumb if grabbing active pill; otherwise allow native scroll swipe
+        canDragThumb = !scrollable || startedOnActive;
+        pid = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        moved = false;
+        st.targetSwell = 0.85;
+        st.tapHoldUntil = performance.now() + 180;
+        kick(st);
+      }, { passive: true });
+
+      track.addEventListener('pointermove', (e) => {
+        if (pid === null || e.pointerId !== pid || !canDragThumb) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (!moved) {
+          if (Math.abs(dy) > Math.abs(dx) + 6 && Math.abs(dy) > 10) {
+            pid = null;
+            return;
+          }
+          if (Math.abs(dx) > 7) {
+            moved = true;
+            st.dragging = true;
+            st.targetSwell = 1;
+            st.tapHoldUntil = 0;
+            try { track.setPointerCapture(pid); } catch {}
+          }
+        }
+        if (moved) {
+          st.targetPos = posFromClientX(st, e.clientX);
+          kick(st);
+        }
+      });
+
+      const finish = (e, canceled) => {
+        if (pid === null || (e && e.pointerId !== pid)) return;
+        const wasDrag = moved;
+        pid = null;
+        moved = false;
+        if (!wasDrag) return;
+        st.dragging = false;
+        st.targetSwell = 0;
+        const btns = getBtns(st);
+        const targetIdx = Math.max(0, Math.min(btns.length - 1, Math.round(st.pos)));
+        const curIdx = findActiveIdx(st);
+        if (!canceled && btns[targetIdx] && targetIdx !== curIdx) {
+          st.suppressClickUntil = performance.now() + 260;
+          st.targetPos = targetIdx;
+          if (typeof st.onSelect === 'function') st.onSelect(btns[targetIdx], targetIdx);
+          else btns[targetIdx].click();
+        } else {
+          st.targetPos = curIdx;
+        }
+        kick(st);
+      };
+
+      track.addEventListener('pointerup', (e) => finish(e, false));
+      track.addEventListener('pointercancel', (e) => finish(e, true));
+      track.addEventListener('click', (e) => {
+        if (st.suppressClickUntil && performance.now() < st.suppressClickUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+    }
+
+    function attach(trackEl, opts) {
+      if (!trackEl || !opts || !opts.key) return;
+      const key = String(opts.key);
+      let st = stores.get(key);
+      const isNewDom = !st || st.track !== trackEl;
+      if (!st) {
+        st = {
+          key,
+          track: trackEl,
+          btnSelector: opts.btnSelector || '.dyn-seg-btn',
+          activeClass: opts.activeClass || 'active',
+          onSelect: opts.onSelect || null,
+          pos: 0,
+          vel: 0,
+          targetPos: 0,
+          swell: 0,
+          swellVel: 0,
+          targetSwell: 0,
+          tapHoldUntil: 0,
+          dragging: false,
+          suppressClickUntil: 0,
+          slots: [],
+          trackW: 1,
+          measured: false,
+          lastIdx: -1,
+          rafId: 0,
+          lastTs: 0
+        };
+        stores.set(key, st);
+      } else {
+        st.track = trackEl;
+        if (opts.btnSelector) st.btnSelector = opts.btnSelector;
+        if (opts.activeClass) st.activeClass = opts.activeClass;
+        if (opts.onSelect !== undefined) st.onSelect = opts.onSelect;
+      }
+
+      ensureThumb(trackEl);
+      bindDrag(st, trackEl);
+
+      const idx = findActiveIdx(st);
+      const hadPrev = st.lastIdx >= 0;
+      const changed = hadPrev && st.lastIdx !== idx;
+      st.lastIdx = idx;
+      st.targetPos = idx;
+
+      if (!measure(st)) {
+        requestAnimationFrame(() => sync(key, !changed));
+        return;
+      }
+
+      if (changed) {
+        if (isNewDom) {
+          // Keep starting position from previous tab so innerHTML re-renders still glide!
+          st.pos = Math.max(0, Math.min(st.slots.length - 1, st.pos));
+        }
+        st.targetSwell = 1;
+        st.tapHoldUntil = performance.now() + 170;
+        paint(st);
+        kick(st);
+      } else {
+        st.pos = idx;
+        st.vel = 0;
+        st.swell = 0;
+        st.swellVel = 0;
+        st.targetSwell = 0;
+        paint(st);
+      }
+    }
+
+    function sync(key, instant = false) {
+      const st = stores.get(String(key || ''));
+      if (!st || !st.track || !st.track.isConnected) return;
+      if (!measure(st)) return;
+      const idx = findActiveIdx(st);
+      const changed = st.lastIdx >= 0 && st.lastIdx !== idx;
+      st.lastIdx = idx;
+      st.targetPos = idx;
+      const btns = getBtns(st);
+      const activeBtn = btns[idx];
+      if (activeBtn && !instant) {
+        try {
+          activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+        } catch {}
+      }
+      if (instant || !changed) {
+        if (st.rafId) { cancelAnimationFrame(st.rafId); st.rafId = 0; }
+        st.pos = idx;
+        st.vel = 0;
+        st.swell = 0;
+        st.swellVel = 0;
+        st.targetSwell = 0;
+        st.tapHoldUntil = 0;
+        paint(st);
+      } else {
+        st.targetSwell = 1;
+        st.tapHoldUntil = performance.now() + 170;
+        kick(st);
+      }
+    }
+
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        stores.forEach((st, key) => {
+          if (st.track && st.track.isConnected) sync(key, true);
+        });
+      }, 60);
+    }, { passive: true });
+
+    return Object.freeze({ attach, sync });
+  })();
+
+  function initStaticLiquidSegBars() {
+    const shopTrack = document.querySelector('#app-header .bs-shop-tabs .dyn-seg-track');
+    if (shopTrack) {
+      window.LiquidSegSwitch.attach(shopTrack, {
+        key: 'shop-tabs',
+        btnSelector: '.bs-shop-tab',
+        activeClass: 'active',
+        onSelect: (btn) => {
+          if (!btn || !btn.dataset.shoptab) return;
+          SFX.click();
+          currentShopSubtab = btn.dataset.shoptab;
+          renderShopUI();
+          if (el.shopItemsList) el.shopItemsList.scrollTop = 0;
+        }
+      });
+    }
+    const questTrack = document.querySelector('#view-missions .bs-quest-tabs .dyn-seg-track');
+    if (questTrack) {
+      window.LiquidSegSwitch.attach(questTrack, {
+        key: 'quest-tabs',
+        btnSelector: '.bs-qtab',
+        activeClass: 'active',
+        onSelect: (btn) => {
+          if (!btn || !btn.dataset.qtab) return;
+          SFX.click();
+          currentQuestSubtab = btn.dataset.qtab;
+          renderBrawlQuests();
+          if (el.bsqScrollBody) el.bsqScrollBody.scrollTop = 0;
+          setDynamicDockCollapsed(false);
+        }
+      });
+    }
+  }
+  initStaticLiquidSegBars();
 
   // ===================== CLAN GAME BRIDGE (Phase 1) =====================
   // Narrow, read-mostly API so js/clan-*.js never touch game internals directly.

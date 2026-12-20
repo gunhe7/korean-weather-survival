@@ -66376,6 +66376,292 @@ img.ticket-ico.lg {
   }
 }
 
+/* =========================================================================
+   Section 39: Unified Dynamic Liquid-Jelly Segmented Switchers (hd338)
+   Applies the exact #bottom-nav midnight-sapphire glowing capsule track +
+   120fps cyan light bleed (--seg-glow-x) + 1v1/2v2 sky-blue liquid-jelly
+   sliding pill thumb (.dyn-seg-thumb) to:
+     1. Shop category bar (.bs-shop-tabs)
+     2. Mission tabs bar (.bs-quest-tabs)
+     3. Clan sub-navigation bar (.clan-subtabs)
+     4. Clan Shop category bar (.clan-shop-chips)
+   ========================================================================= */
+#mobile-app .bsq-tabs-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+#mobile-app .dyn-seg-bar {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0 !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  padding: 2px 2px 5px !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  scrollbar-width: none !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+#mobile-app .dyn-seg-bar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Midnight-Sapphire Glossy Glass Capsule Track (Matches #bottom-nav.dyn-nav-bar .dyn-nav-tray) */
+#mobile-app .dyn-seg-bar .dyn-seg-track {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 3.5px;
+  gap: 2px;
+  border-radius: 999px;
+  border: 2.8px solid #040712;
+  background:
+    radial-gradient(ellipse 34% 145% at var(--seg-glow-x, 50%) 50%, rgba(44, 158, 255, 0.44) 0%, rgba(20, 88, 224, 0.22) 48%, rgba(8, 20, 62, 0) 80%),
+    linear-gradient(180deg, #1b316e 0%, #101f4f 34%, #0b163c 72%, #07102e 100%);
+  box-shadow:
+    0 3.5px 0 #030610,
+    0 8px 18px rgba(0, 4, 18, 0.56),
+    inset 0 2.2px 0 rgba(168, 214, 255, 0.72),
+    inset 0 4.5px 9px rgba(74, 134, 240, 0.32),
+    inset 2.4px 0 3px rgba(124, 178, 255, 0.44),
+    inset -2.4px 0 3px rgba(124, 178, 255, 0.44),
+    inset 0 -2.2px 0 rgba(108, 166, 255, 0.54),
+    inset 0 -6px 12px rgba(24, 68, 174, 0.5);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 120fps Real-Time Interior Electric-Cyan Light Spill */
+#mobile-app .dyn-seg-bar .dyn-seg-track::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 28% 140% at var(--seg-glow-x, 50%) 50%, rgba(86, 226, 255, 0.56) 0%, rgba(28, 142, 255, 0.24) 48%, rgba(14, 72, 210, 0) 80%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 120fps Real-Time Top & Bottom Glass Rim Reflection Tracking Active Pill */
+#mobile-app .dyn-seg-bar .dyn-seg-track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 24% 22% at var(--seg-glow-x, 50%) 0%, rgba(220, 253, 255, 0.92) 0%, rgba(64, 206, 255, 0.5) 48%, rgba(24, 124, 255, 0) 84%),
+    radial-gradient(ellipse 24% 22% at var(--seg-glow-x, 50%) 100%, rgba(220, 253, 255, 0.84) 0%, rgba(64, 206, 255, 0.44) 48%, rgba(24, 124, 255, 0) 84%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Sliding Glossy Electric-Cyan Color-Liquid Jelly Pill Thumb */
+#mobile-app .dyn-seg-bar .dyn-seg-thumb {
+  position: absolute;
+  top: 3.5px;
+  bottom: 3.5px;
+  left: 0;
+  z-index: 2;
+  border-radius: 999px;
+  pointer-events: none;
+  transform-origin: center center;
+  opacity: 0;
+  will-change: transform, width;
+  border: 2.2px solid #000116;
+  background: linear-gradient(180deg, #28c4fd 0%, #169afd 38%, #0b74fd 66%, #045bfb 100%);
+  box-shadow:
+    0 2.4px 0 #010e32,
+    0 5px 13px rgba(1, 14, 50, 0.46),
+    0 0 16px 2px rgba(32, 168, 255, 0.56),
+    inset 0 2.8px 0 #67edfc,
+    inset 2px 0 0 rgba(103, 237, 252, 0.54),
+    inset -2px 0 0 rgba(103, 237, 252, 0.54),
+    inset 0 -2.4px 0 #0132b4,
+    inset 0 -5px 0.8px #1296fe;
+  overflow: hidden;
+  transition: box-shadow 0.18s var(--apple-fluid);
+}
+
+#mobile-app .dyn-seg-bar .dyn-seg-thumb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    url('assets/ui/cl_candy_gloss_left.svg?v=20261121hd325') left top / auto 94% no-repeat,
+    url('assets/ui/cl_candy_gloss_right.svg?v=20261121hd325') right bottom / auto 74% no-repeat;
+  opacity: 0.94;
+  transform: translateX(var(--lg-sheen-x, 0%));
+  pointer-events: none;
+}
+
+#mobile-app .dyn-seg-bar .dyn-seg-thumb.is-liquid-glass {
+  box-shadow:
+    0 4px 14px rgba(1, 14, 50, 0.54),
+    0 2.4px 0 #010e32,
+    0 0 22px 4px rgba(46, 198, 255, 0.72),
+    inset 0 3px 0 #8cf5ff,
+    inset 2.2px 0 0 rgba(140, 245, 255, 0.65),
+    inset -2.2px 0 0 rgba(140, 245, 255, 0.65),
+    inset 0 -2.6px 0 #0132b4,
+    inset 0 -5.4px 0.9px #1aa6ff;
+}
+
+/* Transparent Segment Buttons Inside Track (No Individual Bulky Borders!) */
+#mobile-app .dyn-seg-bar :is(#dyn-seg-boost#dyn-seg-boost#dyn-seg-boost, .dyn-seg-btn, .bs-shop-tab, .bs-qtab, .clan-subtab, .clan-shop-cat-btn) {
+  position: relative !important;
+  z-index: 3 !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 14px !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+  filter: none !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  font-family: var(--font-ui) !important;
+  font-size: 12.5px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  color: rgba(212, 234, 255, 0.86) !important;
+  -webkit-text-fill-color: rgba(212, 234, 255, 0.86) !important;
+  paint-order: stroke fill !important;
+  -webkit-text-stroke: 2.2px #040e38 !important;
+  text-shadow: 0 1.4px 0 #040e38 !important;
+  transition: color 0.18s ease, transform 0.24s var(--apple-spring) !important;
+}
+
+#mobile-app .dyn-seg-bar :is(#dyn-seg-boost#dyn-seg-boost#dyn-seg-boost, .dyn-seg-btn, .bs-shop-tab, .bs-qtab, .clan-subtab, .clan-shop-cat-btn)::before,
+#mobile-app .dyn-seg-bar :is(#dyn-seg-boost#dyn-seg-boost#dyn-seg-boost, .dyn-seg-btn, .bs-shop-tab, .bs-qtab, .clan-subtab, .clan-shop-cat-btn)::after {
+  content: none !important;
+  display: none !important;
+}
+
+#mobile-app .dyn-seg-bar :is(#dyn-seg-boost#dyn-seg-boost#dyn-seg-boost, .dyn-seg-btn, .bs-shop-tab, .bs-qtab, .clan-subtab, .clan-shop-cat-btn):hover {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+#mobile-app .dyn-seg-bar :is(#dyn-seg-boost#dyn-seg-boost#dyn-seg-boost, .dyn-seg-btn.active, .dyn-seg-btn.is-active, .dyn-seg-btn.is-drag-active) {
+  z-index: 4 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  -webkit-text-stroke-color: #012078 !important;
+  text-shadow: 0 1.6px 0 #012078, 0 0 8px rgba(196, 248, 255, 0.42) !important;
+}
+
+#mobile-app .dyn-seg-bar :is(#dyn-seg-boost#dyn-seg-boost#dyn-seg-boost, .dyn-seg-btn.is-lens-focus) {
+  transform: scale(1.05) !important;
+}
+
+/* Keep Inner Content Crisp & Unskewed */
+#mobile-app .dyn-seg-bar :is(#dyn-seg-boost#dyn-seg-boost#dyn-seg-boost, .bs-stab-in, .bs-qtab > *, .dyn-seg-btn > span) {
+  transform: none !important;
+}
+
+#mobile-app .dyn-seg-bar .bs-shop-tab .bs-stab-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+#mobile-app .dyn-seg-bar .bs-shop-tab .ui-ico {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+  filter: drop-shadow(0 1.8px 2px rgba(2, 5, 18, 0.72));
+  transition: transform 0.22s var(--apple-spring);
+}
+
+#mobile-app .dyn-seg-bar .bs-shop-tab.active .ui-ico,
+#mobile-app .dyn-seg-bar .bs-shop-tab.is-drag-active .ui-ico {
+  transform: scale(1.12);
+  filter: drop-shadow(0 2px 3px rgba(1, 18, 62, 0.78)) drop-shadow(0 0 6px rgba(214, 252, 255, 0.45));
+}
+
+/* Mission Tabs Sub-pill & Notification Dots Inside Rounded Track */
+#mobile-app .dyn-seg-bar :is(#dyn-seg-boost#dyn-seg-boost#dyn-seg-boost, .bs-qtab .qtab-sub) {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(5, 14, 42, 0.56);
+  font-size: 10px;
+  font-weight: 900;
+  color: #cbe7ff !important;
+  -webkit-text-fill-color: #cbe7ff !important;
+  -webkit-text-stroke: 0 transparent !important;
+  text-shadow: 0 1px 0 #040e38 !important;
+}
+
+#mobile-app .dyn-seg-bar :is(#dyn-seg-boost#dyn-seg-boost#dyn-seg-boost, .bs-qtab.active .qtab-sub, .bs-qtab.is-drag-active .qtab-sub) {
+  background: rgba(2, 24, 88, 0.58);
+  color: #fff6a8 !important;
+  -webkit-text-fill-color: #fff6a8 !important;
+}
+
+#mobile-app .dyn-seg-bar .sub-notify-dot,
+#mobile-app #view-clan .dyn-seg-bar .clan-tab-dot {
+  position: static !important;
+  margin-left: 2px;
+  transform: none !important;
+}
+
+/* Compact Mobile Landscape Fit */
+@media (max-height: 540px), (max-width: 760px) {
+  #mobile-app .dyn-seg-bar .dyn-seg-track {
+    padding: 3px;
+    border-width: 2.4px;
+  }
+
+  #mobile-app .dyn-seg-bar .dyn-seg-thumb {
+    top: 3px;
+    bottom: 3px;
+    border-width: 2px;
+  }
+
+  #mobile-app .dyn-seg-bar :is(#dyn-seg-boost#dyn-seg-boost#dyn-seg-boost, .dyn-seg-btn, .bs-shop-tab, .bs-qtab, .clan-subtab, .clan-shop-cat-btn) {
+    height: 29px !important;
+    min-height: 29px !important;
+    padding: 0 10px !important;
+    font-size: 11px !important;
+    -webkit-text-stroke-width: 1.9px !important;
+  }
+
+  #mobile-app .dyn-seg-bar .bs-shop-tab .ui-ico {
+    width: 16px;
+    height: 16px;
+  }
+
+  #mobile-app .dyn-seg-bar :is(#dyn-seg-boost#dyn-seg-boost#dyn-seg-boost, .bs-qtab .qtab-sub) {
+    font-size: 9px;
+    padding: 1px 5px;
+  }
+}
+
+
 
 
 

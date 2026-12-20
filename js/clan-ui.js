@@ -740,13 +740,43 @@ window.ClanUI = (function () {
           </div>
           ${myBannerProfile}
         </div>
-        <div class="clan-subtabs" role="tablist" aria-label="클랜 메뉴">
-          ${SUB_TABS.map((t) => `<button class="clan-btn clan-btn-sm clan-subtab ${state.subTab === t.id ? 'cl-f-sky is-active' : 'cl-f-navy'}" type="button" role="tab" aria-selected="${state.subTab === t.id}" data-act="subtab" data-sub="${t.id}">${esc(t.name)}${t.id === 'members' && reqCnt ? `<span class="clan-tab-dot">${reqCnt > 9 ? '9+' : reqCnt}</span>` : ''}</button>`).join('')}
+        <div class="clan-subtabs dyn-seg-bar" data-seg-key="clan-subtabs">
+          <div class="dyn-seg-track" role="tablist" aria-label="클랜 메뉴">
+            <span class="dyn-seg-thumb" aria-hidden="true"></span>
+            ${SUB_TABS.map((t) => `<button class="clan-subtab dyn-seg-btn${state.subTab === t.id ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.subTab === t.id}" data-act="subtab" data-sub="${t.id}"><span>${esc(t.name)}</span>${t.id === 'members' && reqCnt ? `<span class="clan-tab-dot">${reqCnt > 9 ? '9+' : reqCnt}</span>` : ''}</button>`).join('')}
+          </div>
         </div>
         <div id="clan-panel" class="clan-panel" role="tabpanel"></div>
       </div>`;
+    if (window.LiquidSegSwitch) {
+      const subTrack = root.querySelector('.clan-subtabs .dyn-seg-track');
+      if (subTrack) {
+        window.LiquidSegSwitch.attach(subTrack, {
+          key: 'clan-subtabs',
+          btnSelector: '.clan-subtab',
+          activeClass: 'is-active',
+          onSelect: (b) => { if (b) switchClanSubTab(b.dataset.sub); }
+        });
+      }
+    }
     renderPanel();
     state.renderSig = liveSignature();
+  }
+
+  function switchClanSubTab(nextSub) {
+    if (!nextSub || state.subTab === nextSub) return;
+    sfx('click');
+    state.subTab = nextSub;
+    document.querySelectorAll('#clan-root .clan-subtab').forEach((b) => {
+      const on = b.dataset.sub === state.subTab;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (window.LiquidSegSwitch) window.LiquidSegSwitch.sync('clan-subtabs', false);
+    renderPanel();
+    if (state.subTab === 'shop') loadShop(true);
+    else if (state.subTab === 'donate') loadDonations(true);
+    else if (state.subTab === 'war') loadWar(true);
   }
 
   function renderPanel() {
@@ -761,6 +791,17 @@ window.ClanUI = (function () {
       if (!state.weekly) loadMissions(false);
     } else if (state.subTab === 'shop') {
       panel.innerHTML = renderShopPanel(c);
+      if (window.LiquidSegSwitch) {
+        const shopTrack = panel.querySelector('.clan-shop-chips .dyn-seg-track');
+        if (shopTrack) {
+          window.LiquidSegSwitch.attach(shopTrack, {
+            key: 'clan-shop-cats',
+            btnSelector: '[data-act="shop-cat"]',
+            activeClass: 'is-active',
+            onSelect: (b) => { if (b) switchClanShopCat(b.dataset.cat); }
+          });
+        }
+      }
       if (!state.shop) loadShop(false);
     } else if (state.subTab === 'donate') {
       panel.innerHTML = renderDonatePanel(c);
@@ -1373,8 +1414,11 @@ window.ClanUI = (function () {
           <div class="clan-shop-points">${ICON.cpoint}<div><strong>${fmt(pts)}</strong><span>보유 클랜 포인트</span></div></div>
           <div class="clan-shop-level"><span class="clan-lv-badge is-lg">Lv.${lv}</span><span>클랜 레벨이 오를수록 더 많은 아이템이 해금돼요. 레벨 보상은 무료로 장착할 수 있어요.</span></div>
         </div>
-        <div class="clan-shop-chips" role="tablist" aria-label="상점 카테고리">
-          ${cats.map((ct) => `<button class="clan-btn clan-btn-sm ${state.shopCat === ct.id ? 'cl-f-sky is-active' : 'cl-f-navy'}" type="button" role="tab" aria-selected="${state.shopCat === ct.id}" data-act="shop-cat" data-cat="${esc(ct.id)}">${esc(ct.name)}</button>`).join('')}
+        <div class="clan-shop-chips dyn-seg-bar" data-seg-key="clan-shop-cats">
+          <div class="dyn-seg-track" role="tablist" aria-label="상점 카테고리">
+            <span class="dyn-seg-thumb" aria-hidden="true"></span>
+            ${cats.map((ct) => `<button class="clan-shop-cat-btn dyn-seg-btn${state.shopCat === ct.id ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.shopCat === ct.id}" data-act="shop-cat" data-cat="${esc(ct.id)}"><span>${esc(ct.name)}</span></button>`).join('')}
+          </div>
         </div>
         <div class="clan-shop-grid">${cards || '<div class="clan-empty">표시할 아이템이 없어요.</div>'}</div>
         <p class="clan-section-note">클랜 포인트는 주간 미션 보상과 클랜 기부로 모을 수 있어요. 구매한 아이템은 계정에 영구 보관되고, 장착 즉시 홈/프로필/캐릭터/인게임에 반영돼요.</p>
@@ -1972,6 +2016,14 @@ window.ClanUI = (function () {
     refresh();
   }
 
+  function switchClanShopCat(nextCat) {
+    const cat = nextCat || 'all';
+    if (state.shopCat === cat) return;
+    sfx('click');
+    state.shopCat = cat;
+    renderPanel();
+  }
+
   function onRootClick(e) {
     const btn = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
     if (!btn || btn.disabled) return;
@@ -2006,20 +2058,7 @@ window.ClanUI = (function () {
         doCancelRequest(btn.dataset.clan);
         break;
       case 'subtab':
-        if (state.subTab === btn.dataset.sub) return;
-        sfx('click');
-        state.subTab = btn.dataset.sub;
-        document.querySelectorAll('#clan-root .clan-subtab').forEach((b) => {
-          const on = b.dataset.sub === state.subTab;
-          b.classList.toggle('is-active', on);
-          b.classList.toggle('cl-f-sky', on);
-          b.classList.toggle('cl-f-navy', !on);
-          b.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-        renderPanel();
-        if (state.subTab === 'shop') loadShop(true);
-        else if (state.subTab === 'donate') loadDonations(true);
-        else if (state.subTab === 'war') loadWar(true);
+        switchClanSubTab(btn.dataset.sub);
         break;
       case 'open-profile': {
         sfx('click');
@@ -2049,10 +2088,7 @@ window.ClanUI = (function () {
         doClaimAllMissions();
         break;
       case 'shop-cat':
-        if (state.shopCat === btn.dataset.cat) return;
-        sfx('click');
-        state.shopCat = btn.dataset.cat || 'all';
-        renderPanel();
+        switchClanShopCat(btn.dataset.cat);
         break;
       case 'shop-buy':
         doShopBuy(btn.dataset.item);
