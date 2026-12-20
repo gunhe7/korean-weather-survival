@@ -5,9 +5,9 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd329` (`index.html` + `sw.js`)
-- **Last Verified Commit**: Clan System Phase 1 (uncommitted at handoff; see 2026-12-18 entry) (`v20261121hd329`)
-- **Last Active Agent**: Claude Code (2026-12-18 KST)
+- **Latest Cache Version**: `v20261121hd330` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Clan System Phase 2 (uncommitted at handoff; see 2026-12-20 entry) (`v20261121hd330`)
+- **Last Active Agent**: Claude Code (2026-12-20 KST)
 
 ## Recently Completed UI & Feature Upgrades
 - **Home Mode Dock** (`87b2b35`, `44688e2`): Unified `#home-play-dock-bg` upward-stretching 120fps shell behind `플레이` + `일반 모드`; centered mode pill cleanly.
@@ -25,6 +25,17 @@ Keep this file concise and up to date at the end of every work session so either
 ---
 
 ## Session Handoff Template (Prepend new entries below)
+
+### [2026-12-20 KST] Agent: Claude Code
+- **Commit / Cache**: not committed yet / `v20261121hd330` (Clan System Phase 2: clan level / XP / weekly shared missions)
+- **Changes**:
+  - `functions/index.js` `clanAction`: new actions `reportRun` (idempotent `/clan_run_receipts/$uid/$runId` transaction + `_lastAt` 15s gap -> `run_rate_limited` 429, receipts pruned after 8 days, server-side `clanSanitizeRun` caps vs time since last report, clan transaction applying weekly progress + member contribution + run base XP + activity score + one-time mission XP, capped at `CLAN_MAX_TOTAL_XP` / Lv.30), `claimMissionReward` (current-week completed mission + member check + `/clan_reward_claims/$uid/$weekKey_$missionId` one-time tx + `/clan_wallets/$uid/points` add), `getClanMissions` (weekly view + clan). `getMyClan` returns `weekly`. Account deletion also clears receipts / claims / wallet.
+  - `js/clan-service.js`: `reportRun`, `claimMissionReward`, `getClanMissions(force)`, `getCachedWeekly`, `startMissionPolling` / `stopMissionPolling` (12-15s clamp, skipped while hidden or during a run). Local backend (`kr_weather_clans_v1`) gained `runReceipts` / `claims` / `wallets` with identical rules; AI members add a small deterministic weekly contribution per 10-minute slice (~30% of targets per week). Wallet is mirrored into `save.clan.clanPoints`. Rate-limited/offline reports auto-retry from an in-memory queue.
+  - `js/game.js`: `run.runId` (`CLAN_DATA.createRunId`, matches `/^r[0-9a-z]{10,40}$/`), `run.weatherDisastersSurvived`; read-only per-frame observer `trackClanWeatherSurvival()` (disaster weather transitions + finished hail volleys; weather logic untouched); `reportClanRun()` at the end of `commitRunMissionProgress()` (non-tutorial, clan members only, fire-and-forget, toasts on mission completion / level up). `ClanGameBridge.isRunActive`, `ClanUI.onTabLeave()` from `switchTab`.
+  - `js/clan-ui.js`: live "주간 미션" tab (week label, reset countdown, Lv + XP bar, clan points, 5 SVG-icon mission cards with progress / my contribution / rewards / 진행 중 - 보상 받기 - 수령 완료), live info level/track + member weekly contribution, signature-based re-render.
+  - `style.css` Section 38-14 (weekly missions, responsive + `@media (max-height: 540px)`).
+- **Verification**: `node` / `npm run verify` needed approval in this session and were NOT run. Manual review + emoji scan of edited files done (only pre-existing `style.css:9502` match). Please run `npm run verify` before committing.
+- **Follow-ups**: `firebase deploy --only functions:clanAction,database`. Phase 3/4 mounts remain (`#clan-mount-war|shop|donate`).
 
 ### [2026-12-18 KST] Agent: Claude Code
 - **Commit / Cache**: not committed yet / `v20261121hd329` (Clan System Phase 1: create / join / leave / member management)

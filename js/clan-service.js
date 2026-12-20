@@ -1,5 +1,8 @@
 /* =========================================================================
-   CLAN SERVICE (Phase 1) - window.ClanService
+   CLAN SERVICE (Phase 1 + 2) - window.ClanService
+   Phase 2: reportRun (idempotent runId, 15s gap, caps), claimMissionReward
+   (one claim per week/mission, wallet -> save.clan.clanPoints mirror),
+   getClanMissions + 12-15s mission polling while the clan tab is open.
    - Google/Apple accounts: server-verified Cloud Function `clanAction`
      (RTDB transactions, server gold check, one-clan-per-user, 30 cap).
    - Guest mode, or Functions not deployed / unreachable before the server
@@ -19,14 +22,26 @@ window.ClanService = (function () {
   const NPC_APPROVE_DELAY_MS = 12 * 1000;
   const NPC_EVENT_GAP_MS = 90 * 1000;
   const NPC_FILL_CAP = 12;
+  // Phase 2: AI members' natural weekly contribution (per AI member per hour, before jitter)
+  const NPC_WEEKLY_RATE_PER_HOUR = Object.freeze({ dist: 80, coins: 16, jumps: 1.6, weatherSurvived: 0.08, compPlay: 0.03 });
+  const NPC_WEEKLY_SLICE_MS = 10 * 60 * 1000;
+  const NPC_WEEKLY_REF_MEMBERS = 12;
+  const NPC_WEEKLY_BACKFILL_MS = 6 * 60 * 60 * 1000;
+  const MISSION_POLL_MS = 13000;
+  const MISSIONS_CACHE_MS = 4000;
+  const CLAIM_KEEP_MS = 16 * 86400000;
+  const RUN_QUEUE_MAX = 6;
 
   const listeners = new Set();
   let channel = null;
   let serverDownUntil = 0;
   let lastBackend = 'local';
   let heartbeatTimer = null;
+  let missionPollTimer = null;
+  let runQueueTimer = null;
+  const runQueue = [];
   let inited = false;
-  const cache = { myClan: null, pending: [], list: [], fetchedAt: 0 };
+  const cache = { myClan: null, pending: [], list: [], fetchedAt: 0, weekly: null, weeklyAt: 0 };
 
   const ERROR_MESSAGES = Object.freeze({
     already_in_clan: '이미 클랜에 가입되어 있어요.',
@@ -50,6 +65,11 @@ window.ClanService = (function () {
     co_leader_limit: '부클랜장은 최대 3명까지 임명할 수 있어요.',
     emblem_locked: '아직 해금되지 않은 엠블럼이에요.',
     clan_busy: '요청이 몰려 있어요. 잠시 후 다시 시도해 주세요.',
+    invalid_run: '플레이 기록 정보가 올바르지 않아요.',
+    run_rate_limited: '플레이 기록이 너무 빠르게 전송됐어요. 잠시 후 자동으로 다시 반영돼요.',
+    invalid_mission: '잘못된 미션 정보예요.',
+    mission_not_completed: '아직 달성하지 않은 미션이에요.',
+    already_claimed: '이미 보상을 받은 미션이에요.',
     offline: '클랜 서버에 연결할 수 없어요. 네트워크를 확인해 주세요.',
     unknown: '알 수 없는 오류가 발생했어요.'
   });
@@ -152,7 +172,7 @@ window.ClanService = (function () {
 
   // ===================== LOCAL PERSISTENT STORE =====================
   function emptyStore() {
-    return { v: 1, seeded: false, clans: {}, memberships: {}, names: {}, npcTick: {} };
+    return { v: 1, seeded: false, clans: {}, memberships: {}, names: {}, npcTick: {}, runReceipts: {}, claims: {}, wallets: {} };
   }
 
   function loadStore() {
@@ -168,6 +188,9 @@ window.ClanService = (function () {
     store.memberships = store.memberships && typeof store.memberships === 'object' ? store.memberships : {};
     store.names = store.names && typeof store.names === 'object' ? store.names : {};
     store.npcTick = store.npcTick && typeof store.npcTick === 'object' ? store.npcTick : {};
+    store.runReceipts = store.runReceipts && typeof store.runReceipts === 'object' ? store.runReceipts : {};
+    store.claims = store.claims && typeof store.claims === 'object' ? store.claims : {};
+    store.wallets = store.wallets && typeof store.wallets === 'object' ? store.wallets : {};
     if (!store.seeded) {
       seedNpcClans(store);
       store.seeded = true;
@@ -417,8 +440,73 @@ window.ClanService = (function () {
           changed = true;
         }
       }
+      if (c && simulateNpcWeekly(c, nowMs)) changed = true;
     }
     return changed;
+  }
+
+  // Phase 2: AI members contribute a small, natural amount to the weekly missions as time
+  // passes (10-minute slices, deterministic jitter, scaled so AI alone covers ~30% of targets).
+  function simulateNpcWeekly(c, nowMs) {
+    const weekKey = D.getKstWeekKey(nowMs);
+    const weekStart = D.getKstWeekStartMs(nowMs);
+    let last = Number(c.npcWeeklyAt) || 0;
+    if (!last) last = Math.max(weekStart, nowMs - NPC_WEEKLY_BACKFILL_MS);
+    if (last < weekStart) last = weekStart;
+    if (last > nowMs) last = nowMs;
+    const slices = Math.floor((nowMs - last) / NPC_WEEKLY_SLICE_MS);
+    if (slices <= 0) {
+      if (c.npcWeeklyAt !== last) { c.npcWeeklyAt = last; return true; }
+      return false;
+    }
+    c.npcWeeklyAt = last + slices * NPC_WEEKLY_SLICE_MS;
+    const npcs = Object.keys(c.members || {}).filter((k) => c.members[k] && c.members[k].npc);
+    if (!npcs.length) return true;
+    const scale = Math.min(1, NPC_WEEKLY_REF_MEMBERS / npcs.length);
+    const hours = (slices * NPC_WEEKLY_SLICE_MS) / 3600000;
+    const R = NPC_WEEKLY_RATE_PER_HOUR;
+    npcs.forEach((uid) => {
+      const jitter = 0.4 + ((hashStr(`${uid}:${weekKey}`) % 1000) / 1000) * 1.2;
+      const seed = hashStr(`${uid}:${c.npcWeeklyAt}`);
+      // floor(x + u) with u in [0,1) keeps the expected value exact for fractional amounts
+      const amt = (rate, salt) => Math.max(0, Math.floor(rate * hours * jitter * scale + (((seed >>> salt) % 1000) / 1000)));
+      const m = {
+        dist: amt(R.dist, 0),
+        coins: amt(R.coins, 3),
+        jumps: amt(R.jumps, 6),
+        weatherSurvived: amt(R.weatherSurvived, 9),
+        compPlay: amt(R.compPlay, 12)
+      };
+      if (!m.dist && !m.coins && !m.jumps && !m.weatherSurvived && !m.compPlay) return;
+      D.applyWeeklyContribution(c, weekKey, uid, m, 0, nowMs);
+    });
+    return true;
+  }
+
+  // ----- Phase 2 local wallet / claims (mirrors /clan_wallets and /clan_reward_claims) -----
+  function getLocalWallet(store, uid) {
+    if (store.wallets[uid] === undefined) {
+      const b = bridge();
+      const sv = b && b.getSave ? b.getSave() : null;
+      store.wallets[uid] = Math.max(0, Math.min(1e9, Math.floor(Number(sv && sv.clan && sv.clan.clanPoints) || 0)));
+    }
+    return Math.max(0, Math.min(1e9, Math.floor(Number(store.wallets[uid]) || 0)));
+  }
+
+  function localWeeklyView(store, clan, uid, nowMs) {
+    const weekKey = D.getKstWeekKey(nowMs);
+    const claims = store.claims[uid] && typeof store.claims[uid] === 'object' ? store.claims[uid] : {};
+    return D.buildMissionsView(clan, weekKey, uid, claims, nowMs, getLocalWallet(store, uid));
+  }
+
+  function localMemberCtx(store, ident) {
+    const ms = localMembership(store, ident.uid);
+    if (!ms || !ms.clanId) return fail('not_in_clan');
+    const c = store.clans[ms.clanId];
+    if (!c) return fail('clan_not_found');
+    const me = c.members && c.members[ident.uid];
+    if (!me) return fail('not_clan_member');
+    return { ok: true, c, me };
   }
 
   // ===================== LOCAL ACTION ENGINE (same rules as server) =====================
@@ -443,7 +531,7 @@ window.ClanService = (function () {
         setLocalMembership(store, ident.uid, ms.pending ? { pending: ms.pending } : null);
         return { ok: true, clan: null, pending, staleCleared: true, mutated: true };
       }
-      return { ok: true, clan: localPublicView(clan, ident.uid), pending: [] };
+      return { ok: true, clan: localPublicView(clan, ident.uid), pending: [], weekly: localWeeklyView(store, clan, ident.uid, Date.now()) };
     },
 
     createClan(store, ident, body) {
@@ -673,6 +761,99 @@ window.ClanService = (function () {
       me.trophies = ident.trophies;
       me.charId = ident.charId;
       return { ok: true, inClan: true, clanId: ms.clanId, lastActiveAt: nowMs, mutated: true, quiet: true };
+    },
+
+    // ----- Phase 2 (same rules as functions/index.js reportRun) -----
+    reportRun(store, ident, body) {
+      const runId = String(body.runId || '').trim();
+      if (!D.RUN_ID_RE.test(runId)) return fail('invalid_run');
+      const ctx = localMemberCtx(store, ident);
+      if (!ctx.ok) return ctx;
+      const { c, me } = ctx;
+      const nowMs = Date.now();
+      const rec = store.runReceipts[ident.uid] && typeof store.runReceipts[ident.uid] === 'object'
+        ? store.runReceipts[ident.uid]
+        : { _lastAt: 0, ids: {} };
+      rec.ids = rec.ids && typeof rec.ids === 'object' ? rec.ids : {};
+      if (rec.ids[runId]) {
+        return { ok: true, duplicate: true, applied: null, completedNow: [], xpGained: 0, levelUp: false, weekly: localWeeklyView(store, c, ident.uid, nowMs) };
+      }
+      const lastAt = Number(rec._lastAt) || 0;
+      if (lastAt && nowMs - lastAt < D.RUN_REPORT_MIN_GAP_MS) return fail('run_rate_limited');
+      Object.keys(rec.ids).forEach((k) => {
+        if (nowMs - (Number(rec.ids[k]) || 0) > 8 * 86400000) delete rec.ids[k];
+      });
+      rec.ids[runId] = nowMs;
+      rec._lastAt = nowMs;
+      store.runReceipts[ident.uid] = rec;
+
+      const sinceLastSec = lastAt ? (nowMs - lastAt) / 1000 : 3600;
+      const clientSec = Number(body.durationSec) || 0;
+      const elapsedSec = clientSec > 0 ? Math.min(sinceLastSec, clientSec) : sinceLastSec;
+      const applied = D.sanitizeRunReport({
+        dist: body.dist,
+        coins: body.coins,
+        jumps: body.jumps,
+        weatherSurvived: body.weatherSurvived,
+        compPlay: body.compPlay ? 1 : 0
+      }, elapsedSec);
+      const baseXp = D.computeRunBaseXp(applied.dist);
+      const weekKey = D.getKstWeekKey(nowMs);
+      const r = D.applyWeeklyContribution(c, weekKey, ident.uid, { ...applied, isRun: true }, baseXp, nowMs);
+      me.lastActiveAt = nowMs;
+      c.updatedAt = nowMs;
+      return {
+        ok: true,
+        duplicate: false,
+        applied,
+        baseXp,
+        completedNow: r.completedNow,
+        xpGained: r.xpGained,
+        levelBefore: r.levelBefore,
+        levelAfter: r.levelAfter,
+        levelUp: r.levelAfter > r.levelBefore,
+        contribution: r.contribution,
+        weekly: localWeeklyView(store, c, ident.uid, nowMs),
+        mutated: true
+      };
+    },
+
+    claimMissionReward(store, ident, body) {
+      const missionId = String(body.missionId || '');
+      const mission = Object.prototype.hasOwnProperty.call(D.WEEKLY_MISSION_MAP, missionId) ? D.WEEKLY_MISSION_MAP[missionId] : null;
+      if (!mission) return fail('invalid_mission');
+      const ctx = localMemberCtx(store, ident);
+      if (!ctx.ok) return ctx;
+      const { c } = ctx;
+      const nowMs = Date.now();
+      const weekKey = D.getKstWeekKey(nowMs);
+      const done = c.weekly && c.weekly[weekKey] && c.weekly[weekKey].completed && c.weekly[weekKey].completed[missionId];
+      if (!done) return fail('mission_not_completed');
+      const claims = store.claims[ident.uid] && typeof store.claims[ident.uid] === 'object' ? store.claims[ident.uid] : {};
+      const key = `${weekKey}_${missionId}`;
+      if (claims[key]) return fail('already_claimed');
+      Object.keys(claims).forEach((k) => {
+        if (nowMs - (Number(claims[k]) || 0) > CLAIM_KEEP_MS) delete claims[k];
+      });
+      claims[key] = nowMs;
+      store.claims[ident.uid] = claims;
+      const walletPoints = Math.min(1e9, getLocalWallet(store, ident.uid) + mission.points);
+      store.wallets[ident.uid] = walletPoints;
+      return {
+        ok: true,
+        claimed: true,
+        missionId,
+        pointsGained: mission.points,
+        walletPoints,
+        weekly: localWeeklyView(store, c, ident.uid, nowMs),
+        mutated: true
+      };
+    },
+
+    getClanMissions(store, ident) {
+      const ctx = localMemberCtx(store, ident);
+      if (!ctx.ok) return ctx;
+      return { ok: true, clanId: ctx.c.id, weekly: localWeeklyView(store, ctx.c, ident.uid, Date.now()), clan: localPublicView(ctx.c, ident.uid) };
     }
   };
 
@@ -802,8 +983,155 @@ window.ClanService = (function () {
       cache.myClan = res.clan || null;
       cache.pending = res.pending || [];
       syncSaveClanId(res.clan ? res.clan.id : '');
+      if (res.clan && res.weekly) applyWeekly(res.weekly, true);
+      else if (!res.clan) { cache.weekly = null; cache.weeklyAt = 0; }
     }
     return res;
+  }
+
+  // ===================== PHASE 2: WEEKLY MISSIONS / CLAN XP =====================
+  // Mirror the authoritative wallet (server /clan_wallets or local store) into save.clan.clanPoints
+  function mirrorWallet(points) {
+    const b = bridge();
+    const sv = b && b.getSave ? b.getSave() : null;
+    if (!sv) return;
+    if (!sv.clan || typeof sv.clan !== 'object') sv.clan = D.createDefaultClanSave();
+    const next = Math.max(0, Math.min(1e9, Math.floor(Number(points) || 0)));
+    if (sv.clan.clanPoints !== next) {
+      sv.clan.clanPoints = next;
+      try { b.persistSave(); } catch {}
+    }
+  }
+
+  function applyWeekly(weekly, silent) {
+    if (!weekly || typeof weekly !== 'object') return;
+    cache.weekly = weekly;
+    cache.weeklyAt = Date.now();
+    mirrorWallet(weekly.points);
+    if (!silent) emit({ type: 'missions', weekly });
+  }
+
+  function cleanRunPayload(p) {
+    const src = p && typeof p === 'object' ? p : {};
+    const int = (v) => Math.max(0, Math.min(1e7, Math.floor(Number(v) || 0)));
+    return {
+      runId: String(src.runId || '').trim(),
+      dist: int(src.dist),
+      coins: int(src.coins),
+      jumps: int(src.jumps),
+      weatherSurvived: int(src.weatherSurvived),
+      compPlay: src.compPlay ? 1 : 0,
+      durationSec: Math.max(0, Math.min(86400, Math.round(Number(src.durationSec) || 0)))
+    };
+  }
+
+  function scheduleRunQueue() {
+    if (runQueueTimer || !runQueue.length) return;
+    runQueueTimer = setTimeout(async () => {
+      runQueueTimer = null;
+      const next = runQueue.shift();
+      if (next) {
+        try { await reportRun(next, true); } catch {}
+      }
+      scheduleRunQueue();
+    }, D.RUN_REPORT_MIN_GAP_MS + 1500);
+  }
+
+  function enqueueRun(body) {
+    if (runQueue.some((x) => x.runId === body.runId)) return;
+    if (runQueue.length >= RUN_QUEUE_MAX) runQueue.shift();
+    runQueue.push(body);
+    scheduleRunQueue();
+  }
+
+  // Fire-and-forget from gameplay. Idempotent per runId; rate-limited reports retry automatically.
+  async function reportRun(payload, fromQueue) {
+    const body = cleanRunPayload(payload);
+    if (!D.RUN_ID_RE.test(body.runId)) return fail('invalid_run');
+    const sv = bridge() && bridge().getSave ? bridge().getSave() : null;
+    if (sv && sv.clan && !sv.clan.clanId && !cache.myClan) return fail('not_in_clan');
+    let res = null;
+    try {
+      res = await request('reportRun', body);
+    } catch {
+      res = fail('offline');
+    }
+    if (res && !res.ok && res.error === 'run_rate_limited') {
+      enqueueRun(body);
+      return { ...res, queued: true };
+    }
+    if (res && !res.ok && res.error === 'offline' && !fromQueue) {
+      enqueueRun(body);
+      return { ...res, queued: true };
+    }
+    if (res && res.ok) {
+      if (res.weekly) applyWeekly(res.weekly, true);
+      if (lastBackend === 'server') broadcast('clans_changed');
+      emit({ type: 'run_reported', result: res });
+      if (fromQueue && !res.duplicate) notifyRunResult(res);
+    }
+    return res;
+  }
+
+  // Queued (delayed) reports notify here since the gameplay caller is long gone
+  function notifyRunResult(res) {
+    const b = bridge();
+    if (!b || !b.showToast) return;
+    const done = Array.isArray(res.completedNow) ? res.completedNow : [];
+    const names = done.map((id) => (D.WEEKLY_MISSION_MAP[id] || {}).name).filter(Boolean);
+    if (names.length) b.showToast(`클랜 주간 미션 달성: ${names.join(', ')}! 클랜 탭에서 보상을 받으세요.`);
+    if (res.levelUp) setTimeout(() => b.showToast(`클랜 레벨 업! Lv.${res.levelAfter} 달성!`), names.length ? 2600 : 0);
+  }
+
+  async function claimMissionReward(missionId) {
+    const id = String(missionId || '');
+    if (!D.WEEKLY_MISSION_MAP[id]) return fail('invalid_mission');
+    const res = await request('claimMissionReward', { missionId: id });
+    if (res && res.ok) {
+      if (res.weekly) applyWeekly(res.weekly, true);
+      else mirrorWallet(res.walletPoints);
+      if (lastBackend === 'server') broadcast('clans_changed');
+      emit({ type: 'mission_claimed', result: res });
+    }
+    return res;
+  }
+
+  async function getClanMissions(force) {
+    if (!force && cache.weekly && Date.now() - cache.weeklyAt < MISSIONS_CACHE_MS) {
+      return { ok: true, weekly: cache.weekly, clan: cache.myClan, cached: true };
+    }
+    const res = await request('getClanMissions', {});
+    if (res && res.ok) {
+      if (res.clan) cache.myClan = res.clan;
+      applyWeekly(res.weekly, false);
+    } else if (res && (res.error === 'not_in_clan' || res.error === 'not_clan_member' || res.error === 'clan_not_found')) {
+      cache.weekly = null;
+      cache.weeklyAt = 0;
+      emit({ type: 'clan_lost', result: res });
+    }
+    return res;
+  }
+
+  function startMissionPolling(intervalMs) {
+    stopMissionPolling();
+    const ms = Math.max(12000, Math.min(15000, Number(intervalMs) || MISSION_POLL_MS));
+    missionPollTimer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      const b = bridge();
+      if (b && b.isRunActive && b.isRunActive()) return;
+      const sv = b && b.getSave ? b.getSave() : null;
+      if (sv && sv.clan && !sv.clan.clanId && !cache.myClan) return;
+      getClanMissions(true).catch(() => {});
+    }, ms);
+  }
+
+  function stopMissionPolling() {
+    if (missionPollTimer) clearInterval(missionPollTimer);
+    missionPollTimer = null;
+  }
+
+  function getCachedWeekly() {
+    return cache.weekly;
   }
 
   async function createClan(input) {
@@ -856,6 +1184,8 @@ window.ClanService = (function () {
     const res = await request('leaveClan', {});
     if (res && res.ok) {
       cache.myClan = null;
+      cache.weekly = null;
+      cache.weeklyAt = 0;
       syncSaveClanId('');
       emit({ type: 'left', result: res });
     }
@@ -954,6 +1284,12 @@ window.ClanService = (function () {
     updateClanSettings,
     heartbeat,
     startHeartbeat,
-    stopHeartbeat
+    stopHeartbeat,
+    reportRun: (payload) => reportRun(payload, false),
+    claimMissionReward,
+    getClanMissions,
+    getCachedWeekly,
+    startMissionPolling,
+    stopMissionPolling
   });
 })();

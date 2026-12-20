@@ -63004,6 +63004,440 @@ img.ticket-ico.lg {
   }
 }
 
+/* ---------- 38-14. Phase 2: Weekly Missions / Clan Level / Clan Points ---------- */
+#mobile-app #view-clan .clan-wm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+#mobile-app #view-clan .clan-wm > * {
+  flex: 0 0 auto;
+}
+
+#mobile-app #view-clan .clan-wm-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  overflow: hidden;
+  border: 2.6px solid #000116;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #2e58ba 0%, #1b3d91 52%, #10286b 100%);
+  box-shadow: 0 3px 0 #000116, 0 8px 16px rgba(0, 1, 22, 0.30), inset 0 2.4px 0 rgba(138, 184, 255, 0.55), inset 0 -3px 0 #09184a;
+}
+
+#mobile-app #view-clan .clan-wm-week {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+#mobile-app #view-clan .clan-wm-week strong {
+  font-size: 16px;
+  font-weight: 900;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px #040e38;
+  text-shadow: 0 2px 0 #040e38;
+  white-space: nowrap;
+}
+
+#mobile-app #view-clan .clan-wm-reset-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #cce2fc;
+  white-space: nowrap;
+}
+
+#mobile-app #view-clan .clan-wm-reset-row b {
+  color: #ffe54a;
+  font-weight: 900;
+  text-shadow: 0 1.2px 0 #000116;
+}
+
+#mobile-app #view-clan .clan-wm-done {
+  align-self: flex-start;
+  padding: 1px 9px;
+  border: 1.8px solid #000116;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #5ef78d 0%, #0cb844 100%);
+  box-shadow: inset 0 1.6px 0 #a8ffc4, inset 0 -1.6px 0 #025e21;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1px 0 #023d18;
+}
+
+#mobile-app #view-clan .clan-wm-level {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+#mobile-app #view-clan .clan-wm-level-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 800;
+  color: #cce2fc;
+}
+
+#mobile-app #view-clan .clan-wm-level-row > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#mobile-app #view-clan .clan-wm-points {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px 5px 8px;
+  border: 2px solid #000116;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe54a 0%, #ffc114 30%, #f59000 62%, #de6900 100%);
+  box-shadow: 0 2px 0 #000116, inset 0 2.2px 0 #fff79c, inset 0 -2.2px 0 #9c3c00;
+  white-space: nowrap;
+}
+
+#mobile-app #view-clan .clan-wm-points > div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+#mobile-app #view-clan .clan-wm-points strong {
+  font-size: 16px;
+  font-weight: 900;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px #541c00;
+  text-shadow: 0 1.6px 0 #541c00;
+}
+
+#mobile-app #view-clan .clan-wm-points span {
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #541c00;
+}
+
+#mobile-app #view-clan .clan-wm-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #cce2fc;
+}
+
+#mobile-app #view-clan .clan-wm-stats b {
+  color: #ffffff;
+  font-weight: 900;
+}
+
+#mobile-app #view-clan .clan-wm-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 8px;
+}
+
+#mobile-app #view-clan .clan-wm-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 10px 9px 9px;
+  overflow: hidden;
+  border: 2.4px solid #000116;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #23489f 0%, #17357f 46%, #0f2563 100%);
+  box-shadow: 0 3px 0 #000116, inset 0 2.2px 0 rgba(138, 184, 255, 0.45), inset 0 -3px 0 rgba(4, 14, 56, 0.85);
+}
+
+#mobile-app #view-clan .clan-wm-card.is-done {
+  background: linear-gradient(180deg, #2a5fb0 0%, #1a4592 46%, #123073 100%);
+  box-shadow: 0 3px 0 #000116, 0 0 0 2px rgba(255, 193, 20, 0.75), inset 0 2.2px 0 rgba(255, 247, 156, 0.55), inset 0 -3px 0 rgba(4, 14, 56, 0.85);
+}
+
+#mobile-app #view-clan .clan-wm-card.is-claimed {
+  filter: saturate(0.78);
+}
+
+#mobile-app #view-clan .clan-wm-ico {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 2.2px solid #000116;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #eaf4ff 34%, #b0cef5 100%);
+  box-shadow: 0 2px 0 #000116, inset 0 -2.4px 0 #6c94c7;
+}
+
+#mobile-app #view-clan .clan-wm-main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#mobile-app #view-clan .clan-wm-top {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+
+#mobile-app #view-clan .clan-wm-name {
+  flex: 0 0 auto;
+  font-size: 14px;
+  font-weight: 900;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.6px #040e38;
+  text-shadow: 0 1.6px 0 #040e38;
+}
+
+#mobile-app #view-clan .clan-wm-desc {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #b8cff5;
+}
+
+#mobile-app #view-clan .clan-wm-bar {
+  position: relative;
+  height: 17px;
+  overflow: hidden;
+  border: 2px solid #000116;
+  border-radius: 999px;
+  background: #071233;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.5);
+}
+
+#mobile-app #view-clan .clan-wm-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  min-width: 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #57ddfd 0%, #32b3fa 40%, #006df3 100%);
+  box-shadow: inset 0 2px 0 #8ef8fc, inset 0 -2px 0 #0018b0;
+  transition: width 0.5s var(--apple-fluid);
+}
+
+#mobile-app #view-clan .clan-wm-card.is-done .clan-wm-fill,
+#mobile-app #view-clan .clan-wm-card.is-claimed .clan-wm-fill {
+  background: linear-gradient(180deg, #ffe54a 0%, #ffc114 40%, #f59000 100%);
+  box-shadow: inset 0 2px 0 #fff79c, inset 0 -2px 0 #9c3c00;
+}
+
+#mobile-app #view-clan .clan-wm-num {
+  position: relative;
+  z-index: 1;
+  display: block;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 13px;
+  color: #ffffff;
+  text-shadow: 0 1px 0 #000116, 1px 0 0 #000116, -1px 0 0 #000116, 0 -1px 0 #000116;
+}
+
+#mobile-app #view-clan .clan-wm-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+#mobile-app #view-clan .clan-wm-mine {
+  margin-right: 2px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #cce2fc;
+}
+
+#mobile-app #view-clan .clan-wm-mine b {
+  color: #5ef78d;
+  font-weight: 900;
+  text-shadow: 0 1px 0 #000116;
+}
+
+#mobile-app #view-clan .clan-wm-act {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+#mobile-app #view-clan .clan-wm-btn {
+  min-width: 92px;
+  justify-content: center;
+}
+
+#mobile-app #view-clan .clan-wm-btn svg {
+  flex: 0 0 auto;
+}
+
+#mobile-app #view-clan .clan-wm-btn.is-claimable {
+  animation: clanWmPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes clanWmPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+#mobile-app #view-clan .clan-member-contrib em {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 900;
+  color: #5ef78d;
+  text-shadow: 0 1px 0 #000116;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #mobile-app #view-clan .clan-wm-btn.is-claimable {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  #mobile-app #view-clan .clan-wm-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  #mobile-app #view-clan .clan-wm-level {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  #mobile-app #view-clan .clan-wm-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  #mobile-app #view-clan .clan-wm-card {
+    flex-wrap: wrap;
+  }
+
+  #mobile-app #view-clan .clan-wm-act {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+
+  #mobile-app #view-clan .clan-wm-desc {
+    display: none;
+  }
+}
+
+@media (max-height: 540px) {
+  #mobile-app #view-clan .clan-wm {
+    gap: 7px;
+  }
+
+  #mobile-app #view-clan .clan-wm-head {
+    gap: 9px;
+    padding: 6px 10px;
+    border-radius: 16px;
+  }
+
+  #mobile-app #view-clan .clan-wm-week strong {
+    font-size: 14px;
+    -webkit-text-stroke-width: 2.6px;
+  }
+
+  #mobile-app #view-clan .clan-wm-reset-row,
+  #mobile-app #view-clan .clan-wm-level-row,
+  #mobile-app #view-clan .clan-wm-stats {
+    font-size: 10px;
+  }
+
+  #mobile-app #view-clan .clan-wm-points {
+    padding: 3px 10px 3px 6px;
+  }
+
+  #mobile-app #view-clan .clan-wm-points strong {
+    font-size: 14px;
+    -webkit-text-stroke-width: 2.6px;
+  }
+
+  #mobile-app #view-clan .clan-wm-list {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 6px;
+  }
+
+  #mobile-app #view-clan .clan-wm-card {
+    gap: 8px;
+    padding: 6px 8px 6px 6px;
+    border-radius: 15px;
+  }
+
+  #mobile-app #view-clan .clan-wm-ico {
+    width: 36px;
+    height: 36px;
+  }
+
+  #mobile-app #view-clan .clan-wm-ico svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  #mobile-app #view-clan .clan-wm-main {
+    gap: 3px;
+  }
+
+  #mobile-app #view-clan .clan-wm-name {
+    font-size: 12.5px;
+    -webkit-text-stroke-width: 2.2px;
+  }
+
+  #mobile-app #view-clan .clan-wm-desc,
+  #mobile-app #view-clan .clan-wm-mine {
+    font-size: 9.5px;
+  }
+
+  #mobile-app #view-clan .clan-wm-bar {
+    height: 15px;
+  }
+
+  #mobile-app #view-clan .clan-wm-num {
+    font-size: 9px;
+    line-height: 11px;
+  }
+
+  #mobile-app #view-clan .clan-wm-btn {
+    min-width: 80px;
+  }
+}
+
+@media (max-height: 540px) and (max-width: 760px) {
+  #mobile-app #view-clan .clan-wm-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 
 
 

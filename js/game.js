@@ -20231,6 +20231,8 @@
     if (tab === 'rank') startRankPodiumFx();
     if (tab === 'clan' && window.ClanUI && typeof window.ClanUI.onTabEnter === 'function') {
       try { window.ClanUI.onTabEnter(); } catch (err) { console.warn('ClanUI.onTabEnter failed', err); }
+    } else if (tab !== 'clan' && window.ClanUI && typeof window.ClanUI.onTabLeave === 'function') {
+      try { window.ClanUI.onTabLeave(); } catch {}
     }
     if (tab === 'home' && Renderer && Renderer.preloadSeason) Renderer.preloadSeason('spring');
     if (tab === 'comp' && Renderer && Renderer.preloadSeason) Renderer.preloadSeason('autumn');
@@ -20326,6 +20328,68 @@
       }
     }
     persistSave();
+    reportClanRun();
+  }
+
+  // ===================== CLAN PHASE 2: RUN REPORT & WEATHER SURVIVAL =====================
+  const CLAN_DISASTER_WEATHERS = new Set(['rain', 'flood', 'heat', 'dust', 'gust', 'typhoon', 'ice_road', 'covid']);
+
+  function makeClanRunId() {
+    try {
+      if (window.CLAN_DATA && typeof window.CLAN_DATA.createRunId === 'function') return window.CLAN_DATA.createRunId();
+    } catch {}
+    const rnd = Math.random().toString(36).slice(2, 12).replace(/[^0-9a-z]/g, '');
+    return `r${Date.now().toString(36)}${rnd.padEnd(10, '0')}`;
+  }
+
+  // Read-only observer: counts survived weather disasters without touching weather logic.
+  function trackClanWeatherSurvival() {
+    if (!run || run.isTutorial || run.dead || run.dying) return;
+    const cur = run.weatherEvent || 'clear';
+    const prev = run.clanWxPrev || 'clear';
+    if (cur !== prev) {
+      if (CLAN_DISASTER_WEATHERS.has(prev)) run.weatherDisastersSurvived = (run.weatherDisastersSurvived || 0) + 1;
+      run.clanWxPrev = cur;
+    }
+    const hailNow = Boolean(run.hailAttack);
+    if (run.clanHailPrev && !hailNow) run.weatherDisastersSurvived = (run.weatherDisastersSurvived || 0) + 1;
+    run.clanHailPrev = hailNow;
+  }
+
+  function reportClanRun() {
+    if (!run || run.isTutorial || run.clanReported) return;
+    run.clanReported = true;
+    const svc = window.ClanService;
+    if (!svc || typeof svc.reportRun !== 'function') return;
+    if (!save.clan || !save.clan.clanId) return;
+    let survived = Math.max(0, Math.floor(run.weatherDisastersSurvived || 0));
+    const curWx = run.weatherEvent || 'clear';
+    if (curWx !== 'clear' && CLAN_DISASTER_WEATHERS.has(curWx)) survived += 1;
+    if (run.hailAttack) survived += 1;
+    run.weatherDisastersSurvived = survived;
+    const payload = {
+      runId: run.runId || makeClanRunId(),
+      dist: Math.max(0, Math.floor(run.distanceM || 0)),
+      coins: Math.max(0, Math.floor(run.coinsCollected || 0)),
+      jumps: Math.max(0, Math.floor(run.jumpCount || 0)),
+      weatherSurvived: survived,
+      compPlay: run.gameMode === 'competitive' ? 1 : 0,
+      durationSec: Math.max(1, Math.round(run.elapsed || 0))
+    };
+    try {
+      Promise.resolve(svc.reportRun(payload)).then((res) => {
+        if (!res || !res.ok || res.duplicate) return;
+        const D = window.CLAN_DATA;
+        const done = Array.isArray(res.completedNow) ? res.completedNow : [];
+        if (done.length && D && D.WEEKLY_MISSION_MAP) {
+          const names = done.map((id) => (D.WEEKLY_MISSION_MAP[id] || {}).name).filter(Boolean);
+          if (names.length) showToast(`클랜 주간 미션 달성: ${names.join(', ')}! 클랜 탭에서 보상을 받으세요.`);
+        }
+        if (res.levelUp) {
+          setTimeout(() => { try { showToast(`클랜 레벨 업! Lv.${res.levelAfter} 달성!`); } catch {} }, done.length ? 2600 : 0);
+        }
+      }).catch(() => {});
+    } catch {}
   }
 
   function activateFeverMode(ch, showBanner = true) {
@@ -20528,6 +20592,10 @@
       deathAnimTimer: 0,
       dead: false,
       missionsCommitted: false,
+      runId: makeClanRunId(),
+      weatherDisastersSurvived: 0,
+      clanWxPrev: initWeatherEv,
+      clanHailPrev: false,
       charId: ch.id,
       skinDef,
       charLevel: stats.level,
@@ -21811,6 +21879,7 @@
     const diff = DATA.getYearDifficulty(run.year, run.elapsed);
 
     if (!run.isTutorial) {
+      trackClanWeatherSurvival();
       run.elapsed = Math.max(0, (run.elapsed || 0) + dt);
       if (run.seasonTime && run.seasonId in run.seasonTime) {
         run.seasonTime[run.seasonId] += dt;
@@ -27193,6 +27262,7 @@
       };
     },
     getOnlineService: () => ONLINE || null,
+    isRunActive: () => Boolean(run && run.active),
     refreshAllMenus: () => { try { refreshAllMenus(); } catch {} },
     showToast: (msg) => { try { showToast(String(msg || '')); } catch {} },
     playSfx: (name) => {

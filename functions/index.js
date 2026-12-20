@@ -340,6 +340,9 @@ exports.deleteUserAccountData = onRequest({ region: REGION, cors: false }, async
     const updates = {};
     updates[`user_saves/${uid}`] = null;
     updates[`clan_memberships/${uid}`] = null;
+    updates[`clan_run_receipts/${uid}`] = null;
+    updates[`clan_reward_claims/${uid}`] = null;
+    updates[`clan_wallets/${uid}`] = null;
     updates[`run_sessions/${uid}`] = null;
     updates[`friends_dir/${uid}`] = null;
     updates[`weekly_boards/${weekKey}/${uid}`] = null;
@@ -655,6 +658,227 @@ async function clanSetMemberRole(targetUid, clanId, role) {
   });
 }
 
+/* =========================================================================
+ * 5b. CLAN SYSTEM (Phase 2) - Clan level / XP / weekly shared missions
+ * RTDB paths (client writes blocked):
+ *   /clans/$clanId/weekly/$weekKey/{progress, memberContrib/$uid, completed, activityScore}
+ *   /clan_run_receipts/$uid/$runId   idempotent run receipts (+ _lastAt rate limit)
+ *   /clan_reward_claims/$uid/$weekKey_$missionId   one-time mission reward claims
+ *   /clan_wallets/$uid/points        server-authoritative clan point wallet
+ * Rules MUST stay identical to js/clan-data.js (local fallback backend).
+ * ========================================================================= */
+const CLAN_WEEKLY_MISSIONS = Object.freeze([
+  { id: 'cwm_dist', name: '전국 일주', desc: '클랜 전체 이동 거리 500,000m', metric: 'dist', target: 500000, unit: 'm', icon: 'dist', clanXp: 1600, points: 100 },
+  { id: 'cwm_coins', name: '골드 러시', desc: '클랜 전체 코인 100,000개 획득', metric: 'coins', target: 100000, unit: '개', icon: 'coins', clanXp: 1400, points: 80 },
+  { id: 'cwm_jumps', name: '점프 축제', desc: '클랜 전체 점프 10,000회', metric: 'jumps', target: 10000, unit: '회', icon: 'jumps', clanXp: 1200, points: 60 },
+  { id: 'cwm_weather', name: '재난 극복', desc: '클랜 전체 기상 재난 500회 생존', metric: 'weatherSurvived', target: 500, unit: '회', icon: 'weather', clanXp: 1800, points: 110 },
+  { id: 'cwm_comp', name: '경쟁전 원정', desc: '클랜 전체 경쟁전 200회 플레이', metric: 'compPlays', target: 200, unit: '회', icon: 'comp', clanXp: 2000, points: 120 }
+]);
+const CLAN_WEEKLY_MISSION_MAP = CLAN_WEEKLY_MISSIONS.reduce((m, x) => { m[x.id] = x; return m; }, {});
+const CLAN_METRICS = Object.freeze(['dist', 'coins', 'jumps', 'weatherSurvived', 'compPlays']);
+const CLAN_RUN_CFG = Object.freeze({
+  CAPS: Object.freeze({ dist: 60000, coins: 4000, jumps: 1500, weatherSurvived: 40, compPlay: 1 }),
+  RATE: Object.freeze({ dist: 44, coins: 12, jumps: 4, weatherSurvived: 0.25 }),
+  GRACE_SEC: 10,
+  MAX_WINDOW_SEC: 3600,
+  MIN_GAP_MS: 15 * 1000,
+  RECEIPT_TTL_MS: 8 * 86400000,
+  BASE_XP: 10,
+  DIST_PER_XP: 250,
+  MAX_BASE_XP: 60
+});
+const CLAN_ACTIVITY = Object.freeze({ distDiv: 10, coinsDiv: 5, jumps: 1, weatherSurvived: 30, compPlay: 80 });
+const CLAN_RUN_ID_RE = /^r[0-9a-z]{10,40}$/;
+const CLAN_SESSION_RE = /^[0-9a-f]{24}$/;
+const CLAN_WEEK_KEY_RE = /^\d{4}-W\d{2}$/;
+const CLAN_MAX_LEVEL = 30;
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
+function clanNeedXp(lv) {
+  return lv >= CLAN_MAX_LEVEL ? 0 : Math.round((400 + lv * lv * 55 + lv * 160) / 10) * 10;
+}
+
+const CLAN_MAX_TOTAL_XP = (() => {
+  let t = 0;
+  for (let lv = 1; lv < CLAN_MAX_LEVEL; lv++) t += clanNeedXp(lv);
+  return t;
+})();
+
+function clanInt(v, max) {
+  return Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
+}
+
+function clanLevelInfo(totalXp) {
+  const xp = clanInt(totalXp, CLAN_MAX_TOTAL_XP);
+  let total = 0;
+  for (let lv = 1; lv < CLAN_MAX_LEVEL; lv++) {
+    const need = clanNeedXp(lv);
+    if (xp < total + need) return { level: lv, totalXp: xp, curXp: xp - total, needXp: need, isMax: false };
+    total += need;
+  }
+  return { level: CLAN_MAX_LEVEL, totalXp: xp, curXp: 0, needXp: 0, isMax: true };
+}
+
+function clanWeekStartMs(nowMs) {
+  const k = new Date(nowMs + KST_OFFSET_MS);
+  const day = k.getUTCDay() || 7;
+  return Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate() - (day - 1)) - KST_OFFSET_MS;
+}
+
+function clanWeekLabel(weekKey) {
+  const m = /^(\d{4})-W(\d{2})$/.exec(String(weekKey || ''));
+  return m ? `${m[1]}년 ${Number(m[2])}주차` : String(weekKey || '');
+}
+
+function clanSanitizeRun(raw, elapsedSec) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const C = CLAN_RUN_CFG;
+  const win = Math.max(0, Math.min(C.MAX_WINDOW_SEC, Number(elapsedSec) || C.MAX_WINDOW_SEC)) + C.GRACE_SEC;
+  return {
+    dist: clanInt(src.dist, Math.min(C.CAPS.dist, Math.floor(win * C.RATE.dist))),
+    coins: clanInt(src.coins, Math.min(C.CAPS.coins, Math.floor(win * C.RATE.coins))),
+    jumps: clanInt(src.jumps, Math.min(C.CAPS.jumps, Math.floor(win * C.RATE.jumps))),
+    weatherSurvived: clanInt(src.weatherSurvived, Math.min(C.CAPS.weatherSurvived, Math.floor(win * C.RATE.weatherSurvived) + 2)),
+    compPlay: clanInt(src.compPlay, C.CAPS.compPlay)
+  };
+}
+
+function clanRunBaseXp(dist) {
+  return Math.min(CLAN_RUN_CFG.MAX_BASE_XP, CLAN_RUN_CFG.BASE_XP + Math.floor(clanInt(dist, 1e9) / CLAN_RUN_CFG.DIST_PER_XP));
+}
+
+function clanActivityScore(m) {
+  return Math.floor(
+    clanInt(m.dist, 1e9) / CLAN_ACTIVITY.distDiv +
+    clanInt(m.coins, 1e9) / CLAN_ACTIVITY.coinsDiv +
+    clanInt(m.jumps, 1e9) * CLAN_ACTIVITY.jumps +
+    clanInt(m.weatherSurvived, 1e9) * CLAN_ACTIVITY.weatherSurvived +
+    clanInt(m.compPlay, 1e9) * CLAN_ACTIVITY.compPlay
+  );
+}
+
+function clanEnsureWeekly(c, weekKey) {
+  if (!c.weekly || typeof c.weekly !== 'object') c.weekly = {};
+  Object.keys(c.weekly).forEach((k) => {
+    if (k !== weekKey && (!CLAN_WEEK_KEY_RE.test(k) || k > weekKey)) delete c.weekly[k];
+  });
+  const older = Object.keys(c.weekly).filter((k) => k !== weekKey).sort();
+  while (older.length > 1) delete c.weekly[older.shift()];
+  const w = c.weekly[weekKey] && typeof c.weekly[weekKey] === 'object' ? c.weekly[weekKey] : {};
+  w.progress = w.progress && typeof w.progress === 'object' ? w.progress : {};
+  w.memberContrib = w.memberContrib && typeof w.memberContrib === 'object' ? w.memberContrib : {};
+  w.completed = w.completed && typeof w.completed === 'object' ? w.completed : {};
+  w.activityScore = clanInt(w.activityScore, 1e12);
+  c.weekly[weekKey] = w;
+  return w;
+}
+
+// Same algorithm as CLAN_DATA.applyWeeklyContribution (local backend)
+function clanApplyWeekly(c, weekKey, uid, metrics, baseXp, nowMs) {
+  const w = clanEnsureWeekly(c, weekKey);
+  const levelBefore = clanLevelInfo(c.xp).level;
+  const delta = {
+    dist: clanInt(metrics.dist, 1e9),
+    coins: clanInt(metrics.coins, 1e9),
+    jumps: clanInt(metrics.jumps, 1e9),
+    weatherSurvived: clanInt(metrics.weatherSurvived, 1e9),
+    compPlays: clanInt(metrics.compPlay, 1e9)
+  };
+  const activity = clanActivityScore({ ...delta, compPlay: delta.compPlays });
+  const mc = w.memberContrib[uid] && typeof w.memberContrib[uid] === 'object' ? w.memberContrib[uid] : {};
+  CLAN_METRICS.forEach((k) => {
+    w.progress[k] = clanInt(w.progress[k], 1e12) + delta[k];
+    mc[k] = clanInt(mc[k], 1e12) + delta[k];
+  });
+  mc.activity = clanInt(mc.activity, 1e12) + activity;
+  mc.runs = clanInt(mc.runs, 1e9) + (metrics.isRun ? 1 : 0);
+  w.memberContrib[uid] = mc;
+  w.activityScore = clanInt(w.activityScore, 1e12) + activity;
+
+  const contribution = Math.max(1, Math.floor(activity / 10));
+  const member = c.members && c.members[uid];
+  if (member) {
+    member.contribution = clanInt(member.contribution, 1e12) + contribution;
+    if (member.weeklyKey !== weekKey) { member.weeklyKey = weekKey; member.weeklyContribution = 0; }
+    member.weeklyContribution = clanInt(member.weeklyContribution, 1e12) + contribution;
+  }
+
+  let xpGain = clanInt(baseXp, 1e9);
+  const completedNow = [];
+  CLAN_WEEKLY_MISSIONS.forEach((m) => {
+    if (w.completed[m.id]) return;
+    if (clanInt(w.progress[m.metric], 1e12) >= m.target) {
+      w.completed[m.id] = { at: nowMs, xpGranted: true };
+      xpGain += m.clanXp;
+      completedNow.push(m.id);
+    }
+  });
+  const xpBefore = clanInt(c.xp, CLAN_MAX_TOTAL_XP);
+  c.xp = Math.min(CLAN_MAX_TOTAL_XP, xpBefore + xpGain);
+  return { completedNow, xpGained: c.xp - xpBefore, levelBefore, levelAfter: clanLevelInfo(c.xp).level, activity, contribution };
+}
+
+function clanMissionsView(clan, weekKey, uid, claims, nowMs, walletPoints) {
+  const wk = (clan.weekly && clan.weekly[weekKey]) || {};
+  const progress = wk.progress || {};
+  const completed = wk.completed || {};
+  const mine = (wk.memberContrib && wk.memberContrib[uid]) || {};
+  const lv = clanLevelInfo(clan.xp);
+  const resetAt = clanWeekStartMs(nowMs) + 7 * 86400000;
+  return {
+    weekKey,
+    weekLabel: clanWeekLabel(weekKey),
+    resetAt,
+    msLeft: Math.max(0, resetAt - nowMs),
+    xp: lv.totalXp,
+    level: lv.level,
+    curXp: lv.curXp,
+    needXp: lv.needXp,
+    isMax: lv.isMax,
+    activityScore: clanInt(wk.activityScore, 1e12),
+    myActivity: clanInt(mine.activity, 1e12),
+    myRuns: clanInt(mine.runs, 1e9),
+    points: clanInt(walletPoints, 1e9),
+    missions: CLAN_WEEKLY_MISSIONS.map((m) => {
+      const p = clanInt(progress[m.metric], 1e12);
+      const done = Boolean(completed[m.id]);
+      const claimed = Boolean(claims && claims[`${weekKey}_${m.id}`]);
+      return {
+        id: m.id,
+        name: m.name,
+        desc: m.desc,
+        metric: m.metric,
+        icon: m.icon,
+        unit: m.unit,
+        target: m.target,
+        clanXp: m.clanXp,
+        points: m.points,
+        progress: p,
+        pct: Math.max(0, Math.min(100, (p / m.target) * 100)),
+        completed: done,
+        completedAt: done ? (Number(completed[m.id].at) || 0) : 0,
+        myContrib: clanInt(mine[m.metric], 1e12),
+        claimed,
+        claimable: done && !claimed
+      };
+    })
+  };
+}
+
+async function clanReadClaimsAndWallet(uid, weekKey) {
+  const [claimSnap, walletSnap] = await Promise.all([
+    clanDb().ref(`clan_reward_claims/${uid}`).orderByKey().startAt(`${weekKey}_`).endAt(`${weekKey}_`).once('value'),
+    clanDb().ref(`clan_wallets/${uid}/points`).once('value')
+  ]);
+  return { claims: claimSnap.val() || {}, points: clanInt(walletSnap.val(), 1e9) };
+}
+
+async function clanBuildWeeklyFor(uid, clan, nowMs) {
+  const weekKey = getKstWeekKey(nowMs);
+  const { claims, points } = await clanReadClaimsAndWallet(uid, weekKey);
+  return clanMissionsView(clan, weekKey, uid, claims, nowMs, points);
+}
+
 const CLAN_ACTIONS = {
   async listClans(uid, body) {
     const query = clanNameKey(sanitizeText(body.query || '', 24));
@@ -685,7 +909,8 @@ const CLAN_ACTIONS = {
       await clanDb().ref(`clan_memberships/${uid}`).set(ms.pending ? { pending: ms.pending } : null);
       return { clan: null, pending, staleCleared: true };
     }
-    return { clan: clanPublicView(clan, uid), pending: [] };
+    const weekly = await clanBuildWeeklyFor(uid, clan, Date.now());
+    return { clan: clanPublicView(clan, uid), pending: [], weekly };
   },
 
   async createClan(uid, body) {
@@ -1011,6 +1236,137 @@ const CLAN_ACTIONS = {
     });
     await clanSyncDirectory(clanId, clan);
     return { clan: clanPublicView(clan, uid) };
+  },
+
+  // ----- Phase 2: run report -> weekly progress / contribution / clan XP -----
+  async reportRun(uid, body) {
+    const runId = String(body.runId || '').trim();
+    if (!CLAN_RUN_ID_RE.test(runId)) throw clanError('invalid_run');
+    const clanId = await clanRequireMyClanId(uid);
+    const nowMs = Date.now();
+
+    // 1) Idempotent receipt + rate limit (one transaction on the user's receipt bucket)
+    let rFail = '';
+    let duplicate = false;
+    let prevLastAt = 0;
+    const rRef = clanDb().ref(`clan_run_receipts/${uid}`);
+    const rTx = await rRef.transaction((cur) => {
+      rFail = '';
+      duplicate = false;
+      const next = cur && typeof cur === 'object' ? { ...cur } : {};
+      if (next[runId]) { duplicate = true; return undefined; }
+      const lastAt = Number(next._lastAt) || 0;
+      if (lastAt && nowMs - lastAt < CLAN_RUN_CFG.MIN_GAP_MS) { rFail = 'run_rate_limited'; return undefined; }
+      prevLastAt = lastAt;
+      Object.keys(next).forEach((k) => {
+        if (k === '_lastAt') return;
+        const at = Number(next[k] && next[k].at) || 0;
+        if (nowMs - at > CLAN_RUN_CFG.RECEIPT_TTL_MS) delete next[k];
+      });
+      next[runId] = { at: nowMs, clanId };
+      next._lastAt = nowMs;
+      return next;
+    });
+    if (duplicate) {
+      const snap = await clanDb().ref(`clans/${clanId}`).once('value');
+      const clan = snap.val();
+      const weekly = clan ? await clanBuildWeeklyFor(uid, clan, nowMs) : null;
+      return { duplicate: true, applied: null, completedNow: [], xpGained: 0, levelUp: false, weekly };
+    }
+    if (rFail) throw clanError(rFail, 429);
+    if (!rTx.committed) throw clanError('clan_busy', 409);
+
+    // 2) Server-side sanitize (hard caps + per-second ceiling since the previous report)
+    const sinceLastSec = prevLastAt ? (nowMs - prevLastAt) / 1000 : CLAN_RUN_CFG.MAX_WINDOW_SEC;
+    const clientSec = Number(body.durationSec) || 0;
+    const elapsedSec = clientSec > 0 ? Math.min(sinceLastSec, clientSec) : sinceLastSec;
+    const applied = clanSanitizeRun({
+      dist: body.dist,
+      coins: body.coins,
+      jumps: body.jumps,
+      weatherSurvived: body.weatherSurvived,
+      compPlay: body.compPlay ? 1 : 0
+    }, elapsedSec);
+    const baseXp = clanRunBaseXp(applied.dist);
+    const weekKey = getKstWeekKey(nowMs);
+
+    // 3) Clan transaction: weekly progress + member contribution + XP (capped at Lv.30)
+    let clan = null;
+    let ctx = {};
+    try {
+      const out = await clanMutate(clanId, (c, cx) => {
+        const me = clanRequireMember(c, uid);
+        const r = clanApplyWeekly(c, weekKey, uid, { ...applied, isRun: true }, baseXp, nowMs);
+        me.lastActiveAt = nowMs;
+        c.updatedAt = nowMs;
+        Object.assign(cx, r);
+        return c;
+      });
+      clan = out.clan;
+      ctx = out.ctx;
+    } catch (err) {
+      // Let the client retry the same runId if the clan write itself failed
+      await rRef.child(runId).remove().catch(() => {});
+      throw err;
+    }
+    if (ctx.xpGained > 0) await clanSyncDirectory(clanId, clan).catch(() => {});
+    const weekly = await clanBuildWeeklyFor(uid, clan, nowMs);
+    return {
+      duplicate: false,
+      applied,
+      baseXp,
+      completedNow: ctx.completedNow || [],
+      xpGained: ctx.xpGained || 0,
+      levelBefore: ctx.levelBefore || 1,
+      levelAfter: ctx.levelAfter || 1,
+      levelUp: (ctx.levelAfter || 1) > (ctx.levelBefore || 1),
+      contribution: ctx.contribution || 0,
+      weekly
+    };
+  },
+
+  // ----- Phase 2: one-time weekly mission reward claim -> server clan point wallet -----
+  async claimMissionReward(uid, body) {
+    const missionId = String(body.missionId || '');
+    const mission = Object.prototype.hasOwnProperty.call(CLAN_WEEKLY_MISSION_MAP, missionId) ? CLAN_WEEKLY_MISSION_MAP[missionId] : null;
+    if (!mission) throw clanError('invalid_mission');
+    const clanId = await clanRequireMyClanId(uid);
+    const nowMs = Date.now();
+    const weekKey = getKstWeekKey(nowMs);
+    const snap = await clanDb().ref(`clans/${clanId}`).once('value');
+    const clan = snap.val();
+    if (!clan) throw clanError('clan_not_found', 404);
+    clanRequireMember(clan, uid);
+    const done = clan.weekly && clan.weekly[weekKey] && clan.weekly[weekKey].completed && clan.weekly[weekKey].completed[missionId];
+    if (!done) throw clanError('mission_not_completed', 409);
+
+    const claimKey = `${weekKey}_${missionId}`;
+    let already = false;
+    const cTx = await clanDb().ref(`clan_reward_claims/${uid}/${claimKey}`).transaction((cur) => {
+      already = false;
+      if (cur) { already = true; return undefined; }
+      return { at: nowMs, clanId, missionId, weekKey, points: mission.points };
+    });
+    if (already) throw clanError('already_claimed', 409);
+    if (!cTx.committed) throw clanError('clan_busy', 409);
+
+    const wTx = await clanDb().ref(`clan_wallets/${uid}/points`).transaction((cur) =>
+      Math.min(1e9, clanInt(cur, 1e9) + mission.points)
+    );
+    const walletPoints = clanInt(wTx.snapshot.val(), 1e9);
+    const weekly = await clanBuildWeeklyFor(uid, clan, nowMs);
+    return { claimed: true, missionId, pointsGained: mission.points, walletPoints, weekly };
+  },
+
+  // ----- Phase 2: current-week mission board -----
+  async getClanMissions(uid) {
+    const clanId = await clanRequireMyClanId(uid);
+    const snap = await clanDb().ref(`clans/${clanId}`).once('value');
+    const clan = snap.val();
+    if (!clan) throw clanError('clan_not_found', 404);
+    clanRequireMember(clan, uid);
+    const weekly = await clanBuildWeeklyFor(uid, clan, Date.now());
+    return { clanId, weekly, clan: clanPublicView(clan, uid) };
   },
 
   async heartbeat(uid) {

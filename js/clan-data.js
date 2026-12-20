@@ -248,13 +248,226 @@ window.CLAN_DATA = (function () {
   }
 
   // ===================== WEEKLY MISSIONS (Phase 2) =====================
+  // Shared clan goals for the KST Monday 00:00 ISO week (YYYY-Www).
+  // MUST stay identical to CLAN_WEEKLY_MISSIONS in functions/index.js.
   const WEEKLY_MISSIONS = Object.freeze([
-    { id: 'cwm_runs', name: '함께 달리기', desc: '클랜원 합산 일반/경쟁전 플레이 150회', metric: 'runs', target: 150, clanXp: 600, points: 40 },
-    { id: 'cwm_dist', name: '전국 일주', desc: '클랜원 합산 달린 거리 60,000m', metric: 'dist', target: 60000, clanXp: 700, points: 50 },
-    { id: 'cwm_coins', name: '골드 러시', desc: '클랜원 합산 코인 획득 25,000개', metric: 'coins', target: 25000, clanXp: 500, points: 35 },
-    { id: 'cwm_comp', name: '경쟁전 승리', desc: '클랜원 합산 경쟁전 승리 40회', metric: 'compWins', target: 40, clanXp: 800, points: 60 },
-    { id: 'cwm_donate', name: '나눔의 기쁨', desc: '클랜원 합산 기부 골드 50,000G', metric: 'donateGold', target: 50000, clanXp: 900, points: 70 }
+    { id: 'cwm_dist', name: '전국 일주', desc: '클랜 전체 이동 거리 500,000m', metric: 'dist', target: 500000, unit: 'm', icon: 'dist', clanXp: 1600, points: 100 },
+    { id: 'cwm_coins', name: '골드 러시', desc: '클랜 전체 코인 100,000개 획득', metric: 'coins', target: 100000, unit: '개', icon: 'coins', clanXp: 1400, points: 80 },
+    { id: 'cwm_jumps', name: '점프 축제', desc: '클랜 전체 점프 10,000회', metric: 'jumps', target: 10000, unit: '회', icon: 'jumps', clanXp: 1200, points: 60 },
+    { id: 'cwm_weather', name: '재난 극복', desc: '클랜 전체 기상 재난 500회 생존', metric: 'weatherSurvived', target: 500, unit: '회', icon: 'weather', clanXp: 1800, points: 110 },
+    { id: 'cwm_comp', name: '경쟁전 원정', desc: '클랜 전체 경쟁전 200회 플레이', metric: 'compPlays', target: 200, unit: '회', icon: 'comp', clanXp: 2000, points: 120 }
   ]);
+  const WEEKLY_MISSION_MAP = WEEKLY_MISSIONS.reduce((m, x) => { m[x.id] = x; return m; }, {});
+  const CLAN_METRICS = Object.freeze(['dist', 'coins', 'jumps', 'weatherSurvived', 'compPlays']);
+
+  // ----- Run report anti-cheat limits (MUST match functions/index.js CLAN_RUN_CFG) -----
+  const RUN_REPORT_CAPS = Object.freeze({ dist: 60000, coins: 4000, jumps: 1500, weatherSurvived: 40, compPlay: 1 });
+  const RUN_REPORT_MIN_GAP_MS = 15 * 1000;
+  // Per-second plausibility ceilings vs. time since the previous report (+ grace seconds)
+  const RUN_RATE_PER_SEC = Object.freeze({ dist: 44, coins: 12, jumps: 4, weatherSurvived: 0.25 });
+  const RUN_RATE_GRACE_SEC = 10;
+  const RUN_RATE_MAX_WINDOW_SEC = 3600;
+  const RUN_BASE_XP = Object.freeze({ base: 10, distPerXp: 250, max: 60 });
+  const ACTIVITY_WEIGHTS = Object.freeze({ distDiv: 10, coinsDiv: 5, jumps: 1, weatherSurvived: 30, compPlay: 80 });
+  const RUN_ID_RE = /^r[0-9a-z]{10,40}$/;
+  const WEEK_KEY_RE = /^\d{4}-W\d{2}$/;
+
+  function clampInt(v, max) {
+    return Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
+  }
+
+  // Clamp one run report: hard per-run caps + per-second ceiling vs elapsed seconds
+  function sanitizeRunReport(raw, elapsedSec) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const win = Math.max(0, Math.min(RUN_RATE_MAX_WINDOW_SEC, Number(elapsedSec) || RUN_RATE_MAX_WINDOW_SEC)) + RUN_RATE_GRACE_SEC;
+    return {
+      dist: clampInt(src.dist, Math.min(RUN_REPORT_CAPS.dist, Math.floor(win * RUN_RATE_PER_SEC.dist))),
+      coins: clampInt(src.coins, Math.min(RUN_REPORT_CAPS.coins, Math.floor(win * RUN_RATE_PER_SEC.coins))),
+      jumps: clampInt(src.jumps, Math.min(RUN_REPORT_CAPS.jumps, Math.floor(win * RUN_RATE_PER_SEC.jumps))),
+      weatherSurvived: clampInt(src.weatherSurvived, Math.min(RUN_REPORT_CAPS.weatherSurvived, Math.floor(win * RUN_RATE_PER_SEC.weatherSurvived) + 2)),
+      compPlay: clampInt(src.compPlay, RUN_REPORT_CAPS.compPlay)
+    };
+  }
+
+  function computeRunBaseXp(dist) {
+    return Math.min(RUN_BASE_XP.max, RUN_BASE_XP.base + Math.floor(clampInt(dist, 1e9) / RUN_BASE_XP.distPerXp));
+  }
+
+  function computeActivityScore(m) {
+    const s = m || {};
+    return Math.floor(
+      clampInt(s.dist, 1e9) / ACTIVITY_WEIGHTS.distDiv +
+      clampInt(s.coins, 1e9) / ACTIVITY_WEIGHTS.coinsDiv +
+      clampInt(s.jumps, 1e9) * ACTIVITY_WEIGHTS.jumps +
+      clampInt(s.weatherSurvived, 1e9) * ACTIVITY_WEIGHTS.weatherSurvived +
+      clampInt(s.compPlay, 1e9) * ACTIVITY_WEIGHTS.compPlay
+    );
+  }
+
+  // Lifetime member contribution granted per run (same scale as donation contribution)
+  function computeRunContribution(activity) {
+    return Math.max(1, Math.floor(clampInt(activity, 1e9) / 10));
+  }
+
+  // ----- KST ISO week helpers (identical to functions/index.js getKstWeekKey) -----
+  const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+  function getKstWeekKey(nowMs) {
+    const kstNow = new Date((Number(nowMs) || Date.now()) + KST_OFFSET_MS);
+    const tmp = new Date(Date.UTC(kstNow.getUTCFullYear(), kstNow.getUTCMonth(), kstNow.getUTCDate()));
+    const dayNum = tmp.getUTCDay() || 7;
+    tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+    return `${tmp.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+  }
+  function getKstWeekStartMs(nowMs) {
+    const k = new Date((Number(nowMs) || Date.now()) + KST_OFFSET_MS);
+    const day = k.getUTCDay() || 7;
+    return Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate() - (day - 1)) - KST_OFFSET_MS;
+  }
+  function getKstNextResetMs(nowMs) {
+    return getKstWeekStartMs(nowMs) + 7 * 86400000;
+  }
+  function formatRemain(ms) {
+    const total = Math.max(0, Math.floor((Number(ms) || 0) / 60000));
+    const d = Math.floor(total / 1440);
+    const h = Math.floor((total % 1440) / 60);
+    const m = total % 60;
+    if (d > 0) return `${d}일 ${h}시간 ${m}분`;
+    if (h > 0) return `${h}시간 ${m}분`;
+    return `${m}분`;
+  }
+  function weekLabel(weekKey) {
+    const m = /^(\d{4})-W(\d{2})$/.exec(String(weekKey || ''));
+    return m ? `${m[1]}년 ${Number(m[2])}주차` : String(weekKey || '');
+  }
+
+  function createRunId() {
+    let rnd = '';
+    try {
+      const arr = new Uint8Array(6);
+      (window.crypto || window.msCrypto).getRandomValues(arr);
+      rnd = Array.from(arr).map((b) => b.toString(16).padStart(2, '0')).join('');
+    } catch {
+      rnd = Math.random().toString(16).slice(2, 14).padEnd(12, '0');
+    }
+    return `r${Date.now().toString(36)}${rnd}`;
+  }
+
+  // ----- Weekly bucket on a clan record (same shape as the server) -----
+  // clan.weekly[weekKey] = { progress:{metric}, memberContrib:{uid:{metric, activity}},
+  //   completed:{missionId:{at, xpGranted}}, activityScore }
+  function ensureWeekly(clan, weekKey) {
+    if (!clan.weekly || typeof clan.weekly !== 'object') clan.weekly = {};
+    // Keep only the current week + the single most recent older bucket
+    const older = Object.keys(clan.weekly).filter((k) => k !== weekKey);
+    older.forEach((k) => { if (!WEEK_KEY_RE.test(k) || k > weekKey) delete clan.weekly[k]; });
+    const olderValid = Object.keys(clan.weekly).filter((k) => k !== weekKey).sort();
+    while (olderValid.length > 1) delete clan.weekly[olderValid.shift()];
+    const w = clan.weekly[weekKey] && typeof clan.weekly[weekKey] === 'object' ? clan.weekly[weekKey] : {};
+    w.progress = w.progress && typeof w.progress === 'object' ? w.progress : {};
+    w.memberContrib = w.memberContrib && typeof w.memberContrib === 'object' ? w.memberContrib : {};
+    w.completed = w.completed && typeof w.completed === 'object' ? w.completed : {};
+    w.activityScore = clampInt(w.activityScore, 1e12);
+    clan.weekly[weekKey] = w;
+    return w;
+  }
+
+  // Apply one contribution (run or AI tick) to the clan: progress, member contribution,
+  // activity score, base XP, and exactly-once mission completion XP. Mutates clan.
+  function applyWeeklyContribution(clan, weekKey, uid, metrics, baseXp, nowMs) {
+    const w = ensureWeekly(clan, weekKey);
+    const levelBefore = getLevelInfo(clan.xp).level;
+    const delta = {
+      dist: clampInt(metrics.dist, 1e9),
+      coins: clampInt(metrics.coins, 1e9),
+      jumps: clampInt(metrics.jumps, 1e9),
+      weatherSurvived: clampInt(metrics.weatherSurvived, 1e9),
+      compPlays: clampInt(metrics.compPlay, 1e9)
+    };
+    const activity = computeActivityScore({ ...delta, compPlay: delta.compPlays });
+    const mc = w.memberContrib[uid] && typeof w.memberContrib[uid] === 'object' ? w.memberContrib[uid] : {};
+    CLAN_METRICS.forEach((k) => {
+      w.progress[k] = clampInt(w.progress[k], 1e12) + delta[k];
+      mc[k] = clampInt(mc[k], 1e12) + delta[k];
+    });
+    mc.activity = clampInt(mc.activity, 1e12) + activity;
+    mc.runs = clampInt(mc.runs, 1e9) + (metrics.isRun ? 1 : 0);
+    w.memberContrib[uid] = mc;
+    w.activityScore = clampInt(w.activityScore, 1e12) + activity;
+
+    const contribution = computeRunContribution(activity);
+    const member = clan.members && clan.members[uid];
+    if (member) {
+      member.contribution = clampInt(member.contribution, 1e12) + contribution;
+      if (member.weeklyKey !== weekKey) { member.weeklyKey = weekKey; member.weeklyContribution = 0; }
+      member.weeklyContribution = clampInt(member.weeklyContribution, 1e12) + contribution;
+    }
+
+    let xpGain = clampInt(baseXp, 1e9);
+    const completedNow = [];
+    WEEKLY_MISSIONS.forEach((m) => {
+      if (w.completed[m.id]) return;
+      if (clampInt(w.progress[m.metric], 1e12) >= m.target) {
+        w.completed[m.id] = { at: nowMs, xpGranted: true };
+        xpGain += m.clanXp;
+        completedNow.push(m.id);
+      }
+    });
+    const xpBefore = clampInt(clan.xp, MAX_TOTAL_XP);
+    clan.xp = Math.min(MAX_TOTAL_XP, xpBefore + xpGain);
+    const levelAfter = getLevelInfo(clan.xp).level;
+    return { completedNow, xpGained: clan.xp - xpBefore, levelBefore, levelAfter, activity, contribution };
+  }
+
+  // Client-facing weekly payload (built identically by server and local backend)
+  function buildMissionsView(clan, weekKey, uid, claimedMap, nowMs, walletPoints) {
+    const wk = (clan.weekly && clan.weekly[weekKey]) || {};
+    const progress = wk.progress || {};
+    const completed = wk.completed || {};
+    const mine = (wk.memberContrib && wk.memberContrib[uid]) || {};
+    const claims = claimedMap || {};
+    const lv = getLevelInfo(clan.xp);
+    const resetAt = getKstNextResetMs(nowMs);
+    return {
+      weekKey,
+      weekLabel: weekLabel(weekKey),
+      resetAt,
+      msLeft: Math.max(0, resetAt - nowMs),
+      xp: lv.totalXp,
+      level: lv.level,
+      curXp: lv.curXp,
+      needXp: lv.needXp,
+      isMax: lv.isMax,
+      activityScore: clampInt(wk.activityScore, 1e12),
+      myActivity: clampInt(mine.activity, 1e12),
+      myRuns: clampInt(mine.runs, 1e9),
+      points: clampInt(walletPoints, 1e9),
+      missions: WEEKLY_MISSIONS.map((m) => {
+        const p = clampInt(progress[m.metric], 1e12);
+        const done = Boolean(completed[m.id]);
+        const claimed = Boolean(claims[`${weekKey}_${m.id}`]);
+        return {
+          id: m.id,
+          name: m.name,
+          desc: m.desc,
+          metric: m.metric,
+          icon: m.icon,
+          unit: m.unit,
+          target: m.target,
+          clanXp: m.clanXp,
+          points: m.points,
+          progress: p,
+          pct: Math.max(0, Math.min(100, (p / m.target) * 100)),
+          completed: done,
+          completedAt: done ? (Number(completed[m.id].at) || 0) : 0,
+          myContrib: clampInt(mine[m.metric], 1e12),
+          claimed,
+          claimable: done && !claimed
+        };
+      })
+    };
+  }
 
   // ===================== CLAN SHOP (Phase 3) =====================
   const SHOP_CATEGORIES = Object.freeze([
@@ -378,6 +591,28 @@ window.CLAN_DATA = (function () {
     getLevelInfo,
     LEVEL_REWARDS,
     WEEKLY_MISSIONS,
+    WEEKLY_MISSION_MAP,
+    CLAN_METRICS,
+    RUN_REPORT_CAPS,
+    RUN_REPORT_MIN_GAP_MS,
+    RUN_RATE_PER_SEC,
+    RUN_BASE_XP,
+    ACTIVITY_WEIGHTS,
+    RUN_ID_RE,
+    WEEK_KEY_RE,
+    sanitizeRunReport,
+    computeRunBaseXp,
+    computeActivityScore,
+    computeRunContribution,
+    getKstWeekKey,
+    getKstWeekStartMs,
+    getKstNextResetMs,
+    formatRemain,
+    weekLabel,
+    createRunId,
+    ensureWeekly,
+    applyWeeklyContribution,
+    buildMissionsView,
     SHOP_CATEGORIES,
     SHOP_ITEMS,
     DONATION_DAILY_CAP_GOLD,

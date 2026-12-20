@@ -1,5 +1,7 @@
 /* =========================================================================
-   CLAN UI (Phase 1) - window.ClanUI
+   CLAN UI (Phase 1 + 2) - window.ClanUI
+   Phase 2: live weekly missions tab (level / XP / points / 5 mission cards /
+   one-time claim), live info + member contribution, 13s polling on tab enter.
    Unjoined: search / filter / refresh / create (2,000G) / clan cards.
    Joined: summary banner + 6 sub tabs (info, members, missions, war, shop,
    donate). Phase 1 fully implements info + members (approve / reject /
@@ -42,7 +44,11 @@ window.ClanUI = (function () {
     pollTimer: null,
     searchTimer: null,
     nameCheckTimer: null,
-    refreshSeq: 0
+    refreshSeq: 0,
+    weekly: null,
+    claiming: '',
+    renderSig: '',
+    countdownTimer: null
   };
 
   // ===================== HELPERS =====================
@@ -104,7 +110,18 @@ window.ClanUI = (function () {
     star: '<svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M10 2.4l2.3 4.9 5.3.6-3.9 3.6 1 5.3L10 14.2l-4.7 2.6 1-5.3-3.9-3.6 5.3-.6z" fill="#ffe54a" stroke="#000116" stroke-width="1.5" stroke-linejoin="round"/></svg>',
     gear: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 8.4a3.6 3.6 0 1 1 0 7.2 3.6 3.6 0 0 1 0-7.2z" fill="none" stroke="#ffffff" stroke-width="2.6"/><path d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3M5.4 5.4l2.1 2.1M16.5 16.5l2.1 2.1M5.4 18.6l2.1-2.1M16.5 7.5l2.1-2.1" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></svg>',
     door: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M13 4H6v16h7" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/><path d="M11 12h9M16.6 8.4L20.2 12l-3.6 3.6" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    gift: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.6" y="9" width="16.8" height="11.4" rx="2" fill="#dc82ff" stroke="#000116" stroke-width="1.8"/><rect x="2.6" y="6.4" width="18.8" height="4" rx="1.4" fill="#f0c4ff" stroke="#000116" stroke-width="1.8"/><path d="M12 6.4v14" stroke="#ffe54a" stroke-width="2.6"/><path d="M12 6.2c-1.6-3.4-5.4-3.4-5.4-1.2 0 1.4 2.6 1.4 5.4 1.2zM12 6.2c1.6-3.4 5.4-3.4 5.4-1.2 0 1.4-2.6 1.4-5.4 1.2z" fill="#ffe54a" stroke="#000116" stroke-width="1.4"/></svg>'
+    gift: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.6" y="9" width="16.8" height="11.4" rx="2" fill="#dc82ff" stroke="#000116" stroke-width="1.8"/><rect x="2.6" y="6.4" width="18.8" height="4" rx="1.4" fill="#f0c4ff" stroke="#000116" stroke-width="1.8"/><path d="M12 6.4v14" stroke="#ffe54a" stroke-width="2.6"/><path d="M12 6.2c-1.6-3.4-5.4-3.4-5.4-1.2 0 1.4 2.6 1.4 5.4 1.2zM12 6.2c1.6-3.4 5.4-3.4 5.4-1.2 0 1.4-2.6 1.4-5.4 1.2z" fill="#ffe54a" stroke="#000116" stroke-width="1.4"/></svg>',
+    clock: '<svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true"><circle cx="10" cy="10" r="7.4" fill="#eaf4ff" stroke="#000116" stroke-width="1.8"/><path d="M10 5.6V10l3 2" fill="none" stroke="#0a245e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    cpoint: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9.4" fill="#ffc114" stroke="#000116" stroke-width="1.9"/><circle cx="12" cy="12" r="6.4" fill="#ffe54a" stroke="#de6900" stroke-width="1.4"/><path d="M12 7.6l1.4 2.9 3.1.4-2.3 2.1.6 3.1L12 14.6l-2.8 1.5.6-3.1-2.3-2.1 3.1-.4z" fill="#ffffff" stroke="#9c3c00" stroke-width="1.1" stroke-linejoin="round"/></svg>'
+  };
+
+  // Weekly mission icons (inline SVG, no Unicode glyphs)
+  const MISSION_ICON = {
+    dist: '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M4 25c4-1 6-5 10-5s5 4 9 4 4-3 5-3" fill="none" stroke="#000116" stroke-width="5" stroke-linecap="round"/><path d="M4 25c4-1 6-5 10-5s5 4 9 4 4-3 5-3" fill="none" stroke="#5ef78d" stroke-width="2.6" stroke-linecap="round"/><path d="M18 4.6v11.2" stroke="#000116" stroke-width="2.2" stroke-linecap="round"/><path d="M18.6 5.2h8l-2.2 3 2.2 3h-8z" fill="#ff7086" stroke="#000116" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    coins: '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><ellipse cx="13" cy="21" rx="9" ry="4.4" fill="#de6900" stroke="#000116" stroke-width="1.8"/><ellipse cx="13" cy="18.4" rx="9" ry="4.4" fill="#ffc114" stroke="#000116" stroke-width="1.8"/><circle cx="20.6" cy="12" r="7.4" fill="#ffe54a" stroke="#000116" stroke-width="1.9"/><circle cx="20.6" cy="12" r="4.4" fill="none" stroke="#de6900" stroke-width="1.6"/><path d="M18 8.6a4 4 0 0 1 3-1.4" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>',
+    jumps: '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M5 27h22" stroke="#000116" stroke-width="2.4" stroke-linecap="round"/><path d="M8 23c2-9 6-14 8-14s6 5 8 14" fill="none" stroke="#000116" stroke-width="4.6" stroke-linecap="round" stroke-dasharray="0.1 5.6"/><path d="M8 23c2-9 6-14 8-14s6 5 8 14" fill="none" stroke="#57ddfd" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 5.6"/><path d="M16 3.4l3.6 4.6h-2.2v4.2h-2.8V8h-2.2z" fill="#57ddfd" stroke="#000116" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+    weather: '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M8.6 19.4a5.4 5.4 0 0 1 .8-10.7 7 7 0 0 1 13.2 1.6 4.6 4.6 0 0 1 .4 9.1z" fill="#cce2fc" stroke="#000116" stroke-width="1.9" stroke-linejoin="round"/><path d="M17 17.6l-4 6.2h3.6l-2.4 5.6 6.8-8h-3.8l2.6-3.8z" fill="#ffe54a" stroke="#000116" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 22.6l-1.2 3M24 22.4l-1.2 3" stroke="#32b3fa" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    comp: '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M5 5l11 11M27 5L16 16" stroke="#000116" stroke-width="4.6" stroke-linecap="round"/><path d="M5 5l11 11M27 5L16 16" stroke="#eaf4ff" stroke-width="2.2" stroke-linecap="round"/><path d="M9.4 18.6l4 4M22.6 18.6l-4 4" stroke="#000116" stroke-width="4" stroke-linecap="round"/><path d="M9.4 18.6l4 4M22.6 18.6l-4 4" stroke="#b24ef7" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="25" r="3.2" fill="#ffc114" stroke="#000116" stroke-width="1.7"/><circle cx="24" cy="25" r="3.2" fill="#ffc114" stroke="#000116" stroke-width="1.7"/></svg>'
   };
 
   // ===================== MODAL HELPERS =====================
@@ -165,6 +182,8 @@ window.ClanUI = (function () {
     }
     state.myClan = res.clan || null;
     state.pending = res.pending || [];
+    state.weekly = state.myClan ? (res.weekly || S.getCachedWeekly() || state.weekly) : null;
+    syncXpFromWeekly();
     if (state.myClan) {
       state.loading = false;
       renderClanMode();
@@ -172,6 +191,191 @@ window.ClanUI = (function () {
       await loadList(seq);
     }
     updateTopbar();
+  }
+
+  // ----- Phase 2: weekly missions / live XP sync -----
+  function syncXpFromWeekly() {
+    const c = state.myClan;
+    const w = state.weekly;
+    if (!c || !w || !Number.isFinite(Number(w.xp))) return;
+    c.xp = Math.max(0, Math.floor(Number(w.xp) || 0));
+    c.level = D.getLevelInfo(c.xp).level;
+  }
+
+  function anyModalOpen() {
+    return Array.from(document.querySelectorAll('.clan-modal-overlay')).some((ov) => !ov.classList.contains('hidden'));
+  }
+
+  function liveSignature() {
+    const c = state.myClan;
+    const w = state.weekly;
+    if (!c) return '';
+    return JSON.stringify([
+      c.xp, c.memberCount, c.myRole, c.requestCount, c.emblemId, c.joinType, c.desc,
+      (c.members || []).map((m) => [m.uid, m.role, m.contribution, m.weeklyContribution, m.weeklyKey, D.isOnline(m.lastActiveAt, Date.now())]),
+      w ? [w.weekKey, w.points, w.activityScore, w.myActivity, (w.missions || []).map((m) => [m.progress, m.myContrib, m.completed, m.claimed])] : null
+    ]);
+  }
+
+  // Re-render only when live data actually changed (keeps scroll / no flicker)
+  function rerenderIfChanged(force) {
+    if (state.mode !== 'clan' || !state.myClan || !isActive()) return;
+    if (state.busy || anyModalOpen()) return;
+    const sig = liveSignature();
+    if (!force && sig === state.renderSig) return;
+    const scroll = $('clan-scroll-body');
+    const top = scroll ? scroll.scrollTop : 0;
+    renderClanMode();
+    if (scroll) scroll.scrollTop = top;
+  }
+
+  async function loadMissions(force) {
+    if (!state.myClan) return;
+    let res = null;
+    try {
+      res = await S.getClanMissions(Boolean(force));
+    } catch {
+      res = null;
+    }
+    if (!res || !res.ok) return;
+    if (res.clan) state.myClan = res.clan;
+    state.weekly = res.weekly || state.weekly;
+    syncXpFromWeekly();
+    rerenderIfChanged(false);
+  }
+
+  function weekKeyNow() {
+    return D.getKstWeekKey(Date.now());
+  }
+
+  function memberWeekly(m) {
+    return m && m.weeklyKey === weekKeyNow() ? Math.max(0, Math.floor(Number(m.weeklyContribution) || 0)) : 0;
+  }
+
+  function resetLeftText(w) {
+    const ms = w && w.resetAt ? Math.max(0, Number(w.resetAt) - Date.now()) : D.getKstNextResetMs(Date.now()) - Date.now();
+    return D.formatRemain(ms);
+  }
+
+  function startCountdown() {
+    if (state.countdownTimer) return;
+    state.countdownTimer = setInterval(() => {
+      if (!isActive()) return;
+      const el = $('clan-wm-reset');
+      if (el) el.textContent = resetLeftText(state.weekly);
+      // New KST week started while the tab is open -> refetch the fresh board
+      if (state.weekly && state.weekly.resetAt && Date.now() >= Number(state.weekly.resetAt)) {
+        state.weekly = null;
+        loadMissions(true);
+      }
+    }, 30000);
+  }
+
+  function stopCountdown() {
+    if (state.countdownTimer) clearInterval(state.countdownTimer);
+    state.countdownTimer = null;
+  }
+
+  function fmtMetric(n, unit) {
+    return `${fmt(n)}${unit || ''}`;
+  }
+
+  function renderMissionsPanel(c) {
+    const w = state.weekly;
+    if (!w) {
+      return '<div class="clan-loading"><span class="clan-spinner" aria-hidden="true"></span><span>주간 미션을 불러오는 중...</span></div>';
+    }
+    const lv = D.getLevelInfo(w.xp != null ? w.xp : c.xp);
+    const missions = w.missions || [];
+    const doneCnt = missions.filter((m) => m.completed).length;
+    const cards = missions.map((m) => {
+      const pct = Math.max(0, Math.min(100, Number(m.pct) || 0));
+      let btn = '';
+      if (m.claimed) {
+        btn = `<button class="clan-btn clan-btn-sm cl-f-teal clan-wm-btn is-claimed" type="button" disabled>${ICON.check}<span>수령 완료</span></button>`;
+      } else if (m.completed) {
+        const busy = state.claiming === m.id;
+        btn = `<button class="clan-btn clan-btn-sm cl-f-gold clan-wm-btn is-claimable" type="button" data-act="claim-mission" data-mission="${esc(m.id)}"${busy ? ' disabled' : ''}>${ICON.gift}<span>${busy ? '수령 중...' : '보상 받기'}</span></button>`;
+      } else {
+        btn = '<button class="clan-btn clan-btn-sm cl-f-navy clan-wm-btn" type="button" disabled><span>진행 중</span></button>';
+      }
+      const st = m.claimed ? ' is-claimed' : (m.completed ? ' is-done' : '');
+      return `
+        <div class="clan-wm-card${st}" data-mission-card="${esc(m.id)}">
+          <span class="clan-wm-ico ico-${esc(m.icon || m.metric)}">${MISSION_ICON[m.icon] || MISSION_ICON.dist}</span>
+          <div class="clan-wm-main">
+            <div class="clan-wm-top">
+              <strong class="clan-wm-name">${esc(m.name)}</strong>
+              <span class="clan-wm-desc">${esc(m.desc)}</span>
+            </div>
+            <div class="clan-wm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct.toFixed(0)}">
+              <span class="clan-wm-fill" style="width:${pct.toFixed(1)}%"></span>
+              <span class="clan-wm-num">${fmtMetric(Math.min(m.progress, m.target), m.unit)} / ${fmtMetric(m.target, m.unit)}</span>
+            </div>
+            <div class="clan-wm-meta">
+              <span class="clan-wm-mine">내 기여 <b>${fmtMetric(m.myContrib, m.unit)}</b></span>
+              <span class="clan-chip">+${fmt(m.clanXp)} XP</span>
+              <span class="clan-chip is-gold">+${fmt(m.points)} 클랜 포인트</span>
+            </div>
+          </div>
+          <div class="clan-wm-act">${btn}</div>
+        </div>`;
+    }).join('');
+    return `
+      <div class="clan-wm">
+        <div class="clan-wm-head">
+          <div class="clan-wm-week">
+            <strong>${esc(w.weekLabel || '')}</strong>
+            <span class="clan-wm-reset-row">${ICON.clock}<span>초기화까지</span><b id="clan-wm-reset">${esc(resetLeftText(w))}</b></span>
+            <span class="clan-wm-done">달성 ${doneCnt}/${missions.length}</span>
+          </div>
+          <div class="clan-wm-level">
+            <div class="clan-wm-level-row"><span class="clan-lv-badge is-lg">Lv.${lv.level}</span><span>${lv.isMax ? '최고 레벨 달성' : `다음 레벨까지 ${fmt(lv.needXp - lv.curXp)} XP`}</span></div>
+            <div class="clan-xp-bar"><span class="clan-xp-fill" style="width:${lv.pct.toFixed(1)}%"></span><span class="clan-xp-txt">${lv.isMax ? 'MAX' : `${fmt(lv.curXp)} / ${fmt(lv.needXp)} XP`}</span></div>
+          </div>
+          <div class="clan-wm-points">
+            ${ICON.cpoint}
+            <div><strong>${fmt(w.points)}</strong><span>보유 클랜 포인트</span></div>
+          </div>
+        </div>
+        <div class="clan-wm-stats">
+          <span>이번 주 클랜 활동 <b>${fmt(w.activityScore)}</b></span>
+          <span class="clan-sep"></span>
+          <span>내 활동 <b>${fmt(w.myActivity)}</b></span>
+          <span class="clan-sep"></span>
+          <span>내 플레이 <b>${fmt(w.myRuns)}회</b></span>
+        </div>
+        <div class="clan-wm-list">${cards}</div>
+        <p class="clan-section-note">일반/오늘의 날씨/경쟁전 플레이 기록이 클랜 전체 진행도에 합산돼요. 미션을 달성하면 클랜 경험치가 1회 지급되고, 클랜원마다 클랜 포인트 보상을 1회 받을 수 있어요. 매주 월요일 00:00(KST)에 초기화돼요.</p>
+      </div>`;
+  }
+
+  async function doClaimMission(missionId) {
+    if (state.busy || state.claiming) return;
+    const m = state.weekly && (state.weekly.missions || []).find((x) => x.id === missionId);
+    if (!m || !m.claimable) return;
+    state.claiming = missionId;
+    renderPanel();
+    let res = null;
+    try {
+      res = await S.claimMissionReward(missionId);
+    } catch {
+      res = null;
+    }
+    state.claiming = '';
+    if (!res || !res.ok) {
+      toast((res && res.message) || S.errorMessage('unknown'));
+      sfx('fail');
+      loadMissions(true);
+      renderPanel();
+      return;
+    }
+    if (res.weekly) state.weekly = res.weekly;
+    syncXpFromWeekly();
+    sfx('reward');
+    toast(`'${m.name}' 보상 수령! 클랜 포인트 +${fmt(res.pointsGained)}`);
+    rerenderIfChanged(true);
+    refreshGameMenus();
   }
 
   async function loadList(seqIn) {
@@ -376,6 +580,7 @@ window.ClanUI = (function () {
         <div id="clan-panel" class="clan-panel" role="tabpanel"></div>
       </div>`;
     renderPanel();
+    state.renderSig = liveSignature();
   }
 
   function renderPanel() {
@@ -384,6 +589,10 @@ window.ClanUI = (function () {
     if (!panel || !c) return;
     if (state.subTab === 'info') panel.innerHTML = renderInfoPanel(c);
     else if (state.subTab === 'members') panel.innerHTML = renderMembersPanel(c);
+    else if (state.subTab === 'missions') {
+      panel.innerHTML = renderMissionsPanel(c);
+      if (!state.weekly) loadMissions(false);
+    }
     else panel.innerHTML = renderMountPanel(state.subTab, c);
     if (state.subTab === 'info') {
       const cur = panel.querySelector('.clan-reward-node.is-current');
@@ -443,7 +652,7 @@ window.ClanUI = (function () {
         <div class="clan-info-card clan-reward-card">
           <div class="clan-section-hdr"><strong>레벨 해금 보상</strong><span>Lv.1 ~ Lv.${D.MAX_LEVEL}</span></div>
           <div class="clan-reward-track">${track.join('')}</div>
-          <p class="clan-section-note">클랜 경험치는 주간 미션, 기부, 클랜 대항전으로 모을 수 있어요. (2~4단계 오픈 예정)</p>
+          <p class="clan-section-note">클랜 경험치는 클랜원의 플레이 기록과 주간 미션 달성으로 실시간 적립돼요. 기부·클랜 대항전 경험치는 3~4단계에서 오픈돼요.</p>
         </div>
       </div>`;
   }
@@ -511,7 +720,7 @@ window.ClanUI = (function () {
               <span class="clan-stat">${ICON.trophy}<span>${fmt(m.trophies)}</span></span>
             </div>
           </div>
-          <div class="clan-member-contrib"><span>기여도</span><strong>${fmt(m.contribution)}</strong></div>
+          <div class="clan-member-contrib"><span>기여도</span><strong>${fmt(m.contribution)}</strong><em>이번 주 +${fmt(memberWeekly(m))}</em></div>
           ${acts.length ? `<button class="clan-btn clan-btn-sm cl-f-purple clan-manage-btn" type="button" data-act="manage" data-uid="${esc(m.uid)}">관리</button>` : '<span class="clan-manage-spacer" aria-hidden="true"></span>'}
         </div>`;
     }).join('');
@@ -527,18 +736,8 @@ window.ClanUI = (function () {
     const lv = D.getLevelInfo(c.xp).level;
     let preview = '';
     let title = '';
-    let phase = 2;
-    if (tabId === 'missions') {
-      title = '주간 미션';
-      phase = 2;
-      preview = D.WEEKLY_MISSIONS.map((m) => `
-        <div class="clan-preview-row">
-          <span class="clan-preview-name">${esc(m.name)}</span>
-          <span class="clan-preview-desc">${esc(m.desc)}</span>
-          <span class="clan-chip">+${fmt(m.clanXp)} XP</span>
-          <span class="clan-chip is-gold">+${fmt(m.points)} 클랜 포인트</span>
-        </div>`).join('');
-    } else if (tabId === 'war') {
+    let phase = 3;
+    if (tabId === 'war') {
       title = '클랜 대항전';
       phase = 4;
       preview = D.WAR_REWARDS.map((w) => `
@@ -1044,6 +1243,9 @@ window.ClanUI = (function () {
       case 'manage':
         openMemberModal(btn.dataset.uid);
         break;
+      case 'claim-mission':
+        doClaimMission(btn.dataset.mission);
+        break;
       default:
         break;
     }
@@ -1162,10 +1364,30 @@ window.ClanUI = (function () {
     if (state.pollTimer) return;
     state.pollTimer = setInterval(() => {
       if (!isActive() || state.busy || document.visibilityState === 'hidden') return;
-      const anyModal = Array.from(document.querySelectorAll('.clan-modal-overlay')).some((ov) => !ov.classList.contains('hidden'));
-      if (anyModal) return;
-      if (state.mode === 'clan' || state.pending.length) refresh({ silent: true });
+      if (anyModalOpen()) return;
+      // Joined clans are kept live by the 12-15s mission poll (ClanService.startMissionPolling)
+      if (state.mode !== 'clan' && state.pending.length) refresh({ silent: true });
     }, POLL_MS);
+  }
+
+  function onServiceEvent(evt) {
+    if (!evt) return;
+    if (evt.type === 'remote_change') {
+      if (isActive() && !state.busy) refresh({ silent: true });
+      return;
+    }
+    if (evt.type === 'clan_lost') {
+      if (isActive() && state.mode === 'clan') refresh({ silent: true });
+      return;
+    }
+    if (evt.type === 'missions' || evt.type === 'run_reported') {
+      if (!state.myClan) return;
+      const cached = S.getCached().myClan;
+      if (evt.type === 'missions' && cached && cached.id === state.myClan.id) state.myClan = cached;
+      state.weekly = (evt.type === 'missions' && evt.weekly) ? evt.weekly : (S.getCachedWeekly() || state.weekly);
+      syncXpFromWeekly();
+      rerenderIfChanged(false);
+    }
   }
 
   function onTabEnter() {
@@ -1183,6 +1405,14 @@ window.ClanUI = (function () {
     if (scroll) scroll.scrollTop = 0;
     refresh({ silent: state.mode === 'clan' || state.mode === 'browse' });
     S.heartbeat().catch(() => {});
+    S.startMissionPolling(13000);
+    startCountdown();
+  }
+
+  function onTabLeave() {
+    if (!state.inited) return;
+    S.stopMissionPolling();
+    stopCountdown();
   }
 
   function onMenusRefresh() {
@@ -1199,15 +1429,13 @@ window.ClanUI = (function () {
     state.inited = true;
     bindStatic();
     startPolling();
-    S.onChange((evt) => {
-      if (!evt || evt.type !== 'remote_change') return;
-      if (isActive() && !state.busy) refresh({ silent: true });
-    });
+    S.onChange(onServiceEvent);
   }
 
   return Object.freeze({
     init,
     onTabEnter,
+    onTabLeave,
     onMenusRefresh,
     refresh,
     openCreateModal
