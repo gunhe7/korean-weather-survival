@@ -65783,24 +65783,39 @@ img.ticket-ico.lg {
   animation: clanFxFloat 2.8s ease-in-out infinite;
 }
 
-/* ----- Profile Customizer: 5 Tabs + Profile Borders Grid ----- */
-#mobile-app .prof-custom-tabs {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
+/* ----- Profile Customizer: 5 Tabs (Non-shrinking Grid) + Profile Borders Grid ----- */
+#mobile-app .bs-profile-modal-body > * {
+  flex-shrink: 0;
 }
 
-#mobile-app .prof-custom-tabs::-webkit-scrollbar {
-  display: none;
+#mobile-app .prof-custom-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  overflow: visible;
+  flex: 0 0 auto;
+  width: 100%;
 }
 
 #mobile-app .prof-tab-btn {
-  flex: 1 0 auto;
-  padding: 7px 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 7px 3px;
   font-size: 11px;
   letter-spacing: -0.02em;
+}
+
+@media (max-width: 440px) {
+  #mobile-app .prof-custom-tabs {
+    gap: 3px;
+  }
+
+  #mobile-app .prof-tab-btn {
+    min-height: 33px;
+    padding: 6px 2px;
+    font-size: 9.8px;
+  }
 }
 
 #mobile-app .prof-custom-grid.borders-mode {
@@ -66285,6 +66300,52 @@ img.ticket-ico.lg {
   background: linear-gradient(180deg, #ffe54a 0%, #f59000 100%);
 }
 
+/* Custom full-bleed circular Clan Emblem Medallions (Sheet 1 + Sheet 2) */
+#mobile-app .clan-emblem-medallion.is-custom-art {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 3px 3px rgba(0, 1, 22, 0.52));
+}
+
+#mobile-app .clan-emblem-medallion.is-custom-art .clan-emblem-full-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+#mobile-app .clan-emblem-medallion.is-custom-art.has-deco {
+  filter:
+    drop-shadow(0 0 8px var(--em-glow, #ffe54a))
+    drop-shadow(0 3px 4px rgba(0, 1, 22, 0.62));
+}
+
+#mobile-app .clan-emblem-medallion.is-custom-art.deco-ring_rainbow {
+  filter:
+    drop-shadow(0 0 9px rgba(130, 244, 255, 0.92))
+    drop-shadow(0 0 14px rgba(178, 108, 255, 0.65))
+    drop-shadow(0 3px 4px rgba(0, 1, 22, 0.6));
+}
+
+#mobile-app #view-clan .clan-shop-art.is-prism .clan-emblem-medallion.is-custom-art {
+  position: relative;
+  z-index: 2;
+  animation: clanFxFloat 2.8s ease-in-out infinite;
+}
+
+@media (max-height: 540px) {
+  #mobile-app #view-clan .clan-shop-art.is-prism .clan-emblem-medallion.is-custom-art {
+    width: 52px !important;
+    height: 52px !important;
+  }
+}
+
 /* Preserve intentionally hidden scrollbar strips */
 #mobile-app .bs-shop-tabs::-webkit-scrollbar,
 #mobile-app .weather-city-pills::-webkit-scrollbar,
@@ -66292,7 +66353,6 @@ img.ticket-ico.lg {
 #mobile-app .comp-chat-quick-row::-webkit-scrollbar,
 #mobile-app #view-clan .clan-subtabs::-webkit-scrollbar,
 #mobile-app #view-clan .clan-shop-chips::-webkit-scrollbar,
-#mobile-app .prof-custom-tabs::-webkit-scrollbar,
 #mobile-app #season-pass-overlay.sp-v3-fullscreen .sp-v3-track::-webkit-scrollbar {
   display: none;
   width: 0;

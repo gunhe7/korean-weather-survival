@@ -1,4 +1,4 @@
-const CACHE_NAME = 'k-weather-survival-v20261121hd336';
+const CACHE_NAME = 'k-weather-survival-v20261121hd337';
 const ASSET_CACHE_NAME = 'k-weather-survival-assets-v1';
 const CORE_ASSETS = [
   './',
@@ -41,6 +41,22 @@ const CORE_ASSETS = [
   './assets/clan/fx_petal.png',
   './assets/clan/fx_spark.png',
   './assets/clan/fx_aurora.png',
+  './assets/clan/em_crown.png',
+  './assets/clan/em_flag.png',
+  './assets/clan/em_swords.png',
+  './assets/clan/em_shield.png',
+  './assets/clan/em_trophy.png',
+  './assets/clan/em_wings.png',
+  './assets/clan/em_paw.png',
+  './assets/clan/em_dragon.png',
+  './assets/clan/em_lux_crown.png',
+  './assets/clan/em_lux_sword.png',
+  './assets/clan/em_lux_dragon.png',
+  './assets/clan/em_lux_frost.png',
+  './assets/clan/em_lux_storm.png',
+  './assets/clan/em_lux_moon.png',
+  './assets/clan/em_lux_blossom.png',
+  './assets/clan/em_lux_diamond.png',
   './assets/ctrl/btn_jump_up.png',
   './assets/ctrl/btn_jump_down.png',
   './assets/ctrl/btn_slide_up.png',

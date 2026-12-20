@@ -5,8 +5,8 @@ Keep this file concise and up to date at the end of every work session so either
 ## Current Live State
 - **Branch**: `main` (`origin`: `https://github.com/gunhe7/korean-weather-survival.git`)
 - **Live URL**: `https://gunhe7.github.io/korean-weather-survival/`
-- **Latest Cache Version**: `v20261121hd336` (`index.html` + `sw.js`)
-- **Last Verified Commit**: Replace default white OS scrollbars with unified sleek translucent dark-navy/sky-blue capsule scrollbars across the entire game (`v20261121hd336`)
+- **Latest Cache Version**: `v20261121hd337` (`index.html` + `sw.js`)
+- **Last Verified Commit**: Fix collapsed Profile Customizer tab bar (.prof-custom-tabs flex-shrink: 0 grid) and replace all 16 Clan emblems plus purchasable Clan Shop emblems with user's custom glossy & golden-laurel medallion PNGs (`v20261121hd337`)
 - **Last Active Agent**: Antigravity (2026-12-20 KST)
 
 ## Recently Completed UI & Feature Upgrades
@@ -25,6 +25,14 @@ Keep this file concise and up to date at the end of every work session so either
 ---
 
 ## Session Handoff Template (Prepend new entries below)
+
+### [2026-12-20 18:08 KST] Agent: Antigravity
+- **Commit / Cache**: `v20261121hd337` (Profile Customizer Tabs Fix + 16 Custom Clan Emblem Medallions + Shop Luxury Emblems)
+- **Changes**:
+  - Fixed `.prof-custom-tabs` collapsing to 0px inside `.bs-profile-modal-body` (`style.css`: added `flex-shrink: 0` on modal body children and restored non-shrinking 5-column `.prof-custom-tabs` grid so all 5 buttons — 아이콘 / 프로필 테두리 / 닉네임 색상 / 닉네임 장식 / 게임 배경 — render cleanly).
+  - Sliced all 16 custom transparent 256x256 circular medallions (`assets/clan/em_crown..em_dragon.png` and `em_lux_crown..em_lux_diamond.png`) from the user's two 4x2 sheets with valley-gap & connected-component extraction.
+  - Replaced all 16 Clan Emblems (`js/clan-data.js`) and upgraded the 4 Clan Shop purchasable emblems (`클랜 엠블럼` tab: `황제 왕관`, `빙결 눈꽃`, `화염 드래곤`, `천상의 다이아`) to render full-bleed luxury golden-laurel medallions with holographic prism glow (`js/clan-ui.js`, `style.css`), preserving all server-compatible IDs.
+- **Verification**: `npm run verify` + Stages 1-4 Clan integration tests PASSED (`v20261121hd337`).
 
 ### [2026-12-20 18:00 KST] Agent: Antigravity
 - **Commit / Cache**: `v20261121hd336` (Unified Sleek Custom Scrollbars)

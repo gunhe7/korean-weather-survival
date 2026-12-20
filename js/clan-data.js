@@ -77,46 +77,49 @@ window.CLAN_DATA = (function () {
     return String(raw == null ? '' : raw).replace(/[<>]/g, '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, MAX_DESC_LEN);
   }
 
-  // ===================== EMBLEMS (16 existing game icons) =====================
+  // ===================== EMBLEMS (16 custom medallion PNGs) =====================
   // unlock: base (6) / level (7) / war (3)
   const EMBLEMS = Object.freeze([
-    { id: 'em_sun', name: '한여름 태양', unlock: 'base', c1: '#ffe54a', c2: '#f59000', rim: '#9c3c00', img: 'assets/weather/w_hero_sun.png' },
-    { id: 'em_cloud', name: '뭉게구름', unlock: 'base', c1: '#57ddfd', c2: '#006df3', rim: '#0018b0', img: 'assets/weather/w_hero_cloud.png' },
-    { id: 'em_rain', name: '장맛비', unlock: 'base', c1: '#54f5df', c2: '#08a89a', rim: '#02524f', img: 'assets/weather/w_hero_rain.png' },
-    { id: 'em_snow', name: '함박눈', unlock: 'base', c1: '#eaf4ff', c2: '#8fb4e8', rim: '#3d5f99', img: 'assets/weather/w_hero_snow.png' },
-    { id: 'em_bolt', name: '천둥번개', unlock: 'base', c1: '#dc82ff', c2: '#8824e6', rim: '#3d0685', img: 'assets/weather/w_hero_storm.png' },
-    { id: 'em_leaf', name: '봄바람 벚꽃', unlock: 'base', c1: '#5ef78d', c2: '#0cb844', rim: '#025e21', img: 'assets/weather/w_spring.png' },
-    { id: 'em_umbrella', name: '우산 기사단', unlock: 'level', level: 3, c1: '#ff7086', c2: '#db1432', rim: '#750415', img: 'assets/abilities/ability_umbrella_master.png' },
-    { id: 'em_wind', name: '돌풍', unlock: 'level', level: 6, c1: '#b2fff5', c2: '#1ed1bc', rim: '#02524f', img: 'assets/weather/w_wind_swirl.png' },
-    { id: 'em_moon', name: '열대야 달빛', unlock: 'level', level: 9, c1: '#4c7be0', c2: '#10286b', rim: '#09184a', img: 'assets/weather/w_hero_moon.png' },
-    { id: 'em_flame', name: '폭염 태양', unlock: 'level', level: 12, c1: '#ff9d42', c2: '#e02812', rim: '#780904', img: 'assets/weather/w_summer.png' },
-    { id: 'em_wave', name: '태풍 소용돌이', unlock: 'level', level: 15, c1: '#57ddfd', c2: '#003eeb', rim: '#000c6e', img: 'assets/weather/typhoon_vortex_0.png' },
-    { id: 'em_rainbow', name: '구름 햇살', unlock: 'level', level: 20, c1: '#ffffff', c2: '#92c5ff', rim: '#3c6eb5', img: 'assets/weather/w_hero_partly.png' },
-    { id: 'em_mountain', name: '가을 단풍', unlock: 'level', level: 25, c1: '#ffc478', c2: '#c9430a', rim: '#5e1a02', img: 'assets/weather/w_autumn.png' },
-    { id: 'em_typhoon', name: '대항전 챔피언', unlock: 'war', rank: 1, c1: '#ffe54a', c2: '#de6900', rim: '#541c00', img: 'assets/tiers/tier_champion.png' },
-    { id: 'em_star', name: '대항전 그랜드', unlock: 'war', rank: 2, c1: '#f0c4ff', c2: '#630ec4', rim: '#28045e', img: 'assets/tiers/tier_grandmaster.png' },
-    { id: 'em_shield', name: '대항전 철벽 방패', unlock: 'war', rank: 3, c1: '#ffc2cc', c2: '#b50721', rim: '#4f0410', img: 'assets/weather/w_shield.png' }
+    { id: 'em_sun', name: '황금 왕관', unlock: 'base', c1: '#dc82ff', c2: '#7a22e6', rim: '#32086e', img: 'assets/clan/em_crown.png?v=20261121hd337' },
+    { id: 'em_cloud', name: '푸른 깃발', unlock: 'base', c1: '#57ddfd', c2: '#006df3', rim: '#0018b0', img: 'assets/clan/em_flag.png?v=20261121hd337' },
+    { id: 'em_rain', name: '붉은 쌍검', unlock: 'base', c1: '#ff7086', c2: '#db1432', rim: '#750415', img: 'assets/clan/em_swords.png?v=20261121hd337' },
+    { id: 'em_snow', name: '에메랄드 방패', unlock: 'base', c1: '#5ef78d', c2: '#0cb844', rim: '#025e21', img: 'assets/clan/em_shield.png?v=20261121hd337' },
+    { id: 'em_bolt', name: '승리 트로피', unlock: 'base', c1: '#ffe54a', c2: '#f59000', rim: '#9c3c00', img: 'assets/clan/em_trophy.png?v=20261121hd337' },
+    { id: 'em_leaf', name: '천사의 날개', unlock: 'base', c1: '#64e6ff', c2: '#0a7af0', rim: '#042a88', img: 'assets/clan/em_wings.png?v=20261121hd337' },
+    { id: 'em_umbrella', name: '핑크 발바닥', unlock: 'level', level: 3, c1: '#ff96ce', c2: '#e62e84', rim: '#750b42', img: 'assets/clan/em_paw.png?v=20261121hd337' },
+    { id: 'em_wind', name: '보라 드래곤', unlock: 'level', level: 6, c1: '#b87cff', c2: '#5d1ad6', rim: '#260869', img: 'assets/clan/em_dragon.png?v=20261121hd337' },
+    { id: 'em_moon', name: '황금 초승달', unlock: 'level', level: 9, c1: '#ffe54a', c2: '#5a24ad', rim: '#240b59', img: 'assets/clan/em_lux_moon.png?v=20261121hd337' },
+    { id: 'em_flame', name: '화염 드래곤', unlock: 'level', level: 12, c1: '#ffb04f', c2: '#c9220e', rim: '#5e0a04', img: 'assets/clan/em_lux_dragon.png?v=20261121hd337' },
+    { id: 'em_wave', name: '빙결 눈꽃', unlock: 'level', level: 15, c1: '#8ef8fc', c2: '#0a5ad6', rim: '#041f6e', img: 'assets/clan/em_lux_frost.png?v=20261121hd337' },
+    { id: 'em_rainbow', name: '만개 벚꽃', unlock: 'level', level: 20, c1: '#ff9ed4', c2: '#ad2472', rim: '#520a36', img: 'assets/clan/em_lux_blossom.png?v=20261121hd337' },
+    { id: 'em_mountain', name: '천둥 폭풍', unlock: 'level', level: 25, c1: '#c88aff', c2: '#5018b8', rim: '#20065c', img: 'assets/clan/em_lux_storm.png?v=20261121hd337' },
+    { id: 'em_typhoon', name: '황제 왕관', unlock: 'war', rank: 1, c1: '#ffe54a', c2: '#b8121e', rim: '#541c00', img: 'assets/clan/em_lux_crown.png?v=20261121hd337' },
+    { id: 'em_star', name: '천상의 다이아', unlock: 'war', rank: 2, c1: '#8ef8fc', c2: '#2e58e8', rim: '#161b69', img: 'assets/clan/em_lux_diamond.png?v=20261121hd337' },
+    { id: 'em_shield', name: '성검의 날개', unlock: 'war', rank: 3, c1: '#85c6ff', c2: '#143ea8', rim: '#091852', img: 'assets/clan/em_lux_sword.png?v=20261121hd337' }
   ]);
   const BASE_EMBLEM_IDS = EMBLEMS.filter((e) => e.unlock === 'base').map((e) => e.id);
   const EMBLEM_MAP = EMBLEMS.reduce((m, e) => { m[e.id] = e; return m; }, {});
 
-  // Emblem decorations (clan shop category "emblem_deco")
+  // Purchasable luxury golden-laurel clan emblems (clan shop category "emblem_deco")
   const EMBLEM_DECOS = Object.freeze({
     none: { id: 'none', name: '없음' },
-    ring_gold: { id: 'ring_gold', name: '황금 테두리', c1: '#fff79c', c2: '#f59000' },
-    ring_sapphire: { id: 'ring_sapphire', name: '사파이어 테두리', c1: '#8ef8fc', c2: '#003eeb' },
-    ring_rainbow: { id: 'ring_rainbow', name: '무지개 테두리', rainbow: true },
-    ring_flame: { id: 'ring_flame', name: '불꽃 테두리', c1: '#ffde9e', c2: '#e02812' }
+    ring_gold: { id: 'ring_gold', name: '황제 왕관 엠블럼', c1: '#fff79c', c2: '#f59000', glow: '#ffc114', img: 'assets/clan/em_lux_crown.png?v=20261121hd337' },
+    ring_sapphire: { id: 'ring_sapphire', name: '빙결 눈꽃 엠블럼', c1: '#8ef8fc', c2: '#006df3', glow: '#57ddfd', img: 'assets/clan/em_lux_frost.png?v=20261121hd337' },
+    ring_rainbow: { id: 'ring_rainbow', name: '천상의 다이아 엠블럼', c1: '#8ef8fc', c2: '#a26bff', glow: '#92f8ff', rainbow: true, img: 'assets/clan/em_lux_diamond.png?v=20261121hd337' },
+    ring_flame: { id: 'ring_flame', name: '화염 드래곤 엠블럼', c1: '#ffde9e', c2: '#e02812', glow: '#ff7b3b', img: 'assets/clan/em_lux_dragon.png?v=20261121hd337' }
   });
 
   function renderEmblemSvg(emblemId, decoId, size) {
     const em = EMBLEM_MAP[emblemId] || EMBLEM_MAP[BASE_EMBLEM_IDS[0]];
     const deco = EMBLEM_DECOS[decoId] || EMBLEM_DECOS.none;
     const px = Math.max(16, Math.min(256, Number(size) || 56));
-    const decoCls = deco.id !== 'none' ? ` has-deco deco-${deco.id}` : '';
-    const style = `--em-c1:${em.c1};--em-c2:${em.c2};--em-rim:${em.rim};width:${px}px;height:${px}px;`;
-    return `<span class="clan-emblem-svg clan-emblem-medallion${decoCls}" style="${style}" aria-hidden="true">` +
-      `<span class="clan-emblem-disc"><img src="${em.img}" alt="" class="clan-emblem-img" draggable="false" /></span>` +
+    const hasDeco = deco.id !== 'none' && Boolean(deco.img);
+    const imgSrc = hasDeco ? deco.img : em.img;
+    const decoCls = hasDeco ? ` has-deco deco-${deco.id}` : '';
+    const glow = hasDeco ? (deco.glow || '#ffe54a') : (em.c1 || '#57ddfd');
+    const style = `--em-c1:${em.c1};--em-c2:${em.c2};--em-rim:${em.rim};--em-glow:${glow};width:${px}px;height:${px}px;`;
+    return `<span class="clan-emblem-svg clan-emblem-medallion is-custom-art${decoCls}" style="${style}" aria-hidden="true">` +
+      `<img src="${imgSrc}" alt="" class="clan-emblem-full-img" draggable="false" />` +
       '</span>';
   }
 
@@ -156,29 +159,29 @@ window.CLAN_DATA = (function () {
   // Level unlock rewards (emblems / profile borders / backgrounds / titles / perks)
   const LEVEL_REWARDS = Object.freeze({
     2: { type: 'title', id: 'ct_rookie', name: '칭호: 새내기 클랜원' },
-    3: { type: 'emblem', id: 'em_umbrella', name: '엠블럼: 우산 기사단' },
+    3: { type: 'emblem', id: 'em_umbrella', name: '엠블럼: 핑크 발바닥' },
     4: { type: 'border', id: 'cb_sky', name: '프로필 테두리: 하늘빛' },
     5: { type: 'perk', id: 'perk_shop_1', name: '클랜 상점 1단계 개방' },
-    6: { type: 'emblem', id: 'em_wind', name: '엠블럼: 돌풍' },
+    6: { type: 'emblem', id: 'em_wind', name: '엠블럼: 보라 드래곤' },
     7: { type: 'bg', id: 'cbg_spring', name: '클랜 배경: 벚꽃길' },
     8: { type: 'title', id: 'ct_storm', name: '칭호: 폭풍의 동료' },
-    9: { type: 'emblem', id: 'em_moon', name: '엠블럼: 열대야 달빛' },
+    9: { type: 'emblem', id: 'em_moon', name: '엠블럼: 황금 초승달' },
     10: { type: 'perk', id: 'perk_donate_1', name: '기부 경험치 +5%' },
     11: { type: 'border', id: 'cb_emerald', name: '프로필 테두리: 에메랄드' },
-    12: { type: 'emblem', id: 'em_flame', name: '엠블럼: 폭염 불꽃' },
+    12: { type: 'emblem', id: 'em_flame', name: '엠블럼: 화염 드래곤' },
     13: { type: 'bg', id: 'cbg_summer', name: '클랜 배경: 한여름 바다' },
     14: { type: 'title', id: 'ct_veteran', name: '칭호: 노련한 생존자' },
-    15: { type: 'emblem', id: 'em_wave', name: '엠블럼: 태풍 파도' },
+    15: { type: 'emblem', id: 'em_wave', name: '엠블럼: 빙결 눈꽃' },
     16: { type: 'perk', id: 'perk_shop_2', name: '클랜 상점 2단계 개방' },
     17: { type: 'border', id: 'cb_orchid', name: '프로필 테두리: 오키드' },
     18: { type: 'bg', id: 'cbg_autumn', name: '클랜 배경: 단풍 계곡' },
     19: { type: 'title', id: 'ct_guardian', name: '칭호: 날씨 수호자' },
-    20: { type: 'emblem', id: 'em_rainbow', name: '엠블럼: 쌍무지개' },
+    20: { type: 'emblem', id: 'em_rainbow', name: '엠블럼: 만개 벚꽃' },
     21: { type: 'perk', id: 'perk_donate_2', name: '기부 경험치 +10%' },
     22: { type: 'border', id: 'cb_crimson', name: '프로필 테두리: 크림슨' },
     23: { type: 'bg', id: 'cbg_winter', name: '클랜 배경: 설원 오두막' },
     24: { type: 'title', id: 'ct_legend', name: '칭호: 전설의 클랜' },
-    25: { type: 'emblem', id: 'em_mountain', name: '엠블럼: 설악 봉우리' },
+    25: { type: 'emblem', id: 'em_mountain', name: '엠블럼: 천둥 폭풍' },
     26: { type: 'perk', id: 'perk_shop_3', name: '클랜 상점 3단계 개방' },
     27: { type: 'border', id: 'cb_gold', name: '프로필 테두리: 황금' },
     28: { type: 'bg', id: 'cbg_aurora', name: '클랜 배경: 오로라' },
@@ -425,7 +428,7 @@ window.CLAN_DATA = (function () {
     { id: 'name_color', name: '닉네임 색상' },
     { id: 'char_effect', name: '캐릭터 이펙트' },
     { id: 'title', name: '전용 칭호' },
-    { id: 'emblem_deco', name: '엠블럼 장식' }
+    { id: 'emblem_deco', name: '클랜 엠블럼' }
   ]);
   const EQUIP_CATEGORIES = Object.freeze(['skin', 'profile_border', 'name_color', 'char_effect', 'title', 'emblem_deco', 'clan_bg']);
   const SHOP_ITEMS = Object.freeze([
@@ -444,10 +447,10 @@ window.CLAN_DATA = (function () {
     { id: 'cs_title_rain', cat: 'title', name: '비를 부르는 자', cost: 120, minClanLevel: 1 },
     { id: 'cs_title_sun', cat: 'title', name: '태양의 후예', cost: 220, minClanLevel: 5 },
     { id: 'cs_title_storm', cat: 'title', name: '폭풍 군주', cost: 420, minClanLevel: 16 },
-    { id: 'ring_gold', cat: 'emblem_deco', name: '황금 엠블럼 링', cost: 260, minClanLevel: 5 },
-    { id: 'ring_sapphire', cat: 'emblem_deco', name: '사파이어 엠블럼 링', cost: 260, minClanLevel: 5 },
-    { id: 'ring_flame', cat: 'emblem_deco', name: '불꽃 엠블럼 링', cost: 420, minClanLevel: 16 },
-    { id: 'ring_rainbow', cat: 'emblem_deco', name: '무지개 엠블럼 링', cost: 700, minClanLevel: 26 }
+    { id: 'ring_gold', cat: 'emblem_deco', name: '황제 왕관 엠블럼', cost: 260, minClanLevel: 5 },
+    { id: 'ring_sapphire', cat: 'emblem_deco', name: '빙결 눈꽃 엠블럼', cost: 260, minClanLevel: 5 },
+    { id: 'ring_flame', cat: 'emblem_deco', name: '화염 드래곤 엠블럼', cost: 420, minClanLevel: 16 },
+    { id: 'ring_rainbow', cat: 'emblem_deco', name: '천상의 다이아 엠블럼', cost: 700, minClanLevel: 26 }
   ]);
   // Free clan-level rewards that can be equipped once the clan reaches the level (derived from LEVEL_REWARDS)
   const LEVEL_ITEM_CAT = Object.freeze({ title: 'title', border: 'profile_border', bg: 'clan_bg' });

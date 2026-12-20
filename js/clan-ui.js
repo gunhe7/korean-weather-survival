@@ -1268,7 +1268,7 @@ window.ClanUI = (function () {
       case 'title':
         return `<span class="clan-shop-title-prev">${titleBadge(it.id)}</span>`;
       case 'emblem_deco':
-        return D.renderEmblemSvg(c.emblemId, it.id, 58);
+        return D.renderEmblemSvg(c.emblemId, it.id, 66);
       case 'clan_bg': {
         const bg = D.CLAN_BG_STYLES[it.id] || {};
         return `<span class="clan-shop-bg-prev" style="--clan-bg-a:${bg.a || '#57ddfd'};--clan-bg-b:${bg.b || '#003eeb'};"></span>`;
@@ -1294,6 +1294,10 @@ window.ClanUI = (function () {
         cs_fx_aurora: ['#64ffd8', '#a26bff', '#7cf8ff']
       }[it.id] || ['#7cf8ff', '#a26bff', '#7cf8ff'];
       return ` style="--shop-c1:${fxPal[0]};--shop-c2:${fxPal[1]};--shop-glow:${fxPal[2]};"`;
+    }
+    if (it.cat === 'emblem_deco') {
+      const dc = D.EMBLEM_DECOS && D.EMBLEM_DECOS[it.id];
+      if (dc) return ` style="--shop-c1:${dc.c1 || '#fff79c'};--shop-c2:${dc.c2 || '#f59000'};--shop-glow:${dc.glow || '#ffc114'};"`;
     }
     if (it.cat === 'clan_bg') {
       const bg = D.CLAN_BG_STYLES[it.id];
@@ -1353,7 +1357,7 @@ window.ClanUI = (function () {
         if (charName) sub = `${charName} 전용 · ${sub}`;
       }
       if (it.cat === 'emblem_deco' && canSetDeco) sub += ' · 클랜 대표 엠블럼 적용';
-      const isPrismCard = it.cat === 'profile_border' || it.cat === 'name_color' || it.cat === 'char_effect';
+      const isPrismCard = it.cat === 'profile_border' || it.cat === 'name_color' || it.cat === 'char_effect' || it.cat === 'emblem_deco';
       return `
         <div class="clan-shop-card cat-${esc(it.cat)}${isPrismCard ? ' is-prism' : ''}${has ? ' is-owned' : ''}${isEq ? ' is-equipped' : ''}${unlocked && !(isWar && !has) ? '' : ' is-locked'}${isWar ? ' is-war' : ''}"${shopCardGlowStyle(it)}>
           <span class="clan-shop-cat">${esc(catName)}${isLevel ? '<em>레벨 보상</em>' : ''}${isWar ? '<em class="is-war">대항전</em>' : ''}</span>
