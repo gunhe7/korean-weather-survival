@@ -1141,7 +1141,7 @@ function clanBuildWarEntry(prev, clan, weekKey, nowMs) {
   if (!clan || !clan.id) return null;
   const p = prev && typeof prev === 'object' ? prev : null;
   const wk = clan.weekly && clan.weekly[weekKey];
-  const score = clanInt(wk && wk.activityScore, 1e12);
+  const score = clanInt(wk && wk.progress && wk.progress.dist, 1e12);
   const prevScore = p ? clanInt(p.activityScore, 1e12) : 0;
   if (!p && score <= 0) return null;
   const next = Math.max(score, prevScore);
@@ -1173,7 +1173,7 @@ async function clanSyncWarEntry(clanId, clan, weekKey, nowMs) {
 // Migration safety: a finished week with clan activity but no war entry (pre-Phase-4 data) is backfilled once
 async function clanBackfillPrevWar(clanId, clan, prevWeekKey, nowMs) {
   const wk = clan && clan.weekly && clan.weekly[prevWeekKey];
-  if (!wk || clanInt(wk.activityScore, 1e12) <= 0) return;
+  if (!wk || clanInt(wk.progress && wk.progress.dist, 1e12) <= 0) return;
   const src = { ...clan, id: clan.id || clanId };
   await clanDb().ref(`clan_wars/${prevWeekKey}/${clanId}`).transaction((cur) => {
     if (cur) return undefined;
@@ -1223,7 +1223,7 @@ function clanWarView(clan, uid, curMap, prevMap, prevClaimed, nowMs) {
       uid: k,
       nickname: String(members[k].nickname || '날씨러너'),
       role: members[k].role || 'member',
-      activity: clanInt(c.activity, 1e12),
+      activity: clanInt(c.dist, 1e12),
       runs: clanInt(c.runs, 1e9),
       donatedGold: clanInt(c.donatedGold, 1e12),
       npc: Boolean(members[k].npc)
@@ -1250,8 +1250,8 @@ function clanWarView(clan, uid, curMap, prevMap, prevClaimed, nowMs) {
     totalClans: cur.length,
     board: cur.slice(0, CLAN_WAR_CFG.BOARD_LIMIT).map((e) => ({ ...e, isMine: e.clanId === clanId })),
     myRank: mineCur ? mineCur.rank : 0,
-    myScore: Math.max(clanInt(wk.activityScore, 1e12), mineCur ? mineCur.activityScore : 0),
-    myActivity: clanInt(myMc.activity, 1e12),
+    myScore: Math.max(clanInt(wk.progress && wk.progress.dist, 1e12), mineCur ? mineCur.activityScore : 0),
+    myActivity: clanInt(myMc.dist, 1e12),
     myRuns: clanInt(myMc.runs, 1e9),
     contributors,
     prev: {

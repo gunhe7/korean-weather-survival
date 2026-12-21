@@ -689,7 +689,7 @@ window.CLAN_DATA = (function () {
     if (!clan || !clan.id) return null;
     const p = prev && typeof prev === 'object' ? prev : null;
     const wk = clan.weekly && clan.weekly[weekKey];
-    const score = clampInt(wk && wk.activityScore, 1e12);
+    const score = clampInt(wk && wk.progress && wk.progress.dist, 1e12);
     const prevScore = p ? clampInt(p.activityScore, 1e12) : 0;
     if (!p && score <= 0) return null;
     const next = Math.max(score, prevScore);
@@ -747,7 +747,7 @@ window.CLAN_DATA = (function () {
         uid: k,
         nickname: String(members[k].nickname || '날씨러너'),
         role: members[k].role || 'member',
-        activity: clampInt(c.activity, 1e12),
+        activity: clampInt(c.dist, 1e12),
         runs: clampInt(c.runs, 1e9),
         donatedGold: clampInt(c.donatedGold, 1e12),
         npc: Boolean(members[k].npc)
@@ -775,8 +775,8 @@ window.CLAN_DATA = (function () {
       totalClans: cur.length,
       board: cur.slice(0, WAR_BOARD_LIMIT).map((e) => ({ ...e, isMine: e.clanId === clanId })),
       myRank: mineCur ? mineCur.rank : 0,
-      myScore: Math.max(clampInt(wk.activityScore, 1e12), mineCur ? mineCur.activityScore : 0),
-      myActivity: clampInt(myMc.activity, 1e12),
+      myScore: Math.max(clampInt(wk.progress && wk.progress.dist, 1e12), mineCur ? mineCur.activityScore : 0),
+      myActivity: clampInt(myMc.dist, 1e12),
       myRuns: clampInt(myMc.runs, 1e9),
       contributors,
       prev: {

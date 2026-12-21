@@ -475,7 +475,7 @@ window.ClanService = (function () {
     Object.keys(store.clans).forEach((id) => {
       const c = store.clans[id];
       const wk = c && c.weekly && c.weekly[prevKey];
-      if (!wk || !(Number(wk.activityScore) > 0)) return;
+      if (!wk || !(Number(wk.progress && wk.progress.dist) > 0)) return;
       if (store.wars[prevKey] && store.wars[prevKey][id]) return;
       if (upsertWar(store, prevKey, D.buildWarEntry(null, { ...c, id }, prevKey, weekStart - 1))) changed = true;
     });
@@ -1817,7 +1817,7 @@ window.ClanService = (function () {
 
       keepWarWeeks.forEach((wk) => {
         const w = c.weekly && c.weekly[wk];
-        if (!w || !(w.activityScore > 0)) return;
+        if (!w || !(Number(w.progress && w.progress.dist) > 0)) return;
         const entry = D.buildWarEntry(null, c, wk, w.lastAt || nowMs);
         if (entry) upsertWar(store, wk, entry);
       });

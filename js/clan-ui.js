@@ -1222,8 +1222,8 @@ window.ClanUI = (function () {
           <em>${fmt(w.totalClans)}개 클랜 경쟁 중</em>
         </div>
         <div class="clan-war-hero-stats">
-          <div class="clan-war-stat is-score"><span>주간 활동 점수</span><strong>${fmt(w.myScore)}</strong></div>
-          <div class="clan-war-stat"><span>내 주간 활동 점수</span><strong>${fmt(w.myActivity)}</strong><em>이번 주 플레이 ${fmt(w.myRuns)}회</em></div>
+          <div class="clan-war-stat is-score"><span>주간 달린 거리</span><strong>${fmt(w.myScore)}m</strong></div>
+          <div class="clan-war-stat"><span>내 주간 달린 거리</span><strong>${fmt(w.myActivity)}m</strong><em>이번 주 플레이 ${fmt(w.myRuns)}회</em></div>
           <div class="clan-war-stat is-reward"><span>현재 순위 예상 보상</span><div class="clan-war-stat-chips">${curRw ? warRewardChips(curRw, { emblemSize: 22 }) : '<em>플레이하면 순위에 집계돼요</em>'}</div></div>
         </div>
       </div>`;
@@ -1245,8 +1245,8 @@ window.ClanUI = (function () {
           ${p.participated ? `
             <div class="clan-war-prev-rank">
               ${p.rank <= 3 ? medalSvg(p.rank, 34) : `<span class="clan-war-prev-no">${fmt(p.rank)}</span>`}
-              <div><strong>${fmt(p.rank)}위</strong><span>${fmt(p.totalClans)}개 클랜 중 · 활동 점수 ${fmt(p.activityScore)}</span></div>
-            </div>` : '<p class="clan-war-prev-none">지난 주에는 우리 클랜의 대항전 참가 기록이 없어요. 이번 주에 플레이하고 기부해서 순위에 도전해 보세요!</p>'}
+              <div><strong>${fmt(p.rank)}위</strong><span>${fmt(p.totalClans)}개 클랜 중 · 총 ${fmt(p.activityScore)}m</span></div>
+            </div>` : '<p class="clan-war-prev-none">지난 주에는 우리 클랜의 대항전 참가 기록이 없어요. 이번 주에 게임을 플레이해 달린 거리를 쌓고 순위에 도전해 보세요!</p>'}
         </div>
         <div class="clan-war-prev-reward">
           ${p.reward ? `<span class="clan-war-prev-tier">${esc(p.reward.label)} 보상</span><div class="clan-war-chip-row">${warRewardChips(p.reward, { emblemSize: 26 })}</div>` : '<span class="clan-war-prev-tier is-dim">받을 보상이 없어요</span>'}
@@ -1264,7 +1264,7 @@ window.ClanUI = (function () {
           <div class="clan-war-row-top"><strong class="clan-war-name">${esc(e.name)}</strong>${e.isMine ? '<span class="clan-chip is-me sm">우리 클랜</span>' : ''}</div>
           <div class="clan-war-row-meta"><span class="clan-lv-badge">Lv.${fmt(e.level)}</span><span class="clan-stat">${ICON.people}<span>${fmt(e.memberCount)}명</span></span></div>
         </div>
-        <span class="clan-war-score"><b>${fmt(e.activityScore)}</b><em>활동 점수</em></span>
+        <span class="clan-war-score"><b>${fmt(e.activityScore)}m</b><em>주간 합산 거리</em></span>
       </div>`;
     let boardHtml = board.map(rowHtml).join('');
     if (w.myRank && !board.some((e) => e.isMine)) {
@@ -1290,7 +1290,7 @@ window.ClanUI = (function () {
           ${roleBadge(m.role)}
           <span class="clan-don-rank-name${nc.cls}"${nc.style}>${esc((isMe && vis.nickname) || m.nickname)}</span>
           ${isMe ? '<span class="clan-chip is-me sm">나</span>' : ''}
-          <span class="clan-don-rank-gold">${fmt(m.activity)}</span>
+          <span class="clan-don-rank-gold">${fmt(m.activity)}m</span>
           <span class="clan-don-rank-contrib">플레이 ${fmt(m.runs)}회</span>
         </div>`;
     }).join('');
@@ -1301,7 +1301,7 @@ window.ClanUI = (function () {
         <span class="clan-war-hist-week">${esc(h.weekLabel)}</span>
         <span class="clan-war-hist-rank">${h.rank <= 3 ? medalSvg(h.rank, 20) : ''}<b>${fmt(h.rank)}위</b></span>
         <span class="clan-chip sm">${esc(h.tier || '-')}</span>
-        <span class="clan-war-hist-score">${fmt(h.activityScore)}점</span>
+        <span class="clan-war-hist-score">${fmt(h.activityScore)}m</span>
       </div>`).join('');
     const guide = D.WAR_REWARDS.map((rw) => {
       const em = rw.emblem && D.EMBLEM_MAP[rw.emblem];
@@ -1321,11 +1321,11 @@ window.ClanUI = (function () {
         ${prevCard}
         <div class="clan-war-grid">
           <div class="clan-war-card clan-war-board-card">
-            <div class="clan-section-hdr"><strong>주간 클랜 대항전 순위</strong><span>활동 점수 순 · TOP ${D.WAR_BOARD_LIMIT}</span></div>
+            <div class="clan-section-hdr"><strong>주간 클랜 대항전 순위</strong><span>달린 거리 순 · TOP ${D.WAR_BOARD_LIMIT}</span></div>
             <div class="clan-war-board">${boardHtml || '<div class="clan-empty sm">아직 이번 주 대항전에 집계된 클랜이 없어요. 첫 번째로 순위에 올라 보세요!</div>'}</div>
           </div>
           <div class="clan-war-card">
-            <div class="clan-section-hdr"><strong>우리 클랜원 활동 기여</strong><span>이번 주 활동 점수 순</span></div>
+            <div class="clan-section-hdr"><strong>우리 클랜원 거리 기여</strong><span>이번 주 달린 거리 순</span></div>
             <div class="clan-don-rank clan-war-contrib">${contrib || '<div class="clan-empty sm">클랜원 정보가 없어요.</div>'}</div>
           </div>
         </div>
@@ -1339,7 +1339,7 @@ window.ClanUI = (function () {
             <div class="clan-war-guide">${guide}</div>
           </div>
         </div>
-        <p class="clan-section-note">클랜원의 플레이 기록과 클랜 기부로 쌓인 주간 활동 점수로 모든 클랜이 경쟁해요. 동점이면 먼저 도달한 클랜이 앞서요. 매주 월요일 00:00(KST)에 순위가 확정되고, 지난 주 순위 보상은 클랜원마다 1회(최대 4주 이내) 받을 수 있어요. 특별 엠블럼은 클랜 설정에서 장착할 수 있어요.</p>
+        <p class="clan-section-note">클랜원들이 게임을 플레이하며 달린 거리(m)를 주간 합산해 모든 클랜이 경쟁해요. 동점이면 먼저 도달한 클랜이 앞서요. 매주 월요일 00:00(KST)에 순위가 확정되고, 지난 주 순위 보상은 클랜원마다 1회(최대 4주 이내) 받을 수 있어요. 특별 엠블럼은 클랜 설정에서 장착할 수 있어요.</p>
       </div>`;
   }
 
