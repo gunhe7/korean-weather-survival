@@ -1394,6 +1394,9 @@ window.ClanUI = (function () {
   function ringHtml(borderId) {
     const st = D.BORDER_STYLES[borderId];
     if (!st) return '';
+    if (st.img) {
+      return `<span class="clan-pf-ring is-img-frame" style="--pf-scale:${esc(st.scale || '164%')};" aria-hidden="true"><img class="clan-pf-frame-img" src="${esc(st.img)}" alt="" draggable="false" /></span>`;
+    }
     return `<span class="clan-pf-ring${st.rainbow ? ' is-rainbow' : ''}${st.aurora ? ' is-aurora' : ''}" aria-hidden="true"></span>`;
   }
 

@@ -897,9 +897,10 @@ async function clanBuildWeeklyFor(uid, clan, nowMs) {
 const CLAN_SHOP_ITEMS = Object.freeze([
   { id: 'cs_skin_storm_knight', cat: 'skin', cost: 480, minClanLevel: 3 },
   { id: 'cs_skin_aurora_guard', cat: 'skin', cost: 900, minClanLevel: 12 },
-  { id: 'cs_border_sky', cat: 'profile_border', cost: 180, minClanLevel: 1 },
-  { id: 'cs_border_gold', cat: 'profile_border', cost: 380, minClanLevel: 10 },
-  { id: 'cs_border_aurora', cat: 'profile_border', cost: 650, minClanLevel: 20 },
+  { id: 'cs_border_angel', cat: 'profile_border', cost: 220, minClanLevel: 1 },
+  { id: 'cs_border_dragon', cat: 'profile_border', cost: 380, minClanLevel: 8 },
+  { id: 'cs_border_phoenix', cat: 'profile_border', cost: 520, minClanLevel: 15 },
+  { id: 'cs_border_celestial', cat: 'profile_border', cost: 680, minClanLevel: 22 },
   { id: 'cs_color_cyan', cat: 'name_color', cost: 120, minClanLevel: 1 },
   { id: 'cs_color_gold', cat: 'name_color', cost: 200, minClanLevel: 5 },
   { id: 'cs_color_crimson', cat: 'name_color', cost: 200, minClanLevel: 5 },
@@ -911,17 +912,15 @@ const CLAN_SHOP_ITEMS = Object.freeze([
 ]);
 // Free clan-level rewards (same as CLAN_DATA.LEVEL_REWARDS border / bg)
 const CLAN_LEVEL_ITEMS = Object.freeze([
-  { id: 'cb_sky', cat: 'profile_border', minClanLevel: 4 },
+  { id: 'cb_crown_sky', cat: 'profile_border', minClanLevel: 4 },
   { id: 'cbg_spring', cat: 'clan_bg', minClanLevel: 7 },
-  { id: 'cb_emerald', cat: 'profile_border', minClanLevel: 11 },
+  { id: 'cb_moon_cloud', cat: 'profile_border', minClanLevel: 11 },
   { id: 'cbg_summer', cat: 'clan_bg', minClanLevel: 13 },
-  { id: 'cb_orchid', cat: 'profile_border', minClanLevel: 17 },
-  { id: 'cbg_autumn', cat: 'clan_bg', minClanLevel: 18 },
-  { id: 'cb_crimson', cat: 'profile_border', minClanLevel: 22 },
+  { id: 'cb_laurel_red', cat: 'profile_border', minClanLevel: 18 },
+  { id: 'cbg_autumn', cat: 'clan_bg', minClanLevel: 19 },
   { id: 'cbg_winter', cat: 'clan_bg', minClanLevel: 23 },
-  { id: 'cb_gold', cat: 'profile_border', minClanLevel: 27 },
-  { id: 'cbg_aurora', cat: 'clan_bg', minClanLevel: 28 },
-  { id: 'cb_rainbow', cat: 'profile_border', minClanLevel: 30 }
+  { id: 'cb_frost_ice', cat: 'profile_border', minClanLevel: 26 },
+  { id: 'cbg_aurora', cat: 'clan_bg', minClanLevel: 28 }
 ]);
 // Phase 4: clan war exclusive catalog items (reserved)
 const CLAN_WAR_ITEMS = Object.freeze([]);

@@ -7422,8 +7422,23 @@
       ring.setAttribute('aria-hidden', 'true');
       node.appendChild(ring);
     }
-    ring.classList.toggle('is-rainbow', Boolean(st.rainbow));
-    ring.classList.toggle('is-aurora', Boolean(st.aurora));
+    if (st.img) {
+      ring.className = 'clan-pf-ring is-img-frame';
+      ring.style.setProperty('--pf-scale', st.scale || '164%');
+      let img = ring.querySelector(':scope > .clan-pf-frame-img');
+      if (!img) {
+        img = document.createElement('img');
+        img.className = 'clan-pf-frame-img';
+        img.alt = '';
+        img.draggable = false;
+        ring.innerHTML = '';
+        ring.appendChild(img);
+      }
+      if (img.getAttribute('src') !== st.img) img.setAttribute('src', st.img);
+    } else {
+      ring.className = `clan-pf-ring${st.rainbow ? ' is-rainbow' : ''}${st.aurora ? ' is-aurora' : ''}`;
+      ring.innerHTML = '';
+    }
   }
 
   function renderClanProfileCosmetics() {
@@ -7887,8 +7902,8 @@
           card.innerHTML = `
             ${tagHtml}
             <span class="prof-border-preview" data-clan-border="${escapeNickHtml(it.id)}" style="--clan-b1:${st.c1 || '#8ef8fc'};--clan-b2:${st.c2 || '#006df3'};--clan-glow:${st.glow || '#57ddfd'};">
-              <img src="${avInfo.src}" alt="${escapeNickHtml(it.name)}" ${avFltStyle} draggable="false" />
-              <span class="clan-pf-ring${st.rainbow ? ' is-rainbow' : ''}${st.aurora ? ' is-aurora' : ''}" aria-hidden="true"></span>
+              <img class="prof-border-av" src="${avInfo.src}" alt="${escapeNickHtml(it.name)}" ${avFltStyle} draggable="false" />
+              ${st.img ? `<span class="clan-pf-ring is-img-frame" style="--pf-scale:${st.scale || '164%'};" aria-hidden="true"><img class="clan-pf-frame-img" src="${escapeNickHtml(st.img)}" alt="" draggable="false" /></span>` : `<span class="clan-pf-ring" aria-hidden="true"></span>`}
             </span>
             <span class="prof-card-label">${escapeNickHtml(it.name)}</span>
             <span class="prof-border-sub">${escapeNickHtml(subTxt)}</span>

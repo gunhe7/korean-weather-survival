@@ -159,28 +159,26 @@ window.CLAN_DATA = (function () {
   // Level unlock rewards (emblems / profile borders / backgrounds / perks)
   const LEVEL_REWARDS = Object.freeze({
     3: { type: 'emblem', id: 'em_umbrella', name: '엠블럼: 핑크 발바닥' },
-    4: { type: 'border', id: 'cb_sky', name: '프로필 테두리: 하늘빛' },
+    4: { type: 'border', id: 'cb_crown_sky', name: '프로필 테두리: 하늘 왕관 테두리' },
     5: { type: 'perk', id: 'perk_shop_1', name: '클랜 상점 1단계 개방' },
     6: { type: 'emblem', id: 'em_wind', name: '엠블럼: 보라 드래곤' },
     7: { type: 'bg', id: 'cbg_spring', name: '클랜 배경: 벚꽃길' },
     9: { type: 'emblem', id: 'em_moon', name: '엠블럼: 황금 초승달' },
     10: { type: 'perk', id: 'perk_donate_1', name: '기부 경험치 +5%' },
-    11: { type: 'border', id: 'cb_emerald', name: '프로필 테두리: 에메랄드' },
+    11: { type: 'border', id: 'cb_moon_cloud', name: '프로필 테두리: 달빛 구름 테두리' },
     12: { type: 'emblem', id: 'em_flame', name: '엠블럼: 화염 드래곤' },
     13: { type: 'bg', id: 'cbg_summer', name: '클랜 배경: 한여름 바다' },
     15: { type: 'emblem', id: 'em_wave', name: '엠블럼: 빙결 눈꽃' },
     16: { type: 'perk', id: 'perk_shop_2', name: '클랜 상점 2단계 개방' },
-    17: { type: 'border', id: 'cb_orchid', name: '프로필 테두리: 오키드' },
-    18: { type: 'bg', id: 'cbg_autumn', name: '클랜 배경: 단풍 계곡' },
+    18: { type: 'border', id: 'cb_laurel_red', name: '프로필 테두리: 승리 월계관 테두리' },
+    19: { type: 'bg', id: 'cbg_autumn', name: '클랜 배경: 단풍 계곡' },
     20: { type: 'emblem', id: 'em_rainbow', name: '엠블럼: 만개 벚꽃' },
     21: { type: 'perk', id: 'perk_donate_2', name: '기부 경험치 +10%' },
-    22: { type: 'border', id: 'cb_crimson', name: '프로필 테두리: 크림슨' },
     23: { type: 'bg', id: 'cbg_winter', name: '클랜 배경: 설원 오두막' },
     25: { type: 'emblem', id: 'em_mountain', name: '엠블럼: 천둥 폭풍' },
-    26: { type: 'perk', id: 'perk_shop_3', name: '클랜 상점 3단계 개방' },
-    27: { type: 'border', id: 'cb_gold', name: '프로필 테두리: 황금' },
+    26: { type: 'border', id: 'cb_frost_ice', name: '프로필 테두리: 빙결 결정 테두리' },
     28: { type: 'bg', id: 'cbg_aurora', name: '클랜 배경: 오로라' },
-    30: { type: 'border', id: 'cb_rainbow', name: '프로필 테두리: 무지개 (최고 레벨)' }
+    30: { type: 'perk', id: 'perk_shop_3', name: '최고 레벨 명예 달성' }
   });
 
   function getUnlockedEmblemIds(level, warEmblems) {
@@ -426,9 +424,10 @@ window.CLAN_DATA = (function () {
   const SHOP_ITEMS = Object.freeze([
     { id: 'cs_skin_storm_knight', cat: 'skin', name: '폭풍 기사단 우비 소년', cost: 480, minClanLevel: 3, skinId: 'cs_skin_storm_knight', charId: 'umbrella_master' },
     { id: 'cs_skin_aurora_guard', cat: 'skin', name: '오로라 수호자', cost: 900, minClanLevel: 12, skinId: 'cs_skin_aurora_guard', charId: 'iced_americano' },
-    { id: 'cs_border_sky', cat: 'profile_border', name: '하늘빛 젤리 테두리', cost: 180, minClanLevel: 1 },
-    { id: 'cs_border_gold', cat: 'profile_border', name: '황금 젤리 테두리', cost: 380, minClanLevel: 10 },
-    { id: 'cs_border_aurora', cat: 'profile_border', name: '오로라 젤리 테두리', cost: 650, minClanLevel: 20 },
+    { id: 'cs_border_angel', cat: 'profile_border', name: '황금 천사 테두리', cost: 220, minClanLevel: 1 },
+    { id: 'cs_border_dragon', cat: 'profile_border', name: '암흑 드래곤 테두리', cost: 380, minClanLevel: 8 },
+    { id: 'cs_border_phoenix', cat: 'profile_border', name: '불사조 테두리', cost: 520, minClanLevel: 15 },
+    { id: 'cs_border_celestial', cat: 'profile_border', name: '천상의 별빛 테두리', cost: 680, minClanLevel: 22 },
     { id: 'cs_color_cyan', cat: 'name_color', name: '클랜 시안', cost: 120, minClanLevel: 1, color: '#4ef2ff' },
     { id: 'cs_color_gold', cat: 'name_color', name: '클랜 황금', cost: 200, minClanLevel: 5, color: '#ffd84d' },
     { id: 'cs_color_crimson', cat: 'name_color', name: '클랜 크림슨', cost: 200, minClanLevel: 5, color: '#ff5a7a' },
@@ -455,17 +454,17 @@ window.CLAN_DATA = (function () {
     return Object.prototype.hasOwnProperty.call(ITEM_MAP, key) ? ITEM_MAP[key] : null;
   }
 
-  // Visual styles for profile borders / clan backgrounds / name colors / titles (client only)
+  // Visual styles for profile borders (custom transparent PNG frames) / clan backgrounds / name colors
+  const PF_ART_VER = 'v=20261121hd345';
   const BORDER_STYLES = Object.freeze({
-    cs_border_sky: { c1: '#8ef8fc', c2: '#006df3', glow: '#57ddfd' },
-    cs_border_gold: { c1: '#fff79c', c2: '#de6900', glow: '#ffc114' },
-    cs_border_aurora: { c1: '#5ef7c8', c2: '#8a5cff', glow: '#7af7ff', aurora: true },
-    cb_sky: { c1: '#b2fff5', c2: '#32b3fa', glow: '#57ddfd' },
-    cb_emerald: { c1: '#a8ffc4', c2: '#048f31', glow: '#26db63' },
-    cb_orchid: { c1: '#f0c4ff', c2: '#630ec4', glow: '#b24ef7' },
-    cb_crimson: { c1: '#ffc2cc', c2: '#b50721', glow: '#f53653' },
-    cb_gold: { c1: '#fff79c', c2: '#f59000', glow: '#ffc114' },
-    cb_rainbow: { c1: '#ff5972', c2: '#32b3fa', glow: '#ffffff', rainbow: true }
+    cs_border_angel: { img: `assets/clan/pf_angel.png?${PF_ART_VER}`, scale: '174%', c1: '#ffe56b', c2: '#3aa8ff', glow: '#62d4ff' },
+    cs_border_dragon: { img: `assets/clan/pf_dragon.png?${PF_ART_VER}`, scale: '172%', c1: '#d47cff', c2: '#6b28d9', glow: '#c066ff' },
+    cs_border_phoenix: { img: `assets/clan/pf_phoenix.png?${PF_ART_VER}`, scale: '176%', c1: '#ffcf54', c2: '#e62e1e', glow: '#ff8a3d' },
+    cs_border_celestial: { img: `assets/clan/pf_celestial.png?${PF_ART_VER}`, scale: '170%', c1: '#8ef5ff', c2: '#2d5fff', glow: '#78e6ff' },
+    cb_crown_sky: { img: `assets/clan/pf_crown_sky.png?${PF_ART_VER}`, scale: '154%', c1: '#7ce8ff', c2: '#1378f5', glow: '#57ddfd' },
+    cb_moon_cloud: { img: `assets/clan/pf_moon_cloud.png?${PF_ART_VER}`, scale: '146%', c1: '#e2a8ff', c2: '#7a2ee6', glow: '#c27dff' },
+    cb_laurel_red: { img: `assets/clan/pf_laurel_red.png?${PF_ART_VER}`, scale: '152%', c1: '#ffe066', c2: '#d92828', glow: '#ffb84d' },
+    cb_frost_ice: { img: `assets/clan/pf_frost_ice.png?${PF_ART_VER}`, scale: '146%', c1: '#b8f7ff', c2: '#1a8cff', glow: '#70e4ff' }
   });
   const CLAN_BG_STYLES = Object.freeze({
     cbg_spring: { a: '#ffb8d9', b: '#7a3d8f' },

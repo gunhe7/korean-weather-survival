@@ -66567,6 +66567,75 @@ img.ticket-ico.lg {
   }
 }
 
+/* =========================================================================
+   Section 42: Custom Illustrated PNG Profile Borders (8 Ornate Frames)
+   Replaces CSS-only jelly rings with crisp transparent PNG frame overlays
+   concentric to every avatar orb across Home, Profile Modal, Shop & Clan.
+   ========================================================================= */
+#mobile-app .clan-pf-ring.is-img-frame {
+  position: absolute !important;
+  inset: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  -webkit-mask: none !important;
+  mask: none !important;
+  animation: none !important;
+  overflow: visible !important;
+  pointer-events: none;
+  z-index: 6;
+}
+
+#mobile-app .clan-pf-ring.is-img-frame .clan-pf-frame-img {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: var(--pf-scale, 164%) !important;
+  height: var(--pf-scale, 164%) !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: translate(-50%, -50%) !important;
+  object-fit: contain !important;
+  border-radius: 0 !important;
+  filter: drop-shadow(0 2px 4px rgba(0, 1, 22, 0.55)) drop-shadow(0 0 6px var(--clan-glow, rgba(110, 220, 255, 0.45)));
+  pointer-events: none;
+}
+
+#mobile-app #app-header #btn-header-profile[data-clan-border],
+#mobile-app .prof-prev-avatar-box[data-clan-border],
+#mobile-app .prof-border-preview[data-clan-border],
+#mobile-app #view-clan .clan-shop-border-prev[data-clan-border],
+#mobile-app #view-clan .clan-rw-border-mini[data-clan-border],
+#mobile-app .clan-home-avatar-orb.has-clan-border {
+  overflow: visible !important;
+}
+
+/* Scale shop & profile picker preview slightly so full ornate wings/crowns fit cleanly inside the circle stage */
+#mobile-app #view-clan .clan-shop-border-prev[data-clan-border] {
+  width: 44px;
+  height: 44px;
+}
+
+#mobile-app .prof-border-preview[data-clan-border] {
+  width: 46px;
+  height: 46px;
+  margin: 6px 0 4px;
+}
+
+#mobile-app #view-clan .clan-rw-border-mini[data-clan-border] {
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-height: 540px) {
+  #mobile-app #view-clan .clan-shop-border-prev[data-clan-border] {
+    width: 36px;
+    height: 36px;
+  }
+}
+
 
 
 
